@@ -1,4 +1,4 @@
-// The Mairsil hand test's text and log bugs (docs/HAND-TEST-MAIRSIL.md, "Text and log", 2026-11-18), each a line or a
+// The Mairsil hand test's text and log bugs (docs/archive/HAND-TEST-MAIRSIL.md, "Text and log", 2026-11-18), each a line or a
 // question the live table showed wrong. The words are the real ones: Forge's (tmp/eb-1125/forge: lblTapOrUntapTarget
 // "Tap or untap {0}?", the harness's chooseCardsPile labels "-- Pile 1 (2 cards) -- <names>"), the cards' texts and the
 // game log of that game (bridge/game-log.txt). One check per bug, named by its number:

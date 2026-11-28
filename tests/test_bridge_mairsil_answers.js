@@ -1,4 +1,4 @@
-// The Mairsil hand test's answer bugs on the bridge's side (docs/HAND-TEST-MAIRSIL.md, "Answers and panels"), on the
+// The Mairsil hand test's answer bugs on the bridge's side (docs/archive/HAND-TEST-MAIRSIL.md, "Answers and panels"), on the
 // faked bridge (tests/bridge-harness.js):
 //  4. A card choice from the hand and a graveyard (Mairsil's cage) names its graveyard cards as pileChoices, so the
 //     table lets them be dragged out of the pile to choose them, and its text says how; a drag-out answers it.

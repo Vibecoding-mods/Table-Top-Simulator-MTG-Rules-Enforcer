@@ -425,7 +425,7 @@ the lead seat; the game log comes from `gameView.events` (`engineFacts`), with b
 - Prompt handling (572-767): every `PromptInput` type mapped; `reorder`, `chooseDamageAssignmentOrder`, `chooseCombatDamageAssignment` auto-answered; `revealCards` titled "AI can't play…" auto-acked; `gameOver` → chat only; unknown types → chat.
 - Library-search detection (657-669): for `chooseCards`, if every offered id is missing from every zone in the seat's view → `ui.librarySearch`; if every offered id is in a graveyard/exile zone → `ui.pileChoices`.
 - Auto-pay (619-641; since 2026-11-05 the bridge taps for plain costs itself, keeping the colours the hand needs, and
-  sends Forge's auto-pay only for hybrid, X, Phyrexian and similar costs, docs/mechanic-runs-2026-11-05.md #13): `pay{auto:true}` once per card; if the next prompt for that card has `canConfirmFromPool`, auto-confirm with `pay{auto:false}`; if auto-pay already ran and the engine asks again without the pool flag, Auto-pay is no longer offered.
+  sends Forge's auto-pay only for hybrid, X, Phyrexian and similar costs, docs/archive/mechanic-runs-2026-11-05.md #13): `pay{auto:true}` once per card; if the next prompt for that card has `canConfirmFromPool`, auto-confirm with `pay{auto:false}`; if auto-pay already ran and the engine asks again without the pool flag, Auto-pay is no longer offered.
 - Player names in engine text are replaced case-insensitively with colours/"AI n" (`displayText` 503-518).
 
 ---

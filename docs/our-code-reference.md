@@ -1,7 +1,7 @@
 # Our code: function reference
 
 Scope: the code this project wrote. Manabrew, Forge and the group's table scripts are only covered where our code hooks into them.
-**The line numbers in sections 1-4 (`br:`, `er:`, `mec:`, and the tables' line columns) are from 2026-10-17 and are wrong now.** The files then were `bridge/bridge.js` (955 lines), `bridge/state-delta.js` (84), `tools/engine-renderer.lua` (1207, including the phase 2 section), `tools/make-engine-copy.js` (448). On 2026-11-27 they are 15541, 66, 13644 and 1279 lines. Find a function by name (grep `function name`), not by number. Sections that were brought up to date later (6 and 7, the tables at the end) carry no line numbers.
+**Line anchors (`br:`, `er:`, `mec:`) were re-pointed on 2026-11-28 at each named function's current definition; an anchor that could not be matched to one definition shows only the file (`br`). The line columns in the tables of sections 1-4 are still from 2026-10-17. Line numbers drift with every edit: find a function by name (grep `function name`).**
 Design context: [SPEC.md](../SPEC.md) §2–§6 and §10a. Status: [PLAN.md](../PLAN.md).
 
 Abbreviations: **br** = `bridge/bridge.js`, **sd** = `bridge/state-delta.js`, **er** = `tools/engine-renderer.lua`, **mec** = `tools/make-engine-copy.js`. "Bug?" marks something that looks wrong or fragile. It is an observation, not a confirmed defect.
@@ -43,77 +43,77 @@ Contents:
  Bridge side channels: Scryfall /cards/collection (image lookup), `docker compose restart forge-room` (mtg reset).
 ```
 
-Every Global⇄bridge payload travels as `{ t, json }`: `t` is the type and `json` is the whole payload as a JSON string. TTS turns nested tables into unusable objects or drops them (br:31-34, mec:324-329).
+Every Global⇄bridge payload travels as `{ t, json }`: `t` is the type and `json` is the whole payload as a JSON string. TTS turns nested tables into unusable objects or drops them (br, mec).
 
 ### Flow: `mtg ready`
-1. Player types `mtg ready` (host: `mtg ready all`). The table's `onChat` runs the inserted hook, which calls `engineChat` first (mec:154-157, 196-204).
-2. `engineSendDecks(colors, requester)` (mec:282) reads, per colour: the deck in `data[color].libraryZone`, imported cards in the hand (`handCards`), and the commander (`commandersFor`). Each card becomes `{ n, f, b }`.
-3. Global sends `decks { seats, request }` and starts a 4 s "No answer from the bridge" timer (mec:298-304).
-4. Bridge `onTTS` → `onDecks` (br:151) → `checkDeck` per colour (br:111). A good deck is stored in `readyDecks[color]`. Each colour gets a chat line: ready, or not ready with reasons.
-5. Bridge sends `deckReport { request, ready }`. Global increments `readyRequest`, which cancels the timer (mec:345-346).
+1. Player types `mtg ready` (host: `mtg ready all`). The table's `onChat` runs the inserted hook, which calls `engineChat` first (mec:472).
+2. `engineSendDecks(colors, requester)` (mec:849) reads, per colour: the deck in `data[color].libraryZone`, imported cards in the hand (`handCards`), and the commander (`commandersFor`). Each card becomes `{ n, f, b }`.
+3. Global sends `decks { seats, request }` and starts a 4 s "No answer from the bridge" timer (mec).
+4. Bridge `onTTS` → `onDecks` (br:1559) → `checkDeck` per colour (br:1455). A good deck is stored in `readyDecks[color]`. Each colour gets a chat line: ready, or not ready with reasons.
+5. Bridge sends `deckReport { request, ready }`. Global increments `readyRequest`, which cancels the timer (mec).
 
 ### Flow: `mtg start [ai N]`
-1. Host types `mtg start ai 1`. `engineChat` sends `start { seats, bots, requireReady = true }` (mec:207-212).
-2. `startGame` (br:266) checks that there is no game yet, that every seat is in `readyDecks`, and that there are 2–4 players. It creates `game` (with `fromTable = true`) and one `Seat` per colour.
-3. Each Seat opens a WebSocket: `Authenticate` → `AuthResult` → `ListRooms` → `RoomList` → `JoinRoom` (br:189-215).
-4. `RoomUpdate` → `onRoomUpdate` (br:279): `SetDeckSelection` + `SetReady`. Once every seat has joined, it requests the bots (`spawnBot`). Once enough players are ready, it sends `StartGame`.
-5. `GameStarted` → `onGameStarted` (br:306) maps slots to colours and sends `started`.
-6. `engineStarted` (er:341) sweeps old engine cards, stashes the imported decks under the table, and turns engine mode on.
+1. Host types `mtg start ai 1`. `engineChat` sends `start { seats, bots, requireReady = true }` (mec).
+2. `startGame` (br:2447) checks that there is no game yet, that every seat is in `readyDecks`, and that there are 2–4 players. It creates `game` (with `fromTable = true`) and one `Seat` per colour.
+3. Each Seat opens a WebSocket: `Authenticate` → `AuthResult` → `ListRooms` → `RoomList` → `JoinRoom` (br).
+4. `RoomUpdate` → `onRoomUpdate` (br:2558): `SetDeckSelection` + `SetReady`. Once every seat has joined, it requests the bots (`spawnBot`). Once enough players are ready, it sends `StartGame`.
+5. `GameStarted` → `onGameStarted` (br:2722) maps slots to colours and sends `started`.
+6. `engineStarted` (er:4670) sweeps old engine cards, stashes the imported decks under the table, and turns engine mode on.
 
 ### Flow: a table update
-1. Relay `StateUpdate` → `Seat.onEnvelope` (br:236). `state` replaces the board; `stateDelta` is applied with `sd.apply` if `env.base` equals the stored fingerprint, otherwise the seat sends `RequestResync`.
-2. `scheduleView` (br:478) → `scheduleTable` (br:382), which waits 15 ms to merge bursts → `sendTable` (br:425).
+1. Relay `StateUpdate` → `Seat.onEnvelope` (br). `state` replaces the board; `stateDelta` is applied with `sd.apply` if `env.base` equals the stored fingerprint, otherwise the seat sends `RequestResync`.
+2. `scheduleView` (br:7306) → `scheduleTable` (br:3015), which waits 15 ms to merge bursts → `sendTable` (br:7074).
 3. `sendTable` builds the whole-table model. Public zones come from the first seat's view. Each hand comes only from its own seat's view; AI hands are counts only.
-4. `onExternalMessage` → `engineRender` (er:227): place/move/spawn cards, keep the decks in sync, destroy cards that left, update trackers and status lines.
+4. `onExternalMessage` → `engineRender` (er): place/move/spawn cards, keep the decks in sync, destroy cards that left, update trackers and status lines.
 
 ### Flow: a prompt and its answer
-1. `prompt` envelope → `onPrompt` (br:572). It either answers automatically, or builds `ui` + `toOutput` and sends `prompt`.
-2. `engineOnPrompt` (er:596) stores it, sets pile/library choices, updates the panel and calls `enginePhase2Prompt` (glows and right-click menus).
+1. `prompt` envelope → `onPrompt` (br:10778). It either answers automatically, or builds `ui` + `toOutput` and sends `prompt`.
+2. `engineOnPrompt` (er) stores it, sets pile/library choices, updates the panel and calls `enginePhase2Prompt` (glows and right-click menus).
 3. Panel click (`onMtgSlot`/`onMtgConfirm`/`onMtgCancel`) or a phase-2 gesture → `pick`/`confirm` → `engineAnswer` → `answer`.
-4. `onAnswer` (br:841) runs `toOutput`, sends the engine `response`, and closes the panel with `prompt { promptId = null }`.
+4. `onAnswer` (br:13699) runs `toOutput`, sends the engine `response`, and closes the panel with `prompt { promptId = null }`.
 
 ### Flow: drag gesture → intent
-1. `onPlayerAction` (phase 2 wrapper er:900, then phase 1 er:657) only lets a player pick up their own hand, battlefield or command-zone engine cards.
-2. `onObjectDrop` (er:683) waits 2 frames. `dropArea` decides where the card landed. Hand/command → battlefield sends `intent play`; hand → graveyard sends `discard`; hand → library sends `bottom`. A battlefield → battlefield move is cosmetic. Anything else snaps back.
-3. `onIntent` (br:802) answers the open prompt, or calls `refuse` → `refused` → `engineRefused` (er:711) → re-render (snap back).
+1. `onPlayerAction` (phase 2 wrapper er, then phase 1 er) only lets a player pick up their own hand, battlefield or command-zone engine cards.
+2. `onObjectDrop` (er) waits 2 frames. `dropArea` decides where the card landed. Hand/command → battlefield sends `intent play`; hand → graveyard sends `discard`; hand → library sends `bottom`. A battlefield → battlefield move is cosmetic. Anything else snaps back.
+3. `onIntent` (br:13448) answers the open prompt, or calls `refuse` → `refused` → `engineRefused` (er:7693) → re-render (snap back).
 
-### Flow: phase 2 gestures (er:740-913)
+### Flow: phase 2 gestures (er)
 - Q/E (rotate) on your own card while a "Pay …" prompt is open: picks that card's `tap:` mana action, or its `untap:` action to undo. After the last tap, the bridge finishes the payment itself (`tappedFor`). While "Declare attackers" is open: toggles that creature's first attack option.
 - Click (select or pick up) while a target prompt is open: toggles that card's `card|<id>` option, or `player|<slot>` when clicking a life tracker. A prompt with a fixed target count is answered as soon as that many are chosen.
 - Click during "Declare blockers": click your blocker, then the attacker.
 - While "Your priority" is open, every card with an action gets a right-click menu entry that picks the action.
 
 ### Flow: library search
-1. `onPrompt` `chooseCards` adds `librarySearch` when every card is outside what the seat can see (br:669-672).
-2. `engineOnPrompt` stores `engineSearch[color]` and re-renders after 1 frame (er:604-609).
-3. `engineLibraryDeck` (er:1000) rebuilds the library deck with key `search:N`: candidate cards first, then `libcard` fillers.
-4. A candidate dragged out → library `onObjectLeaveContainer` (er:1059) → `intent choose` → `onIntent` → `chooseCardsDecision`. When the prompt closes, the plain library is rebuilt.
-- Graveyard/exile picks use `pileChoices` → `engineChoosable` → pile `onObjectLeaveContainer` (er:1173).
+1. `onPrompt` `chooseCards` adds `librarySearch` when every card is outside what the seat can see (br).
+2. `engineOnPrompt` stores `engineSearch[color]` and re-renders after 1 frame (er).
+3. `engineLibraryDeck` (er:9014) rebuilds the library deck with key `search:N`: candidate cards first, then `libcard` fillers.
+4. A candidate dragged out → library `onObjectLeaveContainer` (er) → `intent choose` → `onIntent` → `chooseCardsDecision`. When the prompt closes, the plain library is rebuilt.
+- Graveyard/exile picks use `pileChoices` → `engineChoosable` → pile `onObjectLeaveContainer` (er).
 
 ### Flow: reload
-1. TTS reruns Global. `ENGINE_MODE = false` (mec:162) and all renderer state is empty.
-2. Load block (er:958-968), 30 frames later: restore the saved stash, sweep `engine:` objects, send `hello`.
-3. Bridge `hello` (br:856): for a running table game it resends `started`, schedules a `table`, and replays each seat's last raw prompt.
+1. TTS reruns Global. `ENGINE_MODE = false` (mec) and all renderer state is empty.
+2. Load block (er), 30 frames later: restore the saved stash, sweep `engine:` objects, send `hello`.
+3. Bridge `hello` (br): for a running table game it resends `started`, schedules a `table`, and replays each seat's last raw prompt.
 4. `engineStarted` re-stashes the decks and turns engine mode on; `table` redraws everything.
-- Undo/paste safety: `onObjectSpawn` (er:926) and `onObjectDestroy` (er:941).
+- Undo/paste safety: `onObjectSpawn` (er:8636) and `onObjectDestroy` (er).
 
 ---
 
 ## 2. Message protocol, Global ⇄ bridge
 
-Bridge → TTS: one TCP connection per message to 39999, body `{"messageID":2,"customMessage":{t,json}}`; TTS calls Global `onExternalMessage`. TTS → bridge: `sendExternalMessage({t,json})` arrives on 39998 as `{"messageID":4,"customMessage":{t,json}}`. Both sides decode `json` and keep `t` (br:854, mec:334-338).
+Bridge → TTS: one TCP connection per message to 39999, body `{"messageID":2,"customMessage":{t,json}}`; TTS calls Global `onExternalMessage`. TTS → bridge: `sendExternalMessage({t,json})` arrives on 39998 as `{"messageID":4,"customMessage":{t,json}}`. Both sides decode `json` and keep `t` (br, mec).
 
 ### TTS → bridge
 
 | `t` | Fields | Sender | Bridge handler |
 |---|---|---|---|
-| `hello` | — | er:967 (load block); `tts/mtg-board.lua` `onLoad` | br:856 |
-| `start` | `seats` (colours), `bots`, `requireReady` | `engineChat` mec:212 (`requireReady=true`); mtg-board (no `requireReady`) | `startGame` br:266 |
-| `reset` | — | mec:215; mtg-board | br:870-874 |
-| `decks` | `seats: {[color]: {deckName, library:[{n,f,b}], commander:[{n,f,b}]}}`, `request` | `engineSendDecks` mec:298 | `onDecks` br:151 |
-| `deck` | `color`, `deck` (preset id or nil) | mtg-board only | br:875-878 |
-| `answer` | `color`, `promptId`, `choice` (ids, `{"__cancel"}`, or `{number}`) | `engineAnswer` er:525; mtg-board | `onAnswer` br:841 |
-| `intent` | `color`, `kind` (`play`/`discard`/`bottom`/`choose`), `id` | `request` er:680; er:1068; er:1184 | `onIntent` br:802 |
+| `hello` | — | er (load block); `tts/mtg-board.lua` `onLoad` | br |
+| `start` | `seats` (colours), `bots`, `requireReady` | `engineChat` mec:472 (`requireReady=true`); mtg-board (no `requireReady`) | `startGame` br:2447 |
+| `reset` | — | mec; mtg-board | br |
+| `decks` | `seats: {[color]: {deckName, library:[{n,f,b}], commander:[{n,f,b}]}}`, `request` | `engineSendDecks` mec:849 | `onDecks` br:1559 |
+| `deck` | `color`, `deck` (preset id or nil) | mtg-board only | br |
+| `answer` | `color`, `promptId`, `choice` (ids, `{"__cancel"}`, or `{number}`) | `engineAnswer` er:6445; mtg-board | `onAnswer` br:13699 |
+| `intent` | `color`, `kind` (`play`/`discard`/`bottom`/`choose`), `id` | `request` er:7616; er:7616; er:7616 | `onIntent` br:13448 |
 | `rewind` | `color`, `checkpointId` | `engineAskRewind` (Undo... list, `mtg undo N`) | `onRewind` |
 | `rewindVote` | `color`, `accept` (bool) | `onMtgVote`, `mtg vote yes/no` | `onRewindVote` |
 | `concede` | `color` | `mtg concede` (second time within 15 s) | `onConcede` |
@@ -124,22 +124,22 @@ Bridge → TTS: one TCP connection per message to 39999, body `{"messageID":2,"c
 
 | `t` | Fields | Sent at | Global handler |
 |---|---|---|---|
-| `chat` | `text`, `color` (null = everyone) | `chat` br:45 | mec:339-344 |
-| `deckReport` | `request`, `ready` (colours) | br:156 | mec:345-346 |
-| `started` | `colors` (slot→colour), `names` (slot→name), `ai` (AI colours) | br:318, br:860 | `engineStarted` |
-| `table` | below | br:461 | `engineRender` |
-| `prompt` | `color`, `promptId` (null = close), `title`, `text`, `mode` (`single`/`multi`/`number`), `options [{id, label, cardId?}]`, `min`, `max`, `cancel`, `pileChoices?`, `librarySearch?` | br:769; closes at br:610, 814, 828, 849 | `engineOnPrompt` |
-| `refused` | `color`, `id` | br:777 | `engineRefused` |
-| `log` | `text` | br:838 | grey `broadcastToAll` (mec:352) |
-| `clear` | — | br:472 | `engineClear` |
-| `view` | `color`, `view` | br:547 (only when `!game.fromTable`) | ignored by the table; used by mtg-board and the headless tests |
+| `chat` | `text`, `color` (null = everyone) | `chat` br:215 | mec |
+| `deckReport` | `request`, `ready` (colours) | br | mec |
+| `started` | `colors` (slot→colour), `names` (slot→name), `ai` (AI colours) | br, br | `engineStarted` |
+| `table` | below | br | `engineRender` |
+| `prompt` | `color`, `promptId` (null = close), `title`, `text`, `mode` (`single`/`multi`/`number`), `options [{id, label, cardId?}]`, `min`, `max`, `cancel`, `pileChoices?`, `librarySearch?` | br; closes at br | `engineOnPrompt` |
+| `refused` | `color`, `id` | br | `engineRefused` |
+| `log` | `text` | br | grey `broadcastToAll` (mec) |
+| `clear` | — | br | `engineClear` |
+| `view` | `color`, `view` | br (only when `!game.fromTable`) | ignored by the table; used by mtg-board and the headless tests |
 
-`table` (br:461-466): `turn`, `step`, `active` (colour), `activeTurnNo`, `priority` (colour), `gameOver`, `winner`, `rewind {points [{id, label}] (newest first, at most 12, only upkeep / main / attacks / second main), vote {id, to, by, waiting [colours], status (pending/approved/declined/unavailable), declinedBy} | null}` (M4.5), `stack [{id, n, tx, ctl, f}]`, `players [{color, slot, name, ai, life, status, poison, energy, cmdDamage{fromColour:n}, tax[], library, handCount, hand|null, battlefield[], graveyard[], exile[], command[]}]`. `slot` (the engine player id, e.g. `player-1`) was added for phase-2 player targeting (br:442).
+`table` (br): `turn`, `step`, `active` (colour), `activeTurnNo`, `priority` (colour), `gameOver`, `winner`, `rewind {points [{id, label}] (newest first, at most 12, only upkeep / main / attacks / second main), vote {id, to, by, waiting [colours], status (pending/approved/declined/unavailable), declinedBy} | null}` (M4.5), `stack [{id, n, tx, ctl, f}]`, `players [{color, slot, name, ai, life, status, poison, energy, cmdDamage{fromColour:n}, tax[], library, handCount, hand|null, battlefield[], graveyard[], exile[], command[]}]`. `slot` (the engine player id, e.g. `player-1`) was added for phase-2 player targeting (br:8604).
 
-Card model (`tableCard`, br:393): `id, n, f, b, tl, cmc, tx, ty, tap, fd, p, t, ctr, dmg, att, tok, sick, ctl`. A hidden card is `{id, fd:true}`.
+Card model (`tableCard`, br:3181): `id, n, f, b, tl, cmc, tx, ty, tap, fd, p, t, ctr, dmg, att, tok, sick, ctl`. A hidden card is `{id, fd:true}`.
 With our Forge build (`mtg-forge-node:exile`, 2026-10-23) also `ew` (the card that exiled it), `rl` (it comes back when that card leaves), `fo` (foretold); each player row may carry `playable` (cards that seat may play from its exile or graveyard, from its own view) and the board `fix` (a manual fix under way: `{id, state, by, waiting, lines, message}`).
 
-Option ids the Lua side parses (phase 2): `tap:<cardId>:<n>` (mana abilities, set by the engine; e.g. `tap:engine-card-36:0` in `tmp/dump.json`), `untap:…` (undo a tap; the prefix is assumed by er:804/836, not seen in a sample), `card|<id>` / `player|<slot>` (targets, br:648), `<attacker>|<target>` (br:685), `<blocker>|<attacker>` (br:698), and `cardId` on chooseAction/payManaCost options (br:614, 636).
+Option ids the Lua side parses (phase 2): `tap:<cardId>:<n>` (mana abilities, set by the engine; e.g. `tap:engine-card-36:0` in `tmp/dump.json`), `untap:…` (undo a tap; the prefix is assumed by er/836, not seen in a sample), `card|<id>` / `player|<slot>` (targets, br:8604), `<attacker>|<target>` (br:8604), `<blocker>|<attacker>` (br:8604), and `cardId` on chooseAction/payManaCost options (br).
 
 Echo test only (plain tables, not `{t,json}`): TTS → `hello`, `ping{id}`, `results{ms}`; bridge → `pong{id}`.
 
@@ -176,55 +176,55 @@ Run: `node bridge/bridge.js [--relay URL] [--key K] [--room NAME] [--tts-in 3999
 | `gameLogWaiting`, `gameLogWriting` | 187 | game-log lines waiting for the write in flight, and whether one is |
 | `http, DEBUG_PORT, CONSOLE_LOG, consoleLines, execSeq, execWaiters` | 895-900 | debug channel |
 
-Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{promptId,type,toOutput,input,sentAt,picks}, joined, ready, ws, roomId, lastRawPrompt, autoPayCard, autoPayFailedFor, tappedFor, endTurnAt, prevHand`. `tappedFor` (br:624, 643) = the card being paid for after the player chose a `tap:` action by hand.
+Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{promptId,type,toOutput,input,sentAt,picks}, joined, ready, ws, roomId, lastRawPrompt, autoPayCard, autoPayFailedFor, tappedFor, endTurnAt, prevHand`. `tappedFor` (br) = the card being paid for after the player chose a `tap:` action by hand.
 
 ### Functions
 
-#### `arg(name, def)` — br:11
+#### `arg(name, def)` — br
 - Returns the value after `--name`, else env `MTG_${name.toUpperCase()}`, else `def`.
 - Branch: `i > 0` (index 0 can't be a flag).
 - Called at module init (15-20, 896).
 - Bug?: the env names for `tts-in`/`tts-out`/`debug-port` contain hyphens (`MTG_TTS-IN`), which most shells can't set.
 
-#### `log(...a)` — br:26
+#### `log(...a)` — br:59
 - Console log with seconds since `t0`. No return.
 
-#### `toTTS(customMessage)` — br:33
+#### `toTTS(customMessage)` — br:113
 - Pushes `{t, msg, queuedAt}` onto `outbox`; a prompt (a question or its close) goes in ahead of the waiting messages
   in `QUESTION_PASSES` (boards, log lines, rules texts) at the end of the line, never ahead of another prompt, a chat,
   a refusal or a clear (2026-11-11, `docs/slow-tail-2026-11.md`). If `!sending`, calls `pump()`.
 - Reads/writes `outbox`, `sending`. Called by everything that talks to TTS.
 
-#### `pump()` — br:37
+#### `pump()` — br:164
 - Shifts one message. If none: `sending = false` and returns.
 - Records how long it waited (`ttsStats.wait`, GET /stats; `q` in an MTG_RECORD line).
 - Else `sending = true`; opens TCP to `TTS_OUT`, writes `{messageID:2, customMessage}` and ends. On `close`, calls `pump` again (one message at a time, in outbox order). On `error` with `ECONNREFUSED`, logs "TTS not reachable".
 - Notes: a message that fails to send is dropped; the queue moves on because `close` follows `error`. If TTS is down, every message logs one line.
 
-#### `chat(text, color)` — br:45
+#### `chat(text, color)` — br:215
 - `toTTS({t:"chat", text, color: color || null})`.
 
-#### TCP server handler — br:47-64
+#### TCP server handler — br
 - Collects chunks. On `end`: trims, returns if empty; `JSON.parse` (on failure logs the size plus first/last characters and returns). `messageID === 4 && customMessage` → optional trace log → `onTTS(customMessage)`. Anything else → `onTTSDebug(msg)`. Socket errors are ignored.
-- `server.on("error")` (br:65): `EADDRINUSE` prints a port hint; any error exits the process with code 1.
+- `server.on("error")` (br:11459): `EADDRINUSE` prints a port hint; any error exits the process with code 1.
 
-#### `loadPreset(id)` — br:75
+#### `loadPreset(id)` — br:443
 - Reads `PRESETS/<id>.json` (throws if missing). `toCard` maps an entry to the engine's card shape with set code and number. The first entry named `p.commander` becomes the commander (one copy); other entries are repeated `count` times.
 - Returns `{deckName: p.label, deck: {name, cards, sideboard: [], format, commanders?}, commanderName}`.
-- Called by `onRoomUpdate` (seat fallback at br:283, bots at br:292).
+- Called by `onRoomUpdate` (seat fallback at br:2558, bots at br:2558).
 - Note: if the commander entry has `count > 1`, the extra copies are dropped.
 
-#### `forgeIndex()` — br:97
+#### `forgeIndex()` — br:1005
 - Lazy-loads `forge-cards.json`.index into `forgeCards`. On error: `{}` and a log line (every name then counts as unknown).
 - Called by `checkDeck`.
 
-#### `normName(s)` — br:104
+#### `normName(s)` — br:1015
 - NFKD; strips combining accents (U+0300–036F); curly quotes and backtick → `'`; collapses spaces; trims; lowercases. Same as `build-forge-card-index.js:20`.
 
-#### `asList(x)` — br:109
+#### `asList(x)` — br:1020
 - Array → itself; object → `Object.values`; else `[]`. Covers Lua arrays that arrive as objects.
 
-#### `checkDeck(color, entry)` — br:111
+#### `checkDeck(color, entry)` — br:1455
 - Params: `entry = {deckName, library, commander}` from the table.
 - `resolve(c)` (117): looks up `index[normName(c.n)]`. Unknown → pushes `c.n` onto `unknown` and returns null. Otherwise stores the first image seen for that name in `images[name]` and returns the engine name.
 - Resolves commanders, then library cards. Removes one library copy of each commander (125). Counts duplicates other than basics → `extras`. `total` = cards + commanders.
@@ -234,37 +234,37 @@ Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{pr
 - Called by `onDecks`.
 - Note: duplicates of the commander beyond one remain in the library and are only flagged as extra copies.
 
-#### `onDecks(m)` — br:151
+#### `onDecks(m)` — br:1559
 - `seats` = `m.seats` if it is an object. Runs `checkDeck` per colour and collects the ready ones in `ok`. If more than one colour, adds a summary chat. Always sends `deckReport {request: m.request, ready: ok}`.
 - Called by `onTTS` `decks`.
 
-#### `engineDeckFromTable(r)` — br:161
+#### `engineDeckFromTable(r)` — br:1586
 - Names-only cards (`setCode ""`, `cardNumber ""`). Returns `{deckName, deck{..., commanders}, commanderName: first commander or null}`.
 - Called by `onRoomUpdate`.
 
-#### `listCommanderPresets()` — br:170
+#### `listCommanderPresets()` — br:1604
 - Preset files other than `index.json` whose JSON has `format === "commander"`. A file that fails to parse is skipped. If the folder can't be read, returns `DEFAULT_DECKS`.
 - Called by `onTTS` `deck`.
 
-#### `class Seat` — br:178
+#### `class Seat` — br
 
-##### `constructor(color, deckId)` — br:179
+##### `constructor(color, deckId)` — br
 - Sets fields; username `tts-<color>-<4 random chars>`. Opens `new WebSocket(RELAY)`.
 - `open` → sends `Authenticate {username, password: KEY, service: false, client_platform, engine_gate, client_version}`.
 - `message` → `onRelay(JSON.parse(text))`.
 - `close` → if a game exists and isn't closing: log and chat "<color> lost the engine connection".
 - `error` → ignored.
-- Comment at 185 says `{promptId, ui, toOutput}`; the real shape is set at br:768.
+- Comment at 185 says `{promptId, ui, toOutput}`; the real shape is set at br.
 - `ready` (187) is never used.
 - Bug?: a `JSON.parse` throw inside the listener is not caught.
 
-##### `send(msg)` — br:197
+##### `send(msg)` — br
 - Sends JSON only when `readyState === 1` (open). Otherwise the message is silently dropped.
 
-##### `respond(promptId, type, output)` — br:198
+##### `respond(promptId, type, output)` — br
 - Sends `BroadcastState {state: {kind: "response", fromPlayer: slot, promptId: promptId ?? 0, action: {type, output}}}`.
 
-##### `onRelay(msg)` — br:201
+##### `onRelay(msg)` — br
 - `AuthResult`: on failure chats and returns; on success sends `ListRooms`.
 - `RoomList`: ignored if `roomId` is already set. Finds the room named `ROOM`. Not found → chat. Status not `Lobby` → chat "busy". Otherwise sets `this.roomId` and `game.roomId` and sends `JoinRoom {observe: false, as_bot: false}`.
 - `RoomUpdate` for our room → `onRoomUpdate(this, room)`.
@@ -275,7 +275,7 @@ Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{pr
 - Bug?: `game.roomId` (213) and `onRoomUpdate` read `game`. After a reset `game` is null, and a late relay message would throw.
 - Note: "Room not found" or "busy" is chatted once per seat.
 
-##### `onEnvelope(env)` — br:236
+##### `onEnvelope(env)` — br
 - Returns if there is no `env` or no `slot` yet. `forUs = env.forPlayer === slot`.
 - `state`: accepted when it is for us, or when we have no board and the state is unaddressed → `board = {state, fingerprint}` → `scheduleView`.
 - `stateDelta`: only for us. No board, or `fingerprint !== env.base` → `RequestResync`. Else `board = {apply(state, patch), env.fingerprint}` → `scheduleView`. The result is not re-hashed here (engine-test.js does that).
@@ -284,86 +284,86 @@ Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{pr
 - `log` → only the first seat calls `onGameLog(env.entry)`. Reads `game` without a null check.
 - `fatal` → chat.
 
-##### `close()` — br:263
+##### `close()` — br:6911
 - Sends `LeaveRoom` and closes the socket; any throw is swallowed.
 
-#### `startGame(seatList, bots, requireReady = false)` — br:266
+#### `startGame(seatList, bots, requireReady = false)` — br:2447
 - Early returns, each with a chat line: a game already exists (267); `requireReady` and some colour is not in `readyDecks` (268-269); no seats (271); total outside 2–4 (272).
 - Sets `game` with `fromTable: requireReady`. Creates one Seat per colour with deck `deckChoice[color]` or `DEFAULT_DECKS[i % 4]`. Chats "Setting up…" and logs.
 - Called by `onTTS` `start`.
 
-#### `onRoomUpdate(seat, room)` — br:279
+#### `onRoomUpdate(seat, room)` — br:2558
 - If this seat appears in `room.players` and hasn't joined yet: `joined = true`. The deck is `engineDeckFromTable(readyDecks[color])` if one exists, else `loadPreset(deckId)`. Sends `SetDeckSelection`, `SetReady`; chats "<color> joined with <deck>".
 - Once (`botsRequested`), when `bots > 0` and all seats have joined: bot decks = `DEFAULT_DECKS` minus the seats' `deckId`s, first `bots`. Prefetches their images (`cachedImage` per card). Seat 0 sends `BroadcastState roomRelay` `spawnBot {deck: first, decks, forgeAi: true}` with `roomId: seat.roomId`.
 - Once (`startSent`), when the room is in `Lobby` and ready+connected players ≥ `game.total`: seat 0 sends `StartGame {format: "Commander"}`.
 - Note: `used` contains the human seats' default `deckId` even when they play their own table deck, so those presets are never given to bots. With 4 presets and at most 3 bots there is always enough.
 
-#### `onGameStarted(msg)` — br:306
+#### `onGameStarted(msg)` — br:2722
 - Runs once (`game.started`). Stores `playerOrder`. `freeColors` = table colours without a human seat. Per slot: a human → their colour as name and colour; otherwise `AI n` and the next free colour (or null when none are left).
 - Sends `started {colors, names, ai}`. `ai` = slots whose name isn't a table colour. Chats the turn order and starting life; logs.
 - Bug?: an AI with a null colour is never drawn (`engineRender` skips players without geometry). A human on a non-table colour would be listed in `ai`.
 
-#### `stripQuery(u)` — br:336
+#### `stripQuery(u)` — br
 - Removes `?…` from a URL. Never called.
 
-#### `cachedImage(name)` — br:338
+#### `cachedImage(name)` — br:2836
 - Returns `imageCache[normName(name)]` if present, including the `{face:null}` stored for not-found names. Otherwise, if a name was given, adds it to `imageWanted`, schedules `fetchImages` with `setImmediate`, and returns null.
 - Callers: `tableCard`, `sendTable` (stack), `onRoomUpdate`.
 
-#### `fetchImages()` — br:345 (async)
+#### `fetchImages()` — br:2961 (async)
 - Returns if already running or nothing is wanted. Loop: takes up to 75 names, POSTs Scryfall `/cards/collection`. HTTP error → log and `break` (the rest stay queued). For each card: face URL `img.klrmngr.com/large/front/<id0>/<id1>/<id>.jpg`; back URL only when the second face has its own `image_uris`. Stores under the card name and the first face name. `not_found` names get `{face:null, back:null}`. Writes the cache file asynchronously and waits 120 ms between requests.
 - Exceptions are logged. Finally `imageFetching = false` and `scheduleTable()`.
 
-#### `scheduleTable()` — br:382
+#### `scheduleTable()` — br:3015
 - If none is pending: `tableQueued = true` and a 15 ms timer → `sendTable()`.
 - Callers: `scheduleView`, `fetchImages`, `hello`.
 
-#### `imagesFor(name)` — br:388
+#### `imagesFor(name)` — br:3034
 - The first ready deck holding images for that engine name, else null.
 
-#### `tableCard(c)` — br:393
+#### `tableCard(c)` — br:3181
 - Hidden (no card, `visibility === "hidden"`, or no identity) → `{id, fd: true}`.
 - Otherwise builds the card model. Face: table image, then cached Scryfall image, then null. Back: table image, then `DEFAULT_BACK`. Type line "Super Types — Subtypes". Counters with value 0 are dropped. `ctl` = controller colour.
 - Reads `game.slotColor`. May queue an image lookup.
 
-#### `trackTurns(pub, seats)` — br:408
+#### `trackTurns(pub, seats)` — br:3996
 - Initialises `game.turnsTaken`. When `pub.turn` changes and there is an active player, increments that player's own turn count.
 - For each human seat: compares hand ids with `prevHand`. 1–3 new named cards → chat "Into your hand: …" to that colour. Stores `prevHand`.
 - Note: cards bounced back to the hand are also reported. The opening hand (7 cards) is not.
 
-#### `sendTable()` — br:425
+#### `sendTable()` — br:7074
 - Returns unless the game has started and at least one seat has a board. `pub` = first such seat's `gameView`. Calls `trackTurns`.
 - Per engine player: `own` = that player's own view, if it is a human seat. `cmdDamage` is summed per attacking colour via the commander card's `ownerId`. `tax` = 2 × casts, in `commanderCasts` value order. `hand` comes only from `own`, else null. Other zones come from `pub`.
 - Stack entries: `{id, n, tx, ctl, f}`.
 - Sends `table`. `activeTurnNo` falls back to 1.
 - Bug?: `tax` follows the object order of `commanderCasts`, which may not match the order of the cards in the command zone (the Lua side pairs tax `i` with label `i`).
 
-#### `resetGame(reason)` — br:469
+#### `resetGame(reason)` — br:7293
 - If a game exists: `closing = true` and every seat `close()`s. Then `game = null`, sends `clear`, chats the reason.
 - Leaves `readyDecks`, `deckChoice` and the image cache untouched (the `reset` message clears `readyDecks` and bumps `deckGen` before it calls this).
 
-#### `scheduleView(seat)` — br:478
+#### `scheduleView(seat)` — br:7306
 - Always `scheduleTable()`. Once per tick per seat: `setImmediate(sendView)`.
 
-#### `cardLabel(c, onBattlefield = false)` — br:485
+#### `cardLabel(c, onBattlefield = false)` — br:7332
 - `"?"` for no card; `"(face-down)"` for hidden. Otherwise the name plus P/T, counters, damage, and "(sick)" for summoning-sick creatures on the battlefield.
 
-#### `cardIndex(gv)` — br:497
+#### `cardIndex(gv)` — br:7749
 - id → card over every zone of a view.
 
-#### `displayText(text)` — br:504
+#### `displayText(text)` — br:8474
 - Without a game or text, returns the input. Replaces every case-insensitive occurrence of a relay username with `nameOf(player-i)` in one pass, the longest name first (the second AI's "<node>-bot 2" holds the first's "<node>-bot"; name by name it read "AI 1 2", keyword sweep kw-15). The pattern is built once per player list and kept on `game.nameMatch`, rebuilt when `game.playerOrder` changes.
 
-#### `nameOf(slot)` — br:520
+#### `nameOf(slot)` — br:9020
 - `game.slotNames[slot]`, else the slot itself.
 
-#### `sendView(seat)` — br:522
+#### `sendView(seat)` — br:9068
 - Returns at once for table games (`fromTable`) or when there is no view. Otherwise builds the M3 text view: per player name, you, life, status, poison, zone counts, command labels, commander-damage lines, permanents with "(T) ", land summary, active, priority; the stack as text; your hand labels. Sends `view`.
 
-#### `summarizeLands(lands)` — br:558
+#### `summarizeLands(lands)` — br:9106
 - Groups lands by name as "Name untapped/total".
 
-#### `onPrompt(seat, prompt)` — br:572
+#### `onPrompt(seat, prompt)` — br:10778
 - Writes `seat.lastRawPrompt`. A priority-kind prompt → respond `chooseAction pass` with promptId 0, return.
 - Locals: `input`, `type`, `gv`, `byId`, `cname(id)` (card name, or player name for `player-*`, or the id), `baseText` (source card + ability text), `title` (`presentation.title` or the type). Any type other than `payManaCost` clears `autoPayFailedFor`. `opts` turns options into `{id, label}` with index ids.
 - Per type:
@@ -401,29 +401,29 @@ Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{pr
 - Bug?: `const autoFailed` (629) is declared directly in a `case` without braces. It works, but lint rules flag it.
 - Note: `prompt.kind === "priority"` answers with promptId 0, not the prompt's id.
 
-#### `refuse(seat, cardId, reason)` — br:775
+#### `refuse(seat, cardId, reason)` — br:13229
 - Chats the reason to the seat and sends `refused {color, id}`.
 
-#### `cardNameIn(seat, cardId)` — br:780
+#### `cardNameIn(seat, cardId)` — br:13234
 - The card name in the seat's view, else "That card".
 
-#### `whyNot(seat, cardId)` — br:784
+#### `whyNot(seat, cardId)` — br:13368
 - The first matching reason: not your priority; land on another player's turn; land already played (`landsPlayedThisTurn >= maxLandPlaysPerTurn || 1`); other land case → "main phase with an empty stack"; not instant/flash and not your main phase with an empty stack → "only at sorcery speed"; else a generic "can't be cast right now".
 
-#### `onIntent(m)` — br:802
+#### `onIntent(m)` — br:13448
 - Returns unless the seat exists and the game has started.
 - `play`: refuses with `whyNot` unless a `chooseAction` prompt is open and it has a non-mana, non-undo action for this card. Picks the action whose `mode.type` is `normal`, else the first. Clears `seat.prompt`, closes the panel, responds `act`.
 - `discard` (chooseCards), `bottom` (mulliganPutBack or chooseCards), `choose` (chooseCards): refuses if the open prompt type doesn't match, or if the card isn't allowed. Adds it to `p.picks` (no duplicates). Below `need` (count, or max(1, min)) → chat "n/N chosen" and return. Else responds with the first `need` picks and closes the panel.
 - Notes: any `chooseCards` prompt accepts a discard drag, whatever the prompt is for. Drag picks are not shown in the panel's selection. The colour in the message isn't checked against the player; the Lua side does that.
 
-#### `onGameLog(entry)` — br:7820
+#### `onGameLog(entry)` — br:13674
 - Ignores entries without a message. Appends `[HH:MM:SS] (Forge, type) text` to `game-log.txt` through `gameLogFile`. `action`/`stack` entries also go to TTS as `log`.
-- Our self-hosted node never sends a `log` envelope (manabrew-rs makes none, checked 2026-11-11), so this never runs today. `game-log.txt` is written by `gameLogFile` (br:188) instead: every line `gameLogLine` and `updateLog` add to `game.log`, one `[HH:MM:SS]` line each, a `=== Game: ... ===` header before a game's first line, and a line `updateLog` rewrites (a mana-sac or draw join) said again with `(in place of "...")`. One call's lines go in one `fs.appendFile`, and one write at a time (`gameLogWrite`: what comes while one is in flight waits for it), since separate appends can land out of order.
+- Our self-hosted node never sends a `log` envelope (manabrew-rs makes none, checked 2026-11-11), so this never runs today. `game-log.txt` is written by `gameLogFile` (br:309) instead: every line `gameLogLine` and `updateLog` add to `game.log`, one `[HH:MM:SS]` line each, a `=== Game: ... ===` header before a game's first line, and a line `updateLog` rewrites (a mana-sac or draw join) said again with `(in place of "...")`. One call's lines go in one `fs.appendFile`, and one write at a time (`gameLogWrite`: what comes while one is in flight waits for it), since separate appends can land out of order.
 
-#### `onAnswer(color, promptId, choice)` — br:841
+#### `onAnswer(color, promptId, choice)` — br:13699
 - Returns unless the seat has an open prompt with the same numeric id. Clears `seat.prompt`. Turns `choice` into an array (an object becomes its values; anything else is wrapped), stringifies each pick, runs `toOutput`, responds, and sends `prompt {color, promptId: null}`.
 
-#### `onTTS(m)` — br:853
+#### `onTTS(m)` — br:13780
 - Decodes `m.json` (logs and returns on bad JSON). Dispatch:
   - `hello`: log. For a started table game: resend `started`, `scheduleTable()`, and `onPrompt(seat, lastRawPrompt)` for every seat that has one. Chat "Bridge connected". `scheduleView` for every seat.
   - `start` → `startGame(asList(seats), Number(bots) || 0, !!requireReady)`.
@@ -432,20 +432,20 @@ Seat fields: `color, deckId, username, slot, board{state,fingerprint}, prompt{pr
   - `decks` → `onDecks`. `intent` → `onIntent`. `answer` → `onAnswer`.
 - Bug?: the `hello` replay re-runs the last raw prompt even if it was already answered. Automatic types (priority, reorder, damage order) would then send a second response with an old promptId, and an answered prompt reappears in the panel.
 
-#### `onTTSDebug(msg)` — br:902
+#### `onTTSDebug(msg)` — br:15383
 - `messageID 2` → "print: …"; `3` → "ERROR guid: …" (also logged to the console); `1` → "TTS: game loaded"; `5` → resolves the waiter with that `returnID` and returns. Other ids are ignored. Lines get a timestamp, go into `consoleLines` (max 500) and are appended to `tts-console.log`.
 
-#### `execInTTS(script, timeoutMs = 8000)` — br:919
+#### `execInTTS(script, timeoutMs = 8000)` — br:15408
 - New `returnID`. Promise: on timeout resolves `{timeout: true}`. The waiter resolves `{value}`. Sends `{messageID: 3, returnID, guid: "-1", script}` to TTS. A socket error resolves `{error}`.
 
-#### Debug HTTP server — br:929-952
+#### Debug HTTP server — br
 - `POST /exec`: reads the body as Lua; notes the console position; `execInTTS`; waits 150 ms; returns JSON `{value|timeout|error, console: [new lines]}`.
 - `/state` (any method): `{started, seats: [{color, slot, turn, step, battlefield: [{owner, cards: ["Name(T)"]}], manaPool, rawPrompt}]}` or `seats: null`.
 - `/log`: the last 500 console lines as plain text. Anything else: 404.
 - Listens on 127.0.0.1 only; a listen error is logged, not fatal.
 - Note: there is no authentication, so any local process can run Lua in the open game.
 
-#### Startup and SIGINT — br:954-955
+#### Startup and SIGINT — br
 - Listens for TTS. The log line used to say "Load tts/mtg-board.lua" (the old text board, not the engine table); fixed 2026-11-27, and the unused `stripQuery` is gone.
 - SIGINT: marks the game closing, closes the seats, exits after 200 ms.
 
@@ -508,28 +508,28 @@ Used by `bridge.js` (`loadPreset`, `listCommanderPresets`), `engine-test.js`, `p
 
 ## 4. Global Lua
 
-The engine copy's Global is: the table's patched Global, then the ENGINE MODE block (mec:158-363), then `engine-renderer.lua` (appended at mec:366). Later definitions with the same name replace earlier ones; the wrappers capture the earlier function first.
+The engine copy's Global is: the table's patched Global, then the ENGINE MODE block (mec), then `engine-renderer.lua` (appended at mec). Later definitions with the same name replace earlier ones; the wrappers capture the earlier function first.
 
 ### 4.1 TTS events and wrapped handlers
 
 | Event | Final definition | Chain (first called → last) | Behaviour |
 |---|---|---|---|
 | `onChat(message, pl)` | table Global (original line 2156) | the inserted hook runs first | `engineChat` (if it returns non-nil, return it); then `if ENGINE_MODE then return end`, which skips all of the table's own chat handling |
-| `onExternalMessage(m)` | mec:332 | new (the table has none) | dispatch §2 |
-| `onPlayerAction(player, action, targets)` | er:900 (phase 2) | er:900 → `phase1PlayerAction` = er:657 | phase 2 gestures, then the own-area rule |
-| `onObjectDrop(color, obj)` | er:683 | new | drag → intent |
-| `onObjectEnterContainer(container, obj)` | er:722 | er:722 → table's own (original Global 1861, cascade tracking and unhide) | breaks up engine-card decks |
-| `onObjectLeaveContainer(container, obj)` | er:1173 | pile er:1173 → library er:1059 → enabler bag mec:357 | picks and snap-backs |
-| `tryObjectEnterContainer(container, obj)` | er:1200 | er:1200 → earlier one (none in the table) → `true` | engine decks refuse physics merges |
-| `onObjectSpawn(obj)` | er:926 | → `tableObjectSpawn` (the table's is commented out at original line 995, so nil) | undo/paste copies are removed |
-| `onObjectDestroy(obj)` | er:941 | → `tableObjectDestroy` (nil) | redraw after an engine card is destroyed |
-| `onSave()` | er:950 | new | saves the stash |
-| load | er:958 top-level `Wait.frames(…, 30)` | — (the table Global has no `onLoad`) | restore, sweep, `hello` |
-| UI callbacks | er:568-594 | new | panel |
+| `onExternalMessage(m)` | mec:965 | new (the table has none) | dispatch §2 |
+| `onPlayerAction(player, action, targets)` | er (phase 2) | er → `phase1PlayerAction` = er | phase 2 gestures, then the own-area rule |
+| `onObjectDrop(color, obj)` | er | new | drag → intent |
+| `onObjectEnterContainer(container, obj)` | er | er → table's own (original Global 1861, cascade tracking and unhide) | breaks up engine-card decks |
+| `onObjectLeaveContainer(container, obj)` | er | pile er → library er → enabler bag mec:1006 | picks and snap-backs |
+| `tryObjectEnterContainer(container, obj)` | er:9478 | er:9478 → earlier one (none in the table) → `true` | engine decks refuse physics merges |
+| `onObjectSpawn(obj)` | er:8636 | → `tableObjectSpawn` (the table's is commented out at original line 995, so nil) | undo/paste copies are removed |
+| `onObjectDestroy(obj)` | er | → `tableObjectDestroy` (nil) | redraw after an engine card is destroyed |
+| `onSave()` | er | new | saves the stash |
+| load | er top-level `Wait.frames(…, 30)` | — (the table Global has no `onLoad`) | restore, sweep, `hello` |
+| UI callbacks | er | new | panel |
 
 Table globals used: `data[color]` (`playmat`, `libraryZone`, `graveyard`), `getDeckFromZone`, `hoveredObjs` (set by the table's `onObjectHover`, original lines 392-395), `Turns`.
 
-### 4.2 Chat commands (`engineChat`, mec:184)
+### 4.2 Chat commands (`engineChat`, mec:472)
 
 | Command | Who | Action |
 |---|---|---|
@@ -551,66 +551,66 @@ Every handled line returns `false`, which hides it from chat. A non-`mtg` line r
 
 ### 4.3 ENGINE MODE block (make-engine-copy.js)
 
-#### Inserted `onChat` hook — mec:154-157
+#### Inserted `onChat` hook — mec
 - Inserted as the first lines of the table's `onChat`, before that function lowercases and strips punctuation from `message`. `engineChat` therefore sees the raw text.
 - If `ENGINE_MODE` is on, it returns nil, so the table's turn and other chat commands don't run while the message still shows.
 
-#### `ENGINE_MODE` — mec:162 (global)
+#### `ENGINE_MODE` — mec (global)
 - `false` on every load. Written only by `setEngineMode`. Read by the guards, the hook and every renderer handler.
 
-#### `engineBlockedAt` — mec:163 (local)
+#### `engineBlockedAt` — mec (local)
 - Tool name → `os.clock()` of the last message.
 
-#### `engineBlocked(what)` — mec:166
+#### `engineBlocked(what)` — mec:356
 - If the same tool was reported within 3 s, returns. Otherwise records the time and calls `broadcastToAll("[MTG] Engine mode is on: '<what>' is handled by the rules engine.", orange)`.
 - Called by Global guards directly and by object guards through `Global.call('engineBlocked', label)`.
 
-#### `setEngineMode(on)` — mec:173
+#### `setEngineMode(on)` — mec:363
 - Sets `ENGINE_MODE` to a boolean and `Turns.pass_turns = not ENGINE_MODE`. Broadcasts ON (green) or OFF (white).
-- Called by `engineChat`, `engineStarted` (er:350), `engineClear` (er:338).
+- Called by `engineChat`, `engineStarted` (er:4670), `engineClear` (er).
 
-#### `engineChat(message, pl)` — mec:184
+#### `engineChat(message, pl)` — mec:472
 - Returns nil unless the message starts with `mtg`. Parses `cmd` (letters) and `rest`. `isHost = pl.host or pl.admin or pl.promoted`. Branches are listed in §4.2. Non-host attempts get a `pl.broadcast` refusal. Returns false.
 
-#### `COMMAND_ZONES` — mec:223 (local)
+#### `COMMAND_ZONES` — mec (local)
 - Colour → the two tax-label GUIDs. Same values as er `TAX_LABELS` (duplicated).
 
-#### `commanderPick` — mec:224 (local)
+#### `commanderPick` — mec (local)
 - Colour → `{[guid] = true}`. Never cleared except by toggling.
 
-#### `readyRequest` — mec:225 (local)
+#### `readyRequest` — mec (local)
 - Incremented when a request is sent and again when its report arrives.
 
-#### `cardName(nick)` — mec:227
+#### `cardName(nick)` — mec:782
 - First line of a nickname with trailing spaces removed.
 
-#### `cardInfo(d, deckImages)` — mec:234
+#### `cardInfo(d, deckImages)` — mec:789
 - `d` is object data. Takes the first `CustomDeck` entry's Face/BackURL. If there is none and `deckImages` + `CardID` are given, looks up `deckImages[floor(CardID/100)]` (number or string key). Returns `{n = cardName(Nickname), f, b}`.
 
-#### `isIdentity(o)` — mec:247
+#### `isIdentity(o)` — mec:813
 - True when the name contains "Identity" (Treachery roles).
 
-#### `handCards(color)` — mec:250
+#### `handCards(color)` — mec:816
 - Hand objects that are cards, not identity cards, and not engine cards.
 
-#### `commandersFor(color)` — mec:258
+#### `commandersFor(color)` — mec:824
 - If cards were marked with `mtg commander` and still exist, returns their `cardInfo`. Otherwise returns every non-identity card within 2.5 units (squared distance < 6.25) of either command-zone label.
 - Bug?: the proximity scan doesn't exclude `engine:` cards, so `mtg ready` during a game would also read the engine's command-zone cards.
 
-#### `engineSendDecks(colors, requester)` — mec:282
+#### `engineSendDecks(colors, requester)` — mec:849
 - Per colour: `entry = {library = {}, commander = commandersFor(color), deckName = ""}`. If `getDeckFromZone(libraryZone)` returns a deck: `deckName` = its name, and each contained card is added with the deck's `CustomDeck` images. Then imported hand cards are added. Sends `decks {seats, request}`. Tells the requester "Checking deck(s)…". After 4 s, if `readyRequest` is unchanged, warns "No answer from the bridge".
 - Note: a single loose card in the library zone (not a deck) is not read unless `getDeckFromZone` returns it.
 
-#### `engineMarkCommander(pl)` — mec:307
+#### `engineMarkCommander(pl)` — mec:902
 - `o = hoveredObjs[pl.color]`. Not a live card → instructions. Otherwise toggles the GUID in `commanderPick[color]` and broadcasts "marked" or "no longer marked".
 
-#### `engineSend(t, payload)` — mec:325
+#### `engineSend(t, payload)` — mec:956
 - Sets `payload.t = t` (mutates the table passed in) and calls `sendExternalMessage({t = t, json = JSON.encode(payload)})`.
 
-#### `onExternalMessage(m)` — mec:332
+#### `onExternalMessage(m)` — mec:965
 - Not a table → return. A string `m.json` that fails to decode → return; otherwise `m` = the decoded table. Dispatch: `chat` (to a seated colour, else everyone; gold), `deckReport` (only when `request` matches `readyRequest`), `started`, `table`, `prompt`, `clear`, `refused`, `log` (grey). Other types (e.g. `view`) are ignored.
 
-#### `onObjectLeaveContainer(container, obj)` — mec:357
+#### `onObjectLeaveContainer(container, obj)` — mec:1006
 - In engine mode, an object taken out of the enabler bag (GUID `4f3387`) → `engineBlocked("Enabler tools")` and, one frame later, `container.putObject(obj)`. It doesn't chain to any earlier handler.
 
 ### 4.4 engine-renderer.lua: constants and state
@@ -672,7 +672,7 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
 
 ### 4.5 engine-renderer.lua: functions
 
-#### `onTable(v, lift)` — er:20
+#### `onTable(v, lift)` — er:18
 - Returns `Vector(v.x, 1.15 + lift, v.z)`.
 
 #### `seatGeometry(color)` — er:40
@@ -685,28 +685,28 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
 #### `nickname(c)` — er:60
 - "Face-down card" for hidden cards; else "Name\nType line\n<cmc>CMC" (the Card Importer format; `cardName` in mec reads the first line).
 
-#### `description(c)` — er:65
+#### `description(c)` — er:67
 - Rules text plus `[b]P/T[/b]`; `"` is replaced with `'`.
 
-#### `engineCardData(c, how)` — er:193
+#### `engineCardData(c, how)` — er:216
 - The one builder of an engine card's data: a `Card` with GMNotes `engine:<id>`, `CardID key·100`, `CustomDeck[key]` (key from `engineDeckKey(face, back)`; a hidden card gets the back image as its face). `how` nil: a card on its own, locked, tag `engine`. `"inside"`: a pile deck member, or a card spawned to go straight into one (`addToPile`): no `Locked`, no `Tags`. `"search"`: a library search member, the same with the plain back. See "Core moves: engineCardEntry and trackMarks, table half" below.
 
-#### `firstLine(s)` — er:82
+#### `firstLine(s)` — er:239
 - The text up to the first newline.
 
-#### `isInHand(o, color, index, seen)` — er:84
+#### `isInHand(o, color, index, seen)` — er:253
 - True if `o` is among that player's hand objects (hand `index`, 1 by default).
 - With `seen` (a board's render, from `place`): each hand's list is asked once per board and kept in the global
   `engineHandCache` until the next board's `seen` (2026-11-11: it was one `getHandObjects` per hand card).
 
-#### `keepOnly(id, obj)` — er:92
+#### `keepOnly(id, obj)` — er:268
 - Destroys every other object whose GMNotes equal `engine:<id>`. Scans all objects.
 - Called by the library and pile spawn callbacks.
 
-#### `isFree(meta)` — er:99
+#### `isFree(meta)` — er:279
 - True for a battlefield or command card whose colour is a seated player.
 
-#### `place(c, pos, rot, seen, handColor, meta)` — er:104
+#### `place(c, pos, rot, seen, handColor, meta)` — er:632
 - Returns if `c` or `c.id` is nil. Marks `seen`, sets `enginePlanned`, stores `meta`. `free = isFree(meta)`.
 - Held card: `decided` = the new zone is neither hand nor command. If not decided, held for less than 3 s, and the object exists → return (leave it where the player dropped it). Otherwise clears the hold.
 - Existing object that is destroyed, has a different first nickname line, or a new face URL → destroy it and forget it.
@@ -717,32 +717,32 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
   - Else: sets the lock to `not free`. Moves smoothly if it is more than 0.05 away on x/z or more than 0.4 in y. Rotates smoothly if more than 1° off (y + z).
 - Called by `layoutRow`, `engineRender` (attachments, command, hand, stack), `engineZonePile` (single card).
 
-#### `hasType(c, t)` — er:157
+#### `hasType(c, t)` — er:1422
 - True if `t` is in `c.ty`.
 
-#### `layoutRow(g, cards, row, seen, color)` — er:162
+#### `layoutRow(g, cards, row, seen, color)` — er:1694
 - Rows longer than 10 cards are squeezed (`step` < 1). Position = `engineManual[id]` or the grid. Rotation y = `rotY` (+90 when tapped); z = 180 when face-down. Meta `{battlefield, color}`.
 
-#### `pile(...)` — er:172
+#### `pile(...)` — er
 - Old stacked-pile layout. Never called.
 
-#### `setLife(color, life)` — er:179
+#### `setLife(color, life)` — er:1762
 - Returns if there is no tracker or no life, or `count` already equals it. Else `setVar("count")`, `call("sL", life)`, `call("updateSave")` on the table's tracker.
 
-#### `setCounterVal(guid, val)` — er:187
+#### `setCounterVal(guid, val)` — er:1785
 - Same pattern with `val`, `updateVal`, `updateSave`.
 
-#### `setTax(guid, tax)` — er:195
+#### `setTax(guid, tax)` — er:1794
 - If `val` changed: `setVar("val")` and, wrapped in `pcall`, `editButton` label for button indices 0–9.
 
-#### `updateTrackers(m)` — er:202
+#### `updateTrackers(m)` — er:1816
 - Per player with a colour: life; commander damage per attacker colour (0 when missing); tax per label index. If `m.active` changed since the last call: when that colour is seated and `Turns.turn_color` differs, sets `Turns.enable = true` and `Turns.turn_color` (pcall).
 - Note: `lastTurnSet` updates even when the colour isn't seated, so an AI's turn is never shown in `Turns`.
 
-#### `keepStashed()` — er:220
+#### `keepStashed()` — er:1865
 - Every stashed object that came back above y = −5 is locked and moved 15 below its saved position.
 
-#### `engineRender(m)` — er:227 (global)
+#### `engineRender(m)` — er (global)
 - Sets `lastTable`; `keepStashed`; new `seen`; resets `enginePlanned`.
 - Per player with geometry: `engineColors[color] = true`; sorts the battlefield into attached / lands / creatures / others; lays out three rows. Attachments go under their host (`enginePlanned[att]`, else the "other" row start), offset by `fwd·0.6k` and lowered 0.05k. Graveyard pile at `g.grave`; exile pile at `lib + libFwd·4.16`. Command cards sit on tax label `i` (else label 1, else the library position), or at their manual spot. The hand is placed only when it is known, a hand position exists, and the colour is seated. Library deck.
 - Stack: entry `i` at `(−3 + 1.2(i−1), 3 + 0.1i, 0)`, rotation y 180, id `stack:<id>`.
@@ -753,83 +753,83 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
 - Bug?: an aura whose host belongs to a player processed later falls back to the row start, because `enginePlanned` for the host isn't set yet.
 - Note: it does not call `enginePhase2Prompt`, so cards spawned after a prompt opened get no glow or menu.
 
-#### `stashObject(o)` — er:285
+#### `stashObject(o)` — er:4496
 - Skips nil objects and ones already stashed. Records position, rotation and lock; locks it; moves it 15 down.
 
-#### `stashImported(colors)` — er:292
+#### `stashImported(colors)` — er:4517
 - Per colour: the deck in the library zone; imported hand cards (non-identity, non-engine); every non-identity, non-engine card within 2.5 units of that colour's tax labels.
 
-#### `restoreStash()` — er:315
+#### `restoreStash()` — er:4579
 - Puts every existing stashed object back (position, rotation, lock) and empties `stashed`.
 
-#### `sweepEngineCards()` — er:1986
+#### `sweepEngineCards()` — er:4610
 - Every object with GMNotes starting `engine:`, `enginetrash` or `libcard` goes to the trash (`engineDispose`); older `engine:trash` decks are destroyed. Since 2026-11-06 also any deck with no such GM notes whose cards are all `libcard` (one TTS formed from library cards added together, left on the library).
 
-#### `engineClear()` — er:330 (global)
+#### `engineClear()` — er (global)
 - Sweep; resets `engineObjs`, `engineSpawning`, `enginePlanned`, `engineColors`, `engineInHand`, `engineFace`, `engineMeta`, `engineManual`, `engineHeld`, `lastTurnSet`, `lastTable`, `enginePrompts`; `restoreStash`; `engineRenderPanels()`; turns engine mode off.
 - Fixed since 2026-10-17: it resets `engineSearch`, `engineSearchIds`, `engineChoosable`, and calls `engineResetUi()` and `enginePileReset()` (piles, `engineInPile`, `pileState`, groups, glows). Not reset there: `libraryState` (colour -> quantity and key; rebuilt when the key differs).
 
-#### `engineStarted(m)` — er:341 (global)
+#### `engineStarted(m)` — er:4670 (global)
 - `humans` = colours not in `m.ai`. If `lastTable` is nil (new game, or after a reload), sweeps engine cards. `stashImported(humans)`. Turns engine mode on if it is off.
 
-#### `count(t)` — er:367
+#### `count(t)` — er:4706
 - Number of keys.
 
-#### `setText(id, text)` — er:369
+#### `setText(id, text)` — er:4808
 - Skips values already in `uiCache`. A Button (every Button of the built XML, `engineBtnLook`) goes through `setButton`, which sends one `UI.setAttributes` carrying the colour as last set (or the XML's) and a text colour flipped between two that look the same (`engineFlipColor`): TTS redraws a Button at every set, dark label without a new textColor, white without a colour of its own (batch B, docs/engine-ui-spec.md 2.1). Others: `UI.setValue`.
 
-#### `setAttr(id, attr, value)` — er:384
+#### `setAttr(id, attr, value)` — er:4817
 - Cached `UI.setAttribute`; a Button's goes through `setButton` (see `setText`).
 
-#### `statusText()` — er:392
+#### `statusText()` — er:4827
 - Empty without `lastTable`. "<active>'s Nth turn (game turn T) - step - priority: X" with the right ordinal suffix; stack names top first; "GAME OVER - winner" line first when the game is over.
 
-#### `panelXml(color)` — er:409
+#### `panelXml(color)` — er:4957
 - XML for the dock `eng_dock_<color>` (batch B: the tabs Choices `eng_toggle_`, Graveyards `eng_browse_`, Undo `eng_undo_`, Settings `eng_set_` and the Log switch `eng_logbtn_`, UpperLeft x 96 y -140), the log panel, and the window `eng_panel_<color>` (UpperLeft x 96 y -176, 430×600): status, title, text, search input, scroll view with `POOL` option buttons, Confirm/Cancel, the stops row `eng_stops_<color>`. Every element is visible only to that colour, starts inactive, and is named `eng_*_<color>`.
 
-#### `optionList(p)` — er:436
+#### `optionList(p)` — er:5007
 - Number mode: `min..min(max, min+59)` as `{index = n, label}`. Else `{index = i, label}` per option.
 
-#### `updateOptions(color)` — er:446
+#### `updateOptions(color)` — er:5788
 - No prompt: title "Game over" or "Waiting for other players..."; hides search, confirm, cancel and every slot. Return.
 - Else: title, text (" " when empty); search shown when there are more than 8 options. Applies the filter (plain substring, case-insensitive). Fills up to 30 slots (`POOL`; a longer list pages, see "Second playtest batch" in section 7): label prefixed `[x] `/`[  ] ` in multi mode; colour blue when picked, green for the first single option, else grey. Hides the remaining slots. Multi: Confirm text "Confirm (n selected, need m)", interactable only within min..max. Cancel shown when `p.cancel`.
 
-#### `updatePanel(color)` — er:490
+#### `updatePanel(color)` — er:6200
 - The tabs (`ENGINE_TABS`) shown while a game exists, the open one gold on `ENGINE_THEME.tabOn`; Undo's shown state is `engineRewindUpdate`'s. The window is active when a game exists and something opened it. The stops row hides under a side tab; an open Settings tab is listed again. Updates the status text.
 
-#### `engineRenderPanels(promptColor)` — er:499 (global)
+#### `engineRenderPanels(promptColor)` — er:6377 (global)
 - `seated` = seated colours that have `data`. If the set changed: reset the cache, capture `baseXml` once, `UI.setXml(base + panels)`, and 3 frames later mark ready and update every panel. Return.
 - Not ready → return. Else `updatePanel` for each, and `updateOptions` for `promptColor` (or all when nil; `"none"` matches none).
 - Note: the table's UI XML is captured once. Later changes the table makes to its own UI are overwritten whenever the seated colours change.
 
-#### `engineAnswer(color, choice)` — er:522
+#### `engineAnswer(color, choice)` — er:6445
 - No prompt → return. Sends `answer {color, promptId, choice}`. Clears the prompt, selection and filter. If ready, clears the search box and calls `updateOptions`.
 - Note: the panel clears locally even if the bridge later ignores the answer (promptId mismatch).
 
-#### `pick(color, i)` — er:533
+#### `pick(color, i)` — er:6480
 - A side tab open (`engineBrowse[color]`): Undo → `engineAskRewind(color, i)` and the tab shuts; Settings → the line's switch (`onMtgFx` / `onMtgSnd` / `onMtgAnim` / `onMtgPace`) and the list again; Graveyards → the card's text in the chat. Else: no prompt or `i` → return. Number mode → answer `{i}`. Single → answer `{options[i].id}` (returns if missing). Multi → toggles `i`, adding only below `max`; refreshes the options.
-- Also exported as `enginePick` (er:557).
+- Also exported as `enginePick` (er).
 
-#### `engineSelectedFor(color, i)` — er:547 (global)
+#### `engineSelectedFor(color, i)` — er:6530 (global)
 - True when option `i` is selected. Used by `isSelected`.
 
-#### `engineConfirmIfComplete(color)` — er:560 (global)
+#### `engineConfirmIfComplete(color)` — er:6758 (global)
 - Returns unless a multi prompt is open with `min == max >= 1`. When exactly `max` options are selected, calls `confirm(color)`.
-- Called by `clickGesture` after a target pick (er:872), so a one-target spell is answered by one click.
+- Called by `clickGesture` after a target pick (er:8371), so a one-target spell is answered by one click.
 
-#### `confirm(color)` — er:549
+#### `confirm(color)` — er:6539
 - Sends the ids of the selected options, in option order.
 
-#### `idColor(id)` — er:566
+#### `idColor(id)` — er:6764
 - Colour from `eng_<kind>_<Color>…`.
 
-#### `onMtgSlot(player, value, id)` — er:568
+#### `onMtgSlot(player, value, id)` — er:6766
 - Parses `eng_opt_<Color>_<k>`. Returns unless it is the clicking player's colour. `pick(color, engineVisible[color][k])`.
 
-#### `onMtgConfirm` / `onMtgCancel` — er:573 / 574
+#### `onMtgConfirm` / `onMtgCancel` — er:6808 / 574
 - Own colour only → `confirm`, or answer `{"__cancel"}`.
 
-#### `onMtgToggle` — er:575
+#### `onMtgToggle` — er:6809
 - Own colour only: `engineOpenTab(color, "choices")`: from a side tab → the answers, pinned; else open → closed (any reason), closed → pinned ("pin"). `onMtgBrowse`, `onMtgUndo`, `onMtgSettings` open their tabs the same way.
 
 #### `engineOpenTab(color, tab)` (global, batch B)
@@ -838,125 +838,125 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
 #### `engineSidePrompt(color)` (global, batch B)
 - The open side tab's look-only list for the answer buttons (mode "browse", `nosearch` for Undo and Settings): restore points; the four switches with their state (Table animations tinted `ENGINE_THEME.muted` for anyone but the host, `o.tint` read by `optionColor`); else `browsePrompt`.
 
-#### `onMtgSearch(player, value, id)` — er:580
+#### `onMtgSearch(player, value, id)` — er:7385
 - Own colour only: sets the filter and calls `updateOptions` (even before the panels are ready).
 
-#### `onMtgClick(player, value, id)` — er:587
+#### `onMtgClick(player, value, id)` — er:7396
 - Legacy ids `o|C|i` / `n|C|n` → `pick`; `confirm|C`; `cancel|C`; `toggle|C`. Own colour only. Used by `tools/tts-autoplay*.js`.
 
-#### `engineOnPrompt(m)` — er:596 (global)
+#### `engineOnPrompt(m)` — er (global)
 - Stores the prompt or clears it (`promptId` nil). Resets `engineChoosable[color]`, then fills it from `pileChoices`. `search` = `librarySearch` while a prompt is open. When it differs from `engineSearch[color]`, stores it and re-renders one frame later. Clears selection, filter and hidden; clears the search box; `engineRenderPanels(color)`; `enginePhase2Prompt(color)` if defined.
 - Note: `engineSearch` is compared by table identity, so every new search prompt triggers a re-render even with the same cards.
 
-#### `isEngineCard(o)` / `engineIdOf(o)` — er:621 / 622
+#### `isEngineCard(o)` / `engineIdOf(o)` — er:7512 / 622
 - GMNotes starts with `engine:` / the GMNotes without that prefix.
 
-#### `tell(color, text)` — er:625
+#### `tell(color, text)` — er:7517
 - The same text to the same colour at most every 3 s. Orange `broadcastToColor` if seated.
 
-#### `insideZone(zoneObj, pos)` — er:632
+#### `insideZone(zoneObj, pos)` — er:7526
 - Local position inside ±0.5 on x and z (the zone's unit box). False for nil.
 
-#### `dropArea(color, pos)` — er:639
+#### `dropArea(color, pos)` — er:7533
 - Checks, in order: graveyard zone, library zone, playmat → `battlefield`; exile point (`lib + fwd·4.16`, squared radius 2.5); tax labels (squared radius 2.25) → `command`; else `elsewhere`. No `data` → `elsewhere`.
 
-#### `onPlayerAction` (phase 1) — er:657
+#### `onPlayerAction` (phase 1) — er
 - Allows everything outside engine mode, without a game, or for `Select`. For each target that is an engine card: `mine` = meta colour is the player's; `movable` = mine and the zone is hand/battlefield/command. Any action other than `PickUp`, or a non-movable card → `tell` and return false (the action is cancelled). Else true.
-- Now called through the phase-2 wrapper (er:912).
+- Now called through the phase-2 wrapper (er).
 
-#### `snapBack()` — er:674
+#### `snapBack()` — er:7612
 - `engineRender(lastTable)` when there is a game.
 
-#### `request(color, kind, id, obj)` — er:678
+#### `request(color, kind, id, obj)` — er:7616
 - `engineHeld[id] = os.clock()`; sends `intent`. `obj` is unused.
 
-#### `onObjectDrop(color, obj)` — er:683
+#### `onObjectDrop(color, obj)` — er
 - Ignored outside engine mode, without a game, or for non-engine objects. Without meta, or for another player's card → snap back after 2 frames.
 - 2 frames later: destroyed → return. A hand card still in the hand → return (rearranged). Then by `area`: hand/command → battlefield: remember the spot, `play`. Hand → graveyard: `discard`. Hand → library: `bottom`. Battlefield → battlefield: remember the spot, unlock. Command → command: nothing. Else: message if it landed in another named area, then snap back.
 
-#### `engineRefused(m)` — er:711 (global)
+#### `engineRefused(m)` — er:7693 (global)
 - Clears the hold; forgets the manual spot unless the card is on the battlefield; snaps back.
 
-#### `onObjectEnterContainer(container, obj)` — er:722
+#### `onObjectEnterContainer(container, obj)` — er
 - Engine mode + game + engine card: one frame later, if the container still exists: a deck made only of engine cards is destroyed; otherwise this card is taken out (`takeObject` by GUID) and destroyed. Snap back 2 frames after that. Returns without calling the table handler.
 - Otherwise calls the table's own handler.
 
-#### Phase 2 (er:740-913)
+#### Phase 2 (er)
 
-##### `promptKind(p)` — er:748
+##### `promptKind(p)` — er:7843
 - nil for no prompt. Title starts `Pay ` → `mana`; `Declare attackers` → `attack`; `Declare blockers` → `block`; equals `Your priority` → `action`. Else `target` if any option id starts `card|` or `player|`. Else nil.
 - Bug?: the kind is detected from the title text. A target prompt from a card whose name starts with "Pay " (title "Pay …: choose 1 target(s)") would count as `mana`.
 
-##### `startsWith(s, prefix)` — er:762
+##### `startsWith(s, prefix)` — er:7859
 - Prefix test on `tostring(s)`.
 
-##### `unglow(color)` — er:764
+##### `unglow(color)` — er:7861
 - `highlightOff()` on every live object in `glowing[color]`; resets it.
 
-##### `glowCard(color, id, rgb)` — er:769
+##### `glowCard(color, id, rgb)` — er:7878
 - If `engineObjs[id]` is alive: `highlightOn(rgb)` (no duration) and records it.
 - Note: TTS highlights are seen by every player, not only the deciding colour. Cards inside decks or not yet spawned can't glow.
 
-##### `clearMenus(color)` — er:777
+##### `clearMenus(color)` — er:7880
 - `clearContextMenu()` on every live object in `menued[color]` (this removes all custom menu items on that card); resets it.
 
-##### `findOption(color, test)` — er:783
+##### `findOption(color, test)` — er:7886
 - The first index (and option) of the open prompt that passes `test`, else nil.
 
-##### `isSelected(color, i)` — er:788
+##### `isSelected(color, i)` — er:7891
 - Multi mode and `engineSelectedFor`.
 
-##### `enginePhase2Prompt(color)` — er:794 (global)
+##### `enginePhase2Prompt(color)` — er:7971 (global)
 - Unglow, clear menus, clear `pendingBlocker`. Kind nil → return. Per option:
-  - `mana`: options with `cardId` and a `tap:` id → glow that card gold. Options with an `untap:` id (sources already tapped for this cost, which can be undone) → glow green (er:804).
+  - `mana`: options with `cardId` and a `tap:` id → glow that card gold. Options with an `untap:` id (sources already tapped for this cost, which can be undone) → glow green (er).
   - `attack`: glow the attacker (part before `|`): green if selected, else red.
-  - `block`: glow the blocker: green if selected, else blue. The `attacker` variable at er:807 is unused, so attackers are not glowed.
+  - `block`: glow the blocker: green if selected, else blue. The `attacker` variable at er is unused, so attackers are not glowed.
   - `target`: `card|<id>` → orange glow. `player|` options get no glow.
   - `action` with `cardId`: adds a context-menu item to the card (label trimmed to 38 characters + "…"). The callback ignores other colours, finds the option by id, and calls `enginePick`.
 - Called by `engineOnPrompt` (every prompt and close) and after gestures.
 - Note: menu items stay until the next `prompt` message for that colour. Every player sees them, but only the owner's click works.
 
-##### `tapGesture(color, id)` — er:830
-- `mana`: picks the `tap:` option for that card; if there is none, the `untap:` option (gives the mana back, er:836). Single mode, so it answers at once → true. Neither → `tell "That can't pay for this."` → true.
+##### `tapGesture(color, id)` — er:8294
+- `mana`: picks the `tap:` option for that card; if there is none, the `untap:` option (gives the mana back, er). Single mode, so it answers at once → true. Neither → `tell "That can't pay for this."` → true.
 - `attack`: the first option starting `<id>|` → `enginePick` (toggle) → re-glow → true; none → tell the bridge's reason from the question's `cantAttack[id]` ("Hill Giant can't attack: summoning sick."), else "That creature can't attack right now." → true.
 - Other kinds → false.
 - Note: for attack, Q/E toggles the creature's first option. The bridge keeps that option first (`keepOrder`): its "→ whom?" when it has several targets, so whom it attacks is asked after (`attackWhom`).
 
-##### `clickGesture(color, obj)` — er:854
+##### `clickGesture(color, obj)` — er:8371
 - Kind nil → false. `id` = the engine id when `obj` is an engine card.
-- `target`: the option `card|<id>`; else, if `obj` is a player's life tracker (via `LIFE_TRACKERS` and `lastTable.players[].slot`), the option `player|<slot>`. Found → `enginePick` (toggle) → `engineConfirmIfComplete` (sends the answer when exactly the required number is chosen; otherwise the player presses Confirm) → re-glow → true (er:870-875). Not found → false.
+- `target`: the option `card|<id>`; else, if `obj` is a player's life tracker (via `LIFE_TRACKERS` and `lastTable.players[].slot`), the option `player|<slot>`. Found → `enginePick` (toggle) → `engineConfirmIfComplete` (sends the answer when exactly the required number is chosen; otherwise the player presses Confirm) → re-glow → true (er:6758). Not found → false.
 - `block` with an engine card: if the card is one of your blockers → `pendingBlocker = id`, green glow, tell "Now click the attacker" → true. Else, with a pending blocker: the option `<blocker>|<id>` → pick, clear pending, re-glow → true; none → tell → true.
 - Otherwise false.
 - Note: after a target pick, `enginePhase2Prompt` re-glows chosen targets orange, not green.
 - Note: only table clicks on targets auto-confirm. Panel clicks, block pairs and attack toggles never do.
 - Note: in block mode, clicking your own blocker that is already paired toggles nothing; it just becomes the new pending blocker.
 
-##### `onPlayerAction` (phase 2) — er:900
+##### `onPlayerAction` (phase 2) — er
 - In engine mode with a game and an open prompt for the player: per target: a rotate (Q/E) on the player's own engine card → `tapGesture`; true → return false (cancel the rotation). `Select` or `PickUp` → `clickGesture`; true → return false. Otherwise falls through to phase 1.
 - Note: when a gesture isn't used, phase 1 still runs and refuses the rotation with "The engine handles that".
 - Note: during a target or block prompt, picking up your own hand card that is also a candidate is consumed as a click, so it can't be dragged.
 
-#### `resyncSoon()` — er:919
+#### `resyncSoon()` — er:8585
 - At most one pending: snap back after 5 frames.
 
-#### `onObjectSpawn(obj)` — er:926
+#### `onObjectSpawn(obj)` — er:8636
 - Engine mode + game + engine card that isn't a deck id, isn't being spawned, isn't the tracked object, isn't in a search deck and isn't in a pile → one frame later destroy it (if still untracked) and `resyncSoon`. Then the table's handler (nil).
 
-#### `onObjectDestroy(obj)` — er:941
+#### `onObjectDestroy(obj)` — er
 - Engine card destroyed in engine mode with a game → `resyncSoon`. This also fires for the renderer's own destroys and is harmless, because the redraw is idempotent but costs a render.
 
-#### `onSave()` — er:950
+#### `onSave()` — er
 - Returns `JSON.encode({engineStash = {guid = {pos, rot, lock}}})`. This replaces Global `script_state`; the table had no `onSave`.
 
-#### Load block — er:958-968
+#### Load block — er
 - After 30 frames: decode `Global.script_state`; restore `stashed` from `engineStash`; sweep; `restoreStash`; send `hello`.
 - Note: this runs on every script load, including Save & Play mid-game. The bridge then redraws.
 
-#### `libraryDeckData(color, count, candidates)` — er:4311
+#### `libraryDeckData(color, count, candidates)` — er:8738
 - The plain back's `CustomDeck` entry is `deckEntry(ENGINE_BACK, ENGINE_BACK)` (`backDeckEntry` was removed 2026-11-06). Each candidate is `engineCardData(c, "search")`. Then filler `libcard`s ("Library card", `CardID backKey·100`) up to `max(count, candidates)` objects in total. A locked deck with GMNotes `engine:library:<Color>`. The libAdd path in `engineLibraryDeck` reuses it for the cards it adds.
 - Note: the candidates sit first in `ContainedObjects`, which is the top of the deck.
 
-#### `engineLibraryDeck(color, g, count, seen)` — er:1000 (global)
+#### `engineLibraryDeck(color, g, count, seen)` — er:9014 (global)
 - Marks `library:<C>` seen; meta `{library, color}`. `key` = `search:<n>` or `plain`.
 - Alive with the same key and count → return.
 - Spawning → record `{qty, key, pendingRebuild = true}` and return.
@@ -966,31 +966,31 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
 - Note: `engineSearchIds` is a single global table, so rebuilding one colour's library clears every other colour's search ids.
 - Note: a library at 1 card that then draws to 0 is rebuilt (destroyed), not animated.
 
-#### `onObjectLeaveContainer` (library) — er:1059
+#### `onObjectLeaveContainer` (library) — er
 - Only for containers with GMNotes `engine:library:<Color>` in engine mode.
   - A search candidate while a search is open → adopt the object, hold it, send `intent choose`. Return.
   - A `libcard` during the draw animation window → return.
   - Else `tell` and, one frame later: destroy the object, clear the state, destroy the library deck, destroy every loose `libcard`, re-render. Return.
 - Other containers → enabler handler.
 
-#### `engineZonePile(color, zone, cards, base, rotY, seen)` — er:1093 (global)
+#### `engineZonePile(color, zone, cards, base, rotY, seen)` — er:9329 (global)
 - Marks `<zone>:<C>` seen; meta zone `graveyardpile`/`exilepile`.
 - 0 or 1 card: destroys any pile deck, clears the state, places the single card at the base (face down if `fd`). Return.
 - Same id list and the deck exists or is spawning → mark the cards seen; return.
 - Else: each card still a loose object slides onto the pile (locked) and is destroyed 0.6 s later; it is marked `engineInPile`. Destroy the old deck; store the new key. Build a face-up deck, newest first (hidden cards show the back). 0.5 s later spawn it at base + 0.2. Callback: a newer key → destroy; else track, lock, `keepOnly`.
 - Note: there is a 0.5 s gap where the pile shows no deck.
 
-#### `engineRebuildPile(id)` — er:1159 (global)
+#### `engineRebuildPile(id)` — er:9425 (global)
 - Clears the state; destroys the deck and every loose object for a card in a pile (or carrying the pile's GMNotes) that isn't the tracked object; re-renders 2 frames later.
 
-#### `onObjectLeaveContainer` (pile) — er:1173
+#### `onObjectLeaveContainer` (pile) — er
 - Only for `engine:graveyard:<C>` / `engine:exile:<C>` in engine mode.
   - The card is choosable for some colour → adopt it, clear `engineInPile`, hold it, send `intent choose` for that colour. Return.
   - Else `tell` the pile owner "Look only…" and, one frame later, destroy the card and `engineRebuildPile`. Return.
 - Other containers → library handler.
 - Bug?: TTS doesn't say who pulled the card, so any player who takes a choosable card counts as the chooser's pick. If two colours could choose the same card, the last one in `pairs` order wins.
 
-#### `tryObjectEnterContainer(container, obj)` — er:1200
+#### `tryObjectEnterContainer(container, obj)` — er:9478
 - In engine mode, refuses entry into engine library/graveyard/exile decks. Else the earlier handler, else true.
 
 ---
@@ -1088,20 +1088,20 @@ Bridge (2026-10-21): turning a card (Q/E) that has no mana ability uses its `{T}
 
 ## 5. make-engine-copy.js
 
-Run: `node tools/make-engine-copy.js [source.json] [dest.json]`. The defaults are the workshop file `…/Mods/Workshop/2296042369.json` → `…/Saves/MTG 4 player table - ENGINE MODE.json` (mec:8-10). Prints OK/FAIL per step. Any FAIL sets `process.exitCode = 1`; then nothing is written (mec:443-444). Otherwise it writes the JSON (2-space indented) and copies the `.png` thumbnail. Rebuild after every change to `engine-renderer.lua` or this script. Then load the save, or push Global with `tools/tts-push-global.js`. A dry run into a scratch folder on 2026-10-17 printed OK for every step.
+Run: `node tools/make-engine-copy.js [source.json] [dest.json]`. The defaults are the workshop file `…/Mods/Workshop/2296042369.json` → `…/Saves/MTG 4 player table - ENGINE MODE.json` (mec). Prints OK/FAIL per step. Any FAIL sets `process.exitCode = 1`; then nothing is written (mec). Otherwise it writes the JSON (2-space indented) and copies the `.png` thumbnail. Rebuild after every change to `engine-renderer.lua` or this script. Then load the save, or push Global with `tools/tts-push-global.js`. A dry run into a scratch folder on 2026-10-17 printed OK for every step.
 
 ### Helpers
 
-#### `allObjects(list)` — mec:17 (generator)
+#### `allObjects(list)` — mec (generator)
 - Yields every object, recursing into `ContainedObjects` and `States`.
 
-#### `patchScripts(label, find, replace, expect = 1, {global})` — mec:26
+#### `patchScripts(label, find, replace, expect = 1, {global})` — mec:113
 - Targets: `save` (Global) or every object. For each script that contains `find` (as-is, or with CRLF line endings), replaces every occurrence and counts the script once. Reports OK when count ≥ `expect`; else FAIL.
 
-#### `removeObjects(label, guid)` — mec:40
+#### `removeObjects(label, guid)` — mec:127
 - Removes objects with that GUID at any depth of `ContainedObjects`. Note: it doesn't look inside `States`. FAIL if none were removed.
 
-#### `guard(label, marker, names, {silent, ret, global, min = 1, exclude})` — mec:127
+#### `guard(label, marker, names, {silent, ret, global, min = 1, exclude})` — mec:285
 - Removes `'` from the label. Body: in Global `if ENGINE_MODE then engineBlocked('<label>') return [ret] end`; in object scripts `if Global.getVar('ENGINE_MODE') then Global.call('engineBlocked', '<label>') return [ret] end`. `silent` leaves out the message.
 - For every script containing `marker` (and not `exclude`), and every name: the regex `^[ \t]*(local )?function <name>(…)` (multiline; only the first match per script) gets the body appended on the same line, followed by `-- [engine copy]`.
 - OK when the total ≥ `min` and (min is 0 or every name was found at least once).
@@ -1126,7 +1126,7 @@ Run: `node tools/make-engine-copy.js [source.json] [dest.json]`. The defaults ar
 
 Other edits: `SaveName` (121); the `onChat` hook (154); the ENGINE MODE block (158-363); the renderer (366); Pirate Cannon: the "goes first!" die only sets the turn when engine mode is off (395).
 
-### Guard groups (mec:369-430)
+### Guard groups (mec)
 
 The counts come from the dry run: 345 insertions in total, plus the Pirate Cannon patch. PLAN.md says 346.
 
@@ -1169,7 +1169,7 @@ The counts come from the dry run: 345 insertions in total, plus the Pirate Canno
 | Treachery identity token buttons | `function green(obj,ply)` | red | — | 1 |
 | Dungeon tokens | `function spawnTokens` | spawnTokens | silent, min 5 | 7 |
 
-Left alone on purpose: highlight mats, timers, hand counters, CardCustom, dungeon room markers, sort hand, notes, dice. The enabler bag is handled by mec:357; TTS's end-turn button by `Turns.pass_turns`.
+Left alone on purpose: highlight mats, timers, hand counters, CardCustom, dungeon room markers, sort hand, notes, dice. The enabler bag is handled by mec; TTS's end-turn button by `Turns.pass_turns`.
 
 Note: the Global guards on `onObjectEnterZone`/`onObjectLeaveZone` are silent and turn off the table's zone context menus. That is also what the table's `clearContextMenu` wipe ran in.
 
@@ -1200,7 +1200,7 @@ Note: the Global guards on `onObjectEnterZone`/`onObjectLeaveZone` are silent an
 | `tts/mtg-board.lua` | M3 text board: `send` (11), `esc` (18), `list` (24), `count` (30), `seatedColors` (36, not Grey or Black), `boardText` (45), `button` (77), `promptXml` (82, number buttons min..min+20), `panelXml` (110), `render` (131, rebuilds all UI XML next frame), `answer` (143), `onMtgClick` (152), `onExternalMessage` (179: `view`, `prompt`, `chat`, `clear`), `onChat` (206: help/start/deck/decks/reset), `onPlayerChangeColor` (227), `onLoad` (229) | paste into a plain table's Global; its `start` has no `requireReady`, so preset decks are used |
 
 Notes:
-- `test-fake-tts.js`, `test-mtg-ready.js` and `mtg-board.lua` need `view` messages. The bridge sends those only when a game was started without `requireReady` (br:523).
+- `test-fake-tts.js`, `test-mtg-ready.js` and `mtg-board.lua` need `view` messages. The bridge sends those only when a game was started without `requireReady` (br).
 - `mtg decks` in mtg-board sends `t:"deck"` with no deck, which lists the presets.
 
 2026-10-25 additions:
@@ -1236,8 +1236,8 @@ Notes:
 12. sd:43: several keyless array elements collapse into one (`""` key).
 
 **ENGINE MODE block (make-engine-copy.js)**
-13. mec:270-277: during a game, `commandersFor` would also read engine command-zone cards.
-14. mec:223 duplicates er:15 (the tax-label GUIDs).
+13. mec: during a game, `commandersFor` would also read engine command-zone cards.
+14. mec duplicates er (the tax-label GUIDs).
 
 **engine-renderer.lua** (2026-10-20 review: `docs/reviews/*-table-lua-2026-10-20.md`. Fixed that day: one-pause reset
 via the trash deck; game state cleared at reset (`engineGen`, per-id tables, `engineResetUi`); crash barrier in
@@ -1245,16 +1245,16 @@ onExternalMessage; number questions searchable over their whole range; enchanted
 counted once for every click kind; per-item auto-pace timers; labels never nil; panel picks redraw glows; whole-word
 "top/bottom"; a search's library invisible to other players; outbox watchdog; dead preload code removed.)
 15. Fixed (checked 2026-11-27): `engineClear` resets search and pile state (see section 4, `engineClear`); only `libraryState` is left to its key check.
-16. er:247-249: an aura on another player's permanent may be placed at the row start.
-17. er:234-235: players without geometry are not drawn at all.
-18. er:748-760: prompt kind comes from the title, so a card name starting "Pay " breaks targeting.
-19. er:769-774, 817: glows and context-menu items are visible to every player.
-20. er:841: Q/E attack always uses the first target in A–Z order.
-21. er:807: the unused `attacker` variable; attackers are not glowed during blocks.
-22. er:1179: any player who pulls a choosable card out of a pile counts as the chooser.
-23. er:1030: `engineSearchIds` is one global table, so one colour's library rebuild clears another colour's search ids.
-24. er:505: the table UI XML is captured once and re-applied whenever the seated colours change.
-25. er:212-215: `lastTurnSet` updates even for unseated (AI) colours, so `Turns` never shows an AI's turn.
+16. er: an aura on another player's permanent may be placed at the row start.
+17. er: players without geometry are not drawn at all.
+18. er: prompt kind comes from the title, so a card name starting "Pay " breaks targeting.
+19. er: glows and context-menu items are visible to every player.
+20. er: Q/E attack always uses the first target in A–Z order.
+21. er: the unused `attacker` variable; attackers are not glowed during blocks.
+22. er: any player who pulls a choosable card out of a pile counts as the chooser.
+23. er: `engineSearchIds` is one global table, so one colour's library rebuild clears another colour's search ids.
+24. er: the table UI XML is captured once and re-applied whenever the seated colours change.
+25. er: `lastTurnSet` updates even for unseated (AI) colours, so `Turns` never shows an AI's turn.
 26. Unused: `renderQueued` (36), `engineColors` (written, never read), `pile` (172), the `obj` parameter of `request` (678).
 
 
@@ -1315,7 +1315,7 @@ Needs our engine build: `stack/compose.yml` runs `mtg-forge-node:exile` and `mtg
 | tests | `rules-check --game costcancel` | Fling (sacrifice) and Tormenting Voice (discard): Cancel offered; afterwards the card in hand, nothing sacrificed or discarded, the lands untapped, the pool empty (deck `test_rules_costcancel`) |
 
 
-### Hand-test fix round (2026-10-26, docs/HAND-TEST-40.md)
+### Hand-test fix round (2026-10-26, docs/archive/HAND-TEST-40.md)
 
 | Where | Function | Details |
 |---|---|---|
@@ -1364,7 +1364,7 @@ Needs our engine build: `stack/compose.yml` runs `mtg-forge-node:exile` and `mtg
 | bridge | `GET /card/<name or id>` | debug: the card as the engine sends it (keywords, counters, raw fields) |
 | tools | `tts-push-global.js --patched` | also pushes every object script make-engine-copy.js patched ("-- [engine copy]"); Save & Play saves the live table over its save first, so without it those patches never reach a loaded table |
 
-### Hand tests hp-03 to hp-05 (2026-10-28, docs/HAND-TEST-HP03.md, HP04.md, HP05.md)
+### Hand tests hp-03 to hp-05 (2026-10-28, docs/archive/HAND-TEST-HP03.md, HP04.md, HP05.md)
 
 | Where | Function | Details |
 |---|---|---|
@@ -1377,7 +1377,7 @@ Needs our engine build: `stack/compose.yml` runs `mtg-forge-node:exile` and `mtg
 | bridge | target title "fit" | of several target sentences, the one the candidates fit (all yours: "you control"; all not yours: "you don't control" / "an opponent controls") |
 | bridge | `chooseCards` toOutput | a pick from your own library notes "search" when made, so the card into the hand next is put, not drawn |
 
-### Hand tests hp-09 to hp-13 (2026-10-29, docs/HAND-TEST-HP09.md, HP10.md, HP11.md, HP13.md)
+### Hand tests hp-09 to hp-13 (2026-10-29, docs/archive/HAND-TEST-HP09.md, HP10.md, HP11.md, HP13.md)
 
 | Where | Function | Details |
 |---|---|---|
@@ -1397,7 +1397,7 @@ Needs our engine build: `stack/compose.yml` runs `mtg-forge-node:exile` and `mtg
 | bridge | `whyNot` | a permanent on the battlefield: "none of its abilities can be used right now" (+ the mana-ability hint) |
 | bridge | `withoutForgeNotes` | drops Forge's " (Original)" tag |
 
-### Hand tests hp-14 to hp-17 (2026-10-29, docs/HAND-TEST-HP14.md to HP17.md)
+### Hand tests hp-14 to hp-17 (2026-10-29, docs/archive/HAND-TEST-HP14.md to HP17.md)
 
 | Where | Function | Details |
 |---|---|---|
@@ -1411,7 +1411,7 @@ Needs our engine build: `stack/compose.yml` runs `mtg-forge-node:exile` and `mtg
 | bridge | `isAbilityOnStack` | Forge's "<Keyword> - <card>" trigger text is an ability (a cascade trigger is no second cast) |
 | bridge | `logEvents` | a second of one card's spell on the stack: "copies"; a land play's record stays a play while its land's trigger is on the stack; a card whose ability its owner used from the hand, into the graveyard: "discards"; mills over six cards by count ("mills 46 cards: Swamp ×42, ..."); the mill's drawn count capped by what left the library for the hand (dredge); every line starts with a capital |
 
-### Hand tests hp-18 to hp-21 (2026-10-29, docs/HAND-TEST-HP18.md to HP21.md)
+### Hand tests hp-18 to hp-21 (2026-10-29, docs/archive/HAND-TEST-HP18.md to HP21.md)
 
 | Where | Function | Details |
 |---|---|---|
@@ -1424,7 +1424,7 @@ Needs our engine build: `stack/compose.yml` runs `mtg-forge-node:exile` and `mtg
 | bridge | `chooseCards` | Amplify's "Choose cards" from the hand: "amplify N: reveal which X cards from your hand?" |
 | bridge | `logSnapshot` / `logEvents` | `phasing` (keyword); a phasing card gone from the view "phases out", back "phases in" (`game.phasedOut`); a land arriving "with N +1/+1 counters" |
 
-### Hand tests hp-08, hp-23, hp-24, hp-26 (2026-10-29, docs/HAND-TEST-HP08.md, HP23.md, HP24.md, HP26.md)
+### Hand tests hp-08, hp-23, hp-24, hp-26 (2026-10-29, docs/archive/HAND-TEST-HP08.md, HP23.md, HP24.md, HP26.md)
 
 | Where | Function | Details |
 |---|---|---|

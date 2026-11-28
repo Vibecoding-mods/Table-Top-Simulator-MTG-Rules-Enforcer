@@ -1,4 +1,4 @@
-// Metamorphic relations over the ten open-item fixes of 2026-11-05 (commit 980aece, docs/mechanic-runs-2026-11-05.md
+// Metamorphic relations over the ten open-item fixes of 2026-11-05 (commit 980aece, docs/archive/mechanic-runs-2026-11-05.md
 // #12-#21). No recorded answers: each check runs the real bridge entry points (onPrompt, onTTS answers, logEvents) on
 // two inputs that differ in one way, and asserts what must hold between the two outputs whatever the right answer is.
 // Each relation first checks that its base input is handled (the precondition), so a relation can't pass by absence.

@@ -1,4 +1,4 @@
-// The Mairsil hand test's table findings (docs/HAND-TEST-MAIRSIL.md, "Placement and look" and two panel ones), on the
+// The Mairsil hand test's table findings (docs/archive/HAND-TEST-MAIRSIL.md, "Placement and look" and two panel ones), on the
 // fake TTS: a short real 1v1 game prefix (Blue vs White), then crafted boards and questions.
 //   node tests/test_table_mairsil_look.js
 const fs = require("fs");

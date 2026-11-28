@@ -1,4 +1,4 @@
-// The Mairsil hand test's table text bugs (docs/HAND-TEST-MAIRSIL.md, "Text and log", 2026-11-18), on the fake TTS:
+// The Mairsil hand test's table text bugs (docs/archive/HAND-TEST-MAIRSIL.md, "Text and log", 2026-11-18), on the fake TTS:
 //   #3  clicking another player's card that the open question offers (a target) answered it, and its pick-up half also
 //       printed "[MTG] You can only touch your own cards."; a card the question doesn't offer still says it
 //   #23 the Engine panel's status line named the turn by seat colour ("Red's 4th turn") while the top bar said "AI 1'S

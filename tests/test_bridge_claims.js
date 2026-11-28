@@ -1541,7 +1541,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       harness.restore();
     }
   }
-  // Kykar UI batch 2026-11-07 (docs/HAND-TEST-KYKAR.md; the engine's words from the ability probe, Kykar probe 2026-11-07)
+  // Kykar UI batch 2026-11-07 (docs/archive/HAND-TEST-KYKAR.md; the engine's words from the ability probe, Kykar probe 2026-11-07)
   {
     const chats = (h, from = 0) => h.effects.slice(from).filter((e) => e.tts && e.tts.t === "chat").map((e) => e.tts.text);
     const fresh = (edit, gvExtra = {}) => {
@@ -3166,7 +3166,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       done();
     }
   }
-  // Kykar re-test 2026-11-09 (docs/HAND-TEST-KYKAR.md "Re-test", new bugs 1, 2, 4, 5, 8, 10): the questions
+  // Kykar re-test 2026-11-09 (docs/archive/HAND-TEST-KYKAR.md "Re-test", new bugs 1, 2, 4, 5, 8, 10): the questions
   {
     const fresh = (edit, gvExtra = {}) => {
       const h = harness.load();

@@ -212,7 +212,7 @@ loop still repeats).
 counting what truly reached the stack, not what was attempted. With audited cards returned to hand by manual fix:
 **all 25 cards in the deck reached the stack at least twice, with no engine errors or rejected answers.** Immortal Obligation
 needed a creature moved to the AI's graveyard (`RC_BOT=ai_gap_creatures`). Puppet Master, Obzedat, Forgefire Automaton and
-Primal Surge were played through the table (docs/HAND-TEST-HP24.md).
+Primal Surge were played through the table (docs/archive/HAND-TEST-HP24.md).
 
 This shows the scripts load, run, repeat and don't crash. It doesn't check each card's outcome: a fix whose only effect shows
 on a doubled trigger (Panharmonicon) wasn't exercised, since no doubling was in the deck.

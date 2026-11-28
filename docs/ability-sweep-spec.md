@@ -1,7 +1,7 @@
 # Ability sweep: spec, always-on invariants, results (prep, 2026-11-07)
 
 The keyword sweep (25 plans) and the mechanic runs (28 decks) found no rules bugs: every bug was a **table** bug, in
-log wording, button labels or prompt options. The Kykar play-test (docs/HAND-TEST-KYKAR.md) found more of them, and
+log wording, button labels or prompt options. The Kykar play-test (docs/archive/HAND-TEST-KYKAR.md) found more of them, and
 none came from a keyword. They came from ordinary card shapes: a mana ability with no {T}, a pain land, an equip
 whose target dies at once, a "choose a source" prompt. This sweep goes by Forge **ability type** (ApiType) and
 **cost / prompt shape** instead.
@@ -151,7 +151,7 @@ node tmp/log-invariants.js --all --json out.json  [report.txt ...]
 - `tmp/kw-runs/*.txt`
 - `tmp/mech-runs/mech-*.txt` and `tmp/mech-runs/first/*.txt`
 - `tmp/ability-probe-report.txt`
-- the back-quoted strings in `docs/HAND-TEST-KYKAR.md`
+- the back-quoted strings in `docs/archive/HAND-TEST-KYKAR.md`
 - unless `--no-session`, the Kykar session:
   - the game log in `tmp/tts-stream.jsonl` from the first `debug setup "kykar` line;
   - the questions and answers in `tmp/table-log.log` from the first `kykar_winds_fury` line.

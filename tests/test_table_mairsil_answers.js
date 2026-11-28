@@ -1,4 +1,4 @@
-// The Mairsil hand test's answer and panel bugs on the table (docs/HAND-TEST-MAIRSIL.md, "Answers and panels" 16, 14,
+// The Mairsil hand test's answer and panel bugs on the table (docs/archive/HAND-TEST-MAIRSIL.md, "Answers and panels" 16, 14,
 // 13, 10, 4), on fengari with the fake TTS (tests/lua/tts-sim.lua), the prompts as the live bridge sent them:
 //  16/14. A line picked in the Engine panel's list answers an exact pick at that click (onMtgSlot ->
 //     engineConfirmIfComplete), as the card row and the table's cards do: Reanimate's target and Volrath's

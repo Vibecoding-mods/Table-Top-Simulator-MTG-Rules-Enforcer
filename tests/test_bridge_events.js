@@ -1288,7 +1288,7 @@ const id = (n) => `engine-card-${n}`;
     same("#15: and a turn after another player's is not", h.B.logEvents(h.B.logSnapshot(at(1, "player-0", false)), h.B.logSnapshot(at(2, "player-1", false)), at(2, "player-1", false))[0].includes("extra"), false);
   }
 
-  // re-test 2's log bugs (docs/HAND-TEST-REBUILT.md "Still wrong", a to i)
+  // re-test 2's log bugs (docs/archive/HAND-TEST-REBUILT.md "Still wrong", a to i)
   {
     const SHAMAN = (extra = {}) => ({ ...card(50, "Goblin Shaman Token", ["Creature"], { token: true }), ...extra });
     same("a: the attack before what its trigger made in the same board",
@@ -1710,7 +1710,7 @@ const id = (n) => `engine-card-${n}`;
     }
   }
 
-  // the Kykar hand test's log bugs (docs/HAND-TEST-KYKAR.md), each from Forge's own shapes as the ability probe and the
+  // the Kykar hand test's log bugs (docs/archive/HAND-TEST-KYKAR.md), each from Forge's own shapes as the ability probe and the
   // Kykar probe recorded them on an engine of their own (stack items, prompts, actions, cards, events)
   {
     const life = (b, a, c) => { b.players = [{ id: "player-0", life: a }, { id: "player-1", life: c }]; return b; };
@@ -3070,7 +3070,7 @@ const id = (n) => `engine-card-${n}`;
       between(board((b) => { put(b, "battlefield", opp(card(241, "Voidmage Prodigy", ["Creature"])), "player-1"); b.stack.push(MARBLE, CS_AI); }), marbleGone(), marbleEv).filter((l) => /countered/.test(l)),
       ["Marble Diamond is countered by Counterspell"]);
 
-    // Kykar re-test 2026-11-09 (docs/HAND-TEST-KYKAR.md "Re-test", bridge log and tts-stream of that game)
+    // Kykar re-test 2026-11-09 (docs/archive/HAND-TEST-KYKAR.md "Re-test", bridge log and tts-stream of that game)
     // #12 again, the engine's real shape: a battlefield card's ownerId is its controller's (InteractiveSnapshotExtractor),
     // Forge's event the true owner
     same("re-test #12: AI 1's Serra Angel on Blue's battlefield (ownerId Blue's, as Forge sends it) goes to AI 1's library",

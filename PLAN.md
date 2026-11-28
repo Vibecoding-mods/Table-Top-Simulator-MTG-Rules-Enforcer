@@ -64,7 +64,7 @@ Archenemy polish, 2HG shared-turn looks, 3HG table). Rollback is engine1119.
     turn:", test_bridge_claims "floating mana: AI 1's priority under Mindslaver".
 
 ## 2026-11-12
-- 🔶 (in source, not seen live) Prepared readable on the table (docs/HAND-TEST-HP06.md #20; Grave Researcher, Emeritus
+- 🔶 (in source, not seen live) Prepared readable on the table (docs/archive/HAND-TEST-HP06.md #20; Grave Researcher, Emeritus
   of Conflict). No engine change: the harness sends no prepared flag and leaves Forge's immutable "<card>'s Prepared
   Spell" effect out of the command zone, but the spell copy Forge makes in exile is a token built from the creature's
   own paper card (same set and collector number, the spell's name, no token script), so the bridge's `notePrepared`
@@ -468,7 +468,7 @@ Details per day: `docs/changes-2026-10-31-to-11-05.md`. Everything up to `980aec
 - **Log bugs a–i** from re-test 2 of the rebuilt decks: fixed and live 2026-11-05.
 - **Mechanic runs (2026-11-05):** 28 of 28 deck scenarios played on the live table through debug mode, no TTS crash.
   21 fixes, all live; 20 confirmed on the real table, the bounced token (#21) by test only
-  (`docs/mechanic-runs-2026-11-05.md`).
+  (`docs/archive/mechanic-runs-2026-11-05.md`).
 - **Engine on 2 WSL cores** (2026-11-05): no TTS crash or GPU reset since.
 - **Friendly mulligans:** built, then rolled back 2026-11-01 over a stutter suspicion the staged tests did not support.
   Being restored 2026-11-05.

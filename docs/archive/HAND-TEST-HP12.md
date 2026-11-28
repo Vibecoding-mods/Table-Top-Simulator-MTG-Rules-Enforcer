@@ -3,7 +3,7 @@
 Second of the risky picks (2026-10-27): creatures that come back (Persist, Undying, Disturb), pairing (Soulbond),
 counters put on other creatures (Backup, Bolster, Adapt, Modular), combat oddities (Banding, Enrage), artifacts that
 pay for spells (Improvise), Craft (exile from the graveyard), Assemble (Contraptions), Battle Angels of Tyr.
-Same rules as docs/HAND-TEST-HP07.md: drag and drop and the table's own buttons only, the Engine panel closed unless a
+Same rules as docs/archive/HAND-TEST-HP07.md: drag and drop and the table's own buttons only, the Engine panel closed unless a
 question needs it, against `mtg aideck ai_passive_lands` with `mtg mana 99` every turn. Play until every card has been
 drawn and played, log each finding here with a number, fix only after the deck is complete; then /jr-programmer-suite
 and the Undo re-test.

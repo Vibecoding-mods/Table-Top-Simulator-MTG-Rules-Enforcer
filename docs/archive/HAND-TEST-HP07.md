@@ -2,7 +2,7 @@
 
 Picked first of the 24 hand-play decks for risk (2026-10-27): an extra zone (Attractions), face-down (Disguise), auras
 that become creatures (Bestow), poison (Infect, Toxic), evasion the table must draw right (Shadow, Fear, Swampwalk).
-Same rules as docs/HAND-TEST-40.md: drag and drop and the table's own buttons only, the Engine panel closed unless a
+Same rules as docs/archive/HAND-TEST-40.md: drag and drop and the table's own buttons only, the Engine panel closed unless a
 question needs it, against `mtg aideck ai_passive_lands` with `mtg mana 99` every turn. Play until every card has been
 drawn and played, log each finding here with a number, fix only after the deck is complete.
 

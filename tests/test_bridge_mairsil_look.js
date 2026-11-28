@@ -1,4 +1,4 @@
-// The Mairsil hand test's bridge findings in the "Placement and look" group (docs/HAND-TEST-MAIRSIL.md): what the
+// The Mairsil hand test's bridge findings in the "Placement and look" group (docs/archive/HAND-TEST-MAIRSIL.md): what the
 // table is sent for them, from a board fed straight to sendTable.
 //   node tests/test_bridge_mairsil_look.js
 const harness = require("./bridge-harness");
