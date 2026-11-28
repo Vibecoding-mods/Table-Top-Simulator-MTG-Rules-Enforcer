@@ -5,7 +5,7 @@ The user, 2026-11-24: "in 2hg don't duplicate my teammates deck on my side make 
 they're playing it helps with communication either make us temporary the same color so we can see our hands or game
 master view but limited out teams hand only. Spec it out first".
 
-## Today
+## Before (2026-11-24; this code is gone)
 The bridge sends a partner's hand as `teamHand` / `teamBy` (bridge.js teamHandOf, CR 810.5). The table deals look-only
 stand-ins, `team:<partner>:<id>`, into the viewer's second hand zone (engine-renderer.lua engineTeamHands). Each card
 is a second object, spawned and moved on every board change. That is the duplication: the partner's cards show twice,

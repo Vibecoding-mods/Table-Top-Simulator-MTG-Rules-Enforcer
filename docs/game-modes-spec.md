@@ -670,12 +670,12 @@ recorded). Every piece is gated on the board's `teamRules.rule == "sharedTurns"`
 
 Waits on the engine: the real `activeTeamIds` / `priorityTeamIds` names (the bridge reads `activeTeamIds` and falls back
 to `teamNumber`; the table derives the priority team from the sides), a recorded fixture to replace the hand-built one,
-(tracks B and C are written: `docs/2hg-level2-turns.md`, `docs/2hg-level2-combat.md`; neither writes `activeTeamIds` /
+(tracks B and C are written: `docs/2hg-level2-turns.md`, `docs/2hg-level2-combat.md`, on their branches, not on main; neither writes `activeTeamIds` /
 `priorityTeamIds` yet, and the bridge needs neither). Not built: 805.2 disagreements and 810.9d member picks, team mulligans (805.3a), a Forge AI partner in a shared turn (§5.4 item 6).
 
 ### 5.12 The team's joint block (2026-11-15, branch `l2-bridge`; engine branch `cloud/team-block`)
 
-The engine (`docs/handoff/team-block-report.md` on `cloud/team-block`) asks each defender in turn, asks again after a
+The engine (`docs/handoff/team-block-report.md`, only on branch `cloud/team-block`) asks each defender in turn, asks again after a
 partner changes the team's block, stops at an answer that changes nothing, and after 4 revise rounds lets the primary
 player's latest answer stand (805.2). Level 1 teams block the same way. The prompt is still `chooseBlockers` and the
 answer still `declareBlockers`; four optional prompt fields carry the joint block: `title`, `reviseRound` (1-4),

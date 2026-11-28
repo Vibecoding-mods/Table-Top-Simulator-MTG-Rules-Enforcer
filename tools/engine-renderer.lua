@@ -6535,12 +6535,6 @@ function engineOpenPicks(color, p)
   for i, o in ipairs((p and p.options) or {}) do if engineSelectedFor(color, i) then ids[#ids + 1] = o.id end end
   return ids
 end
--- (what is selected, every key and value as text: for checks and debugging)
-function engineSelectedKeys(color)
-  local out = {}
-  for k, v in pairs(engineSelected[color] or {}) do out[#out + 1] = tostring(k) .. ":" .. type(k) .. "=" .. tostring(v) end
-  return table.concat(out, ",")
-end
 
 local function confirm(color)
   local p = enginePrompts[color]
