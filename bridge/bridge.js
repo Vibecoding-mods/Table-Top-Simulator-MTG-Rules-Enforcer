@@ -10105,17 +10105,19 @@ function offerRepeat(seat, prompt, gv, ui, toOutput, forP) {
 // quick button by itself (engine-renderer.lua: a "__" option in a multi question); onAnswer turns it into the picks it
 // stands for (quickPicked) before the count and option checks, so the engine gets ordinary picks. Not for a question
 // with quick buttons of its own (attackers), blockers (each a pair: "All" isn't a block), a scry's layout, or fewer
-// than QUICK_MIN options.
+// than QUICK_MIN options. A card that says "any number of" gets All from 2 options (anyNumber: the user, 2026-11-30,
+// "if a card says any number of target x make sure there's a select all button for it").
 const QUICK_NAMES_AT = 100;
 const QUICK_MIN = 3; // (fewer options than this: picking them is as quick, and "up to 2 targets" keeps its Done)
+const QUICK_MIN_ANY = 2;
 const QUICK_ALL = "__pickall", QUICK_NONE = "__picknone", QUICK_NAME = "__pickname:";
 // An option's name as runs of the same name share it: without the words that tell it apart ("#3", "2/2", "(token)")
 const pickName = (label) => String(label ?? "").replace(/ #\d+$/, "").replace(/ \((?:token|face down)\)$/, "").replace(/ \d+\/\d+$/, "").replace(/ \((?:token|face down)\)$/, "");
-function addQuickPicks(ui) {
+function addQuickPicks(ui, anyNumber = false) {
   if (ui?.mode !== "multi" || !Array.isArray(ui.options) || ui.scry || ui.quick) return;
   if (ui.options.some((o) => String(o.id).startsWith("__"))) return;
   const real = ui.options, n = real.length, min = Number(ui.min ?? 0), max = Number(ui.max ?? n);
-  if (n < QUICK_MIN) return;
+  if (n < (anyNumber ? QUICK_MIN_ANY : QUICK_MIN)) return;
   const quick = [];
   // (only when every choice is allowed, any number from none to all: "up to one target" keeps its Done)
   if (min === 0 && max >= n) quick.push({ id: QUICK_ALL, label: `All (${n})` }, { id: QUICK_NONE, label: "None" });
@@ -13066,7 +13068,7 @@ function onPrompt(seat, prompt) {
     const quick = ui.options.filter((o) => String(o.id).startsWith("__"));
     ui.options = [...quick, ...ui.options.filter((o) => !String(o.id).startsWith("__")).sort((x, y) => String(x.label ?? "").localeCompare(String(y.label ?? ""), undefined, { numeric: true }))];
   }
-  if (type !== "chooseBlockers" && type !== "chooseAttackers") addQuickPicks(ui);
+  if (type !== "chooseBlockers" && type !== "chooseAttackers") addQuickPicks(ui, /\bany number of\b/i.test(`${prompt.sourceAbilityText || ""}\n${srcCardText}`));
   // the Taxes setting: another player's tax answered unseen, and Pay's payment made with Auto-pay (taxAnswer)
   if (tax && !forP && taxAuto[seat.color] && taxAnswer(seat, prompt.promptId, type, ui, toOutput, tax)) return;
   const taxPay = seat.taxPay;

@@ -649892,7 +649892,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #900 \"The Gitrog, Ravenous Ride: tap which creatures to saddle it (total power 1 or more)?\": Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
+    "text": "[time] Blue   is asked #900 \"The Gitrog, Ravenous Ride: tap which creatures to saddle it (total power 1 or more)?\": All (2) | None | Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
    },
    {
     "fetch": "https://api.scryfall.com/cards/collection",
@@ -649920,6 +649920,14 @@
      "text": "Select creatures to tap (total power 1 or greater)\nSaddle 1 (Tap any number of other creatures you control with total power 1 or more: This Mount becomes saddled until end of turn. Saddle only as a sorcery.)",
      "options": [
       {
+       "id": "__pickall",
+       "label": "All (2)"
+      },
+      {
+       "id": "__picknone",
+       "label": "None"
+      },
+      {
        "id": "engine-card-75",
        "label": "Hurloon Minotaur 2/3"
       },
@@ -649928,7 +649936,8 @@
        "label": "Venomous Changeling 1/3"
       }
      ],
-     "kind": "cards"
+     "kind": "cards",
+     "quick": true
     }
    },
    {
@@ -698453,7 +698462,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #900 \"Scroll Rack: exile which cards face down?\": Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
+    "text": "[time] Blue   is asked #900 \"Scroll Rack: exile which cards face down?\": All (2) | None | Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
    },
    {
     "fetch": "https://api.scryfall.com/cards/collection",
@@ -698481,6 +698490,14 @@
      "text": "Select cards from your hand\n{1}, {T}: Exile any number of cards from your hand face down. Put that many cards from the top of your library into your hand. Then look at the exiled cards…",
      "options": [
       {
+       "id": "__pickall",
+       "label": "All (2)"
+      },
+      {
+       "id": "__picknone",
+       "label": "None"
+      },
+      {
        "id": "engine-card-75",
        "label": "Hurloon Minotaur 2/3"
       },
@@ -698489,7 +698506,8 @@
        "label": "Venomous Changeling 1/3"
       }
      ],
-     "kind": "cards"
+     "kind": "cards",
+     "quick": true
     }
    },
    {
@@ -700651,7 +700669,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #900 \"Barrel Down Sokenzan: return which Mountains to your hand?\": Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
+    "text": "[time] Blue   is asked #900 \"Barrel Down Sokenzan: return which Mountains to your hand?\": All (2) | None | Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
    },
    {
     "fetch": "https://api.scryfall.com/cards/collection",
@@ -700679,6 +700697,14 @@
      "text": "Select cards from your battlefield\nSweep — Return any number of Mountains you control to their owner's hand. Barrel Down Sokenzan deals damage to target creature equal to twice the number of…",
      "options": [
       {
+       "id": "__pickall",
+       "label": "All (2)"
+      },
+      {
+       "id": "__picknone",
+       "label": "None"
+      },
+      {
        "id": "engine-card-75",
        "label": "Hurloon Minotaur 2/3"
       },
@@ -700687,7 +700713,8 @@
        "label": "Venomous Changeling 1/3"
       }
      ],
-     "kind": "cards"
+     "kind": "cards",
+     "quick": true
     }
    },
    {
@@ -765866,7 +765893,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #900 \"Hedge Shredder: tap which creatures to crew it (total power 1 or more)?\": Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
+    "text": "[time] Blue   is asked #900 \"Hedge Shredder: tap which creatures to crew it (total power 1 or more)?\": All (2) | None | Hurloon Minotaur 2/3 | Venomous Changeling 1/3\n"
    },
    {
     "fetch": "https://api.scryfall.com/cards/collection",
@@ -765893,6 +765920,14 @@
      "max": 2,
      "options": [
       {
+       "id": "__pickall",
+       "label": "All (2)"
+      },
+      {
+       "id": "__picknone",
+       "label": "None"
+      },
+      {
        "id": "engine-card-75",
        "label": "Hurloon Minotaur 2/3"
       },
@@ -765902,7 +765937,8 @@
       }
      ],
      "kind": "cards",
-     "text": "Crew 1 (Tap any number of creatures you control with total power 1 or more: Hedge Shredder becomes an artifact creature until end of turn.)"
+     "text": "Crew 1 (Tap any number of creatures you control with total power 1 or more: Hedge Shredder becomes an artifact creature until end of turn.)",
+     "quick": true
     }
    },
    {

@@ -3,7 +3,8 @@
 //     copy. The first asks "Keep targets for all ×N" / "Choose each"; keeping answers the next copies unseen with the
 //     copied spell's targets, one chat line; a copy whose targets differ or another question stops it.
 //  B. Pick-many questions: "All (N)" and "None" when any number may be picked, none to all, and past 100 options
-//     "All <name> (k)" for each name k options share; each answers as the picks it stands for.
+//     "All <name> (k)" for each name k options share; each answers as the picks it stands for. A card that says "any
+//     number of" (Aetherize's targets) gets them from 2 options, others from 3 (the user 2026-11-30).
 //  C. Scry and surveil past 5 cards: the question (the table's two-zone layout, or scryPlaceSteps's one per card)
 //     offers "All on top" and "All on the bottom (N)" (or into the graveyard) first; 5 or fewer as before.
 //  E. The effects hover: past the 3 marks the "+N MORE EFFECTS" box lists 20 texts, then "... and N more".
@@ -185,6 +186,30 @@ const kept = { type: "boardTargets", chosen: [{ kind: "card", id: "engine-card-9
     const cards = Array.from({ length: 60 }, (_, i) => card(700 + i, i < 40 ? "Goblin" : "Elf"));
     h.B.onPrompt(seat, pickAsk(303, cards, 0, 60)); await h.flush();
     ok("B names: 100 options or fewer get no name buttons", !ids(shown(h).pop()).some((x) => x.startsWith("__pickname:")), JSON.stringify(ids(shown(h).pop()).filter((x) => x.startsWith("__"))));
+    harness.restore();
+  }
+  // B any number: a target question (chooseBoardTargets, as Forge asks it) whose card says "any number of target" gets
+  // All from 2 targets (the user, 2026-11-30); the same 2 targets under other words keep only Done
+  {
+    const bears = [card(800, "Grizzly Bears", { controllerId: "player-1", ownerId: "player-1" }), card(801, "Hill Giant", { controllerId: "player-1", ownerId: "player-1" })];
+    const tgtAsk = (id, text) => ({ promptId: id, decidingPlayerId: "player-0", sourceAbilityText: text,
+      sourceCard: { id: "engine-card-2", identity: { name: "Aetherize" }, text },
+      input: { type: "chooseBoardTargets", cancellable: true, candidates: bears.map((c) => ({ id: c.id, kind: "card" })), chosenTargets: 0, minTargets: 0, maxTargets: 2,
+        presentation: { title: "Choose targets", targets: [] } } });
+    const zones = [{ zone: "battlefield", ownerId: "player-1", cards: bears }];
+    for (const [what, text, want] of [["any number of target", "Return any number of target creatures to their owner's hand.", ["__pickall", "__picknone"]],
+      ["up to two target", "Return up to two target creatures to their owner's hand.", []]]) {
+      const h = harness.load();
+      const { seat } = setup(h, { zones });
+      h.B.onPrompt(seat, tgtAsk(310, text)); await h.flush();
+      same(`B any number (${what}, 2 targets): the quick buttons`, ids(shown(h).pop()).filter((x) => String(x).startsWith("__")), want);
+      harness.restore();
+    }
+    const h = harness.load();
+    const { seat, calls } = setup(h, { zones });
+    h.B.onPrompt(seat, tgtAsk(311, "Return any number of target creatures to their owner's hand.")); await h.flush();
+    await answer(h, 311, "__pickall");
+    same("B any number: All sends both targets", (calls[0]?.out?.chosen || []).map((c) => c.id).sort(), bears.map((c) => c.id));
     harness.restore();
   }
   // a name run larger than the most that may be picked gets no button: 120 Goblins, up to 50

@@ -5612,9 +5612,17 @@ function engineUpdateCorner(color, p)
       -- the question could only be answered by dragging, Volrath's Shapeshifter's discard, Mairsil hand test #14)
       if count(engineSelected[color]) == p.max then big, bigLabel, labelOnly = "confirm", "Done (1 of 1 chosen)", nil end
     end
+    -- (a pick-many question that may take every choice, the bridge's All (N): "Select all (N)" as the third button, one
+    -- click answers with all of them; it was only a line in the Engine panel, the user 2026-11-30 "if a card says any
+    -- number of target x make sure there's a select all button for it")
+    if all == nil and none == nil and group == nil then
+      for i, o in ipairs(p.options or {}) do
+        if o.id == "__pickall" then group, groupLabel, groupTip = i, "Select a" .. tostring(o.label):sub(2), "Choose every one of them" break end
+      end
+    end
     if small == nil and p.cancel then small, smallLabel = "cancel", "Cancel" end
   end
-  -- a long label ("Keep this order: Mist-Syndicate Naga, Crystal Ball, ...") keeps only the part before the colon
+  -- a long label ("Keep this order:Mist-Syndicate Naga, Crystal Ball, ...") keeps only the part before the colon
   if bigLabel and #bigLabel > 22 and bigLabel:find(":") then bigLabel = bigLabel:sub(1, bigLabel:find(":", 1, true) - 1) end
   if smallLabel and #smallLabel > 30 and smallLabel:find(":") then smallLabel = smallLabel:sub(1, smallLabel:find(":", 1, true) - 1) end
   -- (longer still: two lines at a smaller font, the whole label in its tooltip; cut at one line, "Sacrifice a nonland
