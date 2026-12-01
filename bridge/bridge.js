@@ -6075,7 +6075,7 @@ function logEvents(prev, cur, pub, facts = null) {
     const by = causeBy(moved, c.name, c.pn, was.name);
     return !by ? who(c.ctl) : c.ctl === was.owner ? by : `${who(c.ctl)}, ${by}`;
   };
-  const phased = [];
+  const phased = [], phaseGroups = {};
   // (an aura or equipment gone from the battlefield after the permanent it was on, by Forge's order, is said after the
   // others: "Pacifism goes to the graveyard" came before "Craw Wurm dies", Kykar re-test new bug 6)
   const seqOf = (x) => facts?.firstSeq.get(x);
@@ -6098,9 +6098,14 @@ function logEvents(prev, cur, pub, facts = null) {
     else if (was && was.zone === c.zone && c.zone === "battlefield" && !was.fd && !c.fd && was.name !== c.name && !mutatedHosts.has(id)) out.push(`${was.name} becomes ${c.name}`);
     // (one that got counters too says so after them, below: Slip Out the Back puts its counter on first, and read
     // "phases out" then "gets a +1/+1 counter", Kykar #21)
+    // (all that phase together are one line, the same names counted: Perch Protection's read "Plains phases out" six
+    // times, the user 2026-12-01)
     if (was && was.zone === c.zone && !was.po !== !c.po) {
       const countered = c.p1 !== was.p1 || c.m1 !== was.m1 || JSON.stringify(c.ctrs) !== JSON.stringify(was.ctrs);
-      (countered ? phased : out).push(`${c.name} phases ${c.po ? "out" : "in"}`);
+      const list = countered ? phased : out;
+      const grp = (phaseGroups[`${countered ? 1 : 0}|${c.po ? "out" : "in"}`] ??= { list, at: list.length, names: [], dir: c.po ? "out" : "in" });
+      grp.names.push(c.name);
+      list[grp.at] = `${listOf(grp.names)} ${grp.names.length > 1 ? "phase" : "phases"} ${grp.dir}`;
     }
     if (was && was.zone === c.zone) continue;
     const n0 = out.length;
@@ -6122,7 +6127,7 @@ function logEvents(prev, cur, pub, facts = null) {
     // (White)", keyword sweep kw-10; a token's loyalty, which nothing printed shows: Empower's Jace token, kw-07)
     const others = [...(c.m1 ? [countWords(c.m1, c.m1, "-1/-1 counter")] : []), ...(c.token && c.loy ? [countWords(c.loy, c.loy, "loyalty counter")] : []),
       ...(c.ctrs || []).map(([k, n]) => countWords(n, n, counterWords(k.toUpperCase()) || `${k.toLowerCase()} counter`))].join(" and ");
-    const arrive = `${withP1}${others ? `${withP1 ? " and" : " with"} ${others}` : ""}${c.attacking ? `, ${c.tapped ? "tapped and " : ""}attacking` : ""}${c.att && cur.cards[c.att] ? `, attached to ${cur.cards[c.att].name}` : ""}`;
+    const arrive = `${withP1}${others ? `${withP1 ? " and" : " with"} ${others}` : ""}${c.attacking ? `, ${c.tapped ? "tapped and " : ""}attacking` : ""}${c.att && cur.cards[c.att] ? `, attached to ${cur.cards[c.att].name}` : ""}${c.zone === "battlefield" && c.po ? ", phased out" : ""}`;
     if (c.zone === "battlefield" && mutatedInto.has(id)) {
       const host = mutatedInto.get(id), under = prev.cards[host]?.name ?? cur.cards[host].name;
       out.push(`${c.name} mutates ${cur.cards[host].name === c.name && under !== c.name ? "onto" : "under"} ${under}`);
@@ -12295,7 +12300,12 @@ function onPrompt(seat, prompt) {
       // player when the chooser is one of them (Black Vise read "choose one", prompt-shapes probe 2026-11-17)
       if (words?.onlyPlayers && !/\b(?:create|put|return)s?\b[^.]*\battacking\b/i.test(String(prompt.sourceAbilityText || srcCardText))) {
         const desc = String(input.presentation?.description || "").trim();
-        const said = /^Choose an? (?:opponent|player)$/i.test(desc) ? desc[0].toLowerCase() + desc.slice(1) : `choose which ${words.labels.includes(nameOf(seat.slot)) ? "player" : "opponent"}?`;
+        // (Gift with more than one opponent, Forge's "Choose promised gift player": whom the promise goes to, and what
+        // they get, "Gift an extra turn" in the card's text; "choose which opponent?" said neither, the user 2026-12-01
+        // "Perch Protection, make sure this works properly in tts")
+        const gift = /\bpromised gift player\b/i.test(desc) && (srcCardText.match(/\bGift (an? [^(.\n]+?)\s*(?:\(|$)/m)?.[1] || "the gift");
+        const said = gift ? `which opponent do you promise ${gift}?`
+          : /^Choose an? (?:opponent|player)$/i.test(desc) ? desc[0].toLowerCase() + desc.slice(1) : `choose which ${words.labels.includes(nameOf(seat.slot)) ? "player" : "opponent"}?`;
         ui = { title: `${src ? `${src}: ` : ""}${said}`, mode: "multi", min: input.minTotal ?? 1, max: input.maxTotal ?? 1,
           options: opts(words.labels.map((label, i) => ({ id: i, label }))) };
         toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });

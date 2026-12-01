@@ -2401,6 +2401,37 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     } });
   }
   // (hp-18: a card with phasing gone from the view phases out, and back phases in; a card without it, gone, leaves)
+  // (Perch Protection with the gift promised, the real engine's boards (fixtures/perch-live.json, tests/live_perch_check.js
+  // --dump): everything its caster controls phases out, the new Birds too; one line for what phases, counted, the Birds'
+  // line saying they came phased out; the caster's marks (protection from everything, the life lock) and the promised
+  // opponent's EXTRA TURN in the turn after. The user 2026-12-01: "Perch Protection, make sure this works properly in tts")
+  add({ name: "log and table: Perch Protection, gift promised (live boards)", run: async (h) => {
+    const P = F("perch-live");
+    const seat = new h.B.Seat("Blue", "neheb_minotaur_commander");
+    seat.slot = "player-1";
+    h.B._setGame({ seats: new Map([["Blue", seat]]), bots: 1, total: 2, playerOrder: ["self-hosted-node-77-bot", "tts-Blue-ab12"],
+      slotNames: { "player-1": "Blue", "player-0": "AI 1" }, slotColor: { "player-1": "Blue", "player-0": "White" },
+      started: true, closing: false, fromTable: true, sentStatic: {}, sentZones: {} });
+    // (before it resolved: no Birds, nothing phased out, Perch Protection not yet in exile, no marks)
+    const before = clone(P.resolved);
+    for (const z of before.zones) {
+      if (z.zone === "battlefield") z.cards = (z.cards || []).filter((c) => !/^Bird/.test(c.identity.name)).map((c) => ({ ...c, phasedOut: false }));
+      if (z.zone === "exile") z.cards = [];
+    }
+    for (const p of before.players) { p.playerKeywords = []; p.effects = []; p.extraTurnCount = 0; }
+    const tables = () => h.effects.map((e) => e.tts).filter((m) => m?.t === "table");
+    const marksOf = (t) => (t?.players || []).map((p) => ({ color: p.color, marks: p.allMarks || null }));
+    const as = async (g) => { seat.board = { state: { gameView: g }, fingerprint: null }; h.B.sendTable(); await h.flush(); };
+    await as(before);
+    const m0 = logLines(h).length;
+    await as(clone(P.resolved));
+    const resolved = { lines: logLines(h).slice(m0), marks: marksOf(tables().pop()) };
+    const m1 = logLines(h).length;
+    await as(clone(P.extra));
+    const t = tables().pop();
+    const mine = (t.players.find((p) => p.color === "Blue")?.battlefield || []);
+    return { resolved, extra: { lines: logLines(h).slice(m1), marks: marksOf(t), phasedOut: mine.filter((c) => c.po).length, onField: mine.length } };
+  } });
   add({ name: "log: phasing out and in", run: async (h) => {
     const seat = game(h, myMain(D2.board));
     const start = myMain(D2.board);
@@ -4314,6 +4345,18 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     add(promptCase("purpose: two different searches: unchanged", myMain(D2.board), cards("Analyze the Pollen", "Search your library for a basic land card. If evidence was collected, instead search your library for a creature or land card. Reveal that card, put it into your hand, then shuffle.", "Analyze the Pollen", 0), [["engine-card-75"]]));
     const extra = (name, label, text) => ({ ...prompt("chooseFromSelection", { minTotal: 0, maxTotal: 1, options: [{ label }], presentation: { title: name } }), sourceCard: src(name, text) });
     add(promptCase("purpose: Gift is a promise to an opponent", myMain(D2.board), extra("Dawn's Truce", "Promise Gift – Gift something", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nYou and permanents you control gain hexproof until end of turn."), [["0"]]));
+    {
+      // (Gift with two opponents: Forge then asks "Choose promised gift player" over their usernames, live check
+      // tests/live_perch_check.js --seats 3, 2026-12-01; it read "Perch Protection: choose which opponent?")
+      const PERCH = "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)\nCreate four 2/2 blue Bird creature tokens with flying. If the gift was promised, all permanents you control phase out, and until your next turn, your life total can't change and you gain protection from everything.\nExile Perch Protection.";
+      const three = myMain(D2.board);
+      three.gameView.players.push({ ...clone(three.gameView.players[1]), id: "player-2" });
+      const opts = { game: { playerOrder: ["tts-Blue-ab12", "self-hosted-node-77-bot", "tts-Red-cc33"], total: 3,
+        slotNames: { "player-0": "Blue", "player-1": "AI 1", "player-2": "Red" }, slotColor: { "player-0": "Blue", "player-1": "White", "player-2": "Red" } } };
+      const whom = { ...prompt("chooseFromSelection", { minTotal: 1, maxTotal: 1, options: [{ label: "self-hosted-node-77-bot" }, { label: "tts-Red-cc33" }],
+        presentation: { title: "Perch Protection", description: "Choose promised gift player" } }), sourceCard: src("Perch Protection", PERCH) };
+      add(promptCase("purpose: Gift with two opponents: whom the promise goes to, and what they get", three, whom, [["1"]], opts));
+    }
     add(promptCase("purpose: a hyphenated optional cost (Jump-start)", myMain(D2.board), extra("Quasiduplicate", "Jump-start – Discard a card", "Create a token that's a copy of target creature you control.\nJump-start"), [["0"]]));
     add(promptCase("purpose: an optional cost with no name (Collect evidence)", myMain(D2.board), extra("Analyze the Pollen", "Collect evidence 8", "As an additional cost to cast this spell, you may collect evidence 8."), [[]]));
     add(promptCase("purpose: Conspire said from its reminder text", myMain(D2.board), prompt("chooseNumber", { min: 0, max: 1, presentation: { title: "pay for Conspire? tap two untapped creature that shares a color with Rally the Galadhrims you control" } },
