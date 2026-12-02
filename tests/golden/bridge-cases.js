@@ -7825,6 +7825,41 @@ add(promptCase("rebuilt #7: an opponent's reveal said once as theirs", D2.board,
   add({ name: "yes/no words: putting a land from your hand onto the battlefield says so", run: async (h) => ({
     zimone: h.B.yesNoWords("Search your hand?", "Zimone and Dina", { type: "chooseBoolean", abilityText: "you may put a land card from your hand onto the battlefield tapped.", presentation: { title: "Search your hand?" } }),
     plain: h.B.yesNoWords("Search your hand?", "Some Card", { type: "chooseBoolean", abilityText: "Look at your hand.", presentation: { title: "Search your hand?" } }) }) });
+
+  // the custom bans (docs/custom-bans-spec.md): the customBans message, the deck check's line, the hash on READY.
+  // tests/test_bridge_custom_bans.js holds the named checks; these photograph what is sent.
+  const cbText = F("card-text-sample");
+  const cbDeck = (names, cmd = "Kenrith, the Returned King") => ({ deckName: "House", commander: cmd ? [{ n: cmd }] : [], library: names.map((n) => ({ n, f: null })) });
+  const cbTab = (h) => h.effects.filter((e) => e.tts?.t === "customBans").pop()?.tts.body || "";
+  add({ name: "custom bans: hello's tab, a non-host refused, a search, ticks from the tab, an Add: line, a ban lifted", run: async (h) => {
+    h.B._customBans._setText(cbText);
+    await send(h, "hello", {});
+    await send(h, "custombans", { color: "Red", host: false, body: "", search: "sol ring" });
+    await send(h, "custombans", { color: "White", host: true, body: "", search: "sol ring" });
+    await send(h, "custombans", { color: "White", host: true, body: "", search: "flying" });
+    let body = cbTab(h).replace('[ ] ALL: every card whose text says "flying"', '[x] ALL: every card whose text says "flying"').replace("[ ] Storm Crow", "[x] Storm Crow");
+    await send(h, "custombans", { color: "White", host: true, body: body.replace("Add:\n", "Add:\ncolour: blue\nthat many\n"), search: null });
+    body = cbTab(h).replace("[x] Card: Sol Ring", "[ ] Card: Sol Ring");
+    await send(h, "custombans", { color: "White", host: true, body });
+    return { rules: h.B._customBans.rules(), hash: h.B._customBans.hash() };
+  } });
+  add({ name: "custom bans: the deck check's line in Casual Commander and Modern, a change re-checks the READY decks, an old READY can't start", run: async (h) => {
+    h.B._customBans._setText(cbText);
+    h.B._setLegality(fmtStub({ modern: {} }, "h1"));
+    for (const search of ["sol ring", "keyword: persist", "colour: c"]) await send(h, "custombans", { color: "White", host: true, body: "", search });
+    await send(h, "decks", { seats: { Blue: cbDeck(["Sol Ring", "Kitchen Finks", "Mountain"]) }, request: 1 });
+    const casual = h.B._readyDecks.Blue ?? null;
+    await send(h, "format", { color: "White", format: "modern" });
+    await send(h, "decks", { seats: { Blue: cbDeck(sixty(["Kitchen Finks"]).map((c) => c.n), null) }, request: 2, format: "modern" });
+    const modern = h.B._readyDecks.Blue ?? null;
+    await send(h, "decks", { seats: { Blue: cbDeck(sixty(["Rhystic Study"]).map((c) => c.n), null), Red: cbDeck(sixty(["Lightning Bolt"]).map((c) => c.n), null) }, request: 3, format: "modern" });
+    const ready = { Blue: h.B._readyDecks.Blue?.bans ?? null, Red: h.B._readyDecks.Red?.bans ?? null };
+    await send(h, "custombans", { color: "White", host: true, body: "", search: "colour: blue" });
+    const after = { Blue: h.B._readyDecks.Blue?.bans ?? null, Red: h.B._readyDecks.Red?.bans ?? null };
+    await h.B._customBans.handle({ host: true, search: "keyword: cascade" }); // (as during a game: no re-check)
+    await send(h, "start", { color: "Red", seats: ["Red"], bots: 1, format: "modern", requireReady: true });
+    return { casual, modern, ready, after, started: !!h.B._getGame() };
+  } });
 }
 
 module.exports = cases;

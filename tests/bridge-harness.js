@@ -116,6 +116,8 @@ function load({ imageCache = {}, scryfall = "up", cardFaces = {}, scryfallCards 
     process.once("exit", () => { try { fs.rmSync(resumeDir, { recursive: true, force: true }); } catch (e) { /* best effort */ } });
   }
   process.env.MTG_RESUME_FILE = path.join(resumeDir, "mtg-bridge-game-test.json");
+  // (the custom bans: never the owner's bridge/custom-bans.json; none there, and writes are recorded, not made)
+  process.env.MTG_CUSTOM_BANS_FILE = path.join(resumeDir, "custom-bans.json");
   process.env.MTG_TRACE = "1";
   delete require.cache[BRIDGE];
   // (only while the bridge reads its ports: child processes a test starts later get the environment it had)

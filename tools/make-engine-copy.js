@@ -482,6 +482,8 @@ function engineChat(message, pl)
   if engineTeamChat ~= nil and engineTeamChat(cmd, rest, pl, isHost) then return false end
   -- (the format, its two switches and its ban list: "mtg format", "mtg banned", "mtg restricted", "mtg banlist": engineFormatChat)
   if engineFormatChat ~= nil and engineFormatChat(cmd, rest, pl, isHost) then return false end
+  -- (the custom bans: "mtg ban <text>" with the text as typed, capitals kept, and "mtg bans": engineCustomBansChat)
+  if engineCustomBansChat ~= nil and engineCustomBansChat(cmd, message:sub(restAt), pl, isHost) then return false end
   -- engine mode, starting a game, friendly mulligans and clearing a finished one: anyone, seated or not (playtest
   -- 2026-10-25: "allow non host to turn the engine on and off and to start games"; 2026-11-10: "allow anyone to
   -- click engine on/off and start too"); ending a running game stays the host's

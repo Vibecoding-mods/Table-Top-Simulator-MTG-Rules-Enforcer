@@ -143265,6 +143265,15 @@
     }
    },
    {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
     "appendFile": "guess-log.log",
     "text": "[time] no feed: this engine sends no events\n"
    },
@@ -842059,6 +842068,15 @@
     }
    },
    {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
     "appendFile": "guess-log.log",
     "text": "[time] no feed: this engine sends no events\n"
    },
@@ -843478,6 +843496,15 @@
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
     }
    },
    {
@@ -885181,6 +885208,15 @@
    },
    {
     "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Need 2-6 players total (seated 1 + 6 AI).",
      "color": null
@@ -885249,6 +885285,15 @@
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
     }
    },
    {
@@ -901341,6 +901386,15 @@
    },
    {
     "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Setting up: White, Red, Yellow, Green, Blue...",
      "color": null
@@ -903621,9 +903675,27 @@
    },
    {
     "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
     }
    },
    {
@@ -934356,6 +934428,15 @@
    },
    {
     "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Not started: Three-Headed Giant needs all six seats filled (seated players + AI players), not 4. Add AI players with  mtg start ai N  or  mtg ai <colour> forge.",
      "color": null
@@ -934404,6 +934485,15 @@
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
     }
    },
    {
@@ -963047,6 +963137,1371 @@
     "No",
     null
    ]
+  }
+ },
+ {
+  "name": "custom bans: hello's tab, a non-host refused, a search, ticks from the tab, an Add: line, a ban lifted",
+  "effects": [
+   {
+    "said": {
+     "t": "hello"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      table connected\n"
+   },
+   {
+    "log": "TTS connected"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "Red",
+     "host": false,
+     "body": "",
+     "search": "sol ring"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Red    custom bans (not the host): search \"sol ring\"\n"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "said": "Only the host can change custom bans.\nCustom bans: none (see the Notebook, tab \"Custom bans\").",
+     "color": "Red",
+     "changed": false
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "",
+     "search": "sol ring"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: search \"sol ring\"\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 61
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 1 rule(s), 1 card(s)"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 1,
+     "cards": 1,
+     "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring",
+     "said": "Banned: Sol Ring.",
+     "color": "White",
+     "changed": true
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "",
+     "search": "flying"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: search \"flying\"\n"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 1,
+     "cards": 1,
+     "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n\nSearch \"flying\": 3 cards. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"flying\" (also cards printed later)\n[ ] Keyword: Flying (every card with flying)\n[ ] Abhorrent Overlord\n[ ] Delver of Secrets // Insectile Aberration\n[ ] Storm Crow",
+     "said": "Search \"flying\": 3 cards. Tick them in the Notebook (tab \"Custom bans\"), then press Custom bans.",
+     "color": "White",
+     "changed": false
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\ncolour: blue\nthat many\n\n\nBanned now:\n[x] Card: Sol Ring\n\nSearch \"flying\": 3 cards. Tick what to ban, then press Custom bans:\n[x] ALL: every card whose text says \"flying\" (also cards printed later)\n[ ] Keyword: Flying (every card with flying)\n[ ] Abhorrent Overlord\n[ ] Delver of Secrets // Insectile Aberration\n[x] Storm Crow",
+     "search": null
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: the Notebook tab\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 188
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 4 rule(s), 9 card(s)"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 4,
+     "cards": 9,
+     "body": "Custom bans (house rules, every format): 4 rules, 9 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Text: \"flying\" (3 cards today, and any printed later)\n[x] Card: Storm Crow\n[x] Colour: Blue (every card with blue in its colour identity)\n\nSearch \"that many\": 1 card. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"that many\" (also cards printed later)\n[ ] Abhorrent Overlord",
+     "said": "Banned: Text: \"flying\".\nBanned: Storm Crow.\nBanned: Colour: Blue.\nSearch \"that many\": 1 card. Tick them in the Notebook (tab \"Custom bans\"), then press Custom bans.",
+     "color": "White",
+     "changed": true
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "Custom bans (house rules, every format): 4 rules, 9 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[ ] Card: Sol Ring\n[x] Text: \"flying\" (3 cards today, and any printed later)\n[x] Card: Storm Crow\n[x] Colour: Blue (every card with blue in its colour identity)\n\nSearch \"that many\": 1 card. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"that many\" (also cards printed later)\n[ ] Abhorrent Overlord"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: the Notebook tab\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 144
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 3 rule(s), 8 card(s)"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 3,
+     "cards": 8,
+     "body": "Custom bans (house rules, every format): 3 rules, 8 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Text: \"flying\" (3 cards today, and any printed later)\n[x] Card: Storm Crow\n[x] Colour: Blue (every card with blue in its colour identity)\n\nSearch \"that many\": 1 card. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"that many\" (also cards printed later)\n[ ] Abhorrent Overlord",
+     "said": "Lifted: Sol Ring.",
+     "color": "White",
+     "changed": true
+    }
+   }
+  ],
+  "result": {
+   "rules": [
+    {
+     "k": "text",
+     "v": "flying"
+    },
+    {
+     "k": "card",
+     "v": "Storm Crow"
+    },
+    {
+     "k": "colour",
+     "v": "U"
+    }
+   ],
+   "hash": "e75f0def59"
+  }
+ },
+ {
+  "name": "custom bans: the deck check's line in Casual Commander and Modern, a change re-checks the READY decks, an old READY can't start",
+  "effects": [
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "",
+     "search": "sol ring"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: search \"sol ring\"\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 61
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 1 rule(s), 1 card(s)"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 1,
+     "cards": 1,
+     "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring",
+     "said": "Banned: Sol Ring.",
+     "color": "White",
+     "changed": true
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "",
+     "search": "keyword: persist"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: search \"keyword: persist\"\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 107
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 2 rule(s), 2 card(s)"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 2,
+     "cards": 2,
+     "body": "Custom bans (house rules, every format): 2 rules, 2 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Keyword: Persist (every card with persist)",
+     "said": "Banned: Keyword: Persist.",
+     "color": "White",
+     "changed": true
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "",
+     "search": "colour: c"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: search \"colour: c\"\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 146
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 3 rule(s), 3 card(s)"
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 3,
+     "cards": 3,
+     "body": "Custom bans (house rules, every format): 3 rules, 3 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Keyword: Persist (every card with persist)\n[x] Colour: Colourless (every card with an empty colour identity)",
+     "said": "Banned: Colour: Colourless.",
+     "color": "White",
+     "changed": true
+    }
+   },
+   {
+    "said": {
+     "t": "decks",
+     "seats": {
+      "Blue": {
+       "deckName": "House",
+       "commander": [
+        {
+         "n": "Kenrith, the Returned King"
+        }
+       ],
+       "library": [
+        {
+         "n": "Sol Ring",
+         "f": null
+        },
+        {
+         "n": "Kitchen Finks",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        }
+       ]
+      }
+     },
+     "request": 1
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      sends the decks on the table (none)\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Blue (House): not ready.\n- custom bans (house rules): Sol Ring; keyword Persist: Kitchen Finks; colourless: Sol Ring\nAlso: 4 cards (Commander decks are 100 including the commander)\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue (House): not ready.\n- custom bans (house rules): Sol Ring; keyword Persist: Kitchen Finks; colourless: Sol Ring\nAlso: 4 cards (Commander decks are 100 including the commander)",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "deckReport",
+     "request": 1,
+     "ready": [],
+     "checked": [
+      "Blue"
+     ]
+    }
+   },
+   {
+    "said": {
+     "t": "format",
+     "color": "White",
+     "format": "modern"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  format {\"format\":\"modern\"}\n"
+   },
+   {
+    "log": "game mode: standard"
+   },
+   {
+    "log": "format: Modern"
+   },
+   {
+    "tts": {
+     "t": "banlist",
+     "format": "modern",
+     "source": "forge",
+     "date": "2026-09-21",
+     "counts": {
+      "banned": 52,
+      "restricted": 0
+     },
+     "missing": [
+      "duel",
+      "paupercommander"
+     ]
+    }
+   },
+   {
+    "said": {
+     "t": "decks",
+     "seats": {
+      "Blue": {
+       "deckName": "House",
+       "commander": [],
+       "library": [
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Kitchen Finks",
+         "f": null
+        }
+       ]
+      }
+     },
+     "request": 2,
+     "format": "modern"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      sends the decks on the table (none)\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Blue (House): not ready for Modern.\n- custom bans (house rules): keyword Persist: Kitchen Finks\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue (House): not ready for Modern.\n- custom bans (house rules): keyword Persist: Kitchen Finks",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "deckReport",
+     "request": 2,
+     "ready": [],
+     "checked": [
+      "Blue"
+     ]
+    }
+   },
+   {
+    "said": {
+     "t": "decks",
+     "seats": {
+      "Blue": {
+       "deckName": "House",
+       "commander": [],
+       "library": [
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Rhystic Study",
+         "f": null
+        }
+       ]
+      },
+      "Red": {
+       "deckName": "House",
+       "commander": [],
+       "library": [
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Mountain",
+         "f": null
+        },
+        {
+         "n": "Lightning Bolt",
+         "f": null
+        }
+       ]
+      }
+     },
+     "request": 3,
+     "format": "modern"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      sends the decks on the table (none)\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Blue (House): ready for Modern. 60 cards; every card is known to the engine and legal in Modern.\n"
+   },
+   {
+    "log": "Blue deck ready for Modern: 60 cards"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Red    told: [MTG] Red (House): ready for Modern. 60 cards; every card is known to the engine and legal in Modern.\n"
+   },
+   {
+    "log": "Red deck ready for Modern: 60 cards"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Decks ready: 2/2 (Blue, Red).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue (House): ready for Modern. 60 cards; every card is known to the engine and legal in Modern.",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Red (House): ready for Modern. 60 cards; every card is known to the engine and legal in Modern.",
+     "color": "Red"
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Decks ready: 2/2 (Blue, Red).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "deckReport",
+     "request": 3,
+     "ready": [
+      "Blue",
+      "Red"
+     ],
+     "checked": [
+      "Blue",
+      "Red"
+     ]
+    }
+   },
+   {
+    "said": {
+     "t": "custombans",
+     "color": "White",
+     "host": true,
+     "body": "",
+     "search": "colour: blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  custom bans: search \"colour: blue\"\n"
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 185
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "log": "custom bans changed: 4 rule(s), 10 card(s)"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Blue (House): not ready for Modern.\n- custom bans (house rules): blue in colour identity: Rhystic Study\nThe host changed the custom bans since your READY: change the deck and press READY again.\n"
+   },
+   {
+    "log": "Blue deck no longer ready: the custom bans changed"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue (House): not ready for Modern.\n- custom bans (house rules): blue in colour identity: Rhystic Study\nThe host changed the custom bans since your READY: change the deck and press READY again.",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "deckReport",
+     "request": -1,
+     "ready": [],
+     "checked": [
+      "Blue"
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 4,
+     "cards": 10,
+     "body": "Custom bans (house rules, every format): 4 rules, 10 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Keyword: Persist (every card with persist)\n[x] Colour: Colourless (every card with an empty colour identity)\n[x] Colour: Blue (every card with blue in its colour identity)",
+     "said": "Banned: Colour: Blue.",
+     "color": "White",
+     "changed": true
+    }
+   },
+   {
+    "writeFile": "custom-bans.json.tmp",
+    "bytes": 231
+   },
+   {
+    "rename": [
+     "custom-bans.json.tmp",
+     "custom-bans.json"
+    ]
+   },
+   {
+    "said": {
+     "t": "start",
+     "color": "Red",
+     "seats": [
+      "Red"
+     ],
+     "bots": 1,
+     "format": "modern",
+     "requireReady": true
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Red    start {\"seats\":[\"Red\"],\"bots\":1,\"format\":\"modern\",\"requireReady\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Not started: Red's deck was checked under older custom bans (the host changed them; see the Notebook, tab \"Custom bans\"): press READY again.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Not started: Red's deck was checked under older custom bans (the host changed them; see the Notebook, tab \"Custom bans\"): press READY again.",
+     "color": null
+    }
+   }
+  ],
+  "result": {
+   "casual": null,
+   "modern": null,
+   "ready": {
+    "Blue": "1d896aab33",
+    "Red": "1d896aab33"
+   },
+   "after": {
+    "Blue": null,
+    "Red": "e767ecef80"
+   },
+   "started": false
   }
  }
 ]

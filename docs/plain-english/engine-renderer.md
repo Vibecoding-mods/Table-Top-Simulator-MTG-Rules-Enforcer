@@ -23,6 +23,21 @@ The "Banned list" button is for anyone: it says how many cards are banned and wr
 The table only states the rules. The bridge checks the decks. Casual Commander, the default, sends nothing, so an older
 bridge still understands the table.
 
+## Custom bans (2026-12-01)
+
+Next to the Banned list button there is a "Ban search" box and a "Custom bans" button. Custom bans are the group's
+own house list, used in every format. The host types a card name, a Scryfall link, `colour: blue`, `keyword: flying`
+or any text into the box and presses Enter (or clicks away). The box empties and the text goes to the bridge, which
+does the searching. `mtg ban <text>` does the same. When someone who isn't the host types in the box, the table tells
+them only the host can change custom bans and empties the box.
+
+The bridge writes the list into a Notebook tab called "Custom bans". When the bridge isn't sure which card was meant,
+the tab lists the choices with boxes to tick. The host ticks or unticks lines, or writes new ones under "Add:", and
+then presses the Custom bans button, which sends the tab back. Anyone can press the button. The table never changes the
+list itself. The button shows how many rules there are, and `mtg bans` says the same. When the list changes between
+games, everyone has to press READY again. A change during a game applies to the next one. Like the other setup
+buttons, the box and the button are hidden while a game runs.
+
 ## Taxes button (2026-11-22)
 
 Beside the Fix button there is a Taxes button for each seated player. It decides how the bridge answers the other

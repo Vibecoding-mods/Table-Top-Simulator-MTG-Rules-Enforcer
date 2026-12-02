@@ -505,6 +505,49 @@ end
 function M.removeButton(o, i) fx("removeButton", o, i) table.remove(o.__d.buttons, i + 1) end
 function M.clearButtons(o) o.__d.buttons = {} end
 function M.getButtons(o) return o.__d.buttons end
+-- Object inputs (text boxes), as the TTS API describes them: createInput / getInputs / editInput / removeInput /
+-- clearInputs; getInputs gives copies with index (from 0) and value. Not yet checked against real TTS: whether its
+-- getInputs carries `value`, and whether editInput on a focused box wins over the typing. TTS calls input_function
+-- (obj, color, value, selected) on each key (selected true) and when the box loses focus (selected false):
+-- __sim.typeInput(obj, i, color, value, selected) does the same (the value kept first, as TTS does).
+local function inputsOf(o) if o.__d.inputs == nil then o.__d.inputs = {} end return o.__d.inputs end
+function M.createInput(o, p)
+  local list = inputsOf(o)
+  local t = {}
+  for k, v in pairs(p) do t[k] = v end
+  if t.value == nil then t.value = "" end
+  list[#list + 1] = t
+  local pos = p.position
+  local at = type(pos) == "table" and string.format("at %.2f,%.2f,%.2f", pos[1] or pos.x or 0, pos[2] or pos.y or 0, pos[3] or pos.z or 0) or ""
+  fx("createInput", o, p.label or "", p.input_function or "", at)
+end
+function M.getInputs(o)
+  local out = {}
+  for i, t in ipairs(inputsOf(o)) do
+    local c = {}
+    for k, v in pairs(t) do c[k] = v end
+    c.index = i - 1
+    out[i] = c
+  end
+  return out
+end
+function M.editInput(o, p)
+  local t = inputsOf(o)[(tonumber(p.index) or 0) + 1]
+  fx("editInput", o, p.index, p.value or p.label or "")
+  if t == nil then return false end
+  for k, v in pairs(p) do if k ~= "index" then t[k] = v end end
+  return true
+end
+function M.removeInput(o, i) fx("removeInput", o, i) table.remove(inputsOf(o), i + 1) end
+function M.clearInputs(o) if #inputsOf(o) > 0 then fx("clearInputs", o) end o.__d.inputs = {} end
+function SIM.typeInput(o, i, color, value, selected)
+  local t = inputsOf(o)[(i or 0) + 1]
+  if t == nil then error("sim: no input " .. tostring(i) .. " on " .. o.__guid, 2) end
+  t.value = value
+  local fn = _G[t.input_function]
+  if type(fn) ~= "function" then error("sim: input function " .. tostring(t.input_function) .. " is not a global function", 2) end
+  return fn(o, color, value, selected)
+end
 function M.setVar(o, k, v) o.__d.vars[k] = v end
 function M.getVar(o, k) return o.__d.vars[k] end
 -- (the argument too: a table as its sorted key=value pairs, so "-5" on a life counter is in the record)

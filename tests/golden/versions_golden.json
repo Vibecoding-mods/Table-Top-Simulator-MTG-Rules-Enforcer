@@ -78,7 +78,8 @@
    "accomplishments.js",
    "legality.js",
    "legality-worker.js",
-   "format-rules.js"
+   "format-rules.js",
+   "custom-bans.js"
   ]
  },
  {

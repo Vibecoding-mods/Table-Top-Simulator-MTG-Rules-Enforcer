@@ -2,7 +2,7 @@
 // card a line through legality.js's reduceOracleLine, written to `outFile` in the cache shape. Run in a worker thread
 // (legality.js runInWorkerThread) so the bridge's event loop never waits on the ~160 MB file; the tests call
 // downloadAndReduce in-process with a stubbed fetch. A file that ends mid-card, a broken gzip stream or an HTTP error
-// throws, and nothing is written.
+// throws, and nothing is written. With `textFile` it also writes the card text (legality.js finishText).
 const fs = require("fs");
 const zlib = require("zlib");
 const readline = require("readline");
@@ -34,7 +34,7 @@ function textStream(body) {
   return out;
 }
 
-async function downloadAndReduce({ url, headers, outFile, updatedAt, fetch = global.fetch }) {
+async function downloadAndReduce({ url, headers, outFile, textFile, updatedAt, fetch = global.fetch }) {
   const r = await fetch(url, { headers });
   if (r.status === 429) {
     const sec = Number(r.headers?.get?.("retry-after"));
@@ -61,6 +61,8 @@ async function downloadAndReduce({ url, headers, outFile, updatedAt, fetch = glo
   if (!out.kept) throw new Error("no cards in the file");
   const cache = legality.finishReduction(out, { updatedAt });
   fs.writeFileSync(outFile, JSON.stringify(cache));
+  // (the card text for the custom bans, bridge/custom-bans.js: beside the cache, renamed with it by legality.js)
+  if (textFile) fs.writeFileSync(textFile, JSON.stringify(legality.finishText(out, { updatedAt })));
   return { ok: true, hash: cache.hash, stats: cache.stats };
 }
 

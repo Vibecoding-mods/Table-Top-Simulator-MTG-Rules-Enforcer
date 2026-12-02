@@ -6,6 +6,8 @@
 //   loadLegality()              -> { source, date, hash, status(format, name), list(format), has(format) }
 //   refreshLegality({ force })  -> Promise<{ changed, summary }>
 //   onLegalityChanged(cb)       cb(loadLegality(), summary) after a refresh that changed the hash
+// A download also writes the card text (docs/custom-bans-spec.md "Data the bridge needs"): textFile(), beside the cache,
+// { updatedAt, cards: { <normName>: { n, t, o, k, ci } } }, keyed as the cache's cards. bridge/custom-bans.js reads it.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -41,7 +43,17 @@ const frontFace =(s) => String(s || "").split(" // ")[0];
 function newReduction() {
   const formats = {};
   for (const k of KEYS) formats[k] = { banned: new Set(), restricted: new Set() };
-  return { keys: KEYS.slice(), formats, cards: new Map(), full: new Set(), identity: new Map(), read: 0, kept: 0, skipped: 0 };
+  return { keys: KEYS.slice(), formats, cards: new Map(), full: new Set(), identity: new Map(), text: new Map(), read: 0, kept: 0, skipped: 0 };
+}
+// a card's text entry: name, type line, oracle text (faces joined by "\n//\n"), keywords, colour identity
+function textEntry(card) {
+  const faces = Array.isArray(card.card_faces) ? card.card_faces.filter((f) => f && typeof f === "object") : [];
+  const str = (x) => (typeof x === "string" ? x : "");
+  const o = str(card.oracle_text) || faces.map((f) => str(f.oracle_text)).filter(Boolean).join("\n//\n");
+  const t = str(card.type_line) || faces.map((f) => str(f.type_line)).filter(Boolean).join(" // ");
+  const k = Array.isArray(card.keywords) ? card.keywords.filter((x) => typeof x === "string") : [];
+  const ci = Array.isArray(card.color_identity) ? card.color_identity.join("") : "";
+  return { n: card.name, t, o, k, ci };
 }
 // One JSONL line (or one line of Scryfall's JSON array file, with its "[", "]" and trailing commas) into `out`.
 // Returns true when a card was kept.
@@ -61,10 +73,12 @@ function reduceOracleLine(line, out) {
     else if (status[i] === "r") out.formats[k].restricted.add(listName);
   });
   const full = normName(card.name);
+  const te = out.text ? textEntry(card) : null;
   out.cards.set(full, status);
   out.full.add(full);
+  if (te) out.text.set(full, te);
   const faces = [frontFace(card.name), ...(Array.isArray(card.card_faces) ? card.card_faces.map((f) => f && f.name) : [])];
-  for (const f of faces) { const n = normName(f); if (n && !out.full.has(n)) out.cards.set(n, status); }
+  for (const f of faces) { const n = normName(f); if (n && !out.full.has(n)) { out.cards.set(n, status); if (te) out.text.set(n, te); } }
   if (Array.isArray(card.color_identity)) out.identity.set(full, card.color_identity.join(""));
   out.kept++;
   return true;
@@ -89,6 +103,13 @@ function finishReduction(out, meta = {}) {
     stats: { read: out.read, kept: out.kept, skipped: out.skipped } };
 }
 
+// the card text file's object from a finished reduction
+function finishText(out, meta = {}) {
+  const cards = {};
+  for (const n of [...(out.text || new Map()).keys()].sort()) cards[n] = out.text.get(n);
+  return { updatedAt: meta.updatedAt || null, cards };
+}
+
 // ───── settings (the tests swap them) ─────
 const defaults = () => {
   const home = require("./home.js");
@@ -105,6 +126,8 @@ const defaults = () => {
 let cfg = null;
 const settings = () => (cfg ??= defaults());
 function configure(o) { cfg = { ...settings(), ...o }; current = null; return cfg; }
+// the card text file: set, else card-text.json beside the cache (so a test's cache in a temp folder has its text there)
+const textFile = () => settings().textFile || path.join(path.dirname(settings().cacheFile), "card-text.json");
 
 // ───── loading (§4.4) ─────
 let current = null;
@@ -188,7 +211,7 @@ let running = null; // the refresh under way: a second call shares it (never two
 let retryAt = 0; // after a 429 or a failure: not before (a forced refresh too)
 let lastCheck = 0;
 
-async function checkOnce({ force }) {
+async function checkOnce({ force, text }) {
   const s = settings();
   if (s.busy()) return { changed: false, summary: "Ban lists: a game is running; the check waits for its end.", waiting: true };
   if (s.now() < retryAt) return { changed: false, summary: `Ban lists: Scryfall asked to wait; next try after ${new Date(retryAt).toISOString().slice(11, 16)} UTC (${sourceWords()}).` };
@@ -211,15 +234,19 @@ async function checkOnce({ force }) {
   const url = meta && (meta.jsonl_download_uri || meta.download_uri);
   if (!meta || typeof meta.updated_at !== "string" || typeof url !== "string") return fail("no download in Scryfall's answer");
   const before = loadLegality();
-  if (before.source === "scryfall" && before.updatedAt === meta.updated_at) return { changed: false, summary: `Ban lists: up to date (${sourceWords(before)}).` };
+  // (text: the card text is wanted and missing, so the same day's file is downloaded anyway)
+  const needText = !!text && !fs.existsSync(textFile());
+  if (!needText && before.source === "scryfall" && before.updatedAt === meta.updated_at) return { changed: false, summary: `Ban lists: up to date (${sourceWords(before)}).` };
   const tmpFile = `${s.cacheFile}.${process.pid}.tmp`;
+  const tmpText = `${textFile()}.${process.pid}.tmp`;
+  const dropText = () => { try { fs.unlinkSync(tmpText); } catch { /* none written */ } };
   let done;
   try {
     fs.mkdirSync(path.dirname(s.cacheFile), { recursive: true }); // (before the worker writes the temp file there)
-    done = await s.runWorker({ url, headers: HEADERS, outFile: tmpFile, updatedAt: meta.updated_at });
-  } catch (e) { try { fs.unlinkSync(tmpFile); } catch { /* none written */ } return fail(e.message || String(e), e.status === 429 ? e.waitMs || 3600 * 1000 : 0); }
+    done = await s.runWorker({ url, headers: HEADERS, outFile: tmpFile, textFile: tmpText, updatedAt: meta.updated_at });
+  } catch (e) { try { fs.unlinkSync(tmpFile); } catch { /* none written */ } dropText(); return fail(e.message || String(e), e.status === 429 ? e.waitMs || 3600 * 1000 : 0); }
   const fresh = readData(tmpFile, "the download");
-  const drop = () => { try { fs.unlinkSync(tmpFile); } catch { /* gone */ } };
+  const drop = () => { try { fs.unlinkSync(tmpFile); } catch { /* gone */ } dropText(); };
   if (!fresh || !done || fresh.hash !== done.hash || !Object.keys(fresh.cards).length) { drop(); return fail("the reduced file didn't check out"); }
   // (a download cut short at a line end parses cleanly: far fewer cards than before, or than Magic has, is not used)
   const kept = Object.keys(fresh.cards).length;
@@ -227,6 +254,8 @@ async function checkOnce({ force }) {
   // (a game that started during the download keeps the lists it started with)
   if (s.busy()) { drop(); lastCheck = 0; return { changed: false, summary: "Ban lists: a game started; the check waits for its end.", waiting: true }; }
   try { fs.renameSync(tmpFile, s.cacheFile); } catch (e) { drop(); return fail(`the cache file couldn't be replaced (${e.code || e.message})`); }
+  // (the card text with it; a worker that wrote none, a test's, leaves the old file)
+  if (fs.existsSync(tmpText)) { try { fs.renameSync(tmpText, textFile()); } catch (e) { dropText(); s.log(`card text: not replaced (${e.code || e.message})`); } }
   current = null;
   const after = loadLegality();
   if (after.hash === before.hash) return { changed: false, summary: `Ban lists: up to date (${sourceWords(after)}).` };
@@ -235,19 +264,20 @@ async function checkOnce({ force }) {
   for (const cb of listeners) { try { cb(after, summary); } catch (e) { s.log(`ban lists: a listener failed: ${e.message}`); } }
   return { changed: true, summary };
 }
-function refreshLegality({ force = false } = {}) {
+function refreshLegality({ force = false, text = false } = {}) {
   if (running) return running;
-  running = checkOnce({ force }).finally(() => { running = null; });
+  running = checkOnce({ force, text }).finally(() => { running = null; });
   return running;
 }
 
 // the temp files of a refresh cut off by a bridge stop (<cache>.<pid>.tmp)
 function sweepTempFiles() {
-  const c = settings().cacheFile;
-  const pre = path.basename(c) + ".";
-  let names = [];
-  try { names = fs.readdirSync(path.dirname(c)); } catch { return; }
-  for (const n of names) if (n.startsWith(pre) && n.endsWith(".tmp")) { try { fs.unlinkSync(path.join(path.dirname(c), n)); } catch { /* in use */ } }
+  for (const c of [settings().cacheFile, textFile()]) {
+    const pre = path.basename(c) + ".";
+    let names = [];
+    try { names = fs.readdirSync(path.dirname(c)); } catch { continue; }
+    for (const n of names) if (n.startsWith(pre) && n.endsWith(".tmp")) { try { fs.unlinkSync(path.join(path.dirname(c), n)); } catch { /* in use */ } }
+  }
 }
 
 // The daily check (§4.2.2): one tick an hour; a check is due a day after the last one, waits while a game runs, and a
@@ -289,5 +319,5 @@ function banlistNamesMessage(format, l = loadLegality()) {
 
 function _reset() { current = null; running = null; retryAt = 0; lastCheck = 0; listeners.length = 0; }
 
-module.exports = { KEYS, WORDS, normName, newReduction, reduceOracleLine, finishReduction, hashOf, loadLegality, refreshLegality, onLegalityChanged,
+module.exports = { KEYS, WORDS, normName, slashes, frontFace, newReduction, reduceOracleLine, finishReduction, finishText, textEntry, textFile, hashOf, loadLegality, refreshLegality, onLegalityChanged,
   startLegalityTimer, configure, sourceWords, changeSummary, banlistMessage, banlistNamesMessage, runInWorkerThread, META_URL, HEADERS, _reset, _defaults: defaults };

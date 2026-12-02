@@ -25,6 +25,19 @@ deck still passed the new list. The game log's last line names the format ("Game
 The format's name is read the same way everywhere: "Pauper Commander", "pauper commander" and "paupercommander" are one
 format, both for the deck check and for the ban-list count the table's Banned list button shows.
 
+## Custom bans (2026-12-01, bridge/custom-bans.js)
+
+The host can keep a house ban list on top of any format's own, Casual Commander included: single cards, a colour (by
+colour identity, so banning blue bans every card with blue anywhere in its identity), a keyword such as Cascade, or any
+words a card's text says ("that many"). The host types into the box on the setup tile or `mtg ban <text>`: a card's name
+or a Scryfall link bans that card at once, `colour: blue` and `keyword: cascade` ban those, and anything else lists the
+matching cards in the Notebook tab "Custom bans", where the host ticks what to ban (or ALL, which also catches cards
+printed later) and presses the Custom bans button. Unticking or deleting a line lifts that ban. The list is kept in
+`bridge/custom-bans.json`, so it survives a reload or a bridge restart. At READY a human player's deck with a banned card
+is refused with the names, grouped by ban; AI decks are not checked. A deck readied before the host changed the list must
+be readied again. The card text comes with the daily ban list download (`tmp/card-text.json`); until it is there, card
+names still work and the bridge fetches it.
+
 ## Taxes button (2026-11-23)
 
 Some cards make other players pay or let them off: Rhystic Study, Smothering Tithe, Esper Sentinel, Mystic Remora.

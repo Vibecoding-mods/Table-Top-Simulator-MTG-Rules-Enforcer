@@ -1,0 +1,26 @@
+{
+ "updatedAt": "2026-12-01T10:00:00.000+00:00",
+ "cards": {
+  "sol ring": { "n": "Sol Ring", "t": "Artifact", "o": "{T}: Add {C}{C}.", "k": [], "ci": "" },
+  "rhystic study": { "n": "Rhystic Study", "t": "Enchantment", "o": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.", "k": [], "ci": "U" },
+  "counterspell": { "n": "Counterspell", "t": "Instant", "o": "Counter target spell.", "k": [], "ci": "U" },
+  "abhorrent overlord": { "n": "Abhorrent Overlord", "t": "Creature — God", "o": "Flying\nWhen this enters, create that many black Harpy tokens.", "k": ["Flying"], "ci": "B" },
+  "fire // ice": { "n": "Fire // Ice", "t": "Instant // Instant", "o": "Fire deals 2 damage divided as you choose.\n//\nTap target permanent. Draw a card.", "k": [], "ci": "UR" },
+  "fire": { "n": "Fire // Ice", "t": "Instant // Instant", "o": "Fire deals 2 damage divided as you choose.\n//\nTap target permanent. Draw a card.", "k": [], "ci": "UR" },
+  "ice": { "n": "Fire // Ice", "t": "Instant // Instant", "o": "Fire deals 2 damage divided as you choose.\n//\nTap target permanent. Draw a card.", "k": [], "ci": "UR" },
+  "delver of secrets // insectile aberration": { "n": "Delver of Secrets // Insectile Aberration", "t": "Creature — Human Wizard // Creature — Human Insect", "o": "Look at the top card of your library.\n//\nFlying", "k": ["Flying", "Transform"], "ci": "U" },
+  "delver of secrets": { "n": "Delver of Secrets // Insectile Aberration", "t": "Creature — Human Wizard // Creature — Human Insect", "o": "Look at the top card of your library.\n//\nFlying", "k": ["Flying", "Transform"], "ci": "U" },
+  "insectile aberration": { "n": "Delver of Secrets // Insectile Aberration", "t": "Creature — Human Wizard // Creature — Human Insect", "o": "Look at the top card of your library.\n//\nFlying", "k": ["Flying", "Transform"], "ci": "U" },
+  "wastes": { "n": "Wastes", "t": "Basic Land", "o": "({T}: Add {C}.)", "k": [], "ci": "" },
+  "storm crow": { "n": "Storm Crow", "t": "Creature — Bird", "o": "Flying", "k": ["Flying"], "ci": "U" },
+  "lightning bolt": { "n": "Lightning Bolt", "t": "Instant", "o": "Lightning Bolt deals 3 damage to any target.", "k": [], "ci": "R" },
+  "bonecrusher giant // stomp": { "n": "Bonecrusher Giant // Stomp", "t": "Creature — Giant // Instant — Adventure", "o": "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\n//\nDamage can't be prevented this turn. Stomp deals 2 damage to any target.", "k": [], "ci": "R" },
+  "bonecrusher giant": { "n": "Bonecrusher Giant // Stomp", "t": "Creature — Giant // Instant — Adventure", "o": "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\n//\nDamage can't be prevented this turn. Stomp deals 2 damage to any target.", "k": [], "ci": "R" },
+  "stomp": { "n": "Bonecrusher Giant // Stomp", "t": "Creature — Giant // Instant — Adventure", "o": "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\n//\nDamage can't be prevented this turn. Stomp deals 2 damage to any target.", "k": [], "ci": "R" },
+  "kenrith, the returned king": { "n": "Kenrith, the Returned King", "t": "Legendary Creature — Human Noble", "o": "{R}: All creatures gain trample and haste until end of turn.", "k": [], "ci": "WUBRG" },
+  "bloodbraid elf": { "n": "Bloodbraid Elf", "t": "Creature — Elf Berserker", "o": "Cascade\nHaste", "k": ["Cascade", "Haste"], "ci": "RG" },
+  "kitchen finks": { "n": "Kitchen Finks", "t": "Creature — Ouphe", "o": "When this enters, you gain 2 life.\nPersist", "k": ["Persist"], "ci": "WG" },
+  "mountain": { "n": "Mountain", "t": "Basic Land — Mountain", "o": "({T}: Add {R}.)", "k": [], "ci": "R" },
+  "blue sun's zenith": { "n": "Blue Sun's Zenith", "t": "Instant", "o": "Target player draws X cards.", "k": [], "ci": "U" }
+ }
+}

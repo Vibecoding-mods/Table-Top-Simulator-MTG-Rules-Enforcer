@@ -24,6 +24,7 @@ const teammateOf = (gv, a, b) => a != null && b != null
   && [...(teams2hg.boardTeams(gv, {})?.byTeam.values() || [])].some((t) => t.includes(a) && t.includes(b));
 const home = require("./home"); // where the data and logs are (MTG_HOME, MTG_LOG_DIR; unset: the repo)
 const legality = require("./legality"); // the ban lists: Scryfall's, cached under tmp/, else Forge's (docs/format-banlist-spec.md §4)
+const { createCustomBans } = require("./custom-bans"); // the host's house ban list (docs/custom-bans-spec.md)
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -384,6 +385,7 @@ function tlogIn(m) {
     case "hello": return "table connected";
     case "check": return null; // (tmp/table-check.log has it)
     case "decks": return `sends the decks on the table (${Object.keys(m.decks || {}).join(", ") || "none"})`;
+    case "custombans": return `custom bans${m.host === true ? "" : " (not the host)"}: ${m.search ? `search "${String(m.search).slice(0, 80)}"` : "the Notebook tab"}`;
     case "tlog": return null;
     default: {
       const { t, color, json, ...rest } = m;
@@ -1516,6 +1518,8 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
   if (std && !fr && asList(entry.library).length) problems.push(...standardProblems(cards, commanders, sideboard));
   const fc = fr && asList(entry.library).length ? deckFormatCheck(fr, cards, commanders, sideboard) : null;
   if (fc) problems.push(...fc.problems);
+  // (the host's custom bans, every format: after the format's own lines; AI presets never come here)
+  if (asList(entry.library).length) problems.push(...customBans.deckProblems([...commanders, ...cards, ...sideboard]));
   const warnings = [...(fc?.warnings || [])];
   if (!std && !fr && asList(entry.library).length && total !== 100) warnings.push(`${total} cards (Commander decks are 100 including the commander)`);
   if (!std && !fr && extras.length) warnings.push(`more than one copy of: ${extras.slice(0, 5).join(", ")}${extras.length > 5 ? " ..." : ""} (fine only if the card allows it)`);
@@ -1530,7 +1534,7 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
     return false;
   }
   readyDecks[color] = { deckName: entry.deckName || `${color}'s deck`, cards, commanders, images, mode, ...(std ? { sideboard } : {}),
-    ...(fr ? { rules: `${fr.format}|${fr.banned}|${fr.restricted}|${fc.hash}` } : {}) };
+    ...(fr ? { rules: `${fr.format}|${fr.banned}|${fr.restricted}|${fc.hash}` } : {}), ...(customBans.hash() ? { bans: customBans.hash() } : {}) };
   checkDeckImages(images);
   if (fr) {
     const allowed = fc.allowedBanned.length ? ` (banned cards allowed by the host: ${formatRules.few(fc.allowedBanned)})` : "";
@@ -1643,7 +1647,10 @@ function deckForMode(d, mode, k = 0, harmless = false) {
 }
 // whether colour c's checked deck was checked under `rules` (rulesKey: a format's, with its switches and list hash; or
 // with no format the mode, and a deck checked before modes existed counts as Commander)
-const readyFor = (c, rules = "commander") => !!readyDecks[c] && (readyDecks[c].rules || readyDecks[c].mode || "commander") === rules;
+// The custom bans too (docs/custom-bans-spec.md): a deck checked under other custom bans (readyDecks[c].bans, none: "")
+// is not ready.
+const sameRules = (c, rules) => !!readyDecks[c] && (readyDecks[c].rules || readyDecks[c].mode || "commander") === rules;
+const readyFor = (c, rules = "commander") => sameRules(c, rules) && (readyDecks[c].bans || "") === customBans.hash();
 // a seat joining the started game: its deck as checked at Start. The format and switches must match, not the list's
 // hash: a refresh between Start and the seat joining re-checked the deck (onLegalityChanged), so one still here passed
 // under the new list and carries the new hash; comparing the hash would hand that player a built-in deck instead
@@ -2454,6 +2461,12 @@ function startGame(seatList, bots, requireReady = false, fromTable = requireRead
   const deckRules = mode === gameMode.mode ? rulesKey() : mode;
   // (a deck checked for the other mode is no deck for this one: checked again with Ready)
   const notReady = requireReady ? seatList.filter((c) => !readyFor(c, deckRules)) : [];
+  // (a deck checked under the same rules but older custom bans: said as such, docs/custom-bans-spec.md)
+  const oldBans = notReady.filter((c) => sameRules(c, deckRules));
+  if (oldBans.length) {
+    chat(`[MTG] Not started: ${oldBans.map((c) => `${c}'s deck`).join(", ")} ${oldBans.length > 1 ? "were" : "was"} checked under older custom bans (the host changed them; see the Notebook, tab "Custom bans"): press READY again.`);
+    return;
+  }
   // (under a format: a deck checked under other rules is said as such, format-banlist-spec §6.3)
   const formatGame = !!rulesOf(deckRules);
   const stale = notReady.filter((c) => readyDecks[c] && (formatGame || rulesOf(readyDecks[c].rules)));
@@ -13812,6 +13825,9 @@ function onTTS(m) {
     case "banlist":
       onBanlist(m);
       break;
+    case "custombans":
+      onCustomBans(m);
+      break;
     case "hello":
       if (isPlain(m.tax)) for (const [c, mode] of Object.entries(m.tax)) setTaxAuto(c, mode); // (the Taxes settings, the table's)
       tableStamp = m.stamp ?? null;
@@ -13828,6 +13844,7 @@ function onTTS(m) {
       if (!m.again) chat(`[MTG] Bridge connected (relay ${RELAY}). Type "mtg help".`);
       if (tableKnowsFormats(m)) tableHasFormats = true;
       if (!m.again && tableKnowsFormats(m)) sendBanlist(banlistFormat(m)); // (the ban list data for the table's format, and the formats with none)
+      if (!m.again) guarded("custom bans", () => toTTS({ t: "customBans", ...customBans.message(), changed: false })); // (the table writes its Notebook tab on load)
       if (game) for (const s of game.seats.values()) { scheduleView(s); }
       break;
     case "start": {
@@ -15578,6 +15595,52 @@ function onBanlistChanged(l, summary) {
   guarded("ban list refresh", () => onLegalityChanged(l));
 }
 legality.onLegalityChanged(onBanlistChanged);
+
+// ───── Custom bans (docs/custom-bans-spec.md): the host's house ban list, every format, kept in custom-bans.json ─────
+// {t:"custombans", color, host, body, search}: the tab's text (ticks, Add: lines) and a typed search; host false
+// changes nothing. The answer {t:"customBans", rules, cards, body, said, color, changed} rewrites the tab; said goes to
+// the presser. A change between games re-checks the READY decks (as a ban list refresh does); during one it is for the
+// next game (the decks keep the old hash, so the next Start asks for READY again).
+let customBansAsker = null; // who asked last: told when a missing card text has been downloaded
+const customBans = createCustomBans({
+  file: process.env.MTG_CUSTOM_BANS_FILE || home.beside("custom-bans.json"),
+  textFile: () => legality.textFile(),
+  nameOf: (q) => { const i = forgeIndex(); return i[normName(q)] || i[normName(String(q).replace(/\s*\/+\s*/g, " // "))] || null; },
+  names: () => Object.values(forgeIndex()),
+  refreshText: () => legality.refreshLegality({ force: true, text: true }),
+  onTextFetched: (ok) => chat(ok ? "[MTG] Custom bans: the card text is downloaded; search again." : "[MTG] Custom bans: the card text couldn't be downloaded (offline?); card names still work.", customBansAsker),
+  log,
+});
+let customBansQueue = Promise.resolve(); // (one at a time: a search may wait on Scryfall)
+function onCustomBans(m) {
+  customBansQueue = customBansQueue.then(async () => {
+    customBansAsker = m.color || null;
+    const r = await customBans.handle(m);
+    if (r.changed) {
+      log(`custom bans changed: ${r.rules} rule(s), ${r.cards} card(s)`);
+      guarded("custom bans re-check", recheckCustomBans);
+    }
+    toTTS({ t: "customBans", rules: r.rules, cards: r.cards, body: r.body, ...(r.said ? { said: r.said } : {}), ...(m.color ? { color: m.color } : {}), changed: r.changed });
+  }).catch((e) => log(`custom bans: ${e.stack || e.message}`));
+  return customBansQueue;
+}
+// the READY decks against the new custom bans (between games only): one that fails is dropped with its alert, one that
+// passes carries the new hash
+function recheckCustomBans() {
+  if (game?.started) return;
+  const dropped = [];
+  for (const c of Object.keys(readyDecks)) {
+    const d = readyDecks[c];
+    const problems = customBans.deckProblems([...(d.commanders || []), ...(d.cards || []), ...(d.sideboard || [])]);
+    if (!problems.length) { if (customBans.hash()) d.bans = customBans.hash(); else delete d.bans; continue; }
+    delete readyDecks[c];
+    dropped.push(c);
+    const r = rulesOf(d.rules), words = r ? ` for ${formatRules.formatWords(r.format)}` : d.mode === "standard" ? " for Standard" : "";
+    chat(`[MTG] ${c} (${d.deckName}): not ready${words}.\n- ${problems.join("\n- ")}\nThe host changed the custom bans since your READY: change the deck and press READY again.`, c);
+    log(`${c} deck no longer ready: the custom bans changed`);
+  }
+  if (dropped.length) toTTS({ t: "deckReport", request: -1, ready: [], checked: dropped });
+}
 function startBanlists() {
   legality.configure({ log, busy: () => !!game?.started });
   const l = legality.loadLegality();
@@ -15607,6 +15670,7 @@ if (require.main === module) {
     fixOps, phaseNumber, fxFacts, gameEndWords, mutateWords, fewNames, NUMBER_PICK_MAX, FEW_NAMES, _effectMarks: effectMarks, DAMAGE_PICK_MAX, _ttsStats: ttsStats, _saveLargest: saveLargest, _noteBoard: noteBoard,
     standardProblems, modeWords, loadPreset, STANDARD_DECKS, _gameMode: gameMode,
     _onBanlist: onBanlist, _onBanlistChanged: onBanlistChanged, _legality: legality, // the ban lists (docs/format-banlist-spec.md §6.3)
+    _customBans: customBans, _onCustomBans: onCustomBans, _readyFor: readyFor, // the custom bans (docs/custom-bans-spec.md)
     rulesKey, rulesWords, presetsFor, gameOverLine, _readyForGame: readyForGame, _onLegalityChanged: (l) => onLegalityChanged(l), _setLegality: (l) => { legalData = l; legalStandard.clear(); },
     onGifMessage, onGifKey, _gifs: gifs, _gifFavs: gifFavs, // GIF frames
   };

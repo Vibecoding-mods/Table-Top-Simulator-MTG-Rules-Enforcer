@@ -650,7 +650,31 @@ function scenarios() {
     { name: "setup buttons: one player starts against an AI", steps: solo, seated: ["Blue"] },
     { name: "card entry: every way a card object is made", steps: cardEntry(s1) },
     { name: "cost badge: hand and command cards whose cost changed", steps: costBadge(s1) },
-    { name: "2026-11-18..24 batch: formats, Taxes, a counterspell's target, look-only top", steps: batch1124(s1), seated: ["Blue", "White"] }];
+    { name: "2026-11-18..24 batch: formats, Taxes, a counterspell's target, look-only top", steps: batch1124(s1), seated: ["Blue", "White"] },
+    { name: "custom bans: the box, the button, the bridge's answer, the Notebook tab", steps: customBans(s1), seated: ["Blue", "White"] }];
+}
+
+// (2026-12-01) custom bans (docs/custom-bans-spec.md), a game of its own: the Ban search box (the host's search on
+// losing focus and on Enter, a non-host refused), "mtg ban", the Custom bans button sending the Notebook tab, the
+// bridge's customBans (the tab, the label, the line, READY again), a wiped box healed, then hidden in the 1v1.
+function customBans(s1) {
+  const tile = 'local t for _, o in ipairs(getObjects()) do if o.getGMNotes() == "mtgsetup" then t = o end end';
+  const msg = (t, o) => ({ msg: { t, json: JSON.stringify({ t, ...o }) }, mark: `bridge ${t}` });
+  const tileRead = click(`${tile} local l = {} for _, x in ipairs(t.getButtons() or {}) do l[#l + 1] = x.click_function .. "=" .. x.label end for _, x in ipairs(t.getInputs() or {}) do l[#l + 1] = "input:" .. x.input_function .. "=" .. x.label .. "=[" .. tostring(x.value) .. "]" end return table.concat(l, ";")`);
+  const typeIn = (color, value, selected) => click(`${tile} __sim.typeInput(t, 0, "${color}", ${JSON.stringify(value)}, ${selected}) return "[" .. tostring(t.getInputs()[1].value) .. "]"`);
+  const notebook = click('local t = {} for _, n in ipairs(Notes.getNotebookTabs()) do t[#t + 1] = n.index .. ":" .. n.title .. "=" .. n.body end return table.concat(t, "\\n####\\n")');
+  return [click("engineWaitFlash = function() end"), click("setEngineMode(true)"), tileRead,
+    typeIn("Blue", "Sol", true), typeIn("Blue", "Sol Ring", false), typeIn("Blue", "that many\n", true), typeIn("Blue", "that many\n", false),
+    typeIn("White", "Sol Ring", false),
+    click('engineChat("mtg ban Rhystic Study", Player.Blue)'), click('engineChat("mtg ban x", Player.White)'), click('engineChat("mtg bans", Player.White)'),
+    click('Notes.addNotebookTab({ title = "Custom bans", body = "Add:\\nSol Ring" }) onMtgSetupCustomBans(nil, "Blue")'), click('onMtgSetupCustomBans(nil, "White")'),
+    click('engineReadyState.Blue = "ready" engineReadyState.White = "ready"'),
+    msg("customBans", { rules: 2, cards: 39, body: "Banned now:\n[x] Card: Sol Ring\n[x] Text: \"that many\"", said: "Added Sol Ring.", color: "Blue", changed: true }),
+    click('return tostring(engineReadyState.Blue) .. "," .. tostring(engineReadyState.White)'), notebook, tileRead, click('engineChat("mtg bans", Player.White)'),
+    { lua: `${tile} t.removeInput(0) return "wiped"`, frames: 130, mark: "wipe the Ban search box" }, tileRead,
+    click('engineAutoPace.Blue = false'), click('engineChat("mtg start ai 1", Player.Blue)'),
+    ...s1.slice(0, 12).map((m) => ({ msg: { t: m.t, json: m.json } })), { frames: 30 }, tileRead,
+    msg("customBans", { rules: 3, cards: 40, body: "Banned now:\n[x] Colour: Blue", changed: true })];
 }
 
 // (2026-11-24, jr-programmer-suite stage 0) the renderer batch of 2026-11-18..24 that no recorded game reached, a game of

@@ -10199,6 +10199,12 @@ function engineSetupIntact()
   local have = tile ~= nil and (tile.getButtons() or {})[1] or nil
   if (want == nil) ~= (have == nil) or (have ~= nil and have.label ~= want) then return false end
   if SETUP.drawn.friendly and #((tile and tile.getButtons()) or {}) < (SETUP.drawn.mode and (SETUP.drawn.teams and 4 or 3) or 2) + (SETUP.drawn.arch and 1 or 0) + (SETUP.drawn.turns and 1 or 0) + (SETUP.drawn.fmt or 0) then return false end
+  -- (the Custom bans box: docs/custom-bans-spec.md; its button is one of the format buttons, SETUP.drawn.fmt)
+  if SETUP.drawn.search then
+    local any = false
+    for _, i in ipairs((tile and tile.getInputs()) or {}) do if i.input_function == "onMtgBanSearch" then any = true end end
+    if not any then return false end
+  end
   for c in pairs(SETUP.drawn.mats) do
     local mat = data[c] and data[c].playmat
     local any = false
@@ -10287,7 +10293,8 @@ end
 -- buttons, unmirrored, sat 12.4 units toward the table's middle on Red's and Blue's mats and 3.6 off on White's and
 -- Yellow's. tileTurn: the button's rotation on the tile (180 reads from the White/Red side, 90 is that turned a
 -- quarter left, seen from White); font: its size (220)
-local function setupButton(obj, click, label, color, at, facing, width, height, tileTurn, font)
+-- (the placement alone: local position, turn and scale; setupButton and SETUP.input)
+function SETUP.place(obj, at, facing, tileTurn)
   local s = obj.getScale()
   local rotY = tileTurn or 0
   if facing ~= nil then
@@ -10301,9 +10308,20 @@ local function setupButton(obj, click, label, color, at, facing, width, height, 
   -- axis's stretch: live 2026-11-10, the 90-turned mulligan button's text ran off its box on the 2.2 x 1.5 tile)
   local sx, sz = s.x, s.z
   if tileTurn ~= nil and tileTurn % 180 == 90 then sx, sz = s.z, s.x end
+  return pos, { 0, rotY, 0 }, { SETUP.size / sx, 1 / s.y, SETUP.size / sz }
+end
+local function setupButton(obj, click, label, color, at, facing, width, height, tileTurn, font)
+  local pos, rot, scale = SETUP.place(obj, at, facing, tileTurn)
   obj.createButton({ click_function = click, function_owner = Global, label = label, position = pos,
-    rotation = { 0, rotY, 0 }, scale = { SETUP.size / sx, 1 / s.y, SETUP.size / sz }, width = width or 1300, height = height or 420, font_size = font or 220,
+    rotation = rot, scale = scale, width = width or 1300, height = height or 420, font_size = font or 220,
     color = color, font_color = { 1, 1, 1 }, tooltip = "" })
+end
+-- a text box on `obj` at world position `at`, placed as setupButton places a button (fields of SETUP, not locals:
+-- the main chunk is near the 200-locals limit); label: shown while it is empty
+function SETUP.input(obj, fn, label, at, tileTurn, tooltip)
+  local pos, rot, scale = SETUP.place(obj, at, nil, tileTurn)
+  obj.createInput({ input_function = fn, function_owner = Global, label = label, position = pos, rotation = rot, scale = scale,
+    width = 1700, height = 420, font_size = 180, alignment = 3, value = "", color = { 0.92, 0.92, 0.88 }, font_color = { 0.08, 0.1, 0.14 }, tooltip = tooltip or "" })
 end
 
 function engineDeckReport(m)
@@ -10341,7 +10359,7 @@ function engineSetupButtons()
     if mat ~= nil then mat.clearButtons() end
   end
   local tile = setupTile()
-  if tile ~= nil then tile.clearButtons() end
+  if tile ~= nil then tile.clearButtons() tile.clearInputs() end
   if engineTeamLooks ~= nil then pcall(engineTeamLooks, game) end -- (the team pieces on the mats just cleared: put back)
   if engineTableButtons ~= nil then
     engineTableButtons(function(c) return ENGINE_MODE and c ~= nil and engineReadyState[c] == "ready" end)
@@ -10419,6 +10437,10 @@ function engineSetupButtons()
         SETUP.drawn.fmt = SETUP.drawn.fmt + 1
         setupButton(tile, b.click, b.label, b.house and SETUP.color.wait or SETUP.color.idle, b.at, nil, 1700, 620, 90, engineFitFont(b.label))
       end
+      -- (and the Custom bans search box beside them, host only: onMtgBanSearch)
+      SETUP.drawn.search = true
+      SETUP.input(tile, "onMtgBanSearch", "Ban search", ENGINE_CUSTOM_BANS.searchAt, 90,
+        "Custom bans (host): a card name, a Scryfall link, colour: blue, keyword: flying or any text, then Enter. The list is in the Notebook, tab 'Custom bans'.")
       -- (and the team mode on its other side, host only: docs/game-modes-spec.md §4.1, §5.5, §6)
       if engineTeamsLabel ~= nil then
         SETUP.drawn.teams = true
@@ -10757,12 +10779,14 @@ function engineFormatButtons()
     if f.restricted ~= nil then out[#out + 1] = { click = "onMtgSetupRestricted", label = engineRestrictedLabel(), at = ENGINE_FORMAT_SPOTS.restricted, house = not r.restricted } end
   end
   out[#out + 1] = { click = "onMtgSetupBanlist", label = engineBanlistLabel(), at = ENGINE_FORMAT_SPOTS.banlist }
+  -- (and Custom bans, every format: docs/custom-bans-spec.md)
+  out[#out + 1] = { click = "onMtgSetupCustomBans", label = engineCustomBansLabel(), at = ENGINE_CUSTOM_BANS.at }
   return out
 end
--- for engineSetupButtons' redraw signature: what the format buttons show
+-- for engineSetupButtons' redraw signature: what the format buttons show (Custom bans too)
 function engineFormatSig()
   local r = engineBanRules()
-  return ENGINE_FORMAT .. ":" .. tostring(r.banned) .. ":" .. tostring(r.restricted) .. ":" .. engineBanlistLabel()
+  return ENGINE_FORMAT .. ":" .. tostring(r.banned) .. ":" .. tostring(r.restricted) .. ":" .. engineBanlistLabel() .. ":" .. engineCustomBansLabel()
 end
 -- the Banned list button and "mtg banlist": a line to the presser; the names are in the Notebook (asked of the bridge
 -- when the tab doesn't hold this format's list)
@@ -10860,10 +10884,10 @@ function engineFormatChat(cmd, rest, pl, isHost)
   end
   return false
 end
--- the bridge's two ban list messages, before the others (the GIF frames' way, below)
+-- the bridge's two ban list messages and its custom bans, before the others (the GIF frames' way, below)
 engineBanlistPrevMsg = engineOnMessage
 function engineOnMessage(m)
-  if type(m) == "table" and (m.t == "banlist" or m.t == "banlistNames") then
+  if type(m) == "table" and (m.t == "banlist" or m.t == "banlistNames" or m.t == "customBans") then
     local d = m
     if type(m.json) == "string" then
       local ok, x = pcall(engineJsonDecode, m.json)
@@ -10873,6 +10897,7 @@ function engineOnMessage(m)
       d = x
     end
     if m.t == "banlist" then return engineOnBanlist(d) end
+    if m.t == "customBans" then return engineOnCustomBans(d) end
     return engineOnBanlistNames(d)
   end
   return engineBanlistPrevMsg(m)
@@ -10951,6 +10976,137 @@ function onMtgSetupRestricted(obj, playerColor)
 end
 function onMtgSetupBanlist(obj, playerColor)
   if Player[playerColor] ~= nil then engineBanlistShow(playerColor) end
+end
+
+-- ───────── custom bans: a house ban list, every format (docs/custom-bans-spec.md) ─────────
+-- The bridge keeps the list and resolves every search; the table only carries text. On the east strip: the "Ban search"
+-- box and the Custom bans button (spots.custombans; the box 10 toward the strip's middle from it), hidden in a game
+-- as the other setup buttons. The host types a card name, a link, "colour: blue", "keyword: flying" or any text in the
+-- box; Enter or a click away sends it ("custombans" with search), as  mtg ban <text>  does. The Custom bans button
+-- sends the Notebook tab "Custom bans" as written (the host's ticks, unticks and Add: lines; anyone may press it, the
+-- bridge changes nothing for a non-host). The bridge answers "customBans": the tab rewritten, the count on the label,
+-- a line to the presser, and on a change READY again (between games). Only the host (engineIsHost) changes them.
+-- rules / cards: the bridge's counts (nil before its first customBans); at / searchAt: the button's and the box's
+-- spots; sent / sentAt: the last search sent (a box that loses focus after Enter sent it isn't sent twice)
+ENGINE_CUSTOM_BANS = { rules = nil, cards = nil, tab = "Custom bans", sent = nil, sentAt = nil }
+do
+  local p = TABLE_PROFILE.spots.custombans
+  local b = ENGINE_FORMAT_SPOTS.banlist
+  -- (a profile from before custom bans: 4 further out than Banned list)
+  ENGINE_CUSTOM_BANS.at = p ~= nil and Vector(p[1], p[2], p[3]) or Vector(b.x + 4, b.y, b.z)
+  ENGINE_CUSTOM_BANS.searchAt = Vector(ENGINE_CUSTOM_BANS.at.x, ENGINE_CUSTOM_BANS.at.y, ENGINE_CUSTOM_BANS.at.z + 10)
+end
+function engineCustomBansLabel()
+  local n = ENGINE_CUSTOM_BANS.rules
+  if n == nil then return "Custom bans\n?" end
+  if n == 0 then return "Custom bans\nNone" end
+  return "Custom bans\n" .. n .. (n == 1 and " rule" or " rules")
+end
+-- s without spaces, tabs or line breaks at either end, its line breaks as spaces (plain finds: no patterns)
+function engineBanTrim(s)
+  s = tostring(s or "")
+  local ws = " \t\r\n"
+  local a, z = 1, #s
+  while a <= z and ws:find(s:sub(a, a), 1, true) do a = a + 1 end
+  while z >= a and ws:find(s:sub(z, z), 1, true) do z = z - 1 end
+  s = s:sub(a, z)
+  local out = {}
+  for i = 1, #s do
+    local ch = s:sub(i, i)
+    out[#out + 1] = (ch == "\n" or ch == "\r") and " " or ch
+  end
+  return table.concat(out)
+end
+-- the Notebook tab "Custom bans" as the players left it, "" when there is none
+function engineCustomBansBody()
+  local body = ""
+  local ok, err = pcall(function()
+    for _, t in ipairs(Notes.getNotebookTabs() or {}) do if t.title == ENGINE_CUSTOM_BANS.tab and body == "" then body = tostring(t.body or "") end end
+  end)
+  if not ok then print("[MTG] Custom bans tab: " .. tostring(err)) end
+  return body
+end
+-- "custombans" to the bridge: the tab as written, and the search (nil for the button); host: may change them
+function engineCustomBansSend(pl, search)
+  engineSend("custombans", { color = pl.color, host = engineIsHost(pl) and true or false, body = engineCustomBansBody(), search = search })
+end
+-- a search from the box or "mtg ban <text>" (the host only)
+function engineCustomBansSearch(pl, text)
+  if not engineIsHost(pl) then pl.broadcast("[MTG] Only the host can change custom bans.", { 1, 0.65, 0.2 }) return end
+  ENGINE_CUSTOM_BANS.sent, ENGINE_CUSTOM_BANS.sentAt = text, os.clock()
+  pl.broadcast("[MTG] Custom bans: looking up '" .. text .. "'...", { 0.8, 0.8, 0.8 })
+  engineCustomBansSend(pl, text)
+end
+-- the "Ban search" box: TTS calls it on each key (selected true) and when it loses focus (selected false). Enter adds a
+-- line break to an object input's text, so a line break sends at once; else the text goes when the box loses focus.
+-- Either way the box is cleared. A non-host is told and their text cleared, nothing sent.
+function onMtgBanSearch(obj, playerColor, value, selected)
+  value = tostring(value or "")
+  local enter = value:find("\n", 1, true) ~= nil
+  if selected and not enter then return end
+  local text = engineBanTrim(value)
+  local pl = Player[playerColor]
+  if text == "" or pl == nil then return end
+  for _, i in ipairs(obj.getInputs() or {}) do
+    if i.input_function == "onMtgBanSearch" then obj.editInput({ index = i.index, value = "" }) end
+  end
+  -- (the same text again within 2 s: the focus loss after Enter, if TTS kept the old text in the box)
+  if ENGINE_CUSTOM_BANS.sent == text and ENGINE_CUSTOM_BANS.sentAt ~= nil and os.clock() - ENGINE_CUSTOM_BANS.sentAt < 2 then return end
+  engineCustomBansSearch(pl, text)
+end
+-- the Custom bans button (anyone: a non-host gets the count and the Notebook pointer from the bridge)
+function onMtgSetupCustomBans(obj, playerColor)
+  local pl = Player[playerColor]
+  if pl ~= nil then engineCustomBansSend(pl, nil) end
+end
+-- "mtg ban <text>" (host: engineCustomBansSearch checks) and "mtg bans" (anyone); raw: the text after the command, as
+-- typed: true when handled
+function engineCustomBansChat(cmd, raw, pl, isHost)
+  if cmd == "bans" then
+    local n = ENGINE_CUSTOM_BANS.rules
+    if n == nil then pl.broadcast("[MTG] Custom bans: the bridge hasn't sent them yet (is it running?).", { 1, 0.85, 0.4 })
+    else
+      pl.broadcast("[MTG] Custom bans (house rules, every format): " .. (n == 0 and "none" or (n .. (n == 1 and " rule, " or " rules, ") .. tostring(ENGINE_CUSTOM_BANS.cards or 0) .. " cards"))
+        .. ". The list is in the Notebook, tab 'Custom bans'. The host adds with the Ban search box on the setup tile or  mtg ban <text>.", { 1, 0.85, 0.4 })
+    end
+    return true
+  elseif cmd == "ban" then
+    local text = engineBanTrim(raw)
+    if text == "" then pl.broadcast("[MTG] Use:  mtg ban <card name, Scryfall link, colour: blue, keyword: flying, or any text>   (the list:  mtg bans)", { 1, 0.85, 0.4 }) return true end
+    engineCustomBansSearch(pl, text)
+    return true
+  end
+  return false
+end
+-- the bridge's "customBans": { rules, cards, body, said, color, changed }
+function engineOnCustomBans(m)
+  local n = tonumber(m.rules) or 0
+  ENGINE_CUSTOM_BANS.rules, ENGINE_CUSTOM_BANS.cards = n, tonumber(m.cards) or 0
+  if type(m.body) == "string" and m.body ~= "" then
+    local tab = { title = ENGINE_CUSTOM_BANS.tab, body = m.body, color = "Grey" }
+    local ok, err = pcall(function()
+      local found = nil
+      for _, t in ipairs(Notes.getNotebookTabs() or {}) do if t.title == ENGINE_CUSTOM_BANS.tab and found == nil then found = t end end
+      if found ~= nil then
+        tab.index = found.index
+        Notes.editNotebookTab(tab)
+      else
+        Notes.addNotebookTab(tab)
+      end
+    end)
+    if not ok then print("[MTG] Custom bans tab: " .. tostring(err)) end
+  end
+  if type(m.said) == "string" and m.said ~= "" and m.color ~= nil and Player[m.color] ~= nil then
+    broadcastToColor((m.said:sub(1, 5) == "[MTG]" and "" or "[MTG] ") .. m.said, m.color, { 1, 0.85, 0.4 })
+  end
+  if m.changed then
+    -- (as a format change, engineFormatChanged: in a game its own READYs stay and its end clears them)
+    local running = engineTable ~= nil and engineTable() ~= nil and not engineTable().gameOver
+    if not running then for k in pairs(engineReadyState) do engineReadyState[k] = nil end end
+    broadcastToAll("[MTG] Host changed the custom bans" .. (running and " for the next game" or "") .. ": " .. n .. (n == 1 and " rule" or " rules")
+      .. " (see the Notebook, tab 'Custom bans'). Everyone presses READY again" .. (running and " after this game." or "."), { 1, 0.85, 0.4 })
+  end
+  engineSetupButtons()
 end
 
 function onMtgSetupStart(obj, playerColor)
