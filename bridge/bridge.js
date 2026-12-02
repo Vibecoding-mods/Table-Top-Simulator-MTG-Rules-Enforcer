@@ -15597,9 +15597,9 @@ function onBanlistChanged(l, summary) {
 legality.onLegalityChanged(onBanlistChanged);
 
 // ───── Custom bans (docs/custom-bans-spec.md): the host's house ban list, every format, kept in custom-bans.json ─────
-// {t:"custombans", color, host, body, search}: the tab's text (ticks, Add: lines) and a typed search; host false
-// changes nothing. The answer {t:"customBans", rules, cards, body, said, color, changed} rewrites the tab; said goes to
-// the presser. A change between games re-checks the READY decks (as a ban list refresh does); during one it is for the
+// {t:"custombans", color, host, body, search, list}: the tab's text (ticks, Add: lines), a typed search, and the hash of
+// the list the tab was written from; host false changes nothing. The answer {t:"customBans", rules, cards, body, list,
+// write, said, color, changed} rewrites the tab (write false: not one the table already has); said goes to the presser. A change between games re-checks the READY decks (as a ban list refresh does); during one it is for the
 // next game (the decks keep the old hash, so the next Start asks for READY again).
 let customBansAsker = null; // who asked last: told when a missing card text has been downloaded
 const customBans = createCustomBans({
@@ -15608,7 +15608,10 @@ const customBans = createCustomBans({
   nameOf: (q) => { const i = forgeIndex(); return i[normName(q)] || i[normName(String(q).replace(/\s*\/+\s*/g, " // "))] || null; },
   names: () => Object.values(forgeIndex()),
   refreshText: () => legality.refreshLegality({ force: true, text: true }),
-  onTextFetched: (ok) => chat(ok ? "[MTG] Custom bans: the card text is downloaded; search again." : "[MTG] Custom bans: the card text couldn't be downloaded (offline?); card names still work.", customBansAsker),
+  // (a refresh that waits for a game's end is no failure: asked again at the next search)
+  onTextFetched: (ok, res) => chat(ok ? "[MTG] Custom bans: the card text is downloaded; search again."
+    : res?.waiting ? "[MTG] Custom bans: the card text downloads after this game; card names still work."
+      : "[MTG] Custom bans: the card text couldn't be downloaded (offline?); card names still work.", customBansAsker),
   log,
 });
 let customBansQueue = Promise.resolve(); // (one at a time: a search may wait on Scryfall)
@@ -15620,7 +15623,8 @@ function onCustomBans(m) {
       log(`custom bans changed: ${r.rules} rule(s), ${r.cards} card(s)`);
       guarded("custom bans re-check", recheckCustomBans);
     }
-    toTTS({ t: "customBans", rules: r.rules, cards: r.cards, body: r.body, ...(r.said ? { said: r.said } : {}), ...(m.color ? { color: m.color } : {}), changed: r.changed });
+    toTTS({ t: "customBans", rules: r.rules, cards: r.cards, body: r.body, ...(r.list ? { list: r.list } : {}), ...(r.write === false ? { write: false } : {}),
+      ...(r.said ? { said: r.said } : {}), ...(m.color ? { color: m.color } : {}), changed: r.changed });
   }).catch((e) => log(`custom bans: ${e.stack || e.message}`));
   return customBansQueue;
 }

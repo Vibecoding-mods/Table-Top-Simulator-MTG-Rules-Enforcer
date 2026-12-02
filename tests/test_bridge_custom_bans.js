@@ -296,6 +296,102 @@ const tick = (body, line) => { ok(`(test) the line to tick is there: ${line}`, b
       same("file: a broken file is said and read as none; a bad rule in it is left out", [kinds(a), a.logs.length, kinds(b)], [[], 1, ["card:Sol Ring"]]);
     });
 
+    await check("file: a UTF-8 BOM (a Notepad edit) and a bare array of rules are read", async () => {
+      const f1 = path.join(dir, "bom.json"), f2 = path.join(dir, "bare.json");
+      fs.writeFileSync(f1, String.fromCharCode(0xfeff) + JSON.stringify({ rules: [{ k: "card", v: "Sol Ring" }] })); // (a BOM first)
+      fs.writeFileSync(f2, JSON.stringify([{ k: "colour", v: "U" }]));
+      const a = store({ file: f1 }), b = store({ file: f2 });
+      same("file: a UTF-8 BOM (a Notepad edit) and a bare array of rules are read", [kinds(a), kinds(b), a.logs, fs.existsSync(`${f1}.broken`)], [["card:Sol Ring"], ["colour:U"], [], false]);
+    });
+    await check("file: a broken file is kept aside before a change saves over it, and the host told once", async () => {
+      const f = path.join(dir, "kept.json");
+      fs.writeFileSync(f, "{ rules: [ hand edited");
+      const w = store({ file: f });
+      const r1 = await host(w, "sol ring");
+      const r2 = await host(w, "colour: blue");
+      same("file: a broken file is kept aside before a change saves over it, and the host told once",
+        [fs.existsSync(`${f}.broken`) && fs.readFileSync(`${f}.broken`, "utf8"), /kept as kept\.json\.broken/.test(r1.said), /broken/.test(r2.said), JSON.parse(fs.readFileSync(f, "utf8")).rules.length],
+        ["{ rules: [ hand edited", true, false, 2]);
+    });
+    await check("file: a file that can't be read nor kept aside is never saved over; the host told the bans aren't saved", async () => {
+      const d = fs.mkdtempSync(path.join(dir, "a-dir-"));
+      const w = store({ file: d }); // (a folder where the file should be: read fails, copy fails)
+      const r = await host(w, "sol ring");
+      same("file: a file that can't be read nor kept aside is never saved over; the host told the bans aren't saved",
+        [kinds(w), r.changed, /not saved to the file/.test(r.said), fs.statSync(d).isDirectory(), fs.existsSync(`${d}.tmp`)], [["card:Sol Ring"], true, true, true, false]);
+    });
+
+    // ── round trips: the tab as the table sends it back ──
+    await check("round trip: CRLF or bare CR line ends, an untick lifts only that ban", async () => {
+      const got = [];
+      for (const eol of ["CRLF", "CR"]) {
+        const w = store();
+        await host(w, "sol ring"); await host(w, "colour: blue"); await host(w, "keyword: cascade");
+        const body = w.cb.body().replace("[x] Colour: Blue", "[ ] Colour: Blue").split("\n").join(eol === "CR" ? "\r" : "\r\n");
+        const r = await host(w, null, body);
+        got.push([eol, kinds(w), r.said]);
+      }
+      const want = (eol) => [eol, ["card:Sol Ring", "keyword:Cascade"], "Lifted: Colour: Blue."];
+      same("round trip: CRLF or bare CR line ends, an untick lifts only that ban", got, [want("CRLF"), want("CR")]);
+    });
+    await check("round trip: names and texts with quotes, brackets and parentheses are kept, not doubled or lifted", async () => {
+      const cards = { ...TEXT.cards, '"ach! hans, run!"': { n: '"Ach! Hans, Run!"', t: "Enchantment", o: 'At the beginning of your upkeep, you may say "Ach! Hans, run! It\'s the lawnmower!"', k: [], ci: "RG" },
+        "b.f.m. (big furry monster)": { n: "B.F.M. (Big Furry Monster)", t: "Summon — The-Biggest-Baddest-Nastiest-Scariest-Creature-You'll-Ever-See", o: "[x] (see other half)", k: [], ci: "B" } };
+      const w = store({ text: { cards } });
+      await host(w, '"Ach! Hans, Run!"'); await host(w, "b.f.m. (big furry monster)");
+      let r = await host(w, 'text: say "ach (x)');
+      r = await host(w, null, tick(r.body, 'ALL: every card whose text says "say "ach (x)" (also cards printed later)'));
+      const before = kinds(w);
+      r = await host(w, null, r.body);
+      same("round trip: names and texts with quotes, brackets and parentheses are kept, not doubled or lifted", [before, kinds(w), r.changed, r.said],
+        [['card:"Ach! Hans, Run!"', "card:B.F.M. (Big Furry Monster)", 'text:say "ach (x)'], ['card:"Ach! Hans, Run!"', "card:B.F.M. (Big Furry Monster)", 'text:say "ach (x)'], false, 'Custom bans: 3 rules (see the Notebook, tab "Custom bans").']);
+    });
+    await check("round trip: 400 bans come back unchanged", async () => {
+      const many = { ...TEXT.cards };
+      for (let i = 0; i < 400; i++) { const nm = `Filler ${String(i).padStart(3, "0")}`; many[nm.toLowerCase()] = { n: nm, t: "Sorcery", o: "", k: [], ci: "" }; }
+      const w = store({ text: { cards: many } });
+      const add = w.cb.body().replace("Add:\n", `Add:\n${Object.values(many).filter((c) => c.n.startsWith("Filler")).map((c) => c.n).join("\n")}\n`);
+      await host(w, null, add);
+      const n1 = w.cb.rules().length;
+      const r = await host(w, null, w.cb.body());
+      same("round trip: 400 bans come back unchanged", [n1, w.cb.rules().length, r.changed], [400, 400, false]);
+    });
+    await check("tab: a heading with text after it (Add: Sol Ring, add: lower case) counts", async () => {
+      const w = store();
+      const body = w.cb.body().replace("Add:\n", "Add: lightning bolt\nadd: sol ring\n");
+      await host(w, null, body);
+      same("tab: a heading with text after it (Add: Sol Ring, add: lower case) counts", kinds(w), ["card:Lightning Bolt", "card:Sol Ring"]);
+    });
+    await check("tab: a search typed in Banned now survives ticks picked from the old section", async () => {
+      const w = store();
+      let r = await host(w, "flying");
+      const body = tick(r.body, "Storm Crow").replace("Banned now:\n(none)", "Banned now:\n(none)\nthat many");
+      r = await host(w, null, body);
+      same("tab: a search typed in Banned now survives ticks picked from the old section", [kinds(w), w.cb._search()?.q], [["card:Storm Crow"], "that many"]);
+    });
+    await check("stale tab: written from an older list, its Banned now lines lift and re-add nothing; its ticks and Add: lines count", async () => {
+      const w = store();
+      await host(w, "sol ring"); await host(w, "colour: blue");
+      const old = w.cb.message(); // (the tab as the table wrote it, with its list hash)
+      await host(w, "keyword: cascade"); // (a change the table's tab hasn't been rewritten for yet)
+      await host(w, null, w.cb.body().replace("[x] Colour: Blue", "[ ] Colour: Blue")); // (Blue lifted from the current tab)
+      const r = await w.cb.handle({ host: true, list: old.list, body: old.body.replace("Add:\n", "Add:\nlightning bolt\n") });
+      same("stale tab: written from an older list, its Banned now lines lift and re-add nothing; its ticks and Add: lines count",
+        [kinds(w), /written before the last change/.test(r.said)], [["card:Sol Ring", "keyword:Cascade", "card:Lightning Bolt"], true]);
+      const cur = w.cb.message();
+      const r2 = await w.cb.handle({ host: true, list: cur.list, body: cur.body.split("\n").filter((l) => !l.includes("Cascade")).join("\n") });
+      same("stale tab: the current list's hash lifts as usual", [kinds(w), r2.said], [["card:Sol Ring", "card:Lightning Bolt"], "Lifted: Keyword: Cascade."]);
+    });
+    await check("message: the list's hash with rules, none without; a non-host's press with a tab says don't write", async () => {
+      const w = store();
+      const m0 = w.cb.message();
+      await host(w, "sol ring");
+      const a = await w.cb.handle({ host: false, body: w.cb.body() });
+      const b = await w.cb.handle({ host: false, body: "" });
+      const c = await w.cb.handle({ host: true, body: w.cb.body() });
+      same("message: the list's hash with rules, none without; a non-host's press with a tab says don't write", ["list" in m0, a.list === w.cb.hash(), a.write, "write" in b, "write" in c], [false, true, false, false, false]);
+    });
+
     // ── the card text missing ──
     await check("no card text: a search says so and asks for it once", async () => {
       const w = store({ text: null });
@@ -322,6 +418,24 @@ const tick = (body, line) => { ok(`(test) the line to tick is there: ${line}`, b
       fs.writeFileSync(w.textFile, JSON.stringify(TEXT));
       await host(w, "that many");
       same("no card text: once it arrives the file is read, and the asker told", [w.fetchedText, w.cb._search()?.names], [[false], ["Abhorrent Overlord"]]);
+    });
+
+    await check("no card text: a broken card text file is deleted and asked for again", async () => {
+      const w = store({ text: null });
+      fs.writeFileSync(w.textFile, "{ cut off");
+      const r = await host(w, "that many");
+      same("no card text: a broken card text file is deleted and asked for again", [fs.existsSync(w.textFile), w.refreshes, /isn't downloaded yet/.test(r.said)], [false, 1, true]);
+    });
+    await check("no card text: a refresh that waits for a game's end is asked again at the next search, and said as waiting", async () => {
+      const got = [];
+      const w = store({ text: null });
+      w.cb = CB.createCustomBans({ file: w.file, textFile: () => w.textFile, refreshText: async () => { w.refreshes++; return { changed: false, waiting: true }; },
+        onTextFetched: (ok, res) => got.push([ok, !!res?.waiting]), now: () => w.clock, log: () => {} });
+      await host(w, "that many");
+      await new Promise((r) => setImmediate(r));
+      await host(w, "that many");
+      await new Promise((r) => setImmediate(r));
+      same("no card text: a refresh that waits for a game's end is asked again at the next search, and said as waiting", [w.refreshes, got], [2, [[false, true], [false, true]]]);
     });
 
     // ── legality.js writes the card text ──
@@ -383,6 +497,9 @@ async function bridgeChecks() {
     await send("custombans", { color: "Red", host: false, body: "", search: "sol ring" });
     const notHost = since(i, "customBans");
     i = h.effects.length;
+    await send("custombans", { color: "Red", host: false, body: "Banned now:\n(none)" });
+    const notHostTab = since(i, "customBans");
+    i = h.effects.length;
     await send("custombans", { color: "White", host: true, body: "", search: "sol ring" });
     const banned = since(i, "customBans");
     const saved = h.effects.slice(i).filter((e) => e.writeFile || e.rename).map((e) => e.writeFile || e.rename.join(">"));
@@ -402,11 +519,13 @@ async function bridgeChecks() {
     i = h.effects.length;
     await send("start", { color: "Red", seats: ["Red"], bots: 1, requireReady: true });
     const start = { chat: since(i, "chat").map((c) => c.text), game: !!h.B._getGame(), readyFor: h.B._readyFor("Red", "commander") };
-    results = { hello, notHost, banned, saved, refused, hash1, readied, recheck, start };
+    results = { hello, notHost, notHostTab, banned, saved, refused, hash1, readied, recheck, start };
   } catch (e) { results.threw = e.stack || e.message; } finally { H.restore(); }
   if (results.threw) process.stdout.write(`(the bridge run threw: ${results.threw.slice(0, 300)})\n`);
-  const { hello, notHost, banned, saved, refused, hash1, readied, recheck, start } = results;
+  const { hello, notHost, notHostTab, banned, saved, refused, hash1, readied, recheck, start } = results;
   const named = (name, fn) => check(name, () => fn(name));
+  await named("bridge: a non-host's press with a tab: write false, so the host's ticking isn't overwritten", (name) => same(name, notHostTab.map((m) => [m.write, m.changed]), [[false, false]]));
+  await named("bridge: the answer carries the list's hash the table sends back", (name) => same(name, banned.map((m) => [m.list === hash1, hash1 !== ""]), [[true, true]]));
   await named("bridge: hello sends the tab's body", (name) => same(name, hello.map((m) => [m.rules, m.changed, m.said, m.body.includes("(none)")]), [[0, false, undefined, true]]));
   await named("bridge: a non-host's search refused", (name) => same(name, notHost.map((m) => [m.rules, m.changed, m.color, m.said.split("\n")[0]]), [[0, false, "Red", "Only the host can change custom bans."]]));
   await named("bridge: the host's search bans, said to the host, the file saved", (name) => same(name, [banned.map((m) => [m.rules, m.cards, m.changed, m.color, m.said]), saved],

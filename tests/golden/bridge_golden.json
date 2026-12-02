@@ -963230,6 +963230,7 @@
      "rules": 1,
      "cards": 1,
      "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring",
+     "list": "2792239d37",
      "said": "Banned: Sol Ring.",
      "color": "White",
      "changed": true
@@ -963254,6 +963255,7 @@
      "rules": 1,
      "cards": 1,
      "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n\nSearch \"flying\": 3 cards. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"flying\" (also cards printed later)\n[ ] Keyword: Flying (every card with flying)\n[ ] Abhorrent Overlord\n[ ] Delver of Secrets // Insectile Aberration\n[ ] Storm Crow",
+     "list": "2792239d37",
      "said": "Search \"flying\": 3 cards. Tick them in the Notebook (tab \"Custom bans\"), then press Custom bans.",
      "color": "White",
      "changed": false
@@ -963291,6 +963293,7 @@
      "rules": 4,
      "cards": 9,
      "body": "Custom bans (house rules, every format): 4 rules, 9 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Text: \"flying\" (3 cards today, and any printed later)\n[x] Card: Storm Crow\n[x] Colour: Blue (every card with blue in its colour identity)\n\nSearch \"that many\": 1 card. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"that many\" (also cards printed later)\n[ ] Abhorrent Overlord",
+     "list": "b26fe5446c",
      "said": "Banned: Text: \"flying\".\nBanned: Storm Crow.\nBanned: Colour: Blue.\nSearch \"that many\": 1 card. Tick them in the Notebook (tab \"Custom bans\"), then press Custom bans.",
      "color": "White",
      "changed": true
@@ -963327,6 +963330,7 @@
      "rules": 3,
      "cards": 8,
      "body": "Custom bans (house rules, every format): 3 rules, 8 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Text: \"flying\" (3 cards today, and any printed later)\n[x] Card: Storm Crow\n[x] Colour: Blue (every card with blue in its colour identity)\n\nSearch \"that many\": 1 card. Tick what to ban, then press Custom bans:\n[ ] ALL: every card whose text says \"that many\" (also cards printed later)\n[ ] Abhorrent Overlord",
+     "list": "e75f0def59",
      "said": "Lifted: Sol Ring.",
      "color": "White",
      "changed": true
@@ -963386,6 +963390,7 @@
      "rules": 1,
      "cards": 1,
      "body": "Custom bans (house rules, every format): 1 rule, 1 card. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring",
+     "list": "2792239d37",
      "said": "Banned: Sol Ring.",
      "color": "White",
      "changed": true
@@ -963423,6 +963428,7 @@
      "rules": 2,
      "cards": 2,
      "body": "Custom bans (house rules, every format): 2 rules, 2 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Keyword: Persist (every card with persist)",
+     "list": "ba36677070",
      "said": "Banned: Keyword: Persist.",
      "color": "White",
      "changed": true
@@ -963460,6 +963466,7 @@
      "rules": 3,
      "cards": 3,
      "body": "Custom bans (house rules, every format): 3 rules, 3 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Keyword: Persist (every card with persist)\n[x] Colour: Colourless (every card with an empty colour identity)",
+     "list": "1d896aab33",
      "said": "Banned: Colour: Colourless.",
      "color": "White",
      "changed": true
@@ -964447,6 +964454,7 @@
      "rules": 4,
      "cards": 10,
      "body": "Custom bans (house rules, every format): 4 rules, 10 cards. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n[x] Card: Sol Ring\n[x] Keyword: Persist (every card with persist)\n[x] Colour: Colourless (every card with an empty colour identity)\n[x] Colour: Blue (every card with blue in its colour identity)",
+     "list": "e767ecef80",
      "said": "Banned: Colour: Blue.",
      "color": "White",
      "changed": true

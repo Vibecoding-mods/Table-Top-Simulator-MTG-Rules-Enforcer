@@ -36,7 +36,15 @@ printed later) and presses the Custom bans button. Unticking or deleting a line 
 `bridge/custom-bans.json`, so it survives a reload or a bridge restart. At READY a human player's deck with a banned card
 is refused with the names, grouped by ban; AI decks are not checked. A deck readied before the host changed the list must
 be readied again. The card text comes with the daily ban list download (`tmp/card-text.json`); until it is there, card
-names still work and the bridge fetches it.
+names still work and the bridge fetches it (after the game, if one is running). A damaged card text file is deleted and
+downloaded again.
+
+If the list file is damaged (a hand edit gone wrong), the bridge starts with no custom bans but copies the file to
+`custom-bans.json.broken` before anything saves over it, and tells the host the next time they change something. A
+Notepad-saved file is read fine. If the tab the host sends back was written before the list last changed (two presses
+before the first answer came back), the bridge doesn't lift or re-add anything from its "Banned now" lines, says so,
+and writes the tab again; new ticks and "Add:" lines still count. A non-host pressing the button doesn't overwrite the
+tab, so a host part way through ticking it keeps their ticks.
 
 ## Taxes button (2026-11-23)
 

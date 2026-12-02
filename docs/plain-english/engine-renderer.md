@@ -36,7 +36,9 @@ the tab lists the choices with boxes to tick. The host ticks or unticks lines, o
 then presses the Custom bans button, which sends the tab back. Anyone can press the button. The table never changes the
 list itself. The button shows how many rules there are, and `mtg bans` says the same. When the list changes between
 games, everyone has to press READY again. A change during a game applies to the next one. Like the other setup
-buttons, the box and the button are hidden while a game runs.
+buttons, the box and the button are hidden while a game runs. The table remembers which version of the list it last
+wrote into the tab and sends that back, so the bridge can tell an out-of-date tab from the host's edits. When someone
+who isn't the host presses the button, the table leaves an existing tab alone.
 
 ## Taxes button (2026-11-22)
 

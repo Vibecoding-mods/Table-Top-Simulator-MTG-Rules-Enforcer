@@ -79,6 +79,12 @@ const r = simulate({ save, seated: ["Blue", "White"], host: "Blue", steps: [{ lu
   q(readyAll, "both ready 2"),
   msg("customBans", { rules: 3, cards: 41, body: BODY, said: "[MTG] Custom bans: 3 rules. Only the host can change them.", color: "White", changed: false }, "answer 2"),
   readyLeft("ready after answer 2"), notebook("tab 2"),
+  // the list hash: kept from a written tab and sent back; a non-host's answer (write false) leaves the host's ticking alone
+  msg("customBans", { rules: 3, cards: 41, body: BODY, list: "h1", changed: false }, "answer list"),
+  q('__sent = {} onMtgSetupCustomBans(nil, "Blue")', "press with list"), sent("press with list sent"),
+  q('Notes.editNotebookTab({ index = 1, title = "Custom bans", body = "host ticking", color = "Grey" })', "host ticks"),
+  msg("customBans", { rules: 3, cards: 41, body: BODY, list: "h2", write: false, said: "Custom bans: 3 rules", color: "White", changed: false }, "answer no write"),
+  notebook("tab no write"), q('__sent = {} onMtgSetupCustomBans(nil, "Blue")', "press after no write"), sent("press after no write sent"),
   msg("customBans", { rules: 1, cards: 1, body: "Banned now:\n[x] Card: Sol Ring", changed: true }, "answer one rule"), tile("tile one rule"),
   // (no change, so nothing else redraws the tile: only the label in the redraw signature does)
   msg("customBans", { rules: 2, cards: 2, changed: false }, "answer quiet"),
@@ -162,6 +168,12 @@ ok("label: 1 rule, then None at 0", btn(r, "tile one rule", "onMtgSetupCustomBan
   && /: 1 rule \(see the Notebook/.test(told(r, "answer one rule")), `${valueOf(r, "tile one rule")} ${valueOf(r, "tile none")}`);
 ok("customBans with no color: no line to anyone but the change", !fxOf(r, "answer none").some((l) => /broadcastToColor/.test(l)), told(r, "answer none"));
 ok("a label change redraws the tile (part of the redraw signature)", fxOf(r, "answer quiet").some((l) => /createButton.*Custom bans[\s\S]{0,3}2 rules/.test(l)), fxOf(r, "answer quiet").filter((l) => /Custom bans/.test(l)).join(" "));
+// the list hash and write false
+const lj = sentJson(r, "press with list sent");
+ok("customBans: the list hash of a written tab is sent back with the next press", lj && lj.list === "h1", sentOf(r, "press with list sent"));
+const nw = sentJson(r, "press after no write sent");
+ok("customBans write false: a tab with text left as the host had it, and its list hash kept", String(valueOf(r, "tab no write")).endsWith("1:Custom bans=host ticking")
+  && nw && nw.list === "h1" && nw.body === "host ticking" && !fxOf(r, "answer no write").some((l) => /editNotebookTab|addNotebookTab/.test(l)), `${valueOf(r, "tab no write")} ${sentOf(r, "press after no write sent")}`);
 // the heal
 ok("engineSetupIntact: the tile with the box and the Custom bans button is whole", valueOf(r, "intact") === "true", valueOf(r, "intact"));
 ok("no redraw loop: 10 heals draw no button or box", !fxOf(r, "ten heals").some((l) => /createButton|clearButtons|createInput|clearInputs/.test(l)), fxOf(r, "ten heals").filter((l) => /Button|Input/.test(l)).slice(0, 4).join(" "));

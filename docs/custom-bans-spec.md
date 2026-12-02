@@ -16,7 +16,9 @@ Status: written 2026-12-01 from the owner's request; being built.
    The "Banned cards: Allowed" switch does not lift them (it is about the format's list). An empty list = no custom bans.
 2. **Only the host** (host, admin or promoted, as every setup switch) changes them. Anyone can read the Notebook tab.
 3. **Kept by the bridge** in a file (`bridge/custom-bans.json`, git-ignored; it is the owner's house list), so a
-   table reload or a bridge restart keeps them. Not in the TTS save.
+   table reload or a bridge restart keeps them. Not in the TTS save. A file that can't be read as a rules list is
+   copied to `custom-bans.json.broken` before anything saves over it (if that fails, nothing is saved that run), and
+   the next host to change something is told; a BOM and a bare array of rules are read.
 4. **Colour = colour identity** (Commander's meaning): banning Blue bans every card with U in its colour identity,
    hybrid and blue activation costs included, and any commander with blue. `colorless` bans cards with an empty
    identity (lands like Wastes, artifacts) — offered, but only when typed explicitly.
@@ -112,12 +114,18 @@ without it (names are in the legality cache / `forge-cards.json`).
 Table → bridge:
 - `custombans`: `{ color, host: true|false, body: <the tab's text or "">, search: <text or nil> }`. The table sends
   `host` from `engineChat`'s rule; the bridge refuses changes when `host` is false (answers with the body only).
+  Added 2026-12-01 (review): `list`, the hash of the list the table last wrote the tab from (absent before the table
+  has written one). When it isn't the bridge's current hash the tab is stale (two presses before the first answer, or
+  another host's change): its "Banned now" lines lift and re-add nothing, the host is told, and its search ticks and
+  Add: lines still count.
 - `hello` gains nothing; the bridge sends `customBans` after hello.
 
 Bridge → table:
-- `customBans`: `{ rules: N, cards: M, body: <text>, said: <one line for the presser or nil>, color, changed: bool }`.
+- `customBans`: `{ rules: N, cards: M, body: <text>, list: <hash, with rules>, write: false (a non-host's press with a
+  tab), said: <one line for the presser or nil>, color, changed: bool }`.
   The table rewrites the "Custom bans" tab (`Notes.editNotebookTab` / `addNotebookTab`, by title, as the Banned list
-  tab), sets the button label to `Custom bans\nN rules` (`None` at 0), broadcasts `said` to `color`, and when
+  tab; with `write: false` only when the tab is missing or empty) and keeps `list` from a tab it wrote, sets the button
+  label to `Custom bans\nN rules` (`None` at 0), broadcasts `said` to `color`, and when
   `changed` and no game is running clears every READY and broadcasts to all:
   "[MTG] Host changed the custom bans: N rules (see the Notebook, tab 'Custom bans'). Everyone presses READY again."
 

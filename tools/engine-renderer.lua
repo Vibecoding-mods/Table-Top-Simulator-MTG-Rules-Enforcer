@@ -10987,8 +10987,10 @@ end
 -- bridge changes nothing for a non-host). The bridge answers "customBans": the tab rewritten, the count on the label,
 -- a line to the presser, and on a change READY again (between games). Only the host (engineIsHost) changes them.
 -- rules / cards: the bridge's counts (nil before its first customBans); at / searchAt: the button's and the box's
--- spots; sent / sentAt: the last search sent (a box that loses focus after Enter sent it isn't sent twice)
-ENGINE_CUSTOM_BANS = { rules = nil, cards = nil, tab = "Custom bans", sent = nil, sentAt = nil }
+-- spots; sent / sentAt: the last search sent (a box that loses focus after Enter sent it isn't sent twice); list: the
+-- hash of the list the tab was last written from ("" none, nil not yet), sent back so the bridge knows a tab written
+-- before a later change and lifts nothing from it
+ENGINE_CUSTOM_BANS = { rules = nil, cards = nil, tab = "Custom bans", sent = nil, sentAt = nil, list = nil }
 do
   local p = TABLE_PROFILE.spots.custombans
   local b = ENGINE_FORMAT_SPOTS.banlist
@@ -11028,7 +11030,7 @@ function engineCustomBansBody()
 end
 -- "custombans" to the bridge: the tab as written, and the search (nil for the button); host: may change them
 function engineCustomBansSend(pl, search)
-  engineSend("custombans", { color = pl.color, host = engineIsHost(pl) and true or false, body = engineCustomBansBody(), search = search })
+  engineSend("custombans", { color = pl.color, host = engineIsHost(pl) and true or false, body = engineCustomBansBody(), search = search, list = ENGINE_CUSTOM_BANS.list })
 end
 -- a search from the box or "mtg ban <text>" (the host only)
 function engineCustomBansSearch(pl, text)
@@ -11078,7 +11080,8 @@ function engineCustomBansChat(cmd, raw, pl, isHost)
   end
   return false
 end
--- the bridge's "customBans": { rules, cards, body, said, color, changed }
+-- the bridge's "customBans": { rules, cards, body, list, write, said, color, changed }. write false (a non-host's
+-- press): a tab that is there with text is left as it is (the host may be part way through ticking it)
 function engineOnCustomBans(m)
   local n = tonumber(m.rules) or 0
   ENGINE_CUSTOM_BANS.rules, ENGINE_CUSTOM_BANS.cards = n, tonumber(m.cards) or 0
@@ -11087,12 +11090,14 @@ function engineOnCustomBans(m)
     local ok, err = pcall(function()
       local found = nil
       for _, t in ipairs(Notes.getNotebookTabs() or {}) do if t.title == ENGINE_CUSTOM_BANS.tab and found == nil then found = t end end
+      if found ~= nil and m.write == false and engineBanTrim(found.body) ~= "" then return end
       if found ~= nil then
         tab.index = found.index
         Notes.editNotebookTab(tab)
       else
         Notes.addNotebookTab(tab)
       end
+      ENGINE_CUSTOM_BANS.list = type(m.list) == "string" and m.list or ""
     end)
     if not ok then print("[MTG] Custom bans tab: " .. tostring(err)) end
   end

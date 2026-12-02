@@ -48,6 +48,8 @@ function ruleWords(r) {
   if (r.k === "keyword") return `keyword ${r.v}`;
   return `says "${r.v}"`;
 }
+// a rule in a said line: the card's name, else its Notebook line without the explanation ("Colour: Blue")
+const ruleName = (r) => (r.k === "card" ? r.v : ruleLine(r, null).replace(/ \([^()]*\)$/, ""));
 const few = (list) => `${list.slice(0, FEW).join(", ")}${list.length > FEW ? `, and ${list.length - FEW} more` : ""}`;
 // [x] / [X] / [✓] ticked, [ ] / [] not; null: no box
 function tickOf(line) {
@@ -112,31 +114,54 @@ function createCustomBans(opts = {}) {
   let countCache = { key: null, n: 0, perRule: [] };
 
   // ── the rules file ──
+  // A file that can't be read as a rules list is never saved over unseen: it is copied to <file>.broken first (and if
+  // that fails, nothing is saved this run), and the next host to change something is told (warning). A UTF-8 BOM (a
+  // hand edit in Notepad) is read; so is a bare array of rules.
+  let warning = null; // a problem with the rules file, said once to the next host who changes something
+  let noSave = false; // the file couldn't be read nor kept aside: this run's changes stay in memory only
+  function broken(why) {
+    let kept;
+    try { fs.copyFileSync(o.file, `${o.file}.broken`); kept = `kept as ${path.basename(o.file)}.broken`; } catch (e) {
+      noSave = true;
+      kept = `not saved over this run (${e.code || e.message})`;
+    }
+    warning = `the custom bans file ${path.basename(o.file)} ${why}: started with no custom bans, the file ${kept}.`;
+    o.log(`custom bans: ${warning}`);
+  }
   function list() {
     if (rules) return rules;
     rules = [];
     if (!o.file) return rules;
-    let j;
-    try { j = JSON.parse(fs.readFileSync(o.file, "utf8")); } catch (e) {
-      if (e.code !== "ENOENT") o.log(`custom bans: ${path.basename(o.file)} unreadable (${e.message}), starting with none`);
+    let raw;
+    try { raw = fs.readFileSync(o.file, "utf8"); } catch (e) {
+      if (e.code !== "ENOENT") broken(`couldn't be read (${e.code || e.message})`);
       return rules;
     }
+    let j;
+    try { j = JSON.parse(raw.replace(/^\uFEFF/, "")); } catch (e) { broken(`isn't JSON (${e.message})`); return rules; }
+    const arr = Array.isArray(j) ? j : Array.isArray(j?.rules) ? j.rules : null;
+    if (!arr) { broken("has no rules list"); return rules; }
     const seen = new Set();
-    for (const r of Array.isArray(j?.rules) ? j.rules : []) {
-      if (!validRule(r) || seen.has(ruleKey(r))) continue;
+    let bad = 0;
+    for (const r of arr) {
+      if (!validRule(r)) { bad++; continue; }
+      if (seen.has(ruleKey(r))) continue;
       seen.add(ruleKey(r));
       rules.push({ k: r.k, v: r.v.trim() });
     }
+    if (bad) o.log(`custom bans: ${bad} rule(s) in ${path.basename(o.file)} not understood, left out`);
     return rules;
   }
+  // the rules to the file (a temp file renamed over it): null, or why it wasn't saved
   function save() {
-    if (!o.file) return Promise.resolve();
+    if (!o.file) return Promise.resolve(null);
+    if (noSave) return Promise.resolve(`the file ${path.basename(o.file)} couldn't be read or kept aside`);
     const tmp = `${o.file}.tmp`;
     const data = JSON.stringify({ rules: list() }, null, 1);
     return new Promise((resolve) => {
       fs.writeFile(tmp, data, (e) => {
-        if (e) { o.log(`custom bans not saved: ${e.message}`); return resolve(); }
-        fs.rename(tmp, o.file, (e2) => { if (e2) o.log(`custom bans not saved: ${e2.message}`); resolve(); });
+        if (e) { o.log(`custom bans not saved: ${e.message}`); return resolve(e.code || e.message); }
+        fs.rename(tmp, o.file, (e2) => { if (e2) o.log(`custom bans not saved: ${e2.message}`); resolve(e2 ? e2.code || e2.message : null); });
       });
     });
   }
@@ -152,17 +177,22 @@ function createCustomBans(opts = {}) {
     if (stamp === null) { text = { stamp: null, index: null }; return null; }
     if (stamp === text.stamp && text.index) return text.index;
     try { text = { stamp, index: indexText(JSON.parse(fs.readFileSync(f, "utf8"))) }; } catch (e) {
-      o.log(`custom bans: the card text ${path.basename(f)} unreadable (${e.message})`);
+      // (a download cache: deleted, so the refresh askText asks for sees it missing and downloads it again, rather than
+      // "up to date" for ever and the 10 MB parsed again on every search)
+      o.log(`custom bans: the card text ${path.basename(f)} unreadable (${e.message}), deleted to be downloaded again`);
+      try { fs.unlinkSync(f); } catch { /* gone already */ }
       text = { stamp: null, index: null };
     }
     return text.index;
   }
-  // the card text is missing: ask for it once (a forced ban list refresh, which writes it); true when asked now
+  // the card text is missing: ask for it once (a forced ban list refresh, which writes it); true when asked now.
+  // onTextFetched(got, result): result is the refresh's ({ waiting } while a game runs: asked again at the next search)
   function askText() {
     if (textAskedAt !== null && o.now() - textAskedAt < TEXT_RETRY_MS) return false;
     textAskedAt = o.now();
-    Promise.resolve().then(() => o.refreshText()).catch((e) => o.log(`custom bans: the card text download failed: ${e.message}`))
-      .then(() => { const ok = !!cardText(); if (ok) textAskedAt = null; o.onTextFetched(ok); });
+    Promise.resolve().then(() => o.refreshText())
+      .catch((e) => { o.log(`custom bans: the card text download failed: ${e.message}`); return null; })
+      .then((res) => { const ok = !!cardText(); if (ok || res?.waiting) textAskedAt = null; o.onTextFetched(ok, res || null); });
     return true;
   }
   const entryOf = (T, name) => {
@@ -206,7 +236,7 @@ function createCustomBans(opts = {}) {
   // ── adding ──
   function add(rule, said) {
     const k = ruleKey(rule);
-    const what = rule.k === "card" ? rule.v : ruleLine(rule, null).replace(/ \(.*\)$/, "");
+    const what = ruleName(rule);
     if (list().some((r) => ruleKey(r) === k)) { said.push(`${what} is already banned.`); return false; }
     list().push(rule);
     said.push(`Banned: ${what}.`);
@@ -331,39 +361,54 @@ function createCustomBans(opts = {}) {
     return { query: s };
   }
   // the host pressed Custom bans: the tab's text back. Ticks kept or lifted, search ticks and Add: lines added.
-  async function applyBody(text, said) {
-    const lines = String(text).split(/\r?\n/);
+  // stale: the tab was written from an older list than this one (the table's `list` hash differs: two presses before the
+  // first answer arrived, or another host's change), so its "Banned now" lines can't say what to lift or re-add: they
+  // are left alone and the host told; its search ticks and Add: lines still count.
+  async function applyBody(text, said, stale = false) {
+    const lines = String(text).split(/\r\n|\r|\n/);
     let part = "head";
     const adds = [], keep = new Set(), typed = [], picks = [];
-    let sawBanned = false, sectionQ = null;
+    let sawBanned = false, sectionQ = null, staleSkipped = 0;
     for (const raw of lines) {
       const line = raw.trim();
-      if (line === "Add:") { part = "add"; continue; }
-      if (line === "Banned now:") { part = "banned"; sawBanned = true; continue; }
+      // (a heading with text after it on the same line: "Add: Sol Ring" is an Add: line)
+      const head = /^(Add|Banned now):\s*(.*)$/i.exec(line);
+      if (head) {
+        part = head[1].toLowerCase() === "add" ? "add" : "banned";
+        if (part === "banned") sawBanned = true;
+        if (!head[2]) continue;
+      }
       const sq = /^Search "(.*)": .*$/.exec(line);
       if (sq) { part = "search"; sectionQ = sq[1]; continue; }
-      if (!line || part === "head") continue;
-      if (part === "add") { const t = tickOf(line); adds.push(t ? t.rest : line); continue; }
+      const txt = head ? head[2] : line;
+      if (!txt || part === "head") continue;
+      if (part === "add") { const t = tickOf(txt); adds.push(t ? t.rest : txt); continue; }
       if (part === "banned") {
-        if (line === "(none)") continue;
-        const t = tickOf(line);
+        if (txt === "(none)") continue;
+        const t = tickOf(txt);
         if (t && !t.on) continue; // (unticked: lifted)
-        const r = ruleOfLine(t ? t.rest : line);
+        const r = ruleOfLine(t ? t.rest : txt);
         if (r.rule && validRule(r.rule) && list().some((x) => ruleKey(x) === ruleKey(r.rule))) keep.add(ruleKey(r.rule));
+        else if (stale && r.rule) staleSkipped++; // (maybe lifted since the tab was written: not put back)
         else typed.push(r.rule ? r.rule : r.query);
         continue;
       }
       // part === "search"
-      const t = tickOf(line);
+      const t = tickOf(txt);
       if (!t || !t.on || !t.rest) continue;
       picks.push(t.rest);
     }
+    // (the section picked from is done with: dropped before anything below makes a new one)
+    const pickQ = sectionQ ?? search?.q ?? "";
+    if (picks.length) search = null;
     // (a tab with no "Banned now:" line lifts nothing: the host's text is not the list any more)
     if (sawBanned) {
       const gone = list().filter((r) => !keep.has(ruleKey(r)));
-      if (gone.length) {
+      if (stale) {
+        if (gone.length || staleSkipped) said.push('The tab was written before the last change to the list, so its "Banned now" lines were left as they are. It is written again now: change it there and press Custom bans again.');
+      } else if (gone.length) {
         rules = list().filter((r) => keep.has(ruleKey(r)));
-        said.push(`Lifted: ${gone.map((r) => (r.k === "card" ? r.v : ruleLine(r, null).replace(/ \(.*\)$/, ""))).join("; ")}.`);
+        said.push(`Lifted: ${gone.map(ruleName).join("; ")}.`);
       }
     } else if (list().length) said.push('The tab has no "Banned now:" line, so no ban was lifted.');
     for (const x of typed) {
@@ -372,46 +417,52 @@ function createCustomBans(opts = {}) {
       else if (x.k === "keyword") await resolve(`keyword: ${x.v}`, said);
       else if (validRule(x)) add(x, said);
     }
-    if (picks.length) {
-      const q = sectionQ ?? search?.q ?? "";
-      for (const p of picks) {
-        let m;
-        if (/^ALL:/i.test(p)) { if (q.trim()) add({ k: "text", v: q.replace(/\s+/g, " ").trim() }, said); }
-        else if ((m = /^Colou?r:\s*([A-Za-z]+)/i.exec(p))) { const c = colourOf(m[1], true); if (c) add({ k: "colour", v: c }, said); }
-        else if ((m = /^Keyword:\s*(.+?)(?:\s+\([^()]*\))?$/i.exec(p))) await resolve(`keyword: ${m[1]}`, said);
-        else if (/^\.\.\./.test(p)) continue;
-        else { const n = exactName(p); if (n) add({ k: "card", v: n }, said); else said.push(`No card is named "${p}".`); }
-      }
-      search = null; // (picked from: done with)
+    for (const p of picks) {
+      if (/^ALL:/i.test(p)) { if (pickQ.trim()) add({ k: "text", v: pickQ.replace(/\s+/g, " ").trim() }, said); continue; }
+      if (/^\.\.\./.test(p)) continue;
+      // (a Colour: or Keyword: option as ruleOfLine reads a Banned now line; else a card's name)
+      const r = ruleOfLine(p).rule;
+      if (r && r.k === "colour") add(r, said);
+      else if (r && r.k === "keyword") await resolve(`keyword: ${r.v}`, said);
+      else { const n = exactName(p); if (n) add({ k: "card", v: n }, said); else said.push(`No card is named "${p}".`); }
     }
     for (const a of adds) await resolve(a, said);
   }
 
   const words = () => { const n = list().length; return n ? `${n} rule${n === 1 ? "" : "s"}` : "none"; };
   const pointer = () => `Custom bans: ${words()} (see the Notebook, tab "Custom bans").`;
-  // the table's "custombans" message: { host, body, search }
+  // the table's "custombans" message: { host, body, search, list }. list: the hash of the list the table last wrote the
+  // tab from (absent: unknown, the tab taken as current). The answer's write is false when the table must not rewrite a
+  // tab it already has (a non-host's press: the host may be part way through ticking it).
   async function handle(m = {}) {
     const before = hash();
     const said = [];
     const q = typeof m.search === "string" ? m.search.trim() : "";
+    const hasBody = typeof m.body === "string" && !!m.body.trim();
     if (m.host !== true) {
       if (q) said.push("Only the host can change custom bans.");
       said.push(pointer());
     } else {
-      if (typeof m.body === "string" && m.body.trim()) await applyBody(m.body, said);
+      if (warning) { said.push(`Custom bans: ${warning}`); warning = null; }
+      if (hasBody) await applyBody(m.body, said, typeof m.list === "string" && m.list !== before);
       if (q) await resolve(q, said);
       if (!said.length) said.push(pointer());
     }
     const changed = hash() !== before;
-    if (changed) await save();
-    return { ...message(), said: said.join("\n"), changed };
+    if (changed) {
+      const err = await save();
+      if (err) said.push(`Custom bans: not saved to the file (${err}); they hold until the bridge stops.`);
+    }
+    return { ...message(), said: said.join("\n"), changed, ...(m.host !== true && hasBody ? { write: false } : {}) };
   }
-  function message() { return { rules: list().length, cards: counts().n, body: body() }; }
+  // what the table is sent: the counts, the tab's text and (with rules) the list's hash, which it sends back
+  function message() { const h = hash(); return { rules: list().length, cards: counts().n, body: body(), ...(h ? { list: h } : {}) }; }
 
   // ── the deck check ──
   // A deck's cards (the engine's names: commanders, main deck, a 60-card format's sideboard) against the rules: one
   // problem line, names grouped by rule, or none. Colour, keyword and text rules need the card text: without it, a line
-  // says so (and it is asked for) rather than letting a deck through unchecked.
+  // says so (and it is asked for) rather than letting a deck through unchecked. With it, a card it doesn't name (an
+  // engine name Scryfall spells otherwise) is checked against the card bans only.
   function deckProblems(names) {
     const rs = list();
     if (!rs.length) return [];
