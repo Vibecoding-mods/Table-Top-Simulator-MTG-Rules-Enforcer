@@ -594,20 +594,20 @@
    {
     "step": "8 table",
     "fx": [
-     "f78 \"spawnObjectData\" \"Card\" obj:s00028 \"Mountain\\\nBasic Land — Mountain\\\n0CMC\" V(26.671,4.723,-35) 0 300700 \"3007\"",
-     "f78 \"spawnObjectData\" \"Card\" obj:s00029 \"Call for Blood\\\nInstant — Arcane\\\n5CMC\" V(26.671,4.723,-35) 0 300800 \"3008\"",
-     "f78 \"spawnObjectData\" \"Card\" obj:s00030 \"Bloodfell Caves\\\nLand\\\n0CMC\" V(26.671,4.723,-35) 0 300900 \"3009\"",
-     "f78 \"spawnObjectData\" \"Card\" obj:s00031 \"Lightning Visionary\\\nCreature — Minotaur Shaman\\\n2CMC\" V(26.671,4.723,-35) 0 301000 \"3010\"",
-     "f78 \"spawnObjectData\" \"Card\" obj:s00032 \"Flame Jet\\\nSorcery\\\n2CMC\" V(26.671,4.723,-35) 0 301100 \"3011\"",
-     "f78 \"spawnObjectData\" \"Card\" obj:s00033 \"Molten Rain\\\nSorcery\\\n3CMC\" V(26.671,4.723,-35) 0 301200 \"3012\"",
-     "f78 \"spawnObjectData\" \"Card\" obj:s00034 \"Rakdos Carnarium\\\nLand\\\n0CMC\" V(26.671,4.723,-35) 0 301300 \"3013\"",
-     "f78 \"takeObject\" obj:s00002 obj:s00035 V(26.671,5.723,-35)",
-     "f78 \"takeObject\" obj:s00002 obj:s00036 V(26.671,5.723,-35)",
-     "f78 \"takeObject\" obj:s00002 obj:s00037 V(26.671,5.723,-35)",
-     "f78 \"takeObject\" obj:s00002 obj:s00038 V(26.671,5.723,-35)",
-     "f78 \"takeObject\" obj:s00002 obj:s00039 V(26.671,5.723,-35)",
-     "f78 \"takeObject\" obj:s00002 obj:s00040 V(26.671,5.723,-35)",
-     "f78 \"takeObject\" obj:s00002 obj:s00041 V(26.671,5.723,-35)",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00028 \"Mountain\\\nBasic Land — Mountain\\\n0CMC\" V(41.78,4.06,-20.12) 0 300700 \"3007\"",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00029 \"Call for Blood\\\nInstant — Arcane\\\n5CMC\" V(41.78,4.06,-20.12) 0 300800 \"3008\"",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00030 \"Bloodfell Caves\\\nLand\\\n0CMC\" V(41.78,4.06,-20.12) 0 300900 \"3009\"",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00031 \"Lightning Visionary\\\nCreature — Minotaur Shaman\\\n2CMC\" V(41.78,4.06,-20.12) 0 301000 \"3010\"",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00032 \"Flame Jet\\\nSorcery\\\n2CMC\" V(41.78,4.06,-20.12) 0 301100 \"3011\"",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00033 \"Molten Rain\\\nSorcery\\\n3CMC\" V(41.78,4.06,-20.12) 0 301200 \"3012\"",
+     "f78 \"spawnObjectData\" \"Card\" obj:s00034 \"Rakdos Carnarium\\\nLand\\\n0CMC\" V(41.78,4.06,-20.12) 0 301300 \"3013\"",
+     "f78 \"takeObject\" obj:s00002 obj:s00035 V(41.78,-1.55,-20.12)",
+     "f78 \"takeObject\" obj:s00002 obj:s00036 V(41.78,-1.55,-20.12)",
+     "f78 \"takeObject\" obj:s00002 obj:s00037 V(41.78,-1.55,-20.12)",
+     "f78 \"takeObject\" obj:s00002 obj:s00038 V(41.78,-1.55,-20.12)",
+     "f78 \"takeObject\" obj:s00002 obj:s00039 V(41.78,-1.55,-20.12)",
+     "f78 \"takeObject\" obj:s00002 obj:s00040 V(41.78,-1.55,-20.12)",
+     "f78 \"takeObject\" obj:s00002 obj:s00041 V(41.78,-1.55,-20.12)",
      "f78 \"takeObject\" obj:s00004 obj:s00042 V(-2.751,5.723,-35)",
      "f78 \"takeObject\" obj:s00004 obj:s00043 V(-2.751,5.723,-35)",
      "f78 \"takeObject\" obj:s00004 obj:s00044 V(-2.751,5.723,-35)",
@@ -646,13 +646,65 @@
      "f78 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f78 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f78 \"AssetBundle.getTriggerEffects\" obj:s00013",
-     "f79 \"setLock\" obj:s00028 false",
-     "f79 \"setLock\" obj:s00029 false",
-     "f79 \"setLock\" obj:s00030 false",
-     "f79 \"setLock\" obj:s00031 false",
-     "f79 \"setLock\" obj:s00032 false",
-     "f79 \"setLock\" obj:s00033 false",
-     "f79 \"setLock\" obj:s00034 false"
+     "f80 \"setPositionSmooth\" obj:s00028 V(26.671,4.723,-35)",
+     "f80 \"setGMNotes\" obj:s00035 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00035",
+     "f80 \"setInvisibleTo\" obj:s00035 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00035 true",
+     "f80 \"setPosition\" obj:s00035 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00025 false",
+     "f80 \"setLock\" obj:s00035 false",
+     "f80 \"putObject\" obj:s00025 obj:s00035",
+     "f80 \"setGMNotes\" obj:s00036 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00036",
+     "f80 \"setInvisibleTo\" obj:s00036 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00036 true",
+     "f80 \"setPosition\" obj:s00036 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00036 false",
+     "f80 \"putObject\" obj:s00025 obj:s00036",
+     "f80 \"setGMNotes\" obj:s00037 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00037",
+     "f80 \"setInvisibleTo\" obj:s00037 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00037 true",
+     "f80 \"setPosition\" obj:s00037 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00037 false",
+     "f80 \"putObject\" obj:s00025 obj:s00037",
+     "f80 \"setGMNotes\" obj:s00038 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00038",
+     "f80 \"setInvisibleTo\" obj:s00038 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00038 true",
+     "f80 \"setPosition\" obj:s00038 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00038 false",
+     "f80 \"putObject\" obj:s00025 obj:s00038",
+     "f80 \"setGMNotes\" obj:s00039 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00039",
+     "f80 \"setInvisibleTo\" obj:s00039 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00039 true",
+     "f80 \"setPosition\" obj:s00039 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00039 false",
+     "f80 \"putObject\" obj:s00025 obj:s00039",
+     "f80 \"setGMNotes\" obj:s00040 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00040",
+     "f80 \"setInvisibleTo\" obj:s00040 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00040 true",
+     "f80 \"setPosition\" obj:s00040 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00040 false",
+     "f80 \"putObject\" obj:s00025 obj:s00040",
+     "f80 \"setGMNotes\" obj:s00041 \"enginetrash\"",
+     "f80 \"highlightOff\" obj:s00041",
+     "f80 \"setInvisibleTo\" obj:s00041 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f80 \"setLock\" obj:s00041 true",
+     "f80 \"setPosition\" obj:s00041 V(52,4.5,33)",
+     "f80 \"setLock\" obj:s00041 false",
+     "f80 \"putObject\" obj:s00025 obj:s00041",
+     "f81 \"setHiddenFrom\" obj:s00035 {}",
+     "f81 \"setHiddenFrom\" obj:s00036 {}",
+     "f81 \"setHiddenFrom\" obj:s00037 {}",
+     "f81 \"setHiddenFrom\" obj:s00038 {}",
+     "f81 \"setHiddenFrom\" obj:s00039 {}",
+     "f81 \"setHiddenFrom\" obj:s00040 {}",
+     "f81 \"setHiddenFrom\" obj:s00041 {}",
+     "f81 \"setLock\" obj:s00025 true"
     ]
    },
    {
@@ -664,7 +716,8 @@
      "f84 \"setDescription\" obj:s00031 \"82896966/103\"",
      "f84 \"setDescription\" obj:s00032 \"1829330110/109\"",
      "f84 \"setDescription\" obj:s00033 \"1601740768/100\"",
-     "f84 \"setDescription\" obj:s00034 \"558135419/125\""
+     "f84 \"setDescription\" obj:s00034 \"558135419/125\"",
+     "f88 \"setPositionSmooth\" obj:s00029 V(26.671,4.723,-35)"
     ]
    },
    {
@@ -682,7 +735,8 @@
    {
     "step": "11 gamelog",
     "fx": [
-     "f96 \"UI.setValue\" \"eng_logtext_White\" \"White draws 7 cards\\\nAI 1 draws 7 cards\\\nAI 2 draws 7 cards\\\nAI 3 draws 7 cards\\\nAI 4 draws 7 cards\\\nAI 5 draws 7 cards\\\n--- AI 3's turn 1 ---\""
+     "f96 \"UI.setValue\" \"eng_logtext_White\" \"White draws 7 cards\\\nAI 1 draws 7 cards\\\nAI 2 draws 7 cards\\\nAI 3 draws 7 cards\\\nAI 4 draws 7 cards\\\nAI 5 draws 7 cards\\\n--- AI 3's turn 1 ---\"",
+     "f97 \"setPositionSmooth\" obj:s00030 V(26.671,4.723,-35)"
     ]
    },
    {
@@ -696,7 +750,8 @@
      "f102 \"UI.setValue\" \"eng_banner_White\" \"AI 3'S TURN\"",
      "f102 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
      "f102 \"UI.setAttribute\" \"eng_banner_White\" \"outline\" \"#0b1a3aE0\"",
-     "f102 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"true\""
+     "f102 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"true\"",
+     "f106 \"setPositionSmooth\" obj:s00031 V(26.671,4.723,-35)"
     ]
    },
    {
@@ -714,61 +769,16 @@
     "step": "14 gamelog",
     "fx": [
      "f114 \"UI.setValue\" \"eng_logtext_White\" \"White draws 7 cards\\\nAI 1 draws 7 cards\\\nAI 2 draws 7 cards\\\nAI 3 draws 7 cards\\\nAI 4 draws 7 cards\\\nAI 5 draws 7 cards\\\n--- AI 3's turn 1 ---\\\nAI 3 draws a card\"",
-     "f115 \"setGMNotes\" obj:s00035 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00035",
-     "f115 \"setInvisibleTo\" obj:s00035 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00035 true",
-     "f115 \"setPosition\" obj:s00035 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00025 false",
-     "f115 \"setLock\" obj:s00035 false",
-     "f115 \"putObject\" obj:s00025 obj:s00035",
-     "f115 \"setGMNotes\" obj:s00036 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00036",
-     "f115 \"setInvisibleTo\" obj:s00036 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00036 true",
-     "f115 \"setPosition\" obj:s00036 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00036 false",
-     "f115 \"putObject\" obj:s00025 obj:s00036",
-     "f115 \"setGMNotes\" obj:s00037 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00037",
-     "f115 \"setInvisibleTo\" obj:s00037 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00037 true",
-     "f115 \"setPosition\" obj:s00037 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00037 false",
-     "f115 \"putObject\" obj:s00025 obj:s00037",
-     "f115 \"setGMNotes\" obj:s00038 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00038",
-     "f115 \"setInvisibleTo\" obj:s00038 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00038 true",
-     "f115 \"setPosition\" obj:s00038 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00038 false",
-     "f115 \"putObject\" obj:s00025 obj:s00038",
-     "f115 \"setGMNotes\" obj:s00039 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00039",
-     "f115 \"setInvisibleTo\" obj:s00039 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00039 true",
-     "f115 \"setPosition\" obj:s00039 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00039 false",
-     "f115 \"putObject\" obj:s00025 obj:s00039",
-     "f115 \"setGMNotes\" obj:s00040 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00040",
-     "f115 \"setInvisibleTo\" obj:s00040 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00040 true",
-     "f115 \"setPosition\" obj:s00040 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00040 false",
-     "f115 \"putObject\" obj:s00025 obj:s00040",
-     "f115 \"setGMNotes\" obj:s00041 \"enginetrash\"",
-     "f115 \"highlightOff\" obj:s00041",
-     "f115 \"setInvisibleTo\" obj:s00041 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f115 \"setLock\" obj:s00041 true",
-     "f115 \"setPosition\" obj:s00041 V(52,4.5,33)",
-     "f115 \"setLock\" obj:s00041 false",
-     "f115 \"putObject\" obj:s00025 obj:s00041",
+     "f115 \"setLock\" obj:s00028 false",
+     "f115 \"setPosition\" obj:s00028 V(26.671,4.723,-35)",
+     "f115 \"setRotation\" obj:s00028 V(0,180,0)",
+     "f115 \"setPositionSmooth\" obj:s00032 V(26.671,4.723,-35)",
      "f115 \"setGMNotes\" obj:s00042 \"enginetrash\"",
      "f115 \"highlightOff\" obj:s00042",
      "f115 \"setInvisibleTo\" obj:s00042 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f115 \"setLock\" obj:s00042 true",
      "f115 \"setPosition\" obj:s00042 V(52,4.5,33)",
+     "f115 \"setLock\" obj:s00025 false",
      "f115 \"setLock\" obj:s00042 false",
      "f115 \"putObject\" obj:s00025 obj:s00042",
      "f115 \"setGMNotes\" obj:s00043 \"enginetrash\"",
@@ -1009,13 +1019,6 @@
      "f115 \"setPosition\" obj:s00076 V(52,4.5,33)",
      "f115 \"setLock\" obj:s00076 false",
      "f115 \"putObject\" obj:s00025 obj:s00076",
-     "f116 \"setHiddenFrom\" obj:s00035 {}",
-     "f116 \"setHiddenFrom\" obj:s00036 {}",
-     "f116 \"setHiddenFrom\" obj:s00037 {}",
-     "f116 \"setHiddenFrom\" obj:s00038 {}",
-     "f116 \"setHiddenFrom\" obj:s00039 {}",
-     "f116 \"setHiddenFrom\" obj:s00040 {}",
-     "f116 \"setHiddenFrom\" obj:s00041 {}",
      "f116 \"setHiddenFrom\" obj:s00042 {}",
      "f116 \"setHiddenFrom\" obj:s00043 {}",
      "f116 \"setHiddenFrom\" obj:s00044 {}",
@@ -1062,7 +1065,11 @@
      "f120 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f120 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f120 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - draw - priority: PlayerWhite\"",
-     "f120 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f120 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f124 \"setLock\" obj:s00029 false",
+     "f124 \"setPosition\" obj:s00029 V(26.671,4.723,-35)",
+     "f124 \"setRotation\" obj:s00029 V(0,180,0)",
+     "f124 \"setPositionSmooth\" obj:s00033 V(26.671,4.723,-35)"
     ]
    },
    {
@@ -1079,13 +1086,20 @@
      "f132 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f132 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f132 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - main1 - priority: PlayerWhite\"",
-     "f132 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f132 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
+     "f133 \"setLock\" obj:s00030 false",
+     "f133 \"setPosition\" obj:s00030 V(26.671,4.723,-35)",
+     "f133 \"setRotation\" obj:s00030 V(0,180,0)",
+     "f133 \"setPositionSmooth\" obj:s00034 V(26.671,4.723,-35)"
     ]
    },
    {
     "step": "18 texts",
     "fx": [
-     "f138 \"setDescription\" obj:s00078 \"1919389124/100\""
+     "f138 \"setDescription\" obj:s00078 \"1919389124/100\"",
+     "f142 \"setLock\" obj:s00031 false",
+     "f142 \"setPosition\" obj:s00031 V(26.671,4.723,-35)",
+     "f142 \"setRotation\" obj:s00031 V(0,180,0)"
     ]
    },
    {
@@ -1104,7 +1118,10 @@
      "f150 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f150 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f150 \"AssetBundle.getTriggerEffects\" obj:s00013",
-     "f150 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - combatDeclareAttackers - priority: PlayerWhite\""
+     "f150 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - combatDeclareAttackers - priority: PlayerWhite\"",
+     "f151 \"setLock\" obj:s00032 false",
+     "f151 \"setPosition\" obj:s00032 V(26.671,4.723,-35)",
+     "f151 \"setRotation\" obj:s00032 V(0,180,0)"
     ]
    },
    {
@@ -1123,7 +1140,10 @@
      "f157 \"setLock\" obj:s00077 false",
      "f157 \"putObject\" obj:s00025 obj:s00077",
      "f158 \"setHiddenFrom\" obj:s00077 {}",
-     "f158 \"setLock\" obj:s00025 true"
+     "f158 \"setLock\" obj:s00025 true",
+     "f160 \"setLock\" obj:s00033 false",
+     "f160 \"setPosition\" obj:s00033 V(26.671,4.723,-35)",
+     "f160 \"setRotation\" obj:s00033 V(0,180,0)"
     ]
    },
    {
@@ -1143,7 +1163,10 @@
      "f168 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f168 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f168 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - endOfTurn - priority: PlayerWhite\"",
-     "f168 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f168 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
+     "f169 \"setLock\" obj:s00034 false",
+     "f169 \"setPosition\" obj:s00034 V(26.671,4.723,-35)",
+     "f169 \"setRotation\" obj:s00034 V(0,180,0)"
     ]
    },
    {
@@ -1488,14 +1511,24 @@
    {
     "step": "58 table",
     "fx": [
-     "f378 \"spawnObjectData\" \"Card\" obj:s00086 \"Terminate\\\nInstant\\\n2CMC\" V(26.671,4.723,-35) 0 301800 \"3018\"",
-     "f378 \"takeObject\" obj:s00002 obj:s00087 V(26.671,5.723,-35)",
+     "f378 \"spawnObjectData\" \"Card\" obj:s00086 \"Terminate\\\nInstant\\\n2CMC\" V(41.78,4.06,-20.12) 0 301800 \"3018\"",
+     "f378 \"takeObject\" obj:s00002 obj:s00087 V(41.78,-1.55,-20.12)",
      "f378 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f378 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f378 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f378 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - draw - priority: PlayerWhite\"",
      "f378 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
-     "f379 \"setLock\" obj:s00086 false"
+     "f380 \"setPositionSmooth\" obj:s00086 V(26.671,4.723,-35)",
+     "f380 \"setGMNotes\" obj:s00087 \"enginetrash\"",
+     "f380 \"highlightOff\" obj:s00087",
+     "f380 \"setInvisibleTo\" obj:s00087 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f380 \"setLock\" obj:s00087 true",
+     "f380 \"setPosition\" obj:s00087 V(52,4.5,33)",
+     "f380 \"setLock\" obj:s00025 false",
+     "f380 \"setLock\" obj:s00087 false",
+     "f380 \"putObject\" obj:s00025 obj:s00087",
+     "f381 \"setHiddenFrom\" obj:s00087 {}",
+     "f381 \"setLock\" obj:s00025 true"
     ]
    },
    {
@@ -1579,16 +1612,9 @@
      "f414 \"UI.setValue\" \"eng_hint_White\" \"Thinking...\"",
      "f414 \"UI.setAttributes\" \"eng_big_White\" {active=\"false\",color=\"#e8711a\",text=\" \",textColor=\"#fffffE\"}",
      "f414 \"UI.setAttributes\" \"eng_big2_White\" {active=\"false\",color=\"#2e3a59\",text=\" \",textColor=\"#fffffE\"}",
-     "f415 \"setGMNotes\" obj:s00087 \"enginetrash\"",
-     "f415 \"highlightOff\" obj:s00087",
-     "f415 \"setInvisibleTo\" obj:s00087 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f415 \"setLock\" obj:s00087 true",
-     "f415 \"setPosition\" obj:s00087 V(52,4.5,33)",
-     "f415 \"setLock\" obj:s00025 false",
-     "f415 \"setLock\" obj:s00087 false",
-     "f415 \"putObject\" obj:s00025 obj:s00087",
-     "f416 \"setHiddenFrom\" obj:s00087 {}",
-     "f416 \"setLock\" obj:s00025 true"
+     "f415 \"setLock\" obj:s00086 false",
+     "f415 \"setPosition\" obj:s00086 V(26.671,4.723,-35)",
+     "f415 \"setRotation\" obj:s00086 V(0,180,0)"
     ]
    },
    {
@@ -2389,8 +2415,8 @@
     "step": "144 prompt",
     "fx": [
      "f894 \"setRotationSmooth\" obj:s00030 V(0,180,0)",
-     "f894 \"spawnObjectData\" \"Card\" obj:s00101 \"Veinfire Borderpost\\\nArtifact\\\n3CMC\" V(26.671,4.723,-35) 0 302300 \"3023\"",
-     "f894 \"takeObject\" obj:s00002 obj:s00102 V(26.671,5.723,-35)",
+     "f894 \"spawnObjectData\" \"Card\" obj:s00101 \"Veinfire Borderpost\\\nArtifact\\\n3CMC\" V(41.78,4.06,-20.12) 0 302300 \"3023\"",
+     "f894 \"takeObject\" obj:s00002 obj:s00102 V(41.78,-1.55,-20.12)",
      "f894 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - main1 - priority: PlayerWhite\"",
      "f894 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
      "f894 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Flame Jet\",textColor=\"#fffffE\"}",
@@ -2404,7 +2430,6 @@
      "f894 \"menu+\" obj:s00031 \"Cast Lightning Visionary\"",
      "f894 \"menu+\" obj:s00086 \"Cast Terminate\"",
      "f894 \"objUI.setAttribute\" obj:s00034 \"eng_play\" \"active\" \"false\"",
-     "f895 \"setLock\" obj:s00101 false",
      "f895 \"objUI.setXml\" obj:s00032 \"805039400/556\"",
      "f895 \"objUI.setXml\" obj:s00031 \"805039400/556\"",
      "f895 \"objUI.setXml\" obj:s00086 \"805039400/556\"",
@@ -2416,7 +2441,18 @@
      "f896 \"menu+\" obj:s00031 \"Cast Lightning Visionary\"",
      "f896 \"menu+\" obj:s00086 \"Cast Terminate\"",
      "f896 \"menu+\" obj:s00101 \"Cast Veinfire Borderpost — pay {1} a…\"",
-     "f897 \"objUI.setXml\" obj:s00101 \"805039400/556\""
+     "f896 \"setPositionSmooth\" obj:s00101 V(26.671,4.723,-35)",
+     "f896 \"setGMNotes\" obj:s00102 \"enginetrash\"",
+     "f896 \"highlightOff\" obj:s00102",
+     "f896 \"setInvisibleTo\" obj:s00102 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f896 \"setLock\" obj:s00102 true",
+     "f896 \"setPosition\" obj:s00102 V(52,4.5,33)",
+     "f896 \"setLock\" obj:s00025 false",
+     "f896 \"setLock\" obj:s00102 false",
+     "f896 \"putObject\" obj:s00025 obj:s00102",
+     "f897 \"setHiddenFrom\" obj:s00102 {}",
+     "f897 \"objUI.setXml\" obj:s00101 \"805039400/556\"",
+     "f897 \"setLock\" obj:s00025 true"
     ]
    },
    {
@@ -2533,16 +2569,9 @@
      "f930 \"createButton\" obj:c2e905 \"B1\" \"0.16,0.13,0.16\" \"at -0.34,0.06,1.50\"",
      "f930 \"createButton\" obj:c2e905 \"R1\" \"0.85,0.25,0.18\" \"at 0.34,0.06,1.50\"",
      "f930 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - combatBegin - priority: PlayerWhite\\\nStack (top first): Terminate\\\nYour mana pool: B R\"",
-     "f931 \"setGMNotes\" obj:s00102 \"enginetrash\"",
-     "f931 \"highlightOff\" obj:s00102",
-     "f931 \"setInvisibleTo\" obj:s00102 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f931 \"setLock\" obj:s00102 true",
-     "f931 \"setPosition\" obj:s00102 V(52,4.5,33)",
-     "f931 \"setLock\" obj:s00025 false",
-     "f931 \"setLock\" obj:s00102 false",
-     "f931 \"putObject\" obj:s00025 obj:s00102",
-     "f932 \"setHiddenFrom\" obj:s00102 {}",
-     "f932 \"setLock\" obj:s00025 true",
+     "f931 \"setLock\" obj:s00101 false",
+     "f931 \"setPosition\" obj:s00101 V(26.671,4.723,-35)",
+     "f931 \"setRotation\" obj:s00101 V(0,180,0)",
      "f936 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"false\""
     ]
    },

@@ -52,6 +52,14 @@ bridge whenever the table says hello.
 Some cards let you look at the top of your library without letting you play it, for example Citadel's top card. That card
 is shown to its owner but never gets the green "you can play this" glow.
 
+## Drawing a card (2026-12-03)
+
+A drawn card is the real card from the start. It leaves the library face down, so everyone sees only its back, slides
+to its owner's hand, and turns face up once it is there, where only its owner sees the face. The library's blank backs
+for those cards just go, under the deck. (Before, a blank card flew to the hand and vanished, then the real card
+appeared there.) A player who isn't seated, an AI seat, and a table with animations off still get the old way or no
+slide at all. The test is `tests/test_table_draw_slide.js`.
+
 ## Players promoted before a game (2026-11-23)
 
 Every seated player is promoted, so they can move and delete their own decks before a game too. A player the table

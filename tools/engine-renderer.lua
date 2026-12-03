@@ -660,6 +660,13 @@ local function place(c, pos, rot, seen, handColor, meta)
     op("spawn")
     -- (a held mill comes off the library face down and turns face up onto its spot, a moment after the one before)
     local arrive = meta ~= nil and meta.zone == "heldmill" and meta.from ~= nil and not engineAnimOff
+    -- (a drawn card leaves the library face down, locked, and slides to the hand, a moment after the one before; it
+    -- turns over only there, dropped into the hand as a card spawned on it is, so nobody else sees its face)
+    local drawn = meta ~= nil and meta.zone == "hand" and meta.from ~= nil and not engineAnimOff
+    if drawn then
+      arrive = true
+      engineAnimUntil[c.id] = os.clock() + DRAW_TIME + DRAW_GAP * (meta.k or 0) + 1
+    end
     local gen = engineGen
     spawnObjectData({ data = engineCardData(c), position = arrive and meta.from or pos, rotation = arrive and Vector(rot.x, rot.y, 180) or rot, callback_function = function(obj)
       if engineSpawnStale(gen, obj, c.id) then return end -- (from before an "mtg reset" while the board was spawning)
@@ -672,6 +679,20 @@ local function place(c, pos, rot, seen, handColor, meta)
         Wait.time(function()
           if obj ~= nil and not obj.isDestroyed() and engineObjs[c.id] == obj and stillHeld() then obj.setRotationSmooth(rot, false, true) obj.setPositionSmooth(pos, false, true) end
         end, math.max(0.01, ((meta.k or 1) - 1) * MILL_GAP))
+      end
+      if drawn then
+        engineCardEntry(c.id, obj, c, { zone = "hand", lock = true })
+        Wait.time(function()
+          if obj ~= nil and not obj.isDestroyed() and engineObjs[c.id] == obj then obj.setPositionSmooth(pos, false, true) end
+        end, math.max(0.01, (meta.k or 0) * DRAW_GAP))
+        Wait.time(function()
+          engineAnimUntil[c.id] = nil
+          -- (still a hand card: one played or discarded meanwhile has been moved on by the board)
+          if obj ~= nil and not obj.isDestroyed() and engineObjs[c.id] == obj and (engineMeta[c.id] or {}).zone == "hand" then
+            obj.setLock(false) obj.setPosition(pos) obj.setRotation(rot)
+          end
+        end, (meta.k or 0) * DRAW_GAP + DRAW_TIME)
+        return
       end
       -- (unlocked on the hand position: a card spawned there joins that hand)
       engineCardEntry(c.id, obj, c, { zone = meta and meta.zone, lock = handColor == nil and not free })
@@ -692,6 +713,7 @@ local function place(c, pos, rot, seen, handColor, meta)
   if math.abs(o.getScale().x - wantScale) > 0.01 then op("scale") o.setScale(Vector(wantScale, 1, wantScale)) end
   if handColor ~= nil then
     engineInHand[c.id] = true
+    if (engineAnimUntil[c.id] or 0) > os.clock() then return end -- (a drawn card still sliding to the hand)
     if not isInHand(o, handColor, meta and meta.hand2 and 2 or 1, seen) then o.setLock(false) o.setPosition(pos) o.setRotation(rot) end
     -- (its cost badge, each board: one string compare when nothing changed)
     updateBadge(o, c, meta and meta.zone)
@@ -4120,18 +4142,36 @@ end
 ENGINE_HAND_SHOW = 40
 ENGINE_HAND_SPAWNS = 12
 engineHandRedrawDue = false
-function engineHandPlace(color, g, hand, pend, seen)
+-- lib: the library's new count. Drawn cards (as many new hand cards, the last ones, as the library lost) are the real
+-- cards leaving the library face down and sliding into the hand, where only their owner sees their faces (they used
+-- to be a plain back flying there and vanishing while the real card appeared in the hand, the player 2026-12-03).
+function engineHandPlace(color, g, hand, pend, seen, lib)
+  local fresh = 0
+  for i, c in ipairs(hand) do
+    if i <= ENGINE_HAND_SHOW and engineObjs[c.id] == nil and not engineSpawning[c.id] and not (pend ~= nil and heldIn(pend.draw, c.id)) then fresh = fresh + 1 end
+  end
+  local drop = (lib ~= nil and not engineAnimOff and engineLibraryDrop ~= nil) and engineLibraryDrop(color, lib) or 0
+  local flyFrom, flown = fresh - math.min(drop, fresh, ENGINE_HAND_SPAWNS), 0
   local shown, spawned, folded, waiting = 0, 0, 0, false
   for _, c in ipairs(hand) do
     if pend ~= nil and heldIn(pend.draw, c.id) then seen[c.id] = true -- still on top of the library
     elseif shown >= ENGINE_HAND_SHOW then folded = folded + 1
     else
       shown = shown + 1
-      if engineObjs[c.id] == nil and not engineSpawning[c.id] then spawned = spawned + 1 end
+      local new = engineObjs[c.id] == nil and not engineSpawning[c.id]
+      if new then spawned = spawned + 1 end
       if spawned > ENGINE_HAND_SPAWNS then waiting = true
-      else place(c, g.handPos + Vector(0, 1, 0), Vector(0, g.rotY, 0), seen, color, { zone = "hand", color = color }) end
+      else
+        local meta = { zone = "hand", color = color }
+        if new and spawned > flyFrom then
+          meta.from, meta.k = g.lib + Vector(0, 1.6, 0), flown
+          flown = flown + 1
+        end
+        place(c, g.handPos + Vector(0, 1, 0), Vector(0, g.rotY, 0), seen, color, meta)
+      end
     end
   end
+  if engineDrawFlown ~= nil then engineDrawFlown[color] = flown end
   if waiting and not engineHandRedrawDue then
     engineHandRedrawDue = true
     Wait.frames(function() engineHandRedrawDue = false if lastTable ~= nil then engineRender(lastTable) end end, 1)
@@ -4310,9 +4350,9 @@ function engineRender(m)
         -- playtest 2026-10-26: Kenrith back in the command zone was still drawn where it had been on the battlefield)
         place(c, (engineManualPlay[c.id] and engineManual[c.id]) or onTable(base), Vector(0, g.rotY, 0), seen, nil, { zone = "command", color = color })
       end
-      if pl.hand ~= nil and g.handPos ~= nil and Player[color].seated then engineHandPlace(color, g, pl.hand, pend, seen) end
-      sect("commandHand")
       local heldDraw = enginePendingCount(color)
+      if pl.hand ~= nil and g.handPos ~= nil and Player[color].seated then engineHandPlace(color, g, pl.hand, pend, seen, (pl.library or 0) + heldDraw) end
+      sect("commandHand")
       engineLibraryDeck(color, g, (pl.library or 0) + heldDraw, seen)
       sect("library")
     end
@@ -8742,6 +8782,14 @@ engineSearch = {}        -- colour -> cards the open prompt lets you pick from y
 engineSearchIds = {}        -- engine card id -> true while that card sits in a search deck
 libraryAnimTo = {}          -- colour -> where cards leaving the library fly next (graveyard for a mill)
 local libraryAnimUntil = {} -- colour -> os.clock() until which cards leaving the deck are our own draw animation
+engineDrawFlown = {}        -- colour -> drawn cards on this board that fly as themselves (engineHandPlace)
+-- How many cards the library loses at its new count (0 unless it is a plain deck on the table that shrinks): the
+-- hand, placed before the library, flies that many new cards from it.
+function engineLibraryDrop(color, count)
+  local st, o = libraryState[color], engineObjs["library:" .. color]
+  if st == nil or st.key ~= "plain" or o == nil or o.isDestroyed() or count >= st.qty then return 0 end
+  return st.qty - count
+end
 
 local function libraryDeckData(color, count, candidates)
   local backKey = engineDeckKey(ENGINE_BACK, ENGINE_BACK)
@@ -8977,6 +9025,7 @@ end
 -- MILL_FLY of them, MILL_GAP apart, while the graveyard pile already holds them.
 engineMillNow = {}   -- colour -> cards milled on this board (the library takes as many off without flying them)
 MILL_FLY, MILL_GAP, MILL_TIME = 5, 0.25, 0.6
+DRAW_TIME, DRAW_GAP = 0.6, 0.15 -- a drawn card's slide from the library to the hand, and the wait between two (place)
 function engineMillDetect(m)
   for _, pl in ipairs(m.players or {}) do
     local color = pl.color
@@ -9023,6 +9072,8 @@ function engineLibraryDeck(color, g, count, seen)
   local id = "library:" .. color
   seen[id] = true
   engineMeta[id] = { zone = "library", color = color }
+  local flownNow = engineDrawFlown[color] or 0 -- (this board's only)
+  engineDrawFlown[color] = nil
   local candidates = engineSearch[color]
   local key = candidates and ("search:" .. tostring(#candidates)) or "plain"
   local st = libraryState[color]
@@ -9043,8 +9094,10 @@ function engineLibraryDeck(color, g, count, seen)
     -- the hand as they used to)
     local milled = math.min(engineMillNow[color] or 0, st.qty - count)
     engineMillNow[color] = nil
+    -- (drawn cards flying as themselves, engineHandPlace: their plain backs just go too)
+    local quietN = milled + flownNow
     for k = 1, math.min(st.qty - count, o.getQuantity() - 1) do
-      local quiet = k <= milled
+      local quiet = k <= quietN
       op("take") o.takeObject({ position = quiet and (o.getPosition() + Vector(0, -3, 0)) or target, smooth = not quiet, callback_function = function(card)
         Wait.time(function() if card ~= nil and not card.isDestroyed() then engineDispose(card) end end, quiet and 0 or 0.6)
       end })
