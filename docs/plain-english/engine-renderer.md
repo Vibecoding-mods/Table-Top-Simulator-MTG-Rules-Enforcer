@@ -60,6 +60,20 @@ for those cards just go, under the deck. (Before, a blank card flew to the hand 
 appeared there.) A player who isn't seated, an AI seat, and a table with animations off still get the old way or no
 slide at all. The test is `tests/test_table_draw_slide.js`.
 
+## Looking at a card's other side turns back by itself (2026-12-05)
+
+You can flip a two-faced permanent, or pick State 2, to read its other face. After 5 seconds it goes back to the face
+the engine says it has, with its real power and toughness badge. In a real game Neo Exdeath, 9/3, stayed on its 3/3
+front face and its owner read it as a 3/3. Cards in your hand and in the command zone stay the way you left them,
+because there the side you show is the side you cast.
+
+## Cards stuck together into a deck of their own (2026-12-05)
+
+If loose engine cards land on each other, TTS merges them into a deck with no name. The table used to miss them: it only
+cleaned up loose cards. Now such a deck is thrown away and the pile its cards belong to is drawn again from the
+engine's list. A deck that holds anything else, such as a player's own deck, is left alone. Malevolent Rumble and Bojuka
+Bog sat on a graveyard this way after Bojuka Bog exiled the rest. The test for both is `tests/test_table_look_back.js`.
+
 ## Players promoted before a game (2026-11-23)
 
 Every seated player is promoted, so they can move and delete their own decks before a game too. A player the table

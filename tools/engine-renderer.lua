@@ -588,6 +588,8 @@ local function updateBadge(o, c, zone)
 end
 
 engineFlipped = {} -- engine card id -> true while its owner has flipped it over on the table (looks only)
+engineFlipAt = {}  -- engine card id -> os.clock() of its last flip (only that flip's timer turns it back)
+ENGINE_LOOK_TIME = 5 -- seconds a permanent stays turned over, or on its other state, before it shows its real face again
 
 local ATTACH_SCALE = 0.5
 -- The one way an object becomes engine card <id>'s object on the table (docs/core-moves-cleanup-plan.md §3): spawned
@@ -7638,6 +7640,18 @@ function onPlayerAction(player, action, targets)
         -- flipping is only for looking (e.g. the back of a double-faced card); the engine's card is unchanged
         local id = engineIdOf(o)
         engineFlipped[id] = not engineFlipped[id] or nil
+        -- (a permanent turned over to read turns back by itself: Neo Exdeath, 9/3, lay on its 3/3 front face with its badge
+        -- on the side down, and the player took it for the card's real size, 2026-12-05)
+        if engineFlipped[id] and meta.zone == "battlefield" then
+          local stamp = os.clock()
+          engineFlipAt[id] = stamp
+          Wait.time(function()
+            if engineFlipped[id] and engineFlipAt[id] == stamp and (engineMeta[id] or {}).zone == "battlefield" then
+              engineFlipped[id] = nil
+              if lastTable ~= nil then engineRender(lastTable) end
+            end
+          end, ENGINE_LOOK_TIME)
+        end
         return true
       end
       -- (another player's card the open question offers, clicked: the click answers it, and its pick-up half is refused
@@ -8652,6 +8666,16 @@ function engineAdoptState(obj, oldGuid)
   local face = engineFace[id]
   engineCardEntry(id, obj, nil)
   engineFace[id] = face
+  -- (a permanent on its other state goes back to the engine's face a moment later, as a flipped one does)
+  if obj.getStateId() == 2 and meta.zone == "battlefield" then
+    Wait.time(function()
+      if obj ~= nil and not obj.isDestroyed() and engineObjs[id] == obj and obj.getStateId() == 2 and (engineMeta[id] or {}).zone == "battlefield" then
+        local guid = obj.getGUID()
+        local back = obj.setState(1)
+        if back ~= nil then engineAdoptState(back, guid) end -- (should TTS not report a script's state change itself)
+      end
+    end, ENGINE_LOOK_TIME)
+  end
   Wait.frames(function()
     if lastTable ~= nil then engineRender(lastTable) end
     if meta.color ~= nil and enginePlayableGlow ~= nil then enginePlayableGlow(meta.color) end
@@ -8694,6 +8718,8 @@ function onObjectSpawn(obj)
         resyncSoon()
       end, 1)
     end
+  elseif ENGINE_MODE and lastTable ~= nil and obj.type == "Deck" and engineStrayDeckCheck ~= nil then
+    engineStrayDeckCheck(obj) -- (engine cards merged into a deck of their own)
   end
   if tableObjectSpawn ~= nil then return tableObjectSpawn(obj) end
 end
@@ -9493,6 +9519,38 @@ function engineRebuildPile(id)
     if cid ~= nil and (engineInPile[cid] or x.getGMNotes() == "engine:" .. id) and engineObjs[cid] ~= x then engineDispose(x) end
   end
   if lastTable ~= nil then Wait.frames(function() if lastTable ~= nil then engineRender(lastTable) end end, 2) end
+end
+
+-- A deck nobody named, made only of engine cards: loose engine cards that landed on each other and merged (TTS merges
+-- cards spawned or dropped on one spot). Its cards are hidden from every sweep, which looks for loose "engine:<id>"
+-- objects (Malevolent Rumble and Bojuka Bog lay on White's graveyard as one after Bojuka Bog exiled the rest, real game
+-- 2026-12-05). It goes, and the piles that should hold its cards are redrawn from the engine's list (the board is drawn
+-- again when none does). A deck holding anything else (a player's own deck) is left alone; a held one is looked at again.
+function engineStrayDeckCheck(obj, tries)
+  tries = tries or 0
+  Wait.frames(function()
+    if obj == nil or obj.isDestroyed() or obj.type ~= "Deck" or lastTable == nil then return end
+    if tostring(obj.getGMNotes()):find("^engine") then return end
+    if obj.held_by_color ~= nil and obj.held_by_color ~= "" then
+      if tries < 20 then engineStrayDeckCheck(obj, tries + 1) end
+      return
+    end
+    local inside = obj.getObjects() or {}
+    if #inside == 0 then return end
+    local piles = {}
+    for _, e in ipairs(inside) do
+      local cid = tostring(e.gm_notes or ""):match("^engine:(.+)$")
+      if cid == nil then return end
+      for pid, list in pairs(pileIds) do
+        for _, x in ipairs(list) do if x == cid then piles[pid] = true end end
+      end
+    end
+    op("strayDeck")
+    engineDispose(obj)
+    local any = false
+    for pid in pairs(piles) do any = true engineRebuildPile(pid) end
+    if not any then engineRender(lastTable) end
+  end, 2)
 end
 
 -- Cards pulled out of a graveyard/exile deck: the pick for an open prompt, otherwise the pile is redrawn.
