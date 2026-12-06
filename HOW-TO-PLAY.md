@@ -449,7 +449,8 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
 | `mtg refresh` | your hand, your question and your panels drawn again (after a lag-out, or a question that never showed) |
 | `mtg hold` / `mtg hold off` | keep priority once after something goes on the stack, to respond to your own trigger or with an ability (or press Hold); over your own spell you are asked anyway when you hold a spell to cast |
 | `mtg skip <phase>` / `mtg skip off` | the Auto-resolve list's "Until" choices, typed: upkeep, draw, main, combat, blockers, damage, main2, end, mine |
-| `mtg timer [seconds]` / `mtg timer off` | turn timers for everyone (host) |
+| `mtg timer [seconds]` / `mtg timer off` / `mtg timer pause` / `mtg timer resume` | the turn timer for everyone (host; on by default at 3:30 a turn, 10 s to answer on someone else's turn); bare `mtg timer` shows it and the time left |
+| `mtg time 1` / `mtg time 2` / `mtg time 3` | ask for 1, 2 or 3 more minutes when your clock shows 0:20 or less (or press More time beside Auto-resolve); everyone else must say yes |
 | `mtg art token <token name> <link>`, `mtg art back <card> <link>`, `mtg art token clear` / `mtg art back clear` | your own picture for your tokens of that name, or for your two-faced card's back |
 | `mtg art off` / `mtg art on` | host: everyone sees the normal card pictures / the pictures players linked in their deck lists (`1 Sol Ring #https://...`) |
 | `mtg fix` (`yes` / `no` / `done` / `cancel`) | the manual fix, as the Fix... button |
