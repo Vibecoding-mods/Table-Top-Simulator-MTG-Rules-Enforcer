@@ -242,6 +242,18 @@ const chats = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === 
       && !shown(h, mark).some((p) => p.promptId === 592 || p.promptId === 593), JSON.stringify(calls));
     harness.restore();
   }
+  // ("always pay" is for mana: another player's "unless that player pays 3 life" is still shown, 2026-12-06)
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "pay" });
+    const mark = h.effects.length;
+    const LIFE = "Whenever an opponent casts a spell, that player loses 3 life unless they pay 3 life.";
+    const punisher = { id: "engine-card-108", controllerId: "player-1", identity: { name: "Punisher Test" }, text: LIFE };
+    h.B.onPrompt(seat, realAsk(597, punisher, LIFE, "3 life")); await h.flush();
+    ok("always pay: a life cost is shown, not paid", shown(h, mark).some((p) => p.promptId === 597) && calls.length === 0, JSON.stringify(calls));
+    harness.restore();
+  }
   // (the same shape for any other player's "unless" card, by no name: one with "otherwise:" text still works, Rhystic
   // Study's "No: White draws a card")
   {

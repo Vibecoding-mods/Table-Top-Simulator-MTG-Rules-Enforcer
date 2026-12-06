@@ -13481,6 +13481,8 @@ function taxAnswer(seat, promptId, type, ui, toOutput, tax) {
   const mode = taxAuto[seat.color];
   const opt = (ui.options || []).find((o) => o.id === (mode === "pay" ? "yes" : "no"));
   if (!opt) return false;
+  // ("always pay" is for mana: a cost of life, a sacrifice or a discard is still asked; verifier, 2026-12-06)
+  if (mode === "pay" && !/^Pay\s*(?:\{[^}]+\}\s*)+\??$/i.test(String(ui.title || "").replace(/^[^:]*:\s*/, "").trim())) return false;
   seat.taxPay = mode === "pay" ? tax : null;
   chat(`[MTG] Taxes (auto): ${String(ui.title || tax.name).replace(/\?$/, "")}: ${opt.label}.`, seat.color);
   seat.respond(promptId, type, toOutput([opt.id]));
