@@ -9429,7 +9429,7 @@ function skipReached(skip, gv, slot) {
 // whether a skip stops at this step. "Until <phase>" stays on and stops at that phase in every turn, yours and the
 // others' (the user, 2026-11-09 item 3: "the button is undone when a new phase pops up", "'Until combat' stops at my
 // combat and my opponents'"); a phase Forge gives no priority in that turn (no attackers: no blockers step) is passed.
-// "Until my turn" is one stop, as before (the whole of every other turn passed is Auto-resolve's job).
+// "Until my turn" ends at the player's own next turn (an opponent's spell on the stack only stops it, see onPrompt).
 function skipStopsHere(skip, gv, slot) {
   return skip.phase === "mine" ? skipReached(skip, gv, slot) : SKIP_PHASES[skip.phase].includes(gv.step);
 }
@@ -11010,14 +11010,17 @@ function onPrompt(seat, prompt) {
       const ninjaStop = ["combatDeclareBlockers", "combatFirstStrikeDamage", "combatDamage"].includes(gv.step) && actions.some((a) =>
         (a.type === "activateAbility" && /ninjutsu/i.test(`${a.description || ""} ${a.label || ""}`)) ||
         (a.type === "cast" && a.mode?.type === "alternative" && a.mode.cost === "sneak"));
-      // "mtg skip <phase>": passed until that phase; an opponent's spell or ability on the stack ends it there (see
-      // SKIP_PHASES). Questions other than priority (targets, blocks, discards) are still asked.
+      // "mtg skip <phase>": passed until that phase; an opponent's spell or ability on the stack stops it there and the
+      // skip stays on (see SKIP_PHASES). Questions other than priority (targets, blocks, discards) are still asked.
       let skipStop = false;
       if (seat.skipTo && !stopNow) {
         const theirs = (gv.stack || []).find((x) => notOurs(gv, x.controllerId, seat.slot));
         if (theirs || skipStopsHere(seat.skipTo, gv, seat.slot)) {
           // (said once per stop: each priority in that phase, or under that spell, asks without a second line)
-          const once = seat.skipTo.phase === "mine";
+          // "Until my turn" ends at the player's own turn only: an opponent's spell stops it there and it carries on
+          // after (live game 2026-12-06: Yellow's skip ended at Blue's Sigil of the Empty Throne, and Yellow answered
+          // every priority of Blue's combat and end step by hand, then again under Red's Kindred Discovery)
+          const once = seat.skipTo.phase === "mine" && !theirs;
           const key = theirs ? `stack|${theirs.id}` : `${gv.turn}|${gv.activePlayerId}|${seat.skipTo.phase}`;
           if (seat.skipTo.said !== key) {
             chat(`[MTG] ${once ? "Skip ended" : "Stopped"}: ${theirs ? `${theirs.identity?.name || "something"} (${nameOf(theirs.controllerId)}) is on the stack` : `${STEP_WORDS[gv.step] || gv.step}, ${teams2hg.turnWhose(gv, seat.slot, nameOf)} turn`}.${once ? "" : ` "${SKIP_SAID[seat.skipTo.phase]}" stays on.`}`, seat.color);
@@ -13835,6 +13838,11 @@ function onTTS(m) {
       tableTokenRuns = m.tokenRuns === true;
       noteMode(m); // (the table's game mode: a restarted bridge takes it up again)
       noteTableSeats(m, true); // (its seats, clockwise: none said is the 4-player table)
+      // Auto-resolve both ways: a restarted bridge takes up the table's (its button said on and nothing passed), and a
+      // reloaded table is told the bridge's (it drew off while the bridge still passed); a running game's seats are
+      // told by resendToTable
+      if (isPlain(m.auto)) for (const [c, on] of Object.entries(m.auto)) if (on === true) autoResolve[c] = true;
+      if (!m.again && !game?.started) for (const c of Object.keys(autoResolve)) if (autoResolve[c]) toTTS({ t: "autostate", color: c, phase: "", on: true });
       // (the table's repeat while it has drawn nothing, with no game running: nothing to send, suite review)
       if (m.again && !game?.started) break;
       log("TTS connected");
@@ -13957,7 +13965,7 @@ function onTTS(m) {
       seat.skipTo = { phase, turn: gv.turn ?? 0, step: gv.step || "untap" };
       autoResolve[m.color] = undefined; // (or auto-resolve would pass the very stop this asks for)
       autoNotice(seat);
-      chat(phase === "mine" ? "[MTG] Passing until your next turn; an opponent's spell stops it. (mtg skip off)"
+      chat(phase === "mine" ? "[MTG] Passing until your next turn; an opponent's spell or ability on the stack stops it there, then passing goes on. (mtg skip off)"
         : `[MTG] "${SKIP_SAID[phase]}": you pass priority except in ${SKIP_WHERE[phase]} (every turn, anyone's) or when an opponent's spell or ability is on the stack. It stays on until you change it. (mtg skip off)`, m.color);
       // a priority already waiting goes at once
       if (seat.prompt?.type === "chooseAction" && !skipStopsHere(seat.skipTo, gv, seat.slot) && !(gv.stack || []).some((x) => notOurs(gv, x.controllerId, seat.slot))) {

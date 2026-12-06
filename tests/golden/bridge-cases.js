@@ -2810,6 +2810,45 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     out.push(["after a reload", told().slice(before)]);
     return out;
   } });
+  // (live game 2026-12-06: Yellow's "Until my turn" ended at Blue's Sigil of the Empty Throne, so every priority of the
+  // rest of Blue's turn was asked by hand; an opponent's spell stops it there and the skip stays on until the own turn)
+  add({ name: "skip until my turn: an opponent's spell stops it and it stays on", run: async (h) => {
+    const bolt = { id: "engine-stack-92", sourceId: "engine-card-992", controllerId: "player-1", identity: { name: "Sigil of the Empty Throne" }, sourceAbilityText: "x" };
+    const at = (step, active, turn, stack = []) => { const b = myMain(D2.board); b.gameView.step = step; b.gameView.activePlayerId = active; b.gameView.turn = turn; b.gameView.stack = stack; return b; };
+    const seat = game(h, at("main1", "player-0", 5));
+    h.B.onTTS({ t: "skipto", json: JSON.stringify({ t: "skipto", color: "Blue", phase: "mine" }) }); await h.flush();
+    const out = [];
+    let n = 970;
+    for (const s of [["main1", "player-1", 6, [bolt]], ["main1", "player-1", 6, [bolt]], ["main1", "player-1", 6], ["combatDeclareAttackers", "player-1", 6],
+      ["end", "player-1", 6], ["upkeep", "player-0", 7], ["main1", "player-0", 7]]) {
+      const mark = h.effects.length;
+      seat.prompt = null;
+      seat.board = { state: at(...s), fingerprint: null };
+      h.B.onPrompt(seat, { ...prompt("chooseAction", { actions: acts.slice(0, 2) }), promptId: n }); await h.flush();
+      const said = h.effects.slice(mark).filter((e) => e.tts && (e.tts.t === "chat" || e.tts.t === "autostate")).map((e) => e.tts.t === "autostate" ? `autostate ${e.tts.phase || "-"}` : e.tts.text || e.tts.msg);
+      out.push([s[0], s[1], s[3] ? "stack" : "", seat.prompt?.promptId === n ? "asked" : "passed", said, seat.skipTo ? seat.skipTo.phase : "off"]);
+      n++;
+    }
+    return out;
+  } });
+  // (a restarted bridge forgot Auto-resolve while the table's button still said on; a reloaded table forgot it while the
+  // bridge still passed: the table's hello carries it, and the bridge says its own back)
+  add({ name: "auto-resolve: kept across a bridge restart and a table reload", run: async (h) => {
+    const at = (step, active, turn) => { const b = myMain(D2.board); b.gameView.step = step; b.gameView.activePlayerId = active; b.gameView.turn = turn; return b; };
+    const told = () => h.effects.filter((e) => e.tts && e.tts.t === "autostate").map((e) => [e.tts.color, e.tts.phase, e.tts.on]);
+    const out = [];
+    // the table says Blue's is on (no game yet): the bridge takes it up; a value that isn't true is ignored
+    h.B.onTTS({ t: "hello", json: JSON.stringify({ t: "hello", auto: { Blue: true, Red: "yes" } }) }); await h.flush();
+    out.push(["hello with auto", told()]);
+    // a reloaded table that sends nothing is told what the bridge has
+    h.B.onTTS({ t: "hello", json: JSON.stringify({ t: "hello" }) }); await h.flush();
+    out.push(["hello without", told()]);
+    // and the opponent's turn then passes by itself
+    const seat = game(h, at("main1", "player-1", 6));
+    h.B.onPrompt(seat, { ...prompt("chooseAction", { actions: acts.slice(0, 2) }), promptId: 960 }); await h.flush();
+    out.push(["their turn", seat.prompt ? "asked" : "passed"]);
+    return out;
+  } });
   // (hp-11 gap: -1/-1 counters a permanent gains are said, as +1/+1 counters are)
   add({ name: "log: -1/-1 counters", run: async (h) => {
     const start = myMain(D2.board);
