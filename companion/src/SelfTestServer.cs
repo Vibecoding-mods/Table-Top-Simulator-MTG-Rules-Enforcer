@@ -16,6 +16,7 @@ namespace MtgCompanion
         public static int RunSection(StringBuilder output, string name)
         {
             sb = output; fails = 0; passes = 0;
+            RecordBridgePosts();
             if (name == "own-server") OwnServerChecks();
             else if (name == "revert") RevertChecks();
             else Check("--section " + name + ": a section of the self-test", false, "unknown section");

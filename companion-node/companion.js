@@ -161,6 +161,13 @@ async function main() {
   if (updater && updater.checkDue()) {
     const wait = setInterval(() => { if (controller.firstPassDone) { clearInterval(wait); updater.checkInBackground(); } }, 500);
   }
+  // then every hour while it runs (L.Updates.CheckEveryMs), due from the last check of this run, failed ones too (each
+  // check stamps update.lastCheck), so an offline computer asks once an hour, not every minute. Friend mode only.
+  if (updater) {
+    setInterval(() => {
+      if (controller.firstPassDone && !controller.updateBusy && L.checkDue(controller.update && controller.update.lastCheck, Date.now())) updater.checkInBackground();
+    }, 60000).unref();
+  }
 
   // the page opens by itself on the first start of a package, later when the first pass ends with a red light or with
   // nothing started (launch only checks: the page is where Start engine is)

@@ -5,7 +5,8 @@
 //
 //   GET  /              the page, with this run's token and a CSP nonce put in
 //   GET  /api/status    the lights, the game lock, the menu, versions, the log tail (shape: Status() below)
-//   POST /api/action    {"id": "...", "confirmLocked": bool}: the same Controller calls and game lock as the window
+//   POST /api/action    {"id": "...", "confirmLocked": bool, "opened": bool}: the same Controller calls and game lock
+//                       as the window (opened: the page's update-check as it loads, Controller.CheckOnOpen)
 //   GET  /api/tools     the bridge's table tools (AI seats, debug tools), passed through from the bridge's GET /tools
 //   POST /api/tools     {"kind": "ai-seat"|"debug-mode"|"debug"|"gif-key", ...}: one change, passed to the bridge (Tools() below)
 //
@@ -22,12 +23,13 @@
 //            first hint of an amber/red light, else how to load the table in TTS)
 //   versions {text, companion, table, bridge, save}
 //   log      {file, lines}                   the last lines of companion.log
-//   update   the self-update (docs/companion-app-spec.md §11), friend mode only (null in home mode and observe):
-//            {title, line, status, current, available, progress, deferred, error, lastCheck, actions}; actions in the
-//            menu's shape: update-now (when a release is offered), update-later, update-check, update-revert (Revert
-//            to the newest backup, disabled with why when there is none). changes: what the offered release changes
-//            ("table", "app", "engine"); revert: {possible, target, from, why, self, changes, waiting}. Built from the
-//            Controller's one UpdateState snapshot (UpdateSection). The page shows the section only when it is an object.
+//   update   the self-update (docs/companion-app-spec.md §11), the page's update strip under the header:
+//            {mode ("friend"|"home"|"observe"), muted, title, line, status, current, available, progress, deferred, error,
+//            lastCheck, lastCheckMs, nextCheckMs, everyMin, actions}; actions in the menu's shape: update-now (when a
+//            release is offered), update-later, update-check ("Check now"), update-revert (Revert to the newest backup,
+//            disabled with why when there is none). changes: what the offered release changes ("table", "app",
+//            "engine"); revert: {possible, target, from, why, self, changes, waiting}. Built from the Controller's one
+//            UpdateState snapshot (UpdateSection). Home mode and observe: muted:true, one line, no actions (no updates).
 // POST /api/action answers {ok, message, needConfirm}; ok:false is a refusal (game lock, observe mode, a stale button).
 // update-now never waits for the game lock: it downloads, and the install itself waits for the game to end.
 // A second start-engine, restart-engine, stop-everything or fix while the same one is still queued or running answers ok with
@@ -528,7 +530,7 @@ namespace MtgCompanion
                         var body = J.Parse(r.Body) as Dictionary<string, object>;
                         string id = J.Str(body, "id");
                         if (string.IsNullOrEmpty(id)) return Refuse(400, "bad-body", "Send {\"id\": \"...\"}.");
-                        var res = Act(id, J.Bool(body, "confirmLocked"));
+                        var res = Act(id, J.Bool(body, "confirmLocked"), J.Bool(body, "opened"));
                         return new HttpResp(res.Known ? 200 : 400, J.Write(res.ToJson()));
                     case "/api/tools":
                         return Tools(r);
@@ -730,6 +732,7 @@ namespace MtgCompanion
             switch (u.Status)
             {
                 case "available": return "Update available: " + u.Available;
+                case "up-to-date": return "Up to date";
                 case "downloading": return "Downloading update" + (u.Progress >= 0 ? " (" + u.Progress + "%)" : "");
                 case "ready": return "Update ready: installs after the game";
                 case "installing": return "Installing update";
@@ -752,9 +755,20 @@ namespace MtgCompanion
         }
 
         // the `update` field: friend mode only (home mode updates with git; observe changes nothing)
+        public const string HomeUpdateLine = "Home mode: this PC updates with git, not here.", ObserveUpdateLine = "Observe mode: no updates.";
         public static Dictionary<string, object> UpdateSection(UpdateState u, bool friend, bool observe)
         {
-            if (!friend || observe || u == null) return null;
+            // home mode and observe: the page's strip still shows, muted, one line and no buttons
+            if (!friend || observe)
+                return new Dictionary<string, object>
+                {
+                    { "mode", observe ? "observe" : "home" }, { "muted", true }, { "title", observe ? "Observe mode" : "Home mode" },
+                    { "line", observe ? ObserveUpdateLine : HomeUpdateLine }, { "status", "off" }, { "current", u == null ? null : u.Current },
+                    { "available", null }, { "progress", -1 }, { "deferred", false }, { "error", null }, { "lastCheck", null },
+                    { "lastCheckMs", null }, { "nextCheckMs", null }, { "everyMin", (int)Updates.CheckEvery.TotalMinutes },
+                    { "actions", new List<object>() }, { "changes", null }, { "whatsNew", null }, { "releaseUrl", null }, { "revert", null },
+                };
+            if (u == null) return null;
             bool working = UpdateWorking(u.Status);
             bool offered = u.Available != null && (u.Status == "available" || u.Status == "failed");
             // (the flags, not only the status: a check run meanwhile changes the status while the wait goes on)
@@ -766,7 +780,7 @@ namespace MtgCompanion
                     "Install update " + u.Available + " now?\n\n" + (u.Notes ?? "") + (u.WhatsNew != null ? "\n\nWhat's new:\n• " + string.Join("\n• ", u.WhatsNew) : "") + "\n\nThe bridge stops for a minute while it installs. During a game it only downloads, and installs 2 minutes after the game."));
                 if (u.Status == "available" && !u.Later) actions.Add(UpdateButton("update-later", "Later", true, "No reminder for this update until you check again.", null));
             }
-            actions.Add(UpdateButton("update-check", u.Status == "checking" ? "Checking…" : "Check for updates", !working, u.LastCheck != null ? "Last checked " + u.LastCheck : "Not checked yet.", null));
+            actions.Add(UpdateButton("update-check", u.Status == "checking" ? "Checking…" : "Check now", !working, u.LastCheck != null ? "Last checked " + u.LastCheck : "Not checked yet.", null));
             // Revert: enabled only when a backup can be put back, and not while an update or revert runs or waits
             var rv = u.Revert;
             bool canRevert = rv != null && rv.Possible && !working && !updateWaits && !revertWaits;
@@ -778,10 +792,15 @@ namespace MtgCompanion
             actions.Add(UpdateButton("update-revert", Updates.RevertLabel(rv), canRevert, revertTitle, canRevert ? Updates.RevertConfirm(rv) : null));
             string line = u.Text;
             if (string.IsNullOrEmpty(line)) line = "This package: " + (u.Current ?? "?") + ".";
+            object lastMs = Updates.EpochMs(u.LastCheck);
             return new Dictionary<string, object>
             {
+                { "mode", "friend" }, { "muted", false },
                 { "title", UpdateTitle(u) }, { "line", line }, { "status", u.Status }, { "current", u.Current }, { "available", u.Available },
                 { "progress", u.Progress }, { "deferred", u.DeferredUntilGameEnds }, { "error", u.Error }, { "lastCheck", u.LastCheck }, { "actions", actions },
+                // (the page says "checked 3 min ago, next check in 57 min" from these, ticking without a reload)
+                { "lastCheckMs", lastMs }, { "nextCheckMs", lastMs == null ? null : (object)((long)lastMs + (long)Updates.CheckEvery.TotalMilliseconds) },
+                { "everyMin", (int)Updates.CheckEvery.TotalMinutes },
                 { "changes", u.Changes != null ? u.Changes.ToArray() : null },
                 { "whatsNew", offered && u.WhatsNew != null ? u.WhatsNew.ToArray() : null },
                 { "releaseUrl", offered ? Updates.ReleasePage(u.Available) : null },
@@ -799,15 +818,24 @@ namespace MtgCompanion
         // game lock (and observe mode) refuse here exactly as there.
         // A second press of the action last accepted, while the Controller still runs it (queued, or its start sequence
         // going), is a no-op: a double click must not restart twice. Actions run one at a time.
-        public ActResult Act(string id, bool confirmLocked)
+        // opened: the page's own update-check as it opens (Controller.CheckOnOpen: only when the last check is older
+        // than 10 minutes, and no offer dialog for a release already offered)
+        public ActResult Act(string id, bool confirmLocked, bool opened = false)
         {
             lock (actGate)
             {
-                var res = Route(id, confirmLocked);
+                var res = opened && id == "update-check" ? OpenCheck() : Route(id, confirmLocked);
                 if (res.Known) // (only a known id is written to the log)
                     Log.Write("status page: " + id + (confirmLocked ? " (confirmed during a game)" : "") + ": " + (res.Ok ? "" : "refused: ") + Logic.Clip(res.Message, 120));
                 return res;
             }
+        }
+
+        ActResult OpenCheck()
+        {
+            if (c.Observe) return No(ObserveText);
+            var why = c.CheckOnOpen();
+            return why != null ? No(why) : Done("Checking for updates.");
         }
 
         bool Repeat(string id) { return id == lastAccepted && c.WorkPending; }

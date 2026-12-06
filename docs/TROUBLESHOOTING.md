@@ -85,9 +85,10 @@ Type `mtg gifs still` in TTS chat: that player sees still pictures instead of th
 ## Updates
 
 **How do I update?**
-Open the companion's status page (tray icon, **Open status**). When a new release is out it shows
-**Update available** with **Update now** and **Later**. **Check for updates** checks right away (it also checks by
-itself at start, at most every 6 hours). It never installs during a game: it waits until 2 minutes after the game.
+Open the companion's status page (tray icon, **Open status**). The strip under its header turns gold when a new release
+is out and shows **Update available** with **Update now**, **What's new** and **Later**; the tray icon gets a gold dot.
+**Check now** checks right away (it also checks by itself every hour, and when the page opens). It never installs
+during a game: it waits until 2 minutes after the game.
 **Revert to v…** goes back to the version before the last update. The project's own PC (home mode) updates with git,
 not here.
 

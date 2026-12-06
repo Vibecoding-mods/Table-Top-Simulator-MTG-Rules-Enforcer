@@ -41,7 +41,25 @@ namespace MtgCompanion
         }
 
         // a card with a coloured dot, drawn at any size
-        public static Bitmap Draw(int size, Light l)
+        public static Bitmap Draw(int size, Light l) { return Draw(size, l, false); }
+        // gold: the update dot's colour (the page's --gold, #d2ae63)
+        public static readonly Color Gold = Color.FromArgb(210, 174, 99);
+        // updateDot: a small gold dot in the top-left corner (an update is offered or waits to install)
+        public static Bitmap Draw(int size, Light l, bool updateDot)
+        {
+            var b = DrawCard(size, l);
+            if (!updateDot) return b;
+            using (var g = Graphics.FromImage(b))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                float s = size / 16f;
+                var dot = new RectangleF(0.2f * s, 0.2f * s, 7f * s, 7f * s);
+                using (var ring = new SolidBrush(Color.FromArgb(20, 16, 8))) g.FillEllipse(ring, RectangleF.Inflate(dot, 0.8f * s, 0.8f * s)); // (a dark ring: the dot stands out on any taskbar)
+                using (var fill = new SolidBrush(Gold)) g.FillEllipse(fill, dot);
+            }
+            return b;
+        }
+        static Bitmap DrawCard(int size, Light l)
         {
             var b = new Bitmap(size, size, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(b))
@@ -76,20 +94,29 @@ namespace MtgCompanion
 
         [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
 
-        static readonly Dictionary<Light, Icon> cache = new Dictionary<Light, Icon>();
+        // one icon per light and dot, made once and kept (at most 10): the tray switches between them, so none is thrown
+        // away while it is shown; DisposeAll at exit
+        static readonly Dictionary<int, Icon> cache = new Dictionary<int, Icon>();
 
-        public static Icon Tray(Light l)
+        public static Icon Tray(Light l) { return Tray(l, false); }
+        public static Icon Tray(Light l, bool updateDot)
         {
             Icon i;
-            if (cache.TryGetValue(l, out i)) return i;
-            using (var b = Draw(32, l))
+            int key = (int)l * 2 + (updateDot ? 1 : 0);
+            if (cache.TryGetValue(key, out i)) return i;
+            using (var b = Draw(32, l, updateDot))
             {
                 IntPtr h = b.GetHicon();
-                i = (Icon)Icon.FromHandle(h).Clone();
+                using (var tmp = Icon.FromHandle(h)) i = (Icon)tmp.Clone();
                 DestroyIcon(h);
             }
-            cache[l] = i;
+            cache[key] = i;
             return i;
+        }
+        public static void DisposeAll()
+        {
+            foreach (var i in cache.Values) try { i.Dispose(); } catch { }
+            cache.Clear();
         }
 
         // an .ico with PNG frames (16, 24, 32, 48, 256), for build.cmd's /win32icon
@@ -278,6 +305,7 @@ namespace MtgCompanion
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
             c.WindowVisible = true;
+            c.CheckOnOpen(); // (an update check when the last one is older than 10 minutes; the page does its own)
         }
 
         // while an update moves files, Windows shows "Finishing update…" and waits (the journal covers a forced end)
@@ -373,7 +401,9 @@ namespace MtgCompanion
             miRestart.Text = Logic.RestartLabel(g);
 
             var worst = Logic.Overall(c.Rows.Select(r => r.V.Light), c.EverythingStopped || needsStart);
-            var icon = Icons.Tray(worst == Light.Grey ? Light.Grey : worst);
+            // (a gold dot in the corner while an update is offered or waits to install: Updates.TrayDotTag)
+            string updTag = Updates.TrayDotTag(u, c.L.Friend, c.Observe);
+            var icon = Icons.Tray(worst == Light.Grey ? Light.Grey : worst, updTag != null);
             if (tray.Icon != icon) { tray.Icon = icon; Icon = icon; }
             var red = c.Rows.FirstOrDefault(r => r.V.Light == Light.Red);
             string tip = red != null ? "MTG: " + red.Name + " problem"
@@ -382,7 +412,8 @@ namespace MtgCompanion
                 : needsStart ? "MTG: not started"
                 : worst == Light.Grey ? "MTG: stopped"
                 : (g.Kind == GameKind.On ? "MTG: game on" : "MTG: ready");
-            tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
+            string trayText = Updates.TrayTip(tip, updTag);
+            if (tray.Text != trayText) tray.Text = trayText;
         }
 
         void OnFix(int row)

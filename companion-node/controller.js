@@ -61,6 +61,10 @@ class Controller {
     this.versionsCache = null; this.versionsAt = 0; this.loginAt = 0; this.imagesAt = 0; this.loginCache = null;
     this.update = { status: "idle", current: null, available: null, notes: null, progress: -1, deferred: false, later: false, error: null, lastCheck: null, text: "" };
     this.updateBusy = false;
+    // the bridge's update note (POST /companion-update, logic.bridgeNote): the tag it was last told (null: none yet),
+    // whether the last /versions answered (a bridge that comes up is told again), and how a note is sent (tests: a fake)
+    this.bridgeTag = null; this.bridgeAnswered = false;
+    this.bridgePost = o.bridgePost || ((url, json) => probes.httpPost(url, json, 3000));
     this.reloadPackage();
     if (!this.L.friend) this.rows[Step.Save].v = verdict(Light.Grey, `Home mode: tools/deploy.js installs the save (${this.saveName}), so this app leaves it alone. Nothing is wrong.`);
   }
@@ -183,7 +187,34 @@ class Controller {
   }
 
   onChanged(f) { this.listeners.push(f); return () => { this.listeners = this.listeners.filter((x) => x !== f); }; }
-  fire() { for (const f of this.listeners.slice()) { try { f(); } catch { /* a listener's problem */ } } }
+  fire() {
+    this.noteUpdate();
+    for (const f of this.listeners.slice()) { try { f(); } catch { /* a listener's problem */ } }
+  }
+
+  // ── the bridge's note for the host (the Windows app's Controller.TellBridge): friend mode only, never in observe.
+  // Sent when the offered tag changes (a release found, or gone after a check), and again when the bridge comes up.
+  // Fire-and-forget, 3 s; a bridge that is down or older (404) is only logged.
+  noteUpdate() {
+    const tag = (this.update && this.update.available) || null;
+    if (tag === this.bridgeTag || !this.L.friend || this.observe) return;
+    this.bridgeTag = tag;
+    this.tellBridge();
+  }
+  bridgeSeen(ok) {
+    const cameUp = ok && !this.bridgeAnswered;
+    this.bridgeAnswered = ok;
+    if (cameUp && this.L.friend && !this.observe) this.tellBridge();
+  }
+  tellBridge() {
+    const u = this.update || {};
+    const body = L.bridgeNote(u.available || null, u.current === undefined ? null : u.current, u.whatsNew);
+    let sent;
+    try { sent = Promise.resolve(this.bridgePost(`${this.bridgeUrl}${L.Updates.BridgePath}`, body)); } catch (e) { sent = Promise.reject(e); }
+    sent.then((r) => {
+      if (!r || r.kind !== "ok" || Math.floor(r.status / 100) !== 2) Log.write(`update note to the bridge: not taken (${!r ? "no answer" : r.kind === "ok" ? `HTTP ${r.status}` : r.error || r.kind})`);
+    }, (e) => Log.write(`update note to the bridge: not taken (${e.message})`));
+  }
 
   set(i, v) {
     const row = this.rows[i];
@@ -616,6 +647,7 @@ class Controller {
     let started = false, restarted = false, t0 = Date.now();
     while (!this.quit) {
       const vers = await probes.httpGet(`${this.bridgeUrl}/versions`, 15000);
+      this.bridgeSeen(vers.kind === "ok" && vers.status === 200);
       if (vers.kind === "ok") { this.versionsCache = vers; this.versionsAt = Date.now(); }
       let v = await this.bridgeVerdict(vers);
       if (v.light === Light.Red) this.versionsCache = null; // (another program answers: its table isn't ours to judge)
@@ -674,7 +706,7 @@ class Controller {
     probes.launch(process.execPath, args, this.bridgeLaunchEnv());
   }
 
-  async stopBridge() { Log.write("stopping the bridge loop and the bridge"); await bridgeLoop.stop(this.L); }
+  async stopBridge() { this.bridgeAnswered = false; Log.write("stopping the bridge loop and the bridge"); await bridgeLoop.stop(this.L); }
 
   // ── 6. TTS
 
@@ -747,6 +779,7 @@ class Controller {
     // bridge: /versions every 30 s, not more (each call runs an inspect inside the bridge)
     if (Date.now() - this.versionsAt > 30000) {
       const vers = await probes.httpGet(`${this.bridgeUrl}/versions`, 15000);
+      this.bridgeSeen(vers.kind === "ok" && vers.status === 200);
       if (vers.kind === "ok") { this.versionsCache = vers; this.versionsAt = Date.now(); } else this.versionsAt = Date.now() - 25000; // (try again in 5 s)
       let v = this.unstarted(Step.Bridge, await this.bridgeVerdict(vers));
       if (v.action === Actions.StartBridge) v = verdict(Light.Red, "The bridge isn't running.", { fix: Fixes.BridgeStart, label: "Start the bridge" });

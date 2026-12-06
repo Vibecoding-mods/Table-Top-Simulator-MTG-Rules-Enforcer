@@ -20,9 +20,101 @@ namespace MtgCompanion
 
         static void Check(string name, bool ok) { Check(name, ok, "(false)"); }
 
+        // every POST a Controller sends the bridge (/companion-update) during the self-test: recorded, never sent (a
+        // live bridge on this PC must not hear a test's fake update)
+        static readonly List<KeyValuePair<string, string>> bridgePosts = new List<KeyValuePair<string, string>>();
+        static void RecordBridgePosts()
+        {
+            Controller.BridgePost = (url, body, ms) => { lock (bridgePosts) bridgePosts.Add(new KeyValuePair<string, string>(url, body)); return new HttpResult { Kind = HttpKind.Ok, Status = 200, Body = "{}" }; };
+        }
+        static List<KeyValuePair<string, string>> PostsAfter(int n, int want)
+        {
+            // (TellBridge posts on its own thread: wait up to 3 s for `want` posts past the first n)
+            for (int i = 0; i < 60; i++) { lock (bridgePosts) if (bridgePosts.Count - n >= want) break; System.Threading.Thread.Sleep(50); }
+            System.Threading.Thread.Sleep(100); // (and a moment more, so an extra post is seen too)
+            lock (bridgePosts) return bridgePosts.Skip(n).ToList();
+        }
+
+        // the update strip, the tray's dot and the bridge's note (2026-12-06)
+        static void UpdateStripChecks(DateTime now)
+        {
+            sb.AppendLine("-- self-update: the page's strip, the tray dot, the bridge's note");
+            // the tray's gold dot: offered or waiting to install, never in home mode or observe
+            var av = new UpdateState { Status = "available", Available = "v2" };
+            Check("tray dot: available, ready, and a failed install of an offered release", Updates.TrayDotTag(av, true, false) == "v2"
+                && Updates.TrayDotTag(new UpdateState { Status = "ready", Available = "v2" }, true, false) == "v2"
+                && Updates.TrayDotTag(new UpdateState { Status = "failed", Available = "v2" }, true, false) == "v2");
+            Check("tray dot: none when up to date, downloading, a failed check with nothing offered, home mode or observe",
+                Updates.TrayDotTag(new UpdateState { Status = "up-to-date" }, true, false) == null && Updates.TrayDotTag(new UpdateState { Status = "downloading", Available = "v2" }, true, false) == null
+                && Updates.TrayDotTag(new UpdateState { Status = "failed" }, true, false) == null && Updates.TrayDotTag(av, false, false) == null && Updates.TrayDotTag(av, true, true) == null);
+            var tt = Updates.TrayTip("MTG: ready", "v2026.12.06-1405");
+            Check("tray tip: the light, then 'Update ready: <tag>' on its own line, 63 characters at most", tt == "MTG: ready\nUpdate ready: v2026.12.06-1405" && Updates.TrayTip(new string('x', 80), "v2026.12.06-1405").Length == 63
+                && Updates.TrayTip(new string('x', 80), "v2026.12.06-1405").EndsWith("\nUpdate ready: v2026.12.06-1405") && Updates.TrayTip("MTG: ready", null) == "MTG: ready", tt);
+            Check("auto offer: once per release, never during a game; a new release pops again", Updates.AutoOffer("v2", null, false) && !Updates.AutoOffer("v2", "v2", false) && !Updates.AutoOffer("v2", null, true) && Updates.AutoOffer("v3", "v2", false) && !Updates.AutoOffer(null, null, false));
+            Check("epoch ms: an ISO time, UTC; garbage is null", Updates.EpochMs("2026-11-10T12:00:00Z") is long && (long)Updates.EpochMs("2026-11-10T12:00:00Z") == 1794312000000L && Updates.EpochMs("nope") == null && Updates.EpochMs(null) == null, Updates.EpochMs("2026-11-10T12:00:00Z"));
+
+            // the bridge's note: its body
+            var news = new List<string> { "One.", "", "  Two.  ", new string('y', 300), "Four.", "Five.", "Six." };
+            var body = J.Parse(Updates.BridgeNote("v2", "Version v1", news));
+            var items = J.Arr(body, "whatsNew");
+            Check("bridge note: available, current, at most 5 what's-new items (blank ones skipped, trimmed)", J.Str(body, "available") == "v2" && J.Str(body, "current") == "v1" && items.Length == 5
+                && (string)items[0] == "One." && (string)items[1] == "Two." && (string)items[4] == "Five.", Updates.BridgeNote("v2", "Version v1", news));
+            Check("bridge note: an item is cut to 120 characters", ((string)items[2]).Length == 120 && ((string)items[2]).EndsWith("…"), ((string)items[2]).Length);
+            var none = J.Parse(Updates.BridgeNote(null, "Version v1", news));
+            Check("bridge note: nothing offered: available null, no items", J.Has(none, "available") && J.Get(none, "available") == null && J.Arr(none, "whatsNew").Length == 0, Updates.BridgeNote(null, "Version v1", news));
+
+            // the update section's strip fields (the page's "checked 3 min ago, next check in 57 min")
+            var sec = WebUi.UpdateSection(new UpdateState { Status = "up-to-date", Current = "v2", LastCheck = "2026-11-10T12:00:00.0000000Z", Text = "Up to date (v2)." }, true, false);
+            Check("strip: up to date: its title, the last check and the next (an hour on) in ms, Check now", (string)sec["title"] == "Up to date" && (long)sec["lastCheckMs"] == 1794312000000L && (long)sec["nextCheckMs"] == 1794312000000L + 3600000L && (int)sec["everyMin"] == 60
+                && !(bool)sec["muted"] && ((List<object>)sec["actions"]).Any(a => J.Str(a, "id") == "update-check" && J.Str(a, "label") == "Check now"), J.Write(sec));
+            var home = WebUi.UpdateSection(new UpdateState { Status = "up-to-date", Available = "v2" }, false, false);
+            var obs = WebUi.UpdateSection(av, true, true);
+            Check("strip: home mode: muted, the one line, no buttons", (bool)home["muted"] && (string)home["mode"] == "home" && (string)home["line"] == "Home mode: this PC updates with git, not here." && ((List<object>)home["actions"]).Count == 0 && home["available"] == null, J.Write(home));
+            Check("strip: observe: muted, the one line, no buttons", (bool)obs["muted"] && (string)obs["mode"] == "observe" && (string)obs["line"] == "Observe mode: no updates." && ((List<object>)obs["actions"]).Count == 0, J.Write(obs));
+
+            // the Controller tells the bridge (recorded by RecordBridgePosts)
+            var tmp = Path.Combine(Path.GetTempPath(), "mtg-companion-selftest-" + Guid.NewGuid().ToString("N").Substring(0, 6));
+            try
+            {
+                var c = new Controller(Layout.Make(Mode.Friend, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state"), "x.exe");
+                int n0; lock (bridgePosts) n0 = bridgePosts.Count;
+                c.SetUpdate(s => { s.Status = "available"; s.Available = "v9"; s.WhatsNew = new List<string> { "Loops run themselves." }; });
+                var p = PostsAfter(n0, 1);
+                Check("bridge: a release found: one POST to /companion-update with its tag and what's new", p.Count == 1 && p[0].Key == Controller.BridgeUrl + "/companion-update" && J.Str(J.Parse(p[0].Value), "available") == "v9"
+                    && (string)J.Arr(J.Parse(p[0].Value), "whatsNew")[0] == "Loops run themselves.", string.Join(" | ", p.Select(x => x.Key + " " + x.Value)));
+                lock (bridgePosts) n0 = bridgePosts.Count;
+                c.SetUpdate(s => { s.Later = true; s.Text = "Later."; });
+                c.SetUpdate(s => { s.Status = "downloading"; s.Progress = 40; });
+                Check("bridge: Later and a download change nothing it was told: no POST", PostsAfter(n0, 1).Count == 0);
+                c.SetUpdate(s => s.Applied(new ApplyResult { Ok = true, Text = "Updated." }));
+                p = PostsAfter(n0, 1);
+                Check("bridge: installed: one POST clearing it (available null)", p.Count == 1 && J.Get(J.Parse(p[0].Value), "available") == null, string.Join(" | ", p.Select(x => x.Value)));
+                lock (bridgePosts) n0 = bridgePosts.Count;
+                c.BridgeSeen(true);
+                p = PostsAfter(n0, 1);
+                c.BridgeSeen(true);
+                Check("bridge: a bridge that comes up is told again, once (not at every answer)", p.Count == 1 && PostsAfter(n0, 2).Count == 1, p.Count);
+                c.BridgeSeen(false); c.BridgeSeen(true);
+                Check("bridge: down then up again: told again", PostsAfter(n0, 2).Count == 2);
+                var o = new Controller(Layout.Make(Mode.Friend, tmp), true, tmp, Path.Combine(tmp, "state-o"), "x.exe");
+                var h = new Controller(Layout.Make(Mode.Home, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state-h"), "x.exe");
+                lock (bridgePosts) n0 = bridgePosts.Count;
+                o.SetUpdate(s => { s.Available = "v9"; }); h.SetUpdate(s => { s.Available = "v9"; });
+                o.BridgeSeen(true); h.BridgeSeen(true);
+                Check("bridge: observe and home mode never tell the bridge", PostsAfter(n0, 1).Count == 0);
+                Check("check on open: home mode and observe refuse, never check", h.CheckOnOpen() == WebUi.HomeUpdateLine && o.CheckOnOpen() == WebUi.ObserveUpdateLine);
+                Check("background check: never in home mode or observe", !h.BackgroundCheckDue(now) && !o.BackgroundCheckDue(now));
+                c.SetUpdate(s => { s.LastCheck = DateTime.UtcNow.AddMinutes(-5).ToString("o"); s.Status = "up-to-date"; });
+                Check("check on open: a check 5 minutes ago: not again", c.CheckOnOpen() == "Checked less than 10 minutes ago.", c.CheckOnOpen());
+                Check("background check: 5 minutes ago not due, 61 minutes ago due", !c.BackgroundCheckDue(DateTime.UtcNow) && c.BackgroundCheckDue(DateTime.UtcNow.AddMinutes(56)));
+            }
+            finally { try { Directory.Delete(tmp, true); } catch { } }
+        }
+
         public static int Run(StringBuilder output)
         {
             sb = output; fails = 0; passes = 0;
+            RecordBridgePosts();
             Modes(); Sequence(); Docker(); Images(); Stack(); Ports(); Bridge(); GameLock(); Saves(); Tts(); Wsl(); LogTrimChecks(); Misc(); Update(); UpdateSafety(); RevertChecks(); OwnServerChecks();
             sb.AppendLine(passes + " passed, " + fails + " failed");
             return fails;
@@ -883,8 +975,10 @@ namespace MtgCompanion
             Check("check: 403 names the token or the rate limit", Updates.CheckFailed(403, null).Contains("token") && Updates.CheckFailed(0, "timed out").Contains("timed out"));
             var now = new DateTime(2026, 11, 10, 12, 0, 0, DateTimeKind.Utc);
             Check("check due: never checked", Updates.CheckDue(null, now) && Updates.CheckDue("garbage", now));
-            Check("check due: 5 h ago no, 6 h ago yes", !Updates.CheckDue(now.AddHours(-5).ToString("o"), now) && Updates.CheckDue(now.AddHours(-6).ToString("o"), now));
+            Check("check due (hourly): 59 min ago no, 61 min ago yes", !Updates.CheckDue(now.AddMinutes(-59).ToString("o"), now) && Updates.CheckDue(now.AddMinutes(-61).ToString("o"), now));
             Check("check due: a time in the future (clock set back) yes", Updates.CheckDue(now.AddHours(2).ToString("o"), now));
+            Check("check on open: 9 min ago no, 11 min ago yes, never checked yes", !Updates.OpenCheckDue(now.AddMinutes(-9).ToString("o"), now) && Updates.OpenCheckDue(now.AddMinutes(-11).ToString("o"), now) && Updates.OpenCheckDue(null, now));
+            UpdateStripChecks(now);
             var bk = new[] { new KeyValuePair<string, DateTime>("a", now.AddDays(-3)), new KeyValuePair<string, DateTime>("b", now.AddDays(-1)), new KeyValuePair<string, DateTime>("c", now.AddDays(-2)) };
             var prune = Updates.BackupsToPrune(bk, 2);
             Check("backups: the last 2 kept", prune.Count == 1 && prune[0] == "a", string.Join(",", prune));

@@ -462,8 +462,15 @@ function update() {
   check("check: 403 names the token or the rate limit", L.checkFailed(403, null).includes("token") && L.checkFailed(0, "timed out").includes("timed out"));
   const now = Date.UTC(2026, 10, 10, 12);
   check("check due: never checked", L.checkDue(null, now) && L.checkDue("garbage", now));
-  check("check due: 5 h ago no, 6 h ago yes", !L.checkDue(new Date(now - 5 * 3600e3).toISOString(), now) && L.checkDue(new Date(now - 6 * 3600e3).toISOString(), now));
+  check("check due (hourly): 59 min ago no, 61 min ago yes", !L.checkDue(new Date(now - 59 * 60e3).toISOString(), now) && L.checkDue(new Date(now - 61 * 60e3).toISOString(), now));
   check("check due: a time in the future (clock set back) yes", L.checkDue(new Date(now + 2 * 3600e3).toISOString(), now));
+  check("check on open: 9 min ago no, 11 min ago yes, never checked yes", !L.openCheckDue(new Date(now - 9 * 60e3).toISOString(), now) && L.openCheckDue(new Date(now - 11 * 60e3).toISOString(), now) && L.openCheckDue(null, now));
+  // the bridge's note (POST /companion-update; the Windows app's Updates.BridgeNote)
+  const note = JSON.parse(L.bridgeNote("v2", "Version v1", ["One.", "", "  Two.  ", "y".repeat(300), "Four.", "Five.", "Six."]));
+  check("bridge note: available, current, at most 5 what's-new items (blank ones skipped, trimmed, cut to 120)", note.available === "v2" && note.current === "v1" && note.whatsNew.length === 5
+    && note.whatsNew[0] === "One." && note.whatsNew[1] === "Two." && note.whatsNew[2].length === 120 && note.whatsNew[2].endsWith("…") && note.whatsNew[4] === "Five.", note);
+  const none = JSON.parse(L.bridgeNote(null, "Version v1", ["One."]));
+  check("bridge note: nothing offered: available null, no items", none.available === null && Array.isArray(none.whatsNew) && none.whatsNew.length === 0 && "available" in none, none);
   const avail = { manifest: L.parseManifest(all.replace('"a1"', '"a2"')).m, text: "Update available" };
   avail.plan = L.updatePlan(local, avail.manifest, 1);
   let us = L.updateChecked({ status: "checking" }, avail, false, "t");
@@ -481,9 +488,39 @@ function update() {
   check("check line: names what changed (the table and the app)", L.describe(twoPlan, two).startsWith(`Update available: ${two.version}: changes the table and the app (`), L.describe(twoPlan, two));
   check("state: an offer carries what it changes", JSON.stringify(L.updateChecked({}, { manifest: two, plan: twoPlan, text: "x" }, false, "t").changes) === '["table","app"]');
   // no Revert here: the page says why instead of a button
-  const { updateSection, RevertNote } = require("./web");
-  const sec = updateSection({ status: "up-to-date", text: "Up to date (v2).", current: "v2" }, true, false);
-  check("revert: no button on Linux/macOS, the page line says why", !sec.actions.some((a) => a.id === "update-revert") && sec.line.endsWith(RevertNote) && sec.line.startsWith("Up to date (v2).") && sec.revert.possible === false, sec);
+  const { updateSection, RevertNote, ManualNote, HomeUpdateLine, ObserveUpdateLine } = require("./web");
+  const sec = updateSection({ status: "up-to-date", text: "Up to date (v2).", current: "v2", lastCheck: "2026-11-10T12:00:00.000Z" }, true, false);
+  check("revert: no button on Linux/macOS, the section's revert says why (the strip's line stays one line)", !sec.actions.some((a) => a.id === "update-revert") && sec.line === "Up to date (v2)." && sec.revert.possible === false && sec.revert.why === RevertNote, sec);
+  // the page's update strip (the Windows app's WebUi.UpdateSection shape)
+  check("strip: up to date: its title, the last check and the next (an hour on) in ms, Check now", sec.title === "Up to date" && sec.lastCheckMs === Date.UTC(2026, 10, 10, 12) && sec.nextCheckMs === Date.UTC(2026, 10, 10, 13) && sec.everyMin === 60
+    && sec.muted === false && sec.mode === "friend" && sec.actions.some((a) => a.id === "update-check" && a.label === "Check now"), sec);
+  const homeSec = updateSection({ status: "up-to-date", available: "v2" }, false, false), obsSec = updateSection({ status: "available", available: "v2" }, true, true);
+  check("strip: home mode: muted, the one line, no buttons", homeSec.muted && homeSec.mode === "home" && homeSec.line === HomeUpdateLine && homeSec.line === "Home mode: this PC updates with git, not here." && homeSec.actions.length === 0 && homeSec.available === null, homeSec);
+  check("strip: observe: muted, the one line, no buttons", obsSec.muted && obsSec.mode === "observe" && obsSec.line === ObserveUpdateLine && obsSec.line === "Observe mode: no updates." && obsSec.actions.length === 0, obsSec);
+  check("strip: an offer here says to download it by hand (no install)", updateSection({ status: "available", available: "v2", text: "Update available: v2." }, true, false).note === ManualNote);
+  // the controller tells the bridge (posts recorded, never sent): a new tag, not Later or a download, a clear, a bridge that comes up
+  {
+    const posts = [];
+    const { c, tmp } = fakeController(false);
+    c.bridgePost = async (url, body) => { posts.push([url, JSON.parse(body)]); return { kind: "ok", status: 404 }; };
+    c.update = { ...c.update, status: "available", available: "v9", current: "v1", whatsNew: ["Loops run themselves."] }; c.fire();
+    c.update = { ...c.update, later: true }; c.fire();
+    c.update = { ...c.update, status: "checking" }; c.fire();
+    const n1 = posts.length;
+    c.update = { ...c.update, status: "up-to-date", available: null, whatsNew: null }; c.fire();
+    const n2 = posts.length;
+    c.bridgeSeen(true); c.bridgeSeen(true);
+    const n3 = posts.length;
+    c.bridgeSeen(false); c.bridgeSeen(true);
+    const o = fakeController(true);
+    const oposts = [];
+    o.c.bridgePost = async (url, body) => { oposts.push(body); return { kind: "ok", status: 200 }; };
+    o.c.update = { ...o.c.update, available: "v9" }; o.c.fire(); o.c.bridgeSeen(true);
+    check("bridge: a release found: one POST to /companion-update with its tag and what's new; Later and a check: none", n1 === 1 && posts.length >= 1 && posts[0][0] === "http://127.0.0.1:9/companion-update" && posts[0][1].available === "v9" && posts[0][1].whatsNew[0] === "Loops run themselves.", posts);
+    check("bridge: gone after a check: one POST clearing it; a bridge that comes up is told again, once per coming up", n2 === 2 && posts[1][1].available === null && n3 === 3 && posts.length === 4, posts.length);
+    check("bridge: observe never tells the bridge", oposts.length === 0, oposts);
+    fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(o.tmp, { recursive: true, force: true });
+  }
   const notes = "## MTG Table v1\r\n\r\n**New here?** Download it.\r\n\r\n### What’s new\r\n- **Loops** run themselves; type `mtg stop`\r\n  to stop one.\r\n* Decks move again.\r\n\r\n### How to install\r\n- Install Docker.";
   const wn = L.parseRelease(JSON.stringify({ tag_name: "v1", assets: [], body: notes })).whatsNew;
   check("what's new: the section's items, plain, continuation joined, the next section left out (as the Windows app)",

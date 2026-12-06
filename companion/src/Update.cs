@@ -166,7 +166,10 @@ namespace MtgCompanion
         public const string ManifestAsset = "update-manifest.json", SignatureAsset = "update-manifest.json.sig";
         public const string JournalFile = "update-journal.json";
         public const string NotPublic = "Updates will work once the project is public.";
-        public static readonly TimeSpan CheckEvery = TimeSpan.FromHours(6);
+        public static readonly TimeSpan CheckEvery = TimeSpan.FromHours(1); // (the background check; every 6 h before 2026-12-06)
+        // opening the status window or page checks too, but not when the last check is newer than this (GitHub allows
+        // 60 unauthenticated asks an hour per address: a page reloaded over and over must not use them up)
+        public static readonly TimeSpan OpenCheckEvery = TimeSpan.FromMinutes(10);
         public static readonly TimeSpan IdleBeforeInstall = TimeSpan.FromMinutes(2); // (a deferred update after a game)
         // the order parts are applied in (the companion last: it restarts the app)
         public static readonly string[] PartOrder = { "app", "table", "runtime", "images", "companion" };
@@ -428,12 +431,67 @@ namespace MtgCompanion
             return "Couldn't check for updates (" + (status > 0 ? "HTTP " + status : error ?? "no answer") + ").";
         }
 
-        public static bool CheckDue(string lastCheckIso, DateTime nowUtc)
+        public static bool CheckDue(string lastCheckIso, DateTime nowUtc) { return Due(lastCheckIso, nowUtc, CheckEvery); }
+        // the check when the window or the page opens: only when the last one is older than 10 minutes
+        public static bool OpenCheckDue(string lastCheckIso, DateTime nowUtc) { return Due(lastCheckIso, nowUtc, OpenCheckEvery); }
+        static bool Due(string lastCheckIso, DateTime nowUtc, TimeSpan every)
         {
             DateTime last;
             if (lastCheckIso == null || !DateTime.TryParse(lastCheckIso, null, System.Globalization.DateTimeStyles.RoundtripKind, out last)) return true;
             var since = nowUtc - last.ToUniversalTime();
-            return since >= CheckEvery || since < TimeSpan.Zero; // (a clock set back: check)
+            return since >= every || since < TimeSpan.Zero; // (a clock set back: check)
+        }
+
+        // whether an automatic check (hourly, or on opening the window or page) pops the offer dialog: once per release
+        // in a run, and never during a game (a TopMost dialog over TTS)
+        public static bool AutoOffer(string tag, string alreadyOffered, bool gameLocked) { return tag != null && tag != alreadyOffered && !gameLocked; }
+
+        // an ISO time as milliseconds since 1970 (UTC), for the page's "checked 3 min ago"; null when unreadable
+        public static object EpochMs(string iso)
+        {
+            DateTime t;
+            if (iso == null || !DateTime.TryParse(iso, null, System.Globalization.DateTimeStyles.RoundtripKind, out t)) return null;
+            return (long)(t.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+        }
+
+        // The tray icon's gold dot: the release offered or waiting to install (available, ready, or a failed install of
+        // an offered release), else null. Never in home mode or observe (no updates there).
+        public static string TrayDotTag(UpdateState u, bool friend, bool observe)
+        {
+            if (!friend || observe || u == null || string.IsNullOrEmpty(u.Available)) return null;
+            return u.Status == "available" || u.Status == "ready" || u.Status == "failed" ? u.Available : null;
+        }
+        // the tray's tooltip, with the update on a line of its own (a NotifyIcon's text is at most 63 characters)
+        public static string TrayTip(string tip, string tag)
+        {
+            tip = tip ?? "";
+            if (tag == null) return tip.Length > 63 ? tip.Substring(0, 63) : tip;
+            string upd = "Update ready: " + tag;
+            if (upd.Length > 63) upd = upd.Substring(0, 63);
+            int room = 63 - upd.Length - 1;
+            if (room < 4 || tip.Length == 0) return upd;
+            return (tip.Length > room ? tip.Substring(0, room) : tip) + "\n" + upd;
+        }
+
+        // POST /companion-update to the bridge, so the table can show the host a note: {"available": the offered tag or
+        // null, "current": this package's version, "whatsNew": at most 5 items of at most 120 characters}. Sent when the
+        // offered tag changes (Later keeps it; an install or a revert clears it) and again when the bridge comes up.
+        public const string BridgePath = "/companion-update";
+        public const int BridgeNewsMax = 5, BridgeNewsChars = 120;
+        public static string BridgeNote(string available, string current, IList<string> whatsNew)
+        {
+            var news = new List<object>();
+            if (available != null && whatsNew != null)
+                foreach (var w in whatsNew)
+                {
+                    if (news.Count >= BridgeNewsMax) break;
+                    var t = (w ?? "").Trim();
+                    if (t.Length == 0) continue;
+                    news.Add(t.Length > BridgeNewsChars ? t.Substring(0, BridgeNewsChars - 1) + "…" : t);
+                }
+            // (current: the version as the tray says it, without its "Version " word)
+            if (current != null && current.StartsWith("Version ")) current = current.Substring(8);
+            return J.Write(new Dictionary<string, object> { { "available", available }, { "current", current }, { "whatsNew", news } });
         }
 
         // Whether to install now. A deferred update (it waited for a game) waits for 2 minutes with no game, so the

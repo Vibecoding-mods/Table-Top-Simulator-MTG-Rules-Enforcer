@@ -343,6 +343,7 @@ namespace MtgCompanion
             if (web != null) Application.Run(); else Application.Run(form); // (the page: the window stays hidden, tray only)
             c.Quit();
             if (web != null) web.Stop();
+            Icons.DisposeAll(); // (the tray's cached icons, after the message loop: nothing shows them any more)
             if (mutex != null) { try { mutex.ReleaseMutex(); } catch { } }
             return 0;
         }

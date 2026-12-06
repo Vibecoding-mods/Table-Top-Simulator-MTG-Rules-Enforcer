@@ -5,7 +5,8 @@
 //   GET  /              the page, with this run's token and a CSP nonce put in
 //   GET  /api/status    the lights, the game lock, the menu, versions, the log tail (status() below; "api": 1)
 //   POST /api/action    {"id": "...", "confirmLocked": bool}: the Controller's calls, under the same game lock
-//                       (start-engine, restart-engine, stop-everything, open-logs, update-check, fix:<row>:<fix>; a
+//                       (start-engine, restart-engine, stop-everything, open-logs, update-check (opened: the page's
+//                       own check as it loads), fix:<row>:<fix>; a
 //                       second press while the same one is queued or running answers "Already running")
 //   GET  /api/tools     the bridge's table tools, passed through from the bridge's GET /tools
 //   POST /api/tools     {"kind": "ai-seat"|"debug-mode"|"debug"|"gif-key", ...}: one change, passed to the bridge
@@ -162,17 +163,31 @@ const updateWorking = (s) => s === "checking";
 function updateTitle(u) {
   switch (u.status) {
     case "available": return `Update available: ${u.available}`;
+    case "up-to-date": return "Up to date";
     case "failed": return "Update problem";
     case "checking": return "Checking for updates";
     default: return "Updates";
   }
 }
+// what an offer says under its what's-new list here (the Windows strip says it never installs during a game)
+const ManualNote = "This companion doesn't install updates itself: download the new package from the Releases page and unpack it beside this one (your table save stays).";
+const HomeUpdateLine = "Home mode: this PC updates with git, not here.", ObserveUpdateLine = "Observe mode: no updates.";
+// the page's update strip (WebUi.UpdateSection's shape): muted, one line and no buttons in home mode and observe
 function updateSection(u, friend, observe) {
-  if (!friend || observe || !u) return null;
+  if (!friend || observe) {
+    return { mode: observe ? "observe" : "home", muted: true, title: observe ? "Observe mode" : "Home mode", line: observe ? ObserveUpdateLine : HomeUpdateLine, status: "off", current: u ? u.current : null,
+      available: null, progress: -1, deferred: false, error: null, lastCheck: null, lastCheckMs: null, nextCheckMs: null, everyMin: L.Updates.CheckEveryMs / 60000,
+      actions: [], changes: null, whatsNew: null, releaseUrl: null, revert: null };
+  }
+  if (!u) return null;
   const btn = (id, label, enabled, title, confirm) => ({ id, label, enabled, title, confirm, confirmLocked: false });
-  const actions = [btn("update-check", u.status === "checking" ? "Checking…" : "Check for updates", !updateWorking(u.status), u.lastCheck ? `Last checked ${u.lastCheck}` : "Not checked yet.", null)];
+  const actions = [btn("update-check", u.status === "checking" ? "Checking…" : "Check now", !updateWorking(u.status), u.lastCheck ? `Last checked ${u.lastCheck}` : "Not checked yet.", null)];
   const line = u.text || `This package: ${u.current || "?"}.`;
-  return { title: updateTitle(u), line: `${line} ${RevertNote}`, status: u.status, current: u.current, available: u.available, progress: u.progress, deferred: false, error: u.error, lastCheck: u.lastCheck, actions,
+  const lastMs = L.epochMs(u.lastCheck);
+  return { mode: "friend", muted: false, title: updateTitle(u), line, status: u.status, current: u.current, available: u.available, progress: u.progress, deferred: false, error: u.error, lastCheck: u.lastCheck, actions,
+    lastCheckMs: lastMs, nextCheckMs: lastMs === null ? null : lastMs + L.Updates.CheckEveryMs, everyMin: L.Updates.CheckEveryMs / 60000,
+    // (note: shown under an offer's list; the Revert line, no button: this companion keeps no earlier version)
+    note: u.status === "available" ? ManualNote : null,
     changes: u.changes || null, whatsNew: u.status === "available" && u.whatsNew ? u.whatsNew : null, releaseUrl: u.status === "available" && u.available ? L.releasePage(u.available) : null, revert: { possible: false, why: RevertNote } };
 }
 
@@ -268,7 +283,7 @@ class WebUi {
         const body = L.parseJson(r.body);
         const id = L.str(body, "id");
         if (!id) return refuse(400, "bad-body", "Send {\"id\": \"...\"}.");
-        const res = await this.act(id, L.get(body, "confirmLocked") === true);
+        const res = await this.act(id, L.get(body, "confirmLocked") === true, L.get(body, "opened") === true);
         return { status: res.known === false ? 400 : 200, body: JSON.stringify({ ok: !!res.ok, message: res.message, needConfirm: !!res.needConfirm }) };
       }
       case "/api/tools": return this.tools(r);
@@ -342,14 +357,15 @@ class WebUi {
 
   // ───────────────────────────── actions ─────────────────────────────
 
-  async act(id, confirmLocked) {
-    const res = await this.route(id, confirmLocked);
+  // opened: the page's own update-check as it loads (only when the last check is older than 10 minutes)
+  async act(id, confirmLocked, opened) {
+    const res = await this.route(id, confirmLocked, opened);
     if (res.known !== false) Log.write(`status page: ${id}${confirmLocked ? " (confirmed during a game)" : ""}: ${res.ok ? "" : "refused: "}${L.clip(res.message, 120)}`);
     return res;
   }
   repeat(id) { return id === this.lastAccepted && this.c.workPending; }
 
-  async route(id, confirmLocked) {
+  async route(id, confirmLocked, opened) {
     const c = this.c;
     const done = (m) => ({ ok: true, message: m }), no = (m) => ({ ok: false, message: m });
     const already = () => done("Already running; the lights show how far it is.");
@@ -380,8 +396,9 @@ class WebUi {
         try { this.openFolder(c.L.logsDir); return done(`Opened ${c.L.logsDir}.`); } catch (e) { return no(`Couldn't open the logs folder: ${e.message}`); }
       case "update-check": {
         if (c.observe) return no(ObserveText);
-        if (!this.updater) return no(c.L.friend ? "Updates aren't available here." : "Home mode: the repo updates with git, not here.");
+        if (!this.updater) return no(c.L.friend ? "Updates aren't available here." : HomeUpdateLine);
         if (c.updateBusy) return already();
+        if (opened && !L.openCheckDue(c.update && c.update.lastCheck, Date.now())) return no("Checked less than 10 minutes ago.");
         this.updater.checkInBackground();
         this.lastAccepted = id;
         return done("Checking for updates.");
@@ -446,4 +463,4 @@ function noBridge(h) {
 const openAtStart = (friend, observe, shownBefore) => friend && !observe && !shownBefore;
 const openAfterFirstPass = (observe, lights, needsStart) => !observe && (!!needsStart || lights.some((l) => l === Light.Red));
 
-module.exports = { WebUi, parseHead, reader, writeResp, jsonType, pageFromCs, loadPage, stateOf, wordOf, updateSection, RevertNote, openAtStart, openAfterFirstPass, MaxHead, MaxBody, TokenHeader };
+module.exports = { WebUi, parseHead, reader, writeResp, jsonType, pageFromCs, loadPage, stateOf, wordOf, updateSection, RevertNote, ManualNote, HomeUpdateLine, ObserveUpdateLine, openAtStart, openAfterFirstPass, MaxHead, MaxBody, TokenHeader };

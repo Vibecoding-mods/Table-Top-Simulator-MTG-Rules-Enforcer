@@ -127,7 +127,41 @@ h1 { margin: 0; font-size: 24px; letter-spacing: .02em; font-weight: 700; line-h
 .banner.warn { border-color: rgba(240,180,41,.5); background: linear-gradient(90deg, #33290f, #14161f); }
 .banner.down { border-color: rgba(255,107,97,.6); background: linear-gradient(90deg, #3a1a1d, #14161f); }
 .banner.info { color: var(--muted); }
-.banner.update { border-color: rgba(210,174,99,.55); background: linear-gradient(90deg, #2c2414, #14161f); }
+
+/* the update strip: always one line under the header (MtgPage.updateView). Quiet when up to date, gold with a pulsing
+   dot when an update is offered, its what's-new list open below; a thin bar while it downloads; muted in home mode */
+.ustrip { margin: 14px 0 0; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.ustrip-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 50px; padding: 6px 10px 6px 14px; }
+.ustrip-ico { flex: none; width: 12px; height: 12px; margin: 0 2px; border-radius: 50%; background: var(--grey); }
+.ustrip-ico[data-icon] { width: 18px; height: 18px; margin: 0; border-radius: 0; background: var(--green); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.ustrip-line { flex: 1 1 280px; min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 14.5px; }
+.ustrip-line strong { font-weight: 650; margin-right: .4em; }
+.ustrip-sum { color: var(--text); }
+.ustrip-when { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ustrip-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.ustrip .btn { min-height: 36px; padding: 6px 13px; font-size: 13.5px; border-radius: 9px; }
+.ustrip .btn::before { width: 16px; height: 16px; }
+.ustrip .btn.sub { min-height: 32px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; background: transparent; border-color: var(--line); color: var(--muted); }
+.ustrip .btn.sub:hover { color: var(--text); border-color: var(--gold); }
+.ustrip.avail { border-color: rgba(210,174,99,.55); background: linear-gradient(90deg, #2c2414, #14161f); }
+.ustrip.avail .ustrip-ico { background: var(--gold); box-shadow: 0 0 0 3px rgba(210,174,99,.22), 0 0 10px rgba(210,174,99,.5); }
+.ustrip.avail .ustrip-line strong { font-weight: 750; color: var(--gold2); }
+@media (prefers-reduced-motion: no-preference) { .ustrip.avail .ustrip-ico { animation: goldpulse 1.6s ease-in-out infinite; } .ustrip.busy .ustrip-ico { animation: pulse 1.4s ease-in-out infinite; } }
+@keyframes goldpulse { 50% { box-shadow: 0 0 0 6px rgba(210,174,99,.06), 0 0 16px rgba(210,174,99,.75); } }
+.ustrip.busy { border-color: rgba(108,178,255,.45); }
+.ustrip.busy .ustrip-ico { background: var(--blue); box-shadow: 0 0 0 3px rgba(108,178,255,.24); }
+.ustrip.bad { border-color: rgba(255,107,97,.5); }
+.ustrip.bad .ustrip-ico { background: var(--red); box-shadow: 0 0 0 3px rgba(255,107,97,.24); }
+.ustrip.muted { background: transparent; border-style: dashed; color: var(--muted); }
+.ustrip.muted .ustrip-row { min-height: 40px; }
+.ustrip-bar { height: 3px; margin: 0 14px 8px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ustrip-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+@media (prefers-reduced-motion: no-preference) { .ustrip-bar > span { transition: width .4s ease; } }
+.ustrip-more { margin: 0 14px; padding: 8px 0 12px 26px; border-top: 1px solid rgba(210,174,99,.22); }
+.ustrip .whats-new { margin: 0; padding-left: 18px; }
+.ustrip .whats-new li { margin: 3px 0; }
+.ustrip-note { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
+.ustrip .rel-link { display: inline-block; margin-top: 6px; color: var(--gold2); font-size: 13.5px; }
 
 h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: .01em; color: var(--text); margin: 26px 0 2px; font-weight: 650; }
 .help { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
@@ -187,9 +221,6 @@ ol.lights { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .hint { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px dashed #464a63; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tools { display: flex; flex-wrap: wrap; gap: 10px; }
 .banner .tools { margin-top: 12px; }
-.banner .whats-new { margin: 8px 0 0; padding-left: 20px; }
-.banner .whats-new li { margin: 3px 0; }
-.banner .rel-link { display: inline-block; margin-top: 6px; color: var(--gold, #d2ae63); }
 .toast { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .toast.ok { color: var(--green); } .toast.warn { color: var(--amber); } .toast.bad { color: var(--red); }
 
@@ -280,12 +311,24 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
   </div>
 </header>
 <main id='main'>
+  <section class='ustrip ok' id='update' hidden aria-label='Updates'>
+    <div class='ustrip-row'>
+      <span class='ustrip-ico' id='update-ico' aria-hidden='true'></span>
+      <p class='ustrip-line'><span id='update-live' role='status' aria-live='polite' aria-atomic='true'><strong id='update-title'>Updates</strong><span class='ustrip-sum' id='update-text'></span></span><span class='ustrip-when' id='update-when'></span></p>
+      <div class='ustrip-acts' id='update-actions'></div>
+    </div>
+    <div class='ustrip-bar' id='update-bar' aria-hidden='true' hidden><span id='update-bar-fill'></span></div>
+    <div class='ustrip-more' id='update-more' hidden>
+      <ul class='whats-new' id='update-new' aria-label='What’s new' hidden></ul>
+      <p class='ustrip-note' id='update-note' hidden></p>
+      <a class='rel-link' id='update-link' target='_blank' rel='noopener noreferrer' hidden>Release notes on GitHub</a>
+    </div>
+  </section>
   <div class='banner down' id='down' role='alert' hidden><strong>Companion not running</strong>Start MTG Companion.exe again. This page reconnects by itself.</div>
   <div class='banner warn' id='conn' role='status' aria-live='polite' hidden><strong id='conn-title'>Companion busy, retrying</strong><span id='conn-text'></span></div>
   <div class='banner down' id='pageerr' role='alert' hidden><strong>This page hit an error</strong><span id='pageerr-text'></span></div>
   <div class='banner game' id='game' role='status' aria-live='polite' hidden><strong id='game-title'>Game in progress</strong><span id='game-text'></span></div>
   <div class='banner info' id='observe' hidden>Observe only: this copy reads the lights and changes nothing.</div>
-  <div class='banner update' id='update' hidden><strong id='update-title'>Update</strong><span id='update-text'></span><ul class='whats-new' id='update-new' hidden></ul><a class='rel-link' id='update-link' target='_blank' rel='noopener noreferrer' hidden>Release notes on GitHub</a><div class='tools' id='update-actions'></div></div>
 
   <div class='cols'>
   <section class='col'>
@@ -442,7 +485,7 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
       </details>
       <details class='tt-help' id='help-update'>
         <summary id='help-update-sum'>How do I update?</summary>
-        <ul><li>When a release is out, the update box at the top says <b>Update available</b>: press <b>Update now</b>. <b>Check for updates</b> checks right away; <b>Revert</b> goes back one version.</li>
+        <ul><li>The strip at the top turns gold and says <b>Update available</b> when a release is out: press <b>Update now</b>. It checks by itself every hour and when this page opens; <b>Check now</b> checks right away; <b>Revert</b> goes back one version.</li>
         <li>It never installs during a game. The project’s own PC (home mode) updates with git instead.</li></ul>
       </details>
       <details class='tt-help' id='help-stuck'>
@@ -489,11 +532,12 @@ var MtgPage = (function () {
     'open-logs': 'Open logs folder: opens the folder with companion.log and the bridge’s log. It changes nothing and works at any time, even during a game.',
     'wsl-limits': 'Limit Docker’s CPU use: optional, and it asks first. It writes processors=2 and memory=8GB into the [wsl2] section of .wslconfig in your user folder (other lines are kept, and a copy of the old file is saved beside it), so the engine’s Linux VM leaves CPU for TTS; the engine thinks a little slower. It affects every WSL program on this PC and takes effect only after WSL restarts: nothing restarts now. A game doesn’t lock it.',
     'update-now': 'Update now: downloads and installs this update (it asks first). The bridge stops for about a minute while it installs. During a game it only downloads, and installs 2 minutes after the game ends.',
-    'update-later': 'Later: no reminder for this update until you press Check for updates. Nothing is downloaded.',
-    'update-check': 'Check for updates: asks the project’s releases whether a newer package is out, and says what it changes (the table, the app, the engine). Nothing is installed until you press Update now. A release you went back from with Revert is offered again.',
-    'update-revert': 'Revert: goes back to the version before the last update, from the copy the update kept (it asks first). It puts back what that update changed: the table, the app, the engine. The bridge stops for about a minute; during a game it waits, and goes back 2 minutes after the game ends. The automatic check then skips the release you went back from; Check for updates offers it again. Greyed out when no earlier version is kept.'
+    'update-later': 'Later: no reminder for this update until you press Check now. Nothing is downloaded; the strip stays gold so you can still install it.',
+    'update-check': 'Check now: asks the project’s releases whether a newer package is out, and says what it changes (the table, the app, the engine). Nothing is installed until you press Update now. The companion also checks by itself every hour, and when this page opens. A release you went back from with Revert is offered again.',
+    'update-revert': 'Revert: goes back to the version before the last update, from the copy the update kept (it asks first). It puts back what that update changed: the table, the app, the engine. The bridge stops for about a minute; during a game it waits, and goes back 2 minutes after the game ends. The automatic check then skips the release you went back from; Check now offers it again. Greyed out when no earlier version is kept.',
+    'update-news': 'What’s new: shows or hides the list of what this release changes, under the strip. It changes nothing.'
   };
-  var MENU_ICONS = { 'start-engine': 'play', 'restart-engine': 'restart', 'stop-everything': 'stop', 'open-logs': 'folder', 'wsl-limits': 'cpu', 'wsl-cores-2': 'cpu', 'wsl-cores-3': 'cpu', 'wsl-cores-4': 'cpu', 'update-now': 'download', 'update-later': 'clock', 'update-check': 'search', 'update-revert': 'untap' };
+  var MENU_ICONS = { 'start-engine': 'play', 'restart-engine': 'restart', 'stop-everything': 'stop', 'open-logs': 'folder', 'wsl-limits': 'cpu', 'wsl-cores-2': 'cpu', 'wsl-cores-3': 'cpu', 'wsl-cores-4': 'cpu', 'update-now': 'download', 'update-later': 'clock', 'update-check': 'search', 'update-revert': 'untap', 'update-news': 'spark' };
   var UPDATE_BUSY = 'an update is being checked, downloaded or installed.';
   // (by the fix id after 'fix:<row>:'; the tip starts with the button's own label)
   var FIX_TIPS = {
@@ -571,18 +615,92 @@ var MtgPage = (function () {
     };
   }
 
-  // the update section (status.update: WebUi.UpdateSection, friend mode; null in home mode and observe). Its actions
-  // (update-now, update-later, update-check, update-revert) use the menu's shape and go through the same
-  // click plan and POST /api/action, so a new kind of update needs no new click code.
-  function updateView(u, b) {
+  // the update strip (status.update: WebUi.UpdateSection; muted, one line and no buttons in home mode and observe). Its
+  // actions (update-now, update-later, update-check, update-revert) use the menu's shape and go through the same click
+  // plan and POST /api/action, so a new kind of update needs no new click code. What's new is the page's own button
+  // (kind 'local'): it shows or hides the list, which is open by default. kind: the strip's look.
+  var UPDATE_KINDS = { available: 'avail', ready: 'avail', 'revert-ready': 'avail', checking: 'busy', downloading: 'busy', installing: 'busy', restarting: 'busy', reverting: 'busy', interrupted: 'bad' };
+  var OPEN_CHECK_MS = 10 * 60000; // (the page's own check as it opens: only when the last one is older; Updates.OpenCheckEvery)
+  function updateKind(u) {
+    if (u.muted) return 'muted';
+    if (u.status === 'failed') return u.available ? 'avail' : 'bad';
+    return UPDATE_KINDS[u.status] || 'ok';
+  }
+  // 'just now', '3 min ago', '2 h ago', '3 days ago'
+  function ago(ms) {
+    var m = Math.floor(Math.max(0, ms) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.floor(m / 60) + ' h ago' : Math.floor(m / 1440) + ' days ago';
+  }
+  function inTime(ms) {
+    var m = Math.ceil(ms / 60000);
+    return m <= 1 ? 'next check in a minute' : m <= 90 ? 'next check in ' + m + ' min' : 'next check in ' + Math.round(m / 60) + ' h';
+  }
+  // ' · checked 3 min ago · next check in 57 min' (recomputed at each draw, so it ticks without a reload)
+  function whenText(u, now) {
+    if (typeof u.lastCheckMs !== 'number') return ' · not checked yet';
+    var t = ' · checked ' + ago(now - u.lastCheckMs);
+    if (typeof u.nextCheckMs === 'number') t += ' · ' + (u.nextCheckMs > now ? inTime(u.nextCheckMs - now) : 'next check soon');
+    return t;
+  }
+  // an offer's line without its title, and its '(parts; 1.0 MB to download)' moved to the note under the list
+  function offerParts(u, title) {
+    var line = str(u.line || u.text), sum = line, size = '';
+    if (title && line.indexOf(title) === 0) sum = line.slice(title.length).replace(/^[\s:.,;-]+/, '');
+    var m = sum.match(/\s*\(([^()]*)\)\.?\s*$/);
+    if (m) { size = m[1].replace(/;\s*/, ': '); sum = sum.slice(0, m.index) + '.'; }
+    sum = sum.charAt(0).toUpperCase() + sum.slice(1);
+    return { sum: sum === '.' ? '' : sum, size: size ? size.charAt(0).toUpperCase() + size.slice(1) : '' };
+  }
+  // u: status.update; b: { down, inflight }; now: the page's clock (ms); newsHidden: the release whose list the player hid
+  function updateView(u, b, now, newsHidden) {
     if (!u || typeof u !== 'object') return null;
+    now = typeof now === 'number' ? now : 0;
+    var kind = updateKind(u), status = str(u.status);
     var acts = u.actions && u.actions.length ? u.actions : [];
     var news = Array.isArray(u.whatsNew) ? u.whatsNew.map(str).filter(Boolean) : [];
     var url = /^https:\/\/github\.com\/[^\s<>']+$/.test(str(u.releaseUrl)) ? str(u.releaseUrl) : '';
-    return { title: u.title ? String(u.title) : 'Update', text: str(u.line || u.text), whatsNew: news, url: url, actions: acts.map(function (m) { return menuButton(m, b); }) };
+    var title = u.title ? String(u.title) : 'Update', text = str(u.line || u.text), when = '', note = '';
+    if (kind === 'muted') { title = ''; }
+    else if (status === 'up-to-date') { title = 'Up to date'; text = u.current ? '· ' + str(u.current).replace(/^Version /, '') : ''; when = whenText(u, now); }
+    else if (status === 'available') {
+      var p = offerParts(u, title);
+      text = p.sum;
+      note = (p.size ? p.size + ' · ' : '') + (u.note ? str(u.note) : 'Never installs during a game: it waits until 2 minutes after the game ends.');
+    }
+    else if (kind === 'ok' || kind === 'bad') when = whenText(u, now);
+    var open = news.length > 0 && newsHidden !== str(u.available);
+    var hasNow = acts.some(function (m) { return m && m.id === 'update-now'; });
+    var list = acts.filter(function (m) { return !(status === 'available' && hasNow && m.id === 'update-check'); }).map(function (m) {
+      var v = menuButton(m, b);
+      if (m.id === 'update-now' && kind === 'avail') v.primary = true;
+      if (m.id === 'update-revert') v.sub = true;
+      return v;
+    });
+    if (news.length) {
+      // (after Update now, before Later: the order the owner chose)
+      var at = list.length && list[0].id === 'update-now' ? 1 : 0;
+      list.splice(at, 0, {
+        id: 'update-news', kind: 'local', label: 'What’s new', locked: false, lockText: '', confirm: null, confirmLocked: false,
+        disabled: false, busy: false, title: '', aria: null, danger: false, primary: false, expanded: open,
+        tip: MENU_TIPS['update-news'], icon: MENU_ICONS['update-news']
+      });
+    }
+    var pct = status === 'downloading' && typeof u.progress === 'number' && u.progress >= 0 ? Math.min(100, Math.round(u.progress)) : -1;
+    return {
+      kind: kind, muted: kind === 'muted', title: title, text: text, when: when, whatsNew: news, url: url, note: note,
+      newsOpen: open, more: open || (status === 'available' && (!!url || !!note)), progress: pct, actions: list
+    };
+  }
+  // the page's own update check as it opens: friend mode, Check now usable, the last check older than 10 minutes
+  function openCheckDue(u, now) {
+    if (!u || typeof u !== 'object' || u.muted) return false;
+    var can = (u.actions || []).some(function (a) { return a && a.id === 'update-check' && a.enabled; });
+    if (!can) return false;
+    var last = u.lastCheckMs;
+    return typeof last !== 'number' || now - last >= OPEN_CHECK_MS || now < last;
   }
 
-  // status JSON (or null before the first answer) + { mode, inflight } -> everything the page shows
+  // status JSON (or null before the first answer) + { mode, inflight, now, newsHidden } -> everything the page shows
   function viewModel(s, ctx) {
     ctx = ctx || {};
     var conn = connView(ctx.mode), b = { down: conn.down, inflight: ctx.inflight || {} };
@@ -600,7 +718,7 @@ var MtgPage = (function () {
     var log = s && s.log ? s.log : {}, lines = log.lines || [], v = s && s.versions ? s.versions : {};
     return {
       conn: conn, header: header, game: gameView(s && s.game, conn.down), observe: !!(s && s.observe),
-      update: updateView(s && s.update, b), lights: lights,
+      update: updateView(s && s.update, b, ctx.now, ctx.newsHidden), lights: lights,
       menu: (s && s.menu ? s.menu : []).map(function (m) { return menuButton(m, b); }),
       hint: str(s && s.hint),
       log: { text: lines.length ? lines.join('\n') : '(empty)', file: str(log.file) },
@@ -611,6 +729,7 @@ var MtgPage = (function () {
   // a click on a button view -> { do: 'none' } | { do: 'say', text, kind } | { do: 'act', id, confirm, confirmLocked }
   function clickPlan(btn, ctx) {
     if (!btn) return { do: 'none' };
+    if (btn.kind === 'local') return { do: 'local', id: btn.id }; // (the page's own button: nothing is sent)
     if (ctx.down) return { do: 'say', text: NOT_RUNNING, kind: 'bad' };
     if (ctx.inflight && ctx.inflight[btn.id]) return { do: 'say', text: 'Already sent; waiting for the companion.', kind: '' };
     if (btn.locked) return { do: 'say', text: btn.lockText, kind: 'warn' };
@@ -822,7 +941,7 @@ var MtgPage = (function () {
     var st = {
       token: doc.getElementById('mtg-token').getAttribute('content'), last: null,
       conn: { misses: 0, since: null, mode: 'ok' }, inflight: {}, timer: null, seq: 0,
-      rows: [], menuBtns: {}, updateBtns: {}
+      rows: [], menuBtns: {}, updateBtns: {}, opened: false, newsHidden: null
     };
     function $(id) { return doc.getElementById(id); }
     function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -886,10 +1005,13 @@ var MtgPage = (function () {
     doc.addEventListener('scroll', function () { if (tips.shown) tipHide(); }, true);
 
     function paint(e, v) {
-      e.className = 'btn' + (v.kind === 'fix' || v.primary ? ' fix' : '') + (v.danger ? ' danger' : '');
+      e.className = 'btn' + (v.kind === 'fix' || v.primary ? ' fix' : '') + (v.danger ? ' danger' : '') + (v.sub ? ' sub' : '');
       set(e, v.label);
       e.setAttribute('aria-disabled', v.disabled ? 'true' : 'false');
       e.setAttribute('aria-busy', v.busy ? 'true' : 'false');
+      // (a button that shows or hides a part of the page says so to a screen reader)
+      if (typeof v.expanded === 'boolean') { e.setAttribute('aria-expanded', v.expanded ? 'true' : 'false'); e.setAttribute('aria-controls', 'update-more'); }
+      else { e.removeAttribute('aria-expanded'); e.removeAttribute('aria-controls'); }
       if (e.getAttribute('data-icon') !== v.icon) e.setAttribute('data-icon', v.icon);
       tip(e, v.tip);
       if (v.aria) e.setAttribute('aria-label', v.aria); else e.removeAttribute('aria-label');
@@ -920,9 +1042,15 @@ var MtgPage = (function () {
     // one button per id, created once and repainted; ids no longer listed are hidden
     function syncButtons(box, list, map) {
       var seen = {};
-      list.forEach(function (v) {
+      list.forEach(function (v, i) {
         var h = map[v.id];
-        if (!h) { h = { view: null }; h.el = newButton(h); box.appendChild(h.el); map[v.id] = h; }
+        if (!h) {
+          h = { view: null }; h.el = newButton(h); map[v.id] = h;
+          // (a new button goes before the next one of the list that is already there, so the list's order holds)
+          var next = null;
+          for (var j = i + 1; j < list.length && !next; j++) if (map[list[j].id]) next = map[list[j].id].el;
+          if (next) box.insertBefore(h.el, next); else box.appendChild(h.el);
+        }
         h.view = v; h.el.hidden = false; paint(h.el, v); seen[v.id] = true;
       });
       Object.keys(map).forEach(function (k) {
@@ -950,14 +1078,28 @@ var MtgPage = (function () {
       $('observe').hidden = !vm.observe;
       var u = vm.update;
       $('update').hidden = !u;
-      if (u) { set($('update-title'), u.title); set($('update-text'), u.text); }
+      if (u) {
+        var cls = 'ustrip ' + u.kind;
+        if ($('update').className !== cls) $('update').className = cls;
+        var ico = $('update-ico');
+        if (u.kind === 'ok') { if (ico.getAttribute('data-icon') !== 'check') ico.setAttribute('data-icon', 'check'); } else ico.removeAttribute('data-icon');
+        set($('update-title'), u.title); $('update-title').hidden = !u.title;
+        set($('update-text'), u.text); set($('update-when'), u.when);
+        var bar = $('update-bar');
+        bar.hidden = u.progress < 0;
+        var fill = $('update-bar-fill');
+        if (u.progress >= 0 && fill.style) fill.style.width = u.progress + '%';
+      }
       var nl = $('update-new'), news = u ? u.whatsNew : [], key = news.join('\n');
       if (nl.getAttribute('data-k') !== key) {
         nl.setAttribute('data-k', key);
         nl.textContent = '';
         news.forEach(function (t) { nl.appendChild(el('li', null, t)); });
       }
-      nl.hidden = !news.length;
+      nl.hidden = !(u && u.newsOpen);
+      $('update-more').hidden = !(u && u.more);
+      set($('update-note'), u ? u.note : '');
+      $('update-note').hidden = !(u && u.note);
       var ln = $('update-link');
       if (u && u.url) { if (ln.getAttribute('href') !== u.url) ln.setAttribute('href', u.url); ln.hidden = false; } else ln.hidden = true;
       syncButtons($('update-actions'), u ? u.actions : [], st.updateBtns);
@@ -991,15 +1133,35 @@ var MtgPage = (function () {
     // draw throws are caught here and shown; they never stop the polling
     function draw() {
       try {
-        apply(viewModel(st.last, { mode: st.conn.mode, inflight: st.inflight }));
+        apply(viewModel(st.last, ctxNow()));
         $('pageerr').hidden = true;
       } catch (e) { showError(e); }
     }
 
     function schedule(ms) { env.clearTimeout(st.timer); st.timer = env.setTimeout(poll, ms); }
+    // the view model's context: the page's clock (the strip's 'checked 3 min ago' ticks at each draw) and the release
+    // whose what's-new list the player hid
+    function ctxNow() { return { mode: st.conn.mode, inflight: st.inflight, now: env.now(), newsHidden: st.newsHidden }; }
+
+    // the update check as the page opens (WebUi: opened, Controller.CheckOnOpen): quiet, no toast; the strip shows it
+    function openCheck() {
+      new Promise(function (ok) {
+        ok(env.fetch('/api/action', {
+          method: 'POST', cache: 'no-store', credentials: 'same-origin',
+          headers: headers(st.token, true), body: JSON.stringify({ id: 'update-check', confirmLocked: false, opened: true })
+        }));
+      }).then(function () { schedule(T.repoll); }, function () { });
+    }
 
     function press(v) {
       var p = clickPlan(v, { down: connView(st.conn.mode).down, inflight: st.inflight });
+      if (p.do === 'local') {
+        // What's new: show or hide the list (hidden stays hidden for that release; a newer release opens it again)
+        var u = st.last && st.last.update, tag = u ? str(u.available) : '';
+        st.newsHidden = st.newsHidden === tag ? null : tag;
+        draw();
+        return;
+      }
       if (p.do === 'say') { say(p.text, p.kind); return; }
       if (p.do !== 'act') return;
       if (p.confirm && !env.confirm(p.confirm)) return;
@@ -1059,7 +1221,9 @@ var MtgPage = (function () {
         delay = p.delay;
         if (data) st.last = data;
         if (p.reload) { env.storage.set('mtg-reload', String(now)); env.reload(); }
-        apply(viewModel(st.last, { mode: st.conn.mode, inflight: st.inflight }));
+        // (the first answer after the page opens: an update check when the last one is older than 10 minutes)
+        if (data && !st.opened) { st.opened = true; if (openCheckDue(data.update, now)) openCheck(); }
+        apply(viewModel(st.last, ctxNow()));
         $('pageerr').hidden = true;
       } catch (e) { showError(e); }
       finally { st.timer = env.setTimeout(poll, delay); }
@@ -1228,7 +1392,7 @@ var MtgPage = (function () {
 
   return {
     T: T, NAMES: NAMES, stateOf: stateOf, connView: connView, lightButton: lightButton, menuButton: menuButton,
-    lightView: lightView, gameView: gameView, updateView: updateView, viewModel: viewModel, clickPlan: clickPlan,
+    lightView: lightView, gameView: gameView, updateView: updateView, openCheckDue: openCheckDue, viewModel: viewModel, clickPlan: clickPlan,
     answerPlan: answerPlan, afterPoll: afterPoll, reloadAllowed: reloadAllowed, headers: headers, start: start,
     toolsView: toolsView, seatRequest: seatRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
     debugTip: debugTip, seatTips: seatTips, STATIC_TIPS: STATIC_TIPS, NOW: NOW, manaDrift: manaDrift
