@@ -9591,6 +9591,20 @@ function manaButtonLabel(name, acts) {
 // table used a land's first button, so it re-asked hundreds of times in the hand-play sweep, 2026-10-21).
 // The colours a mana cost asks for, by name ("{1}{B}" -> Black; hybrid "{W/U}" -> White and Blue).
 const COLOR_NAMES = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green" };
+// The mixes of n mana from these colours, in the colours' order: with repeats {W,W},{W,B},{B,B}; without, n different
+// ones. A chooseColor of two or more mana offers each as a button (COMBO_MAX at most).
+const COMBO_MAX = 21;
+const COLOR_WORD = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green", C: "Colorless" };
+function colorCombos(colors, n, repeat) {
+  const out = [];
+  const walk = (from, picked) => {
+    if (out.length > COMBO_MAX) return;
+    if (picked.length === n) { out.push(picked.slice()); return; }
+    for (let i = from; i < colors.length; i++) { picked.push(colors[i]); walk(repeat ? i : i + 1, picked); picked.pop(); }
+  };
+  walk(0, []);
+  return out;
+}
 function colorsNeeded(cost) {
   const need = new Set();
   for (const [, sym] of String(cost || "").matchAll(/\{([^}]+)\}/g))
@@ -12634,6 +12648,24 @@ function onPrompt(seat, prompt) {
       ui = { title: tapped ? `Tap ${src || cname(prompt.sourceCard.id)} for which mana?` : src && !title.includes(src) ? `${src}: ${title}` : title, mode: "single",
         options: colors.map((c) => ({ id: c, label: `${tapped && SYMBOL[c] ? `{${SYMBOL[c]}}`.repeat(n) : c}${need.has(c) ? " (needed)" : ""}` })) };
       toOutput = (a) => ({ type: "colorDecision", chosenColors: { [a[0]]: input.amount } });
+      // Two or more mana in a choice of colours (a filter land: Fetid Heath's "{W}{W}, {W}{B}, or {B}{B}", Forge's Combo
+      // W B, Amount 2): every mix is a button, and the answer gives each colour its count. One button per colour made
+      // both mana that colour, so {W}{B} couldn't be had (real game 2026-12-05). A mix id is the colours joined by ","; a
+      // plain colour (an auto answer) still makes them all that colour. Past COMBO_MAX mixes, one colour for all, as before.
+      const combos = n >= 2 && colors.length >= 2 ? colorCombos(colors, n, input.repeatAllowed !== false) : [];
+      if (combos.length >= 2 && combos.length <= COMBO_MAX) {
+        const sym = (c) => SYMBOL[c] || (/^[WUBRGC]$/.test(c) ? c : null);
+        const mana = tapped || !!seat.payingCost || /\badd\b/i.test(`${prompt.sourceAbilityText || ""} ${srcCardText || ""}`) || /\bmana\b/i.test(String(title));
+        ui.options = combos.map((cs) => ({ id: cs.join(","),
+          label: mana && cs.every(sym) ? cs.map((c) => `{${sym(c)}}`).join("") : cs.map((c) => COLOR_WORD[c] || c).join(" and ") }));
+        toOutput = (a) => {
+          const parts = String(a[0]).split(",");
+          if (parts.length < 2) return { type: "colorDecision", chosenColors: { [a[0]]: input.amount } };
+          const counts = {};
+          for (const c of parts) counts[c] = (counts[c] || 0) + 1;
+          return { type: "colorDecision", chosenColors: counts };
+        };
+      }
       // (a title that is only the card's name, by the card's own "choose a color" sentence: Thriving Isle read "Thriving
       // Isle", text "Play land", Kykar probe 2026-11-07)
       const says = !tapped && src && (title === src || /^Choose a colou?r$/i.test(title)) ? /[^.\n]*\b(choose an? colou?r\b[^.\n]*)\.?/i.exec(srcCardText) : null;

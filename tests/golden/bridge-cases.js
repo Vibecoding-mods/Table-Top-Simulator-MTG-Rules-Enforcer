@@ -341,6 +341,10 @@ add(promptCase("boolean with own labels", D2.board, prompt("chooseBoolean", { co
 add(promptCase("number", D2.board, prompt("chooseNumber", { min: 0, max: 5, presentation: { title: "Choose X" } }), [["3"]]));
 add(promptCase("selection: two of three", D2.board, prompt("chooseFromSelection", { minTotal: 1, maxTotal: 2, options: [{ label: "Mode B" }, { label: "Mode A" }, { label: "Mode C" }] }), [["0", "2"]]));
 add(promptCase("colour", D2.board, prompt("chooseColor", { validColors: ["R", "G"], amount: 2 }), [["G"]]));
+// 2026-12-05: two mana in a choice of colours (Fetid Heath, Forge's Combo W B Amount 2): every mix is a button, {W}{B} too
+add(promptCase("colour: two mana, a mix of colours (Fetid Heath)", D2.board, prompt("chooseColor", { validColors: ["W", "B"], amount: 2, repeatAllowed: true, presentation: { title: "Fetid Heath" } }, { sourceCard: H(77), sourceAbilityText: "{W/B}, {T}: Add {W}{W}, {W}{B}, or {B}{B}." }), [["W,B"]]));
+add(promptCase("colour: two mana of one colour from the mixes (Fetid Heath {B}{B})", D2.board, prompt("chooseColor", { validColors: ["W", "B"], amount: 2, repeatAllowed: true, presentation: { title: "Fetid Heath" } }, { sourceCard: H(77), sourceAbilityText: "{W/B}, {T}: Add {W}{W}, {W}{B}, or {B}{B}." }), [["B,B"]]));
+add(promptCase("colour: two different colours (no repeats)", D2.board, prompt("chooseColor", { validColors: ["W", "U", "B"], amount: 2, repeatAllowed: false, presentation: { title: "Choose two colors" } }), [["U,B"]]));
 add(promptCase("dice", D2.board, prompt("diceRolled", { rolls: [{ playerId: "player-0", finalResults: [5], highlighted: true }, { playerId: "player-1", finalResults: [3] }] }), [["ok"]]));
 // 2026-10-27: the engine labels each roll with the account name ("self-hosted-node-…-bot"): the table's names are said
 add(promptCase("dice: labelled with account names, said with the table's names", D2.board, prompt("diceRolled", { rolls: [{ playerId: "player-0", label: "tts-Blue-ab12", finalResults: [9] }, { playerId: "player-1", label: "self-hosted-node-77-bot", finalResults: [18], highlighted: true }] }), [["ok"]]));
