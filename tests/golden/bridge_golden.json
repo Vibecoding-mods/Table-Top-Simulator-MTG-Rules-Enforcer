@@ -175863,17 +175863,6 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] 15 seconds left to answer.\n"
-   },
-   {
-    "tts": {
-     "t": "chat",
-     "text": "[MTG] 15 seconds left to answer.",
-     "color": "Blue"
-    }
-   },
-   {
-    "appendFile": "table-log.log",
     "text": "[time] all    told: [MTG] Blue ran out of time: Keep this hand? took its default answer.\n"
    },
    {
@@ -177316,7 +177305,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 545
+    "bytes": 579
    },
    {
     "rename": [
@@ -177414,7 +177403,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 545
+    "bytes": 579
    },
    {
     "rename": [
@@ -371437,10 +371426,40 @@
   ]
  },
  {
-  "name": "turn timers: on, off, a timeout, a pause",
+  "name": "turn timer: the settings, on by default, off, a pause",
   "effects": [
    {
     "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      timer {\"status\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Turn timer on: 2:00 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Turn timer on: 2:00 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
+     "color": null
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      timer {\"pause\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Timer: no turn timer is running.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Timer: no turn timer is running.",
+     "color": null
+    }
    },
    {
     "appendFile": "table-log.log",
@@ -371448,12 +371467,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.",
+     "text": "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
      "color": null
     }
    },
@@ -371463,12 +371482,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.",
+     "text": "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
      "color": null
     }
    },
@@ -371478,13 +371497,189 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.",
+     "text": "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
      "color": null
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      timer {\"pause\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Turn timer paused (mtg timer resume).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Turn timer paused (mtg timer resume).",
+     "color": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      timer {\"pause\":false}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Turn timer running again.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Turn timer running again.",
+     "color": null
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left in your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: one more minute (nobody else to ask).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
+     "color": null
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left in your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: the turn ends.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
     }
    },
    {
@@ -371493,14 +371688,2004 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timers off.\n"
+    "text": "[time] all    told: [MTG] Turn timer off.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timers off.",
+     "text": "[MTG] Turn timer off.",
      "color": null
     }
+   }
+  ],
+  "result": {
+   "dflt": {
+    "on": true,
+    "seconds": 120
+   },
+   "set1": {
+    "on": true,
+    "seconds": 90
+   },
+   "tooShort": 90,
+   "kept": 90,
+   "pausedOpen": 900,
+   "pausedArmed": false,
+   "afterResume": null,
+   "off": {
+    "on": false,
+    "seconds": 90,
+    "setting": {
+     "on": false,
+     "seconds": 90
+    }
+   },
+   "said": [
+    "[MTG] Turn timer on: 2:00 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
+    "[MTG] Timer: no turn timer is running.",
+    "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
+    "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
+    "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees.",
+    "[MTG] Turn timer paused (mtg timer resume).",
+    "[MTG] Turn timer running again.",
+    "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
+    "[MTG] Blue's time ran out: the turn ends.",
+    "[MTG] Turn timer off."
+   ],
+   "clocks": []
+  }
+ },
+ {
+  "name": "turn timer: the turn clock counts only the turn player's questions; a response gets 10 s",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #900 \"Your priority\": Next\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #910: chooseBoolean \"Yes or no?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #910 \"Yes or no?\": Yes | No\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 910,
+     "title": "Yes or no?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "White",
+       "left": 10
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] White ran out of time: Yes or no? took its default answer.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 910,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": false
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] White ran out of time: Yes or no? took its default answer.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #911: chooseBoolean \"Yes or no?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #911 \"Yes or no?\": Yes | No\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 911,
+     "title": "Yes or no?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "White",
+       "left": 10
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #911 \"Yes or no?\": Yes\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 911,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #901: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #901 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 901,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": true
+     }
+    }
+   }
+  ],
+  "result": {
+   "seen": {
+    "blueAsked": {
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
+    },
+    "at29half": {
+     "turn": {
+      "color": "Blue",
+      "left": 91,
+      "running": true
+     }
+    },
+    "at30": {
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": true
+     }
+    },
+    "afterPass": {
+     "left": 90000,
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 90,
+       "running": false
+      }
+     }
+    },
+    "whiteAsked": {
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "White",
+       "left": 10
+      }
+     ]
+    },
+    "white4s": {
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "White",
+       "left": 6
+      }
+     ]
+    },
+    "white11s": null,
+    "whiteOpen": null,
+    "blueLeft": 90000,
+    "whiteAnswered": null,
+    "blueAgain": {
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": true
+     }
+    }
+   },
+   "answers": [
+    {
+     "from": "player-0",
+     "id": 900,
+     "action": {
+      "type": "chooseAction",
+      "output": {
+       "type": "pass"
+      }
+     }
+    },
+    {
+     "from": "player-1",
+     "id": 910,
+     "action": {
+      "type": "chooseBoolean",
+      "output": {
+       "type": "decision",
+       "value": false
+      }
+     }
+    },
+    {
+     "from": "player-1",
+     "id": 911,
+     "action": {
+      "type": "chooseBoolean",
+      "output": {
+       "type": "decision",
+       "value": true
+      }
+     }
+    }
+   ],
+   "said": [
+    "[MTG] White ran out of time: Yes or no? took its default answer."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: at 0:00 everyone else votes; yes adds a minute, one no ends the turn",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White"
+      ],
+      "yes": 0
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #900 \"Your priority\": Next\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] The others are voting on your extra minute: wait for their answer.\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  rewindVote {\"accept\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] One more minute for Blue (vote 1-0).\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] The others are voting on your extra minute: wait for their answer.",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] One more minute for Blue (vote 1-0).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": false,
+      "extras": 1
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": true,
+      "extras": 1
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left in your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "extras": 1
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White"
+      ],
+      "yes": 0
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   rewindVote {\"accept\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] This vote is on your extra minute: the others decide.\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  rewindVote {\"accept\":false}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] No extra minute for Blue (White said no).\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] This vote is on your extra minute: the others decide.",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] No extra minute for Blue (White said no).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: the turn ends.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "out": true,
+      "extras": 1
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt Blue #902: chooseBoolean \"Yes or no?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #902 \"Yes or no?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 902,
+     "title": "Yes or no?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 902,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": false
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "seen": {
+    "voting": {
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White"
+      ],
+      "yes": 0
+     }
+    },
+    "blueRefused": 900,
+    "afterYes": {
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": true,
+      "extras": 1
+     }
+    },
+    "voting2": {
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "extras": 1
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White"
+      ],
+      "yes": 0
+     }
+    },
+    "after": {
+     "open": null,
+     "out": true,
+     "extras": 1
+    },
+    "mayOpen": null
+   },
+   "answers": [
+    {
+     "from": "player-0",
+     "id": 900,
+     "action": {
+      "type": "chooseAction",
+      "output": {
+       "type": "pass"
+      }
+     }
+    },
+    {
+     "from": "player-0",
+     "id": 902,
+     "action": {
+      "type": "chooseBoolean",
+      "output": {
+       "type": "decision",
+       "value": false
+      }
+     }
+    }
+   ],
+   "said": [
+    "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+    "[MTG] The others are voting on your extra minute: wait for their answer.",
+    "[MTG] One more minute for Blue (vote 1-0).",
+    "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+    "[MTG] This vote is on your extra minute: the others decide.",
+    "[MTG] No extra minute for Blue (White said no).",
+    "[MTG] Blue's time ran out: the turn ends."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: with two others to ask, one yes is not enough",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White",
+       "Red"
+      ],
+      "yes": 0
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  rewindVote {\"accept\":true}\n"
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "Red"
+      ],
+      "yes": 1
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Red    rewindVote {\"accept\":true}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] One more minute for Blue (vote 2-0).\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] One more minute for Blue (vote 2-0).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": false,
+      "extras": 1
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": true,
+      "extras": 1
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left in your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "extras": 1
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White",
+       "Red"
+      ],
+      "yes": 0
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] No extra minute for Blue (not everyone answered).\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] No extra minute for Blue (not everyone answered).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: the turn ends.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "out": true,
+      "extras": 1
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "seen": {
+    "oneYes": {
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "Red"
+      ],
+      "yes": 1
+     }
+    },
+    "twoYes": {
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": true,
+      "extras": 1
+     }
+    },
+    "end": {
+     "out": true,
+     "extras": 1
+    }
+   },
+   "said": [
+    "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+    "[MTG] One more minute for Blue (vote 2-0).",
+    "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+    "[MTG] No extra minute for Blue (not everyone answered).",
+    "[MTG] Blue's time ran out: the turn ends."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: a vote nobody finishes in 15 s ends the turn",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White"
+      ],
+      "yes": 0
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] No extra minute for Blue (not everyone answered).\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] No extra minute for Blue (not everyone answered).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: the turn ends.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "out": true
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "open": null,
+   "out": true,
+   "vote": null,
+   "answers": [
+    {
+     "from": "player-0",
+     "id": 900,
+     "action": {
+      "type": "chooseAction",
+      "output": {
+       "type": "pass"
+      }
+     }
+    }
+   ],
+   "said": [
+    "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
+    "[MTG] No extra minute for Blue (not everyone answered).",
+    "[MTG] Blue's time ran out: the turn ends."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: nobody else to ask: one minute by itself, then the turn ends; a new turn starts at 2:00",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 1,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: one more minute (nobody else to ask).\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left in your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: the turn ends.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "out": true
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #905: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #905 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 905,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
+    }
+   }
+  ],
+  "result": {
+   "first": {
+    "open": null,
+    "out": true,
+    "autoGiven": true
+   },
+   "fresh": {
+    "turn": {
+     "color": "Blue",
+     "left": 120,
+     "running": true
+    }
+   },
+   "answers": [
+    {
+     "from": "player-0",
+     "id": 900,
+     "action": {
+      "type": "chooseAction",
+      "output": {
+       "type": "pass"
+      }
+     }
+    }
+   ],
+   "said": [
+    "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
+    "[MTG] Blue's time ran out: the turn ends."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: no clock on a mulligan or before the first turn",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
    },
    {
     "log": "prompt Blue #900: mulligan \"Keep this hand?\""
@@ -371533,139 +373718,208 @@
     }
    },
    {
-    "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Blue ran out of time: Keep this hand? took its default answer.\n"
-   },
-   {
-    "relay": {
-     "type": "BroadcastState",
-     "state": {
-      "kind": "response",
-      "fromPlayer": "player-0",
-      "promptId": 900,
-      "action": {
-       "type": "mulligan",
-       "output": {
-        "type": "mulliganDecision",
-        "keep": true
-       }
-      }
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
      }
     }
    },
    {
-    "tts": {
-     "t": "chat",
-     "text": "[MTG] Blue ran out of time: Keep this hand? took its default answer.",
-     "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
-    }
-   },
-   {
-    "log": "prompt Blue #902: mulligan \"Keep this hand?\""
+    "log": "prompt White #912: chooseBoolean \"Yes or no?\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #902 \"Keep this hand?\": Keep | Mulligan\n"
+    "text": "[time] White  is asked #912 \"Yes or no?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 912,
+     "title": "Yes or no?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   }
+  ],
+  "result": {
+   "mulligan": {
+    "open": 900,
+    "armed": false
+   },
+   "turn0": {
+    "open": 912,
+    "armed": false,
+    "clock": null
+   },
+   "said": []
+  }
+ },
+ {
+  "name": "turn timer: the passive answers",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   }
+  ],
+  "result": [
+   [
+    "__endturn"
+   ],
+   [],
+   [
+    "keep"
+   ],
+   [
+    "no"
+   ],
+   [
+    "__cancel"
+   ],
+   [
+    "c1"
+   ]
+  ]
+ },
+ {
+  "name": "turn timer: a manual fix holds the clock",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
    },
    {
     "tts": {
      "t": "prompt",
      "color": "Blue",
-     "promptId": 902,
-     "title": "Keep this hand?",
+     "promptId": 900,
+     "title": "Your priority",
      "mode": "single",
      "options": [
       {
-       "id": "keep",
-       "label": "Keep"
+       "id": "__pass",
+       "label": "Next"
       },
       {
-       "id": "mull",
-       "label": "Mulligan"
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
       }
      ],
-     "kind": "mulligan",
+     "kind": "priority",
      "text": "",
      "min": 1,
      "max": 1
     }
    },
    {
-    "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] 15 seconds left to answer.\n"
-   },
-   {
     "tts": {
-     "t": "chat",
-     "text": "[MTG] 15 seconds left to answer.",
-     "color": "Blue"
-    }
-   },
-   {
-    "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Blue ran out of time: Keep this hand? took its default answer.\n"
-   },
-   {
-    "relay": {
-     "type": "BroadcastState",
-     "state": {
-      "kind": "response",
-      "fromPlayer": "player-0",
-      "promptId": 902,
-      "action": {
-       "type": "mulligan",
-       "output": {
-        "type": "mulliganDecision",
-        "keep": true
-       }
-      }
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
      }
     }
    },
    {
     "tts": {
-     "t": "chat",
-     "text": "[MTG] Blue ran out of time: Keep this hand? took its default answer.",
-     "color": null
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
     }
    },
    {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
-    }
+    "interval": 250
    }
   ],
   "result": {
-   "set1": {
-    "on": true,
-    "seconds": 90
+   "held": {
+    "open": 900,
+    "armed": true,
+    "left": 120000
    },
-   "tooShort": 90,
-   "kept": 90,
-   "unarmed": true,
-   "paused": true,
-   "armed": true,
-   "wrongId": true,
-   "answered": null,
-   "bank": 0,
-   "firedByItself": null,
-   "said": [
-    "[MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.",
-    "[MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.",
-    "[MTG] Turn timers on: 90 seconds a decision, plus a 120-second time bank that refills 15 each of your turns.",
-    "[MTG] Turn timers off.",
-    "[MTG] Blue ran out of time: Keep this hand? took its default answer.",
-    "[MTG] Blue ran out of time: Keep this hand? took its default answer."
-   ]
+   "wrongId": 900,
+   "said": []
   }
  },
  {
@@ -853317,6 +855571,16 @@
    },
    {
     "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "table",
      "turn": 11,
      "step": "main1",
@@ -853449,6 +855713,9 @@
     "text": "[time] Blue   is asked #950 \"Pay the kicker?\": Pay the kicker | Don't pay\n"
    },
    {
+    "interval": 250
+   },
+   {
     "tts": {
      "t": "prompt",
      "color": "Blue",
@@ -853472,19 +855739,74 @@
     }
    },
    {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 90,
+      "running": true
+     }
+    }
+   },
+   {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] 15 seconds left to answer.\n"
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] 15 seconds left to answer.",
+     "text": "[MTG] 10 seconds left in your turn.",
      "color": "Blue"
     }
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Blue ran out of time: Pay the kicker? took its default answer.\n"
+    "text": "[time] all    told: [MTG] Blue's time ran out: one more minute (nobody else to ask).\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 60,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left in your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
    },
    {
     "relay": {
@@ -853506,8 +855828,19 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Blue ran out of time: Pay the kicker? took its default answer.",
+     "text": "[MTG] Blue's time ran out: the turn ends.",
      "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 0,
+      "running": false,
+      "out": true
+     }
     }
    },
    {
@@ -903579,7 +905912,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 6754
+    "bytes": 6788
    },
    {
     "rename": [

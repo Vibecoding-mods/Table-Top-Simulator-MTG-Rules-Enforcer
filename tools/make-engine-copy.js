@@ -640,9 +640,12 @@ function engineChat(message, pl)
     -- question that never showed: engineSeatBack in engine-renderer.lua)
     if engineRefreshSeat ~= nil then engineRefreshSeat(pl.color) end
   elseif cmd == "timer" then
-    -- turn timers for everyone (host): mtg timer [seconds] / mtg timer off
-    if not isHost then pl.broadcast("[MTG] Only the host can set the turn timers.") return false end
-    engineSend("timer", { on = rest ~= "off", seconds = tonumber(rest) })
+    -- the turn timer (docs/turn-timer-spec.md): mtg timer alone says the settings (anyone); the host:
+    -- mtg timer [seconds] / mtg timer off / mtg timer pause / mtg timer resume
+    if rest == "" then engineSend("timer", { status = true }) return false end
+    if not isHost then pl.broadcast("[MTG] Only the host can set the turn timer.") return false end
+    if rest == "pause" or rest == "resume" then engineSend("timer", { pause = rest == "pause" })
+    else engineSend("timer", { on = rest ~= "off", seconds = tonumber(rest) }) end
   elseif cmd == "fix" then
     -- manual fix by vote (PLAN M7): mtg fix / mtg fix yes|no / done / cancel / life|poison|counters ...
     if rest == "" then engineSend("fix", { color = pl.color, action = "call" })
@@ -766,7 +769,7 @@ function engineChat(message, pl)
       " mtg stop - stop a long run of triggers resolving by itself: your next priority with something on the stack is asked; it also stops a Repeat ×N",
       " mtg repeat <n> - after one pass of a loop by hand, back to the same board, repeat it n more times (up to 1000; also the Repeat ×N button); anyone may respond, and that stops it",
       " mtg refresh - your hand, your question and your panels drawn again (after a lag-out, or a question that never showed)",
-      " mtg timer [seconds] / mtg timer off (host) - turn timers for everyone",
+      " mtg timer [seconds|off|pause|resume] (host) - the turn timer (2:00 a turn, on by default); mtg timer - its settings",
       " mtg concede - leave the game; mtg winner <colour> (host, Treachery)",
       " mtg engine on/off",
       " mtg effects on/off - your own; mtg sounds on/off (host: shared), mtg sounds test <knockout|wipe|bighit|death|exile|countered|playerhit|damage|lifegain|treasure|treasurespend|sorcery|instant|counter> [N] (N at once); mtg animations on/off (host) - also under Settings",
@@ -998,6 +1001,7 @@ function engineOnMessage(m)
   elseif m.t == "prompt" then engineOnPrompt(m)
   elseif m.t == "clear" then engineClear()
   elseif m.t == "autostate" then engineOnAutoState(m)
+  elseif m.t == "clock" then if engineOnClock ~= nil then engineOnClock(m) end
   elseif m.t == "refused" then engineRefused(m)
   elseif m.t == "log" then broadcastToAll(m.text, {0.7, 0.7, 0.7})
   elseif m.t == "gamelog" then engineOnLog(m)

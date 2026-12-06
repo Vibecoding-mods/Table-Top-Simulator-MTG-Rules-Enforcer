@@ -127,3 +127,23 @@ power so far. A creature that can attack only one opponent goes to that one. Pla
 except for a creature that can attack nothing else. Nothing more is asked ("whom?" is skipped). It is checked like All
 attack: a limit such as Crawlspace stops it with a message that names "Attack all split evenly", and an attack tax is
 still asked. Once sent, chat says the split, for example "Split evenly: 6 at Blue (14 power), 6 at Red (13 power).".
+
+## Turn timer (2026-12-06)
+
+Every game now has a turn timer, unless the host switches it off with `mtg timer off`. Each turn gives its player two
+minutes, and the clock only runs while that player has a question to answer. When someone else has to answer during the
+turn (a response, blockers, "pay or not"), the turn player's clock stops and the other player gets 10 seconds for that
+one question. If those 10 seconds run out, the bridge gives the safe answer for them: pass, no blockers, don't pay, no.
+
+When the turn clock reaches 0:00, every other seated player still in the game is asked whether to give one more minute.
+Everyone has to say yes, in the pop-up or with `mtg vote yes`. One no, or anyone not answering within 15 seconds, ends the
+turn: the bridge then answers each of that player's questions for the rest of the turn with End turn, no attacks, keep the
+order, no, or cancel. While the vote is open, the player who ran out can't answer anything. A player can be given more
+minutes as many times as the table agrees. Playing only against AI, there is nobody to ask, so one extra minute is given
+automatically and then the turn ends.
+
+A new turn always starts at 2:00, and so does a turn the game was rewound to. A manual fix or a rewind vote pauses every
+clock. The host can type `mtg timer 90` for 1:30 turns (from 10 seconds up to 10 minutes), `mtg timer pause` and
+`mtg timer resume`. Anyone can type `mtg timer` to see the settings. The bridge counts the time and the table only shows
+it, so every screen shows the same clock. This replaces the old opt-in timer, which gave seconds per decision plus a time
+bank.

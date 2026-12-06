@@ -1,6 +1,6 @@
 # Turn timer spec: two minutes a turn, and a vote for one more minute
 
-Status: decided 2026-12-06 (the owner answered the five questions in section 7). Not built yet.
+Status: decided 2026-12-06 (the owner answered the five questions in section 7); built 2026-12-06 on branch turn-timer, section 8 lists what differs.
 
 ## 1. What the owner asked for (2026-12-05)
 
@@ -96,3 +96,28 @@ during that ending (responses, blocks) keep their own 10 s response clock (7.5).
 5. **Responses have a clock: 10 s** (the same 10 s as point 2). When it runs out, the bridge gives that player the
    passive answer: pass priority, no blockers, decline to pay, "no" to a may. Nobody's turn clock changes. Each new
    question gets a fresh 10 s, and there's no vote for it.
+
+## 8. What was built (2026-12-06, branch turn-timer)
+
+Built as sections 2, 3 and 7 say, with these differences:
+
+- **Where it shows:** on the phase bar at the top ("RED'S TURN 1:42 ..."), not on the turn banner, which only flashes for
+  1.6 s when a turn starts. Grey while stopped, white while running, yellow from 0:30, red from 0:10; PAUSED, TIME UP and
+  "+1 MIN?" while the others vote. A responder's 10 s show after it ("BLUE 0:07"). There's no tick sound and no
+  "+1 min (vote 2-1)" on the banner; the vote's result is said in chat.
+- **The vote pop-up** is the rewind vote's pop-up with its buttons relabelled "One more minute" / "No". Its buttons and
+  `mtg vote yes/no` reach the bridge as a rewind vote, and an open timer vote takes them first. A rewind vote already
+  open keeps the pop-up.
+- **Settings:** chat only. `mtg timer` shows them (anyone); the host has `mtg timer [seconds|off|pause|resume]`
+  (10 to 600 seconds). The bridge keeps the setting across games until it restarts, which turns it back on at 2:00.
+  **Not built:** the setup-tile switch and the "Extra minute: vote / never / automatic" setting.
+- **No clock before turn 1 or on a mulligan:** a mulligan isn't anybody's turn, and a 10 s response clock would have
+  kept hands for people.
+- **The clock message:** `clock {turn: {color, left, running, out?, extras?}, resp: [{color, left}], vote:
+  {color, waiting, yes}, paused?}` or `{none}`, sent when what it shows changes; the bridge looks 4 times a second while
+  a clock runs.
+- **Replaced:** the old opt-in timer (seconds per decision plus a 120 s time bank).
+- **Tests:** tests/golden/bridge-cases.js "turn timer: ..." (9 cases; 19 of 20 mutations caught, the one left is
+  equivalent: a stale 15 s vote timer finds no vote, since a second vote can't open within 60 s) and
+  tests/test_table_turn_timer.js (21 checks; 12 of 13 caught, the one left equivalent: a `none` message has no fields to
+  draw). Not covered: a rewind resetting the clock (`game.clock = null` at the rewind), and a real game.

@@ -131,3 +131,13 @@ list. So the importer remembers the DeckCheck tag (bracket and threat) for that 
 the deck the server spawns. The renderer's bracket label reads it from there. A later import from another site clears
 the tag. Only the most recent DeckCheck import from a seat may set it: an earlier one whose answer arrives late can't
 put its tag on a newer deck.
+
+## The turn timer on the phase bar (2026-12-06)
+
+The bar at the top that says whose turn it is now shows the turn player's time after their name, for example
+"RED'S TURN 1:42". It's grey while the clock is stopped, white while it runs, yellow from 0:30 and red from 0:10. It says
+PAUSED when the host paused it, TIME UP when the turn ran out, and +1 MIN? while the others vote. A player answering on
+someone else's turn shows after it with their 10 seconds, for example "BLUE 0:07". The extra-minute vote uses the same
+pop-up as the rewind vote, with "One more minute" and "No" buttons. The player who ran out sees a line saying the others
+are voting. A rewind vote that's already open keeps the pop-up until it's over. The bridge counts all of this. The table
+only redraws that one line when a shown second changes.

@@ -1027,14 +1027,15 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       ok("game over: once to each player", JSON.stringify(byColor) === '["Blue","White"]', JSON.stringify(byColor));
       harness.restore();
     }
-    // the timer warning goes only to the player asked (live check 1: "all told: [MTG] White: 15 seconds left to answer.")
+    // the timer warning goes only to the player asked (live check 1: "all told: [MTG] White: 15 seconds left to answer.");
+    // since the turn timer (2026-12-06): "10 seconds left in your turn", on a question of the player's own turn
     {
-      const { h, seat } = fresh();
+      const { h, seat } = fresh({ turn: 5 });
       h.B._getGame().timer = { on: true, seconds: 30 };
-      seat.timeBank = 0;
-      await asked(h, seat, { type: "mulligan", mulliganCount: 0 });
-      const warn = chats(h).filter(([t]) => /seconds left to answer/.test(t));
-      ok("timer warning: to the player asked only", warn.length === 1 && warn[0][1] === "Blue", JSON.stringify(warn));
+      await asked(h, seat, { type: "chooseBoolean", title: "Draw a card?" });
+      const warn = chats(h).filter(([t]) => /seconds left in your turn/.test(t));
+      // (twice: the turn's 0:10, then the automatic extra minute's, nobody else being there to vote)
+      ok("timer warning: to the player asked only", warn.length === 2 && warn.every(([, c]) => c === "Blue"), JSON.stringify(warn));
       h.B._stopTimer(seat, true);
       harness.restore();
     }

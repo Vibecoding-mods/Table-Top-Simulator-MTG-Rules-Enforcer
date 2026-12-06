@@ -5484,9 +5484,12 @@ function engineUpdateCorner(color, p)
   day = day .. engineMatchTag(t) -- (best of three: GAME 2 OF 3)
   -- (a finished game shows no turn: the bar read "YOUR TURN ... MAIN 1" after the engine ended Kykar's game, #16)
   if t ~= nil and t.gameOver then
+    enginePhaseParts[color] = nil
     setText("eng_phase_" .. color, "<b><color=#FFD27A>GAME OVER</color></b>" .. (t.overWhy and ("      " .. engineCut(tostring(t.overWhy), 150)) or ""))
   else
-    setText("eng_phase_" .. color, whose .. "      " .. table.concat(parts, "   ›   ") .. day)
+    -- (the turn timer's clocks after whose turn it is; kept, so the clock's ticks redraw only this line, engineOnClock)
+    enginePhaseParts[color] = { whose, table.concat(parts, "   ›   ") .. day }
+    setText("eng_phase_" .. color, whose .. engineClockTag() .. "      " .. table.concat(parts, "   ›   ") .. day)
   end
   -- instruction line (Arena-style): what the open question wants, in table terms; or who you're waiting for
   local hint = ""
@@ -6982,6 +6985,9 @@ function engineRewindUpdate(r, gameOver)
       local asker = pending and not mine and v.byColor == c and v.waiting ~= nil and #v.waiting > 0
       setAttr("eng_vote_" .. c, "active", pending and "true" or "false")
       if pending then
+        -- (its own buttons' words: the turn timer's vote borrows them, engineClockVoteDraw)
+        setText("eng_voteyes_" .. c, "Rewind")
+        setText("eng_voteno_" .. c, "Keep playing")
         -- (everyone has voted and the engine waits for a priority question: v.note says who it waits for)
         -- (the people still to vote by name; a bot votes by itself, so it isn't waited for: waitingNames, the bridge's)
         local names = v.waitingNames or v.waiting or {}
@@ -6995,7 +7001,68 @@ function engineRewindUpdate(r, gameOver)
       local go = pending and v.go == true
       setAttr("eng_votego_" .. c, "active", go and "true" or "false")
       if go then setText("eng_votego_" .. c, "Rewind to " .. tostring(v.to)) end
+      if not pending and engineClockVoteDraw ~= nil then engineClockVoteDraw(c) end -- (an extra-minute vote has it now)
     end
+  end
+end
+-- ───────── turn timer (docs/turn-timer-spec.md): the bridge's "clock" message, drawn on the phase bar ─────────
+-- The bridge counts every clock (bridge.js clockSend) and sends what to show when it changes: the turn player's time
+-- after whose turn it is ("1:42": yellow from 0:30, red from 0:10; PAUSED, TIME UP, "+1 MIN?" while the others vote),
+-- then each player answering on someone else's turn with their 10 s. The vote on the extra minute borrows the rewind
+-- vote's pop-up (its buttons send a rewind vote, which the bridge gives to the open timer vote first).
+engineClock = nil
+enginePhaseParts = {} -- colour -> { whose turn, the rest of the phase bar } as engineUpdateCorner last drew it
+function engineClockWords(s)
+  s = math.max(0, math.floor(tonumber(s) or 0))
+  return string.format("%d:%02d", math.floor(s / 60), s % 60)
+end
+function engineClockTag()
+  local k = engineClock
+  if k == nil then return "" end
+  local out = ""
+  local tu = k.turn
+  if tu ~= nil then
+    local word, col = engineClockWords(tu.left), "#B8C0CC"
+    local left = tonumber(tu.left) or 0
+    if k.paused then word = "PAUSED"
+    elseif tu.out then word, col = "TIME UP", "#FF6B6B"
+    elseif k.vote ~= nil then word, col = "+1 MIN?", "#FFD27A"
+    elseif left <= 10 then col = "#FF6B6B"
+    elseif left <= 30 then col = "#FFD27A"
+    elseif tu.running then col = "#FFFFFF" end
+    out = "   <b><color=" .. col .. ">" .. word .. "</color></b>"
+  end
+  for _, r in ipairs(k.resp or {}) do
+    local left = tonumber(r.left) or 0
+    out = out .. "   " .. string.upper(engineNameOf(r.color)) .. " <b><color=" .. (left <= 3 and "#FF6B6B" or "#FFD27A") .. ">" .. engineClockWords(left) .. "</color></b>"
+  end
+  return out
+end
+function engineOnClock(m)
+  engineClock = (m ~= nil and not m.none) and m or nil
+  for c, parts in pairs(enginePhaseParts) do setText("eng_phase_" .. c, parts[1] .. engineClockTag() .. "      " .. parts[2]) end
+  for c in pairs(engineColors) do engineClockVoteDraw(c) end
+end
+-- the extra-minute vote in the rewind vote's pop-up: Yes / No for each player asked, a line for the player timed out.
+-- A rewind vote under way keeps the pop-up (engineRewindUpdate draws it, and this again once it has ended).
+function engineClockVoteDraw(c)
+  if Player[c] == nil or not Player[c].seated then return end
+  local rv = engineRewind and engineRewind.vote
+  if rv ~= nil and rv.status == "pending" then return end
+  local v = engineClock and engineClock.vote
+  local mine = false
+  for _, w in ipairs((v and v.waiting) or {}) do if w == c then mine = true end end
+  local show = v ~= nil and (mine or v.color == c)
+  setAttr("eng_vote_" .. c, "active", show and "true" or "false")
+  setAttr("eng_votego_" .. c, "active", "false")
+  setAttr("eng_voteyes_" .. c, "active", (show and mine) and "true" or "false")
+  setAttr("eng_voteno_" .. c, "active", (show and mine) and "true" or "false")
+  if show then
+    local who = engineNameOf(v.color)
+    setText("eng_votetext_" .. c, v.color == c and "Your time ran out.\nThe others are voting on one more minute for you..."
+      or (who .. "'s time ran out.\nOne more minute for " .. who .. "? Everyone must say yes."))
+    setText("eng_voteyes_" .. c, "One more minute")
+    setText("eng_voteno_" .. c, "No")
   end
 end
 -- the panels were rebuilt (someone sat down): draw the rewind UI again from the last board's state

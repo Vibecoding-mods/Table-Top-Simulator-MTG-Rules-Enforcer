@@ -13203,9 +13203,11 @@
     "step": "rewind pending",
     "fx": [
      "f5983 \"UI.setAttribute\" \"eng_vote_Blue\" \"active\" \"true\"",
+     "f5983 \"UI.setAttributes\" \"eng_voteyes_Blue\" {color=\"#2e7d32\",text=\"Rewind\",textColor=\"#fffffE\"}",
+     "f5983 \"UI.setAttributes\" \"eng_voteno_Blue\" {color=\"#8e2a2a\",text=\"Keep playing\",textColor=\"#fffffE\"}",
      "f5983 \"UI.setValue\" \"eng_votetext_Blue\" \"White asks to rewind to turn 10, Blue's upkeep.\"",
-     "f5983 \"UI.setAttributes\" \"eng_voteyes_Blue\" {active=\"true\",color=\"#2e7d32\",textColor=\"#fffffE\"}",
-     "f5983 \"UI.setAttributes\" \"eng_voteno_Blue\" {active=\"true\",color=\"#8e2a2a\",textColor=\"#fffffE\"}"
+     "f5983 \"UI.setAttributes\" \"eng_voteyes_Blue\" {active=\"true\",color=\"#2e7d32\",textColor=\"#ffffff\"}",
+     "f5983 \"UI.setAttributes\" \"eng_voteno_Blue\" {active=\"true\",color=\"#8e2a2a\",textColor=\"#ffffff\"}"
     ]
    },
    {
@@ -13325,8 +13327,8 @@
      "f6079 \"UI.setAttributes\" \"eng_undo_Blue\" {active=\"true\",color=\"#1A1A1A\",textColor=\"#FFFFFE\"}",
      "f6079 \"UI.setAttribute\" \"eng_vote_Blue\" \"active\" \"true\"",
      "f6079 \"UI.setValue\" \"eng_votetext_Blue\" \"White asks to rewind to turn 10, Blue's upkeep.\"",
-     "f6079 \"UI.setAttributes\" \"eng_voteyes_Blue\" {active=\"true\",color=\"#2e7d32\",textColor=\"#ffffff\"}",
-     "f6079 \"UI.setAttributes\" \"eng_voteno_Blue\" {active=\"true\",color=\"#8e2a2a\",textColor=\"#ffffff\"}",
+     "f6079 \"UI.setAttributes\" \"eng_voteyes_Blue\" {active=\"true\",color=\"#2e7d32\",textColor=\"#fffffE\"}",
+     "f6079 \"UI.setAttributes\" \"eng_voteno_Blue\" {active=\"true\",color=\"#8e2a2a\",textColor=\"#fffffE\"}",
      "f6079 \"UI.setValue\" \"eng_status_Blue\" \"PlayerBlue's 6th turn (game turn 10) - combatDeclareBlockers - priority: PlayerBlue\\\nStack (top first): Dokuchi Silencer\\\nYour mana pool: C\"",
      "f6079 \"UI.setValue\" \"eng_phase_Blue\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#7CFC9A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
      "f6079 \"UI.setAttribute\" \"eng_hint_Blue\" \"active\" \"true\"",

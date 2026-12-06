@@ -2361,6 +2361,7 @@ function saveResume() {
       fromTable: game.fromTable, roomId: game.roomId, deckNames: [...(game.deckNames || [])],
       // (who had which turn: "White's 6th turn" read "2nd" after a resume without it)
       turnOwners: game.turnOwners || {}, friendly: game.friendly, friendlyOver: game.friendlyOver,
+      ...(game.timer ? { timer: { on: game.timer.on, seconds: game.timer.seconds } } : {}), // (the turn timer as set)
       // (each deck's own pictures: every Plains keeps its printing after a restart, imagesFor)
       pictures: game.pictures, ...(customArt.off ? { artOff: true } : {}), // (and the host's "mtg art off", onArt)
       ...modeField(), // (a Standard game stays one: the table hides the commander pieces, startGame's mode)
@@ -2400,6 +2401,7 @@ function resumeGame(now = Date.now()) {
   game = { ...snap.game, deckNames: new Set(snap.game.deckNames || []), planeOwners: new Map(snap.game.planeOwners || []),
     schemesSeen: new Set(Array.isArray(snap.game.schemesSeen) ? snap.game.schemesSeen : []), seats: new Map(), started: true, closing: false,
     maxSet: true, botsRequested: true, startSent: true, resumed: true };
+  game.timer ??= { ...timerSetting }; // (a game saved before the turn timer: on, as every new game)
   customArt.off = snap.game.artOff === true;
   TABLE_COLORS = Object.freeze(tableSeatsOf(snap.game.tableSeats) || DEFAULT_TABLE_COLORS);
   for (const st of snap.seats) game.seats.set(st.color, new Seat(st.color, st.deckId, st));
@@ -2530,6 +2532,7 @@ function startGame(seatList, bots, requireReady = false, fromTable = requireRead
   saveLargest(); // (a game started over the last one: the last one's largest state is kept first)
   game = { seats: new Map(), bots, total, playerOrder: [], slotNames: {}, slotColor: {}, started: false, closing: false, fromTable, setupAt: Date.now(), pendingPlays: [],
     friendly: friendlyCount(friendly), mode, ...(formatGame ? { rules: deckRules } : {}),
+    timer: { ...timerSetting }, // (the turn timer, on by default: the host's setting from the last game, setTimer)
     teams: teams || null, // (a team mode: sent to the engine as gameConfig before StartGame, onRoomUpdate)
     ...(teams ? { teamMode, ...(teamMode === "juggernaut" ? { jugg } : {}), ...(archGame ? { arch: archGame } : {}), ...((teamMode === "2hg" || teamMode === "3hg") && turns === "shared" ? { teamTurns: "shared" } : {}) } : {}),
     // (Planechase: the planar pool, sent in the first seated player's deck, onRoomUpdate)
@@ -7234,6 +7237,7 @@ function sendTable() {
     ...(!stackFaceDown(s) && colourSeen(s.sourceId, s.identity?.name) ? { cl: colourSeen(s.sourceId, s.identity?.name) } : {}),
   }));
   const phaseNo = phaseNumber(pub);
+  noteClockTurn(pub);
   const tableMsg = {
     t: "table", turn: pub.turn, step: pub.step, active: game.slotColor[pub.activePlayerId] || null,
     // (Two-Headed Giant Level 2: both partners' colours, the active player first; the table's whose-turn reads it.
@@ -13180,34 +13184,61 @@ function onPrompt(seat, prompt) {
   if (ui.title === RUNAWAY_TITLE) setTimeout(() => guarded("runaway question", () => runawayExpired(seat, prompt.promptId)), RUNAWAY_ANSWER_SECONDS * 1000).unref?.();
 }
 
-// ───────────────────────── Turn timers (host's toggle, "mtg timer") ─────────────────────────
-// Arena's model: seconds per decision, then a personal time bank that refills a little each of your turns; a warning
-// near the end; at zero the question takes its safest answer (timeoutChoice). Paused during a manual fix or rewind vote.
-// Nobody is conceded for timing out: the host decides that.
-const TIMER_DEFAULT = 60, TIMER_BANK = 120, TIMER_REFILL = 15, TIMER_WARN = 15;
-function stopTimer(seat, keepBank) {
+// ───────────────────────── Turn timer (docs/turn-timer-spec.md; the owner's decisions 2026-12-06) ─────────────────────────
+// Every turn has its turn player's TURN clock (2:00, timerSetting.seconds), counted only while that player has a
+// question open. Anyone else's question is a response: its own RESPONSE_SECONDS (10 s), each question afresh, and the
+// turn clock waits meanwhile (the turn player has no question open). A response at 0 takes its safest answer
+// (timeoutChoice). A turn clock at 0 asks every other seated player still playing for one more minute (EXTRA_SECONDS):
+// all must say yes (the rewind vote's pop-up and "mtg vote yes/no", onTimerVote); one no, or a missing answer after
+// VOTE_SECONDS, ends the turn: the bridge gives that player the passive answer to each question until the turn changes
+// (playOutChoice). With nobody else to ask, one minute is given automatically, once a turn. On by default (the
+// bridge's timerSetting, kept across games); the host: mtg timer [seconds|off|pause|resume]. Every clock waits during a
+// manual fix and a rewind vote. Nobody is conceded for running out. The table only draws what the "clock" message says
+// (clockSend): the clocks are counted here, so every screen agrees.
+const TIMER_DEFAULT = 120, RESPONSE_SECONDS = 10, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10;
+const timerSetting = { on: true, seconds: TIMER_DEFAULT };
+const clockKey = (turn, active) => `${turn}|${active}`;
+// this turn's clock (a new turn, or a turn number the rewind went back to, starts a fresh one: game.clock = null there)
+function turnClock(gv) {
+  const key = clockKey(gv.turn, gv.activePlayerId);
+  if (game.clock?.key !== key) game.clock = { key, left: game.timer.seconds * 1000, out: false, extras: 0, autoGiven: false, vote: null };
+  return game.clock;
+}
+// keep: don't charge the time since the clock was armed (a pause during a manual fix gives it back)
+function stopTimer(seat, keep) {
   clearTimeout(seat.timerWarn); clearTimeout(seat.timerEnd);
-  if (seat.timerFrom != null && !keepBank) {
-    const used = (Date.now() - seat.timerFrom) / 1000 - (game?.timer?.seconds ?? 0);
-    if (used > 0) seat.timeBank = Math.max(0, (seat.timeBank ?? TIMER_BANK) - used);
+  if (seat.timerFrom != null && seat.timerKind === "turn" && !keep && game?.clock && game.clock.key === seat.timerKey) {
+    game.clock.left = Math.max(0, game.clock.left - (Date.now() - seat.timerFrom));
   }
-  seat.timerFrom = null;
+  seat.timerFrom = null; seat.timerKind = null; seat.timerKey = null;
+  clockSend();
 }
 function armTimer(seat) {
-  stopTimer(seat, true);
+  stopTimer(seat);
   const t = game?.timer;
-  if (!t?.on || !seat.prompt) return;
+  if (!t?.on || t.paused || !seat.prompt) return;
   const gv = seat.board?.state?.gameView || {};
-  seat.timeBank ??= TIMER_BANK;
-  if (turnOf(gv, seat.slot) && seat.timerTurn !== gv.turn) {
-    if (seat.timerTurn != null) seat.timeBank = Math.min(TIMER_BANK, seat.timeBank + TIMER_REFILL);
-    seat.timerTurn = gv.turn;
+  if (gv.gameOver) return;
+  // (no clock before the first turn: the mulligans are nobody's turn, and a 10 s response clock kept the hand)
+  if (!(Number(gv.turn) >= 1) || seat.prompt.type === "mulligan") return;
+  const promptId = seat.prompt.promptId;
+  const own = turnOf(gv, seat.slot);
+  let ms = RESPONSE_SECONDS * 1000;
+  if (own) {
+    const c = turnClock(gv);
+    // (this turn ran out: every question of it takes the passive answer, unseen)
+    if (c.out) { setTimeout(() => guarded("turn played out", () => playOut(seat, promptId)), 0); return; }
+    if (c.vote) return clockSend(); // (the others are voting on this player's minute: the clock waits for them)
+    ms = c.left;
   }
-  const total = t.seconds + seat.timeBank, promptId = seat.prompt.promptId;
+  seat.timerKind = own ? "turn" : "resp";
+  seat.timerKey = own ? game.clock.key : null;
   seat.timerFrom = Date.now();
-  if (total > TIMER_WARN) seat.timerWarn = setTimeout(() => guarded("timer warning", () => { if (seat.prompt?.promptId === promptId) chat(`[MTG] ${TIMER_WARN} seconds left to answer.`, seat.color); }), (total - TIMER_WARN) * 1000); // (to the player asked only: it went to everyone, live check 1)
-  seat.timerEnd = setTimeout(() => guarded("timer", () => timerExpired(seat, promptId)), total * 1000);
+  // (the warning goes to the player asked only: it went to everyone, live check 1)
+  if (own && ms > TIMER_WARN * 1000) seat.timerWarn = setTimeout(() => guarded("timer warning", () => { if (seat.prompt?.promptId === promptId) chat(`[MTG] ${TIMER_WARN} seconds left in your turn.`, seat.color); }), ms - TIMER_WARN * 1000);
+  seat.timerEnd = setTimeout(() => guarded("timer", () => timerExpired(seat, promptId)), ms);
   seat.timerWarn?.unref?.(); seat.timerEnd.unref?.();
+  clockSend();
 }
 // The safest legal answer to what's on screen: pass, keep, no attackers or blockers, No, cancel a payment; else the
 // question's first legal picks. A question can name its own (ui.onTimeout); a sub-question with Back steps back to
@@ -13220,36 +13251,160 @@ function timeoutChoice(ui) {
   if (ui.mode === "multi") return ids.filter((id) => !id.startsWith("__")).slice(0, ui.min || 0);
   return [["__back", "__pass", "keep", "__cancel", "__auto", "__keep", "auto", "ok", "no"].find((id) => ids.includes(id)) ?? ids[0]];
 }
+// a turn that ran out: End turn where it's offered (it passes until the turn is over), else the safest answer
+function playOutChoice(ui) {
+  return (ui.options || []).some((o) => o.id === "__endturn") ? ["__endturn"] : timeoutChoice(ui);
+}
+// answers the open question with choose(ui), step by step (a question of several steps keeps its id)
+function answerWith(seat, promptId, choose) {
+  for (let i = 0; i < 12 && seat.prompt?.promptId === promptId; i++) {
+    const before = seat.prompt.ui;
+    onAnswer(seat.color, promptId, choose(before));
+    if (seat.prompt?.promptId === promptId && seat.prompt.ui === before) break;
+  }
+}
 function timerExpired(seat, promptId) {
   if (seat.prompt?.promptId !== promptId) return;
-  // (a manual fix or a rewind vote holds the game: everyone's clock waits)
+  // (a manual fix or a rewind vote holds the game: everyone's clock waits, and gets this run back)
   // (but a fix being applied is the engine playing its free plays: their questions are timed like any other)
   // (an open vote only: Forge keeps the vote's record on the board once it has ended, and every clock stopped for good
   // after the first rewind vote of a game)
-  if ((game?.fix && game.fix.state !== "applying") || seat.board?.state?.gameView?.restoreVote?.status?.type === "pending") { armTimer(seat); return; }
-  seat.timeBank = 0; seat.timerFrom = null;
+  if ((game?.fix && game.fix.state !== "applying") || seat.board?.state?.gameView?.restoreVote?.status?.type === "pending") { seat.timerFrom = null; armTimer(seat); return; }
+  const turn = seat.timerKind === "turn";
+  if (turn && game.clock?.key === seat.timerKey) game.clock.left = 0;
+  seat.timerFrom = null; seat.timerKind = null; seat.timerKey = null;
   // (the engine's runaway question keeps its own clock: no answer counts as Keep going, two in a row this turn a draw,
   // so the table's timer leaves it unanswered rather than pick End in a draw)
   if (seat.prompt.ui?.title === RUNAWAY_TITLE) return chat(`[MTG] ${seat.color} ran out of time: the engine decides, and no answer counts as Keep going.`);
+  if (turn) return turnTimeUp(seat, promptId);
   chat(`[MTG] ${seat.color} ran out of time: ${seat.prompt.ui?.title || "the question"} took its default answer.`);
-  // (a question of several steps keeps its id: each step answered in turn)
-  for (let i = 0; i < 12 && seat.prompt?.promptId === promptId; i++) {
-    const before = seat.prompt.ui;
-    onAnswer(seat.color, promptId, timeoutChoice(before));
-    if (seat.prompt?.promptId === promptId && seat.prompt.ui === before) break;
+  answerWith(seat, promptId, timeoutChoice);
+}
+// the turn clock is at 0: one more minute by vote (or by itself once, with nobody to ask), else the turn ends
+function turnTimeUp(seat, promptId) {
+  const c = game.clock;
+  const voters = fixVoters(seat.board?.state?.gameView || {}, seat.color);
+  if (!voters.length) {
+    if (!c.autoGiven) {
+      c.autoGiven = true; c.left = EXTRA_SECONDS * 1000;
+      chat(`[MTG] ${seat.color}'s time ran out: one more minute (nobody else to ask).`);
+      armTimer(seat);
+      return;
+    }
+    return playOut(seat, promptId);
   }
+  c.vote = { color: seat.color, waiting: voters, yes: [] };
+  c.vote.timer = setTimeout(() => guarded("timer vote", () => timerVoteEnd(false, "not everyone answered")), VOTE_SECONDS * 1000);
+  c.vote.timer.unref?.();
+  chat(`[MTG] ${seat.color}'s time ran out. One more minute for ${seat.color}? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (${VOTE_SECONDS} s).`);
+  clockSend();
+}
+// a vote on the extra minute (the pop-up's buttons and "mtg vote" come as a rewind vote): true when it was one
+function onTimerVote(color, accept) {
+  const v = game?.clock?.vote;
+  if (!v) return false;
+  // (one this vote doesn't ask: said here, not "No rewind vote is open")
+  if (!v.waiting.includes(color)) { chat(color === v.color ? "[MTG] This vote is on your extra minute: the others decide." : "[MTG] Your vote on this minute is in (or not needed).", color); return true; }
+  if (!accept) { timerVoteEnd(false, `${color} said no`); return true; }
+  v.waiting = v.waiting.filter((c) => c !== color);
+  v.yes.push(color);
+  if (v.waiting.length) clockSend(); else timerVoteEnd(true);
+  return true;
+}
+function timerVoteEnd(yes, why) {
+  const c = game?.clock, v = c?.vote;
+  if (!v) return;
+  clearTimeout(v.timer);
+  c.vote = null;
+  const seat = game.seats.get(v.color);
+  if (yes) {
+    c.extras++; c.left = EXTRA_SECONDS * 1000;
+    chat(`[MTG] One more minute for ${v.color} (vote ${v.yes.length}-0).`);
+    if (seat) armTimer(seat);
+    return;
+  }
+  chat(`[MTG] No extra minute for ${v.color} (${why}).`);
+  if (seat) playOut(seat, seat.prompt?.promptId); else clockSend();
+}
+// the turn ran out: said once, then the open question (and each one after it this turn, armTimer) gets the passive answer
+function playOut(seat, promptId) {
+  const c = game?.clock;
+  if (!c) return;
+  if (!c.out) { c.out = true; chat(`[MTG] ${seat.color}'s time ran out: the turn ends.`); }
+  clockSend();
+  if (promptId != null) answerWith(seat, promptId, playOutChoice);
 }
 function runawayExpired(seat, promptId) {
   if (seat.prompt?.promptId !== promptId) return;
   closePrompt(seat);
   chat(`[MTG] The engine's ${RUNAWAY_ANSWER_SECONDS} seconds for that question ran out: no answer counts as Keep going.`, seat.color);
 }
-function setTimer(on, seconds) {
-  if (!game) { chat("[MTG] Timer: no game running."); return; }
-  const s = Math.floor(Number(seconds));
-  game.timer = { on: !!on, seconds: s >= 10 && s <= 600 ? s : game.timer?.seconds ?? TIMER_DEFAULT };
-  for (const seat of game.seats.values()) armTimer(seat);
-  chat(on ? `[MTG] Turn timers on: ${game.timer.seconds} seconds a decision, plus a ${TIMER_BANK}-second time bank that refills ${TIMER_REFILL} each of your turns.` : "[MTG] Turn timers off.");
+const clockWords = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function timerWords() {
+  const t = game?.timer || timerSetting;
+  return t.on ? `Turn timer on: ${clockWords(t.seconds)} a turn, ${RESPONSE_SECONDS} s to answer on someone else's turn, one more minute if everyone else agrees${t.paused ? " (paused)" : ""}.` : "Turn timer off.";
+}
+// mtg timer: { status } anyone; { pause: true|false } or { on, seconds } the host (checked on the table)
+function setTimer(m) {
+  if (m.status) return chat(`[MTG] ${timerWords()}`);
+  if (m.pause != null) {
+    if (!game?.timer?.on) return chat("[MTG] Timer: no turn timer is running.");
+    game.timer.paused = !!m.pause;
+    for (const seat of game.seats.values()) if (m.pause) stopTimer(seat); else armTimer(seat);
+    clockSend();
+    return chat(m.pause ? "[MTG] Turn timer paused (mtg timer resume)." : "[MTG] Turn timer running again.");
+  }
+  const s = Math.floor(Number(m.seconds));
+  timerSetting.on = !!m.on;
+  if (s >= 10 && s <= 600) timerSetting.seconds = s;
+  if (game) {
+    for (const seat of game.seats.values()) stopTimer(seat, true);
+    game.timer = { ...timerSetting };
+    game.clock = null;
+    for (const seat of game.seats.values()) armTimer(seat);
+  }
+  clockSend();
+  chat(`[MTG] ${timerWords()}`);
+}
+// What the table's clocks show ("clock"): the turn player's, while that seat is a person's (running only while they have a
+// question open), any responders' 10 s, and an open vote. null: no clock (off, no game, an AI's turn with no responder).
+function clockState() {
+  const t = game?.timer;
+  if (!t?.on || !game.started || !game.clockTurn) return null;
+  const now = Date.now(), { turn, active } = game.clockTurn;
+  const out = {};
+  const color = game.slotColor?.[active];
+  if (color && game.seats.has(color) && !game.clockTurn.over) {
+    const c = game.clock?.key === clockKey(turn, active) ? game.clock : null;
+    let left = c ? c.left : t.seconds * 1000, running = false;
+    for (const s of game.seats.values()) if (s.timerFrom != null && s.timerKind === "turn" && s.timerKey === c?.key) { left -= now - s.timerFrom; running = true; }
+    out.turn = { color, left: Math.max(0, Math.ceil(left / 1000)), running, ...(c?.out ? { out: true } : {}), ...(c?.extras ? { extras: c.extras } : {}) };
+    if (c?.vote) out.vote = { color: c.vote.color, waiting: [...c.vote.waiting], yes: c.vote.yes.length };
+  }
+  const resp = [...game.seats.values()].filter((s) => s.timerFrom != null && s.timerKind === "resp")
+    .map((s) => ({ color: s.color, left: Math.max(0, Math.ceil((RESPONSE_SECONDS * 1000 - (now - s.timerFrom)) / 1000)) }));
+  if (resp.length) out.resp = resp;
+  if (t.paused) out.paused = true;
+  return out.turn || out.resp ? out : null;
+}
+// sends the clocks when what they show changed; while one runs, looks again 4 times a second (a shown second changes)
+let clockSent = "null", clockTicker = null;
+function clockSend() {
+  const st = game ? clockState() : null;
+  const json = JSON.stringify(st);
+  if (json !== clockSent) { clockSent = json; toTTS({ t: "clock", ...(st || { none: true }) }); }
+  const running = !!(st && (st.turn?.running || st.resp));
+  // (== null: a timer handle can be 0)
+  if (running && clockTicker == null) { clockTicker = setInterval(() => guarded("clock tick", clockSend), 250); clockTicker?.unref?.(); }
+  else if (!running && clockTicker != null) { clearInterval(clockTicker); clockTicker = null; }
+}
+// the board's turn, for the clocks (buildTable): a new turn shows a fresh clock before its first question
+function noteClockTurn(pub) {
+  if (!game?.timer?.on) return;
+  const was = game.clockTurn;
+  if (was?.turn === pub.turn && was?.active === pub.activePlayerId && was?.over === !!pub.gameOver) return;
+  game.clockTurn = { turn: pub.turn, active: pub.activePlayerId, over: !!pub.gameOver };
+  clockSend();
 }
 
 // ───────────────────────── Table gestures (SPEC §10a) ─────────────────────────
@@ -13756,6 +13911,8 @@ function answerProblem(ui, picks) {
 function onAnswer(color, promptId, choice) {
   const seat = game?.seats.get(color);
   if (!seat?.prompt || Number(seat.prompt.promptId) !== Number(promptId)) return;
+  // (the others are voting on this player's extra minute: nothing is answered until they have, docs/turn-timer-spec.md 2.5)
+  if (game.clock?.vote?.color === color) { chat("[MTG] The others are voting on your extra minute: wait for their answer.", color); showPrompt(seat); return; }
   const { type, toOutput } = seat.prompt;
   // TTS serialises an empty Lua table as {} rather than [].
   const picks = Array.isArray(choice) ? choice : choice && typeof choice === "object" ? Object.values(choice) : [choice];
@@ -13863,6 +14020,7 @@ function onTTS(m) {
     case "hello":
       if (isPlain(m.tax)) for (const [c, mode] of Object.entries(m.tax)) setTaxAuto(c, mode); // (the Taxes settings, the table's)
       tableStamp = m.stamp ?? null;
+      clockSent = "null"; clockSend(); // (a reloaded table draws the clocks again; none: nothing sent)
       tableKeepsRewind = m.keepRewind === true;
       tableTokenRuns = m.tokenRuns === true;
       noteMode(m); // (the table's game mode: a restarted bridge takes it up again)
@@ -14025,8 +14183,8 @@ function onTTS(m) {
       break;
     }
     case "timer":
-      // "mtg timer [seconds|off]" (host, checked on the table)
-      setTimer(m.on, m.seconds);
+      // "mtg timer [seconds|off|pause|resume]" (host, checked on the table); "mtg timer" alone: the settings, anyone
+      setTimer(m);
       break;
     case "stops": {
       const seat = game?.seats.get(m.color);
@@ -14077,7 +14235,8 @@ function onTTS(m) {
       onRewind(m.color, m.checkpointId);
       break;
     case "rewindVote":
-      onRewindVote(m.color, m.accept);
+      // (an open vote on someone's extra minute takes the pop-up's buttons and "mtg vote" first, onTimerVote)
+      if (!onTimerVote(m.color, m.accept)) onRewindVote(m.color, m.accept);
       break;
     case "rewindGo":
       onRewindGo(m.color);
@@ -15407,6 +15566,7 @@ function checkRestored(seat) {
     // "prevented", review 2026-11-09. A player the rewind brought back is in the game again: how they went out is undone.)
     // (and the phases counted this turn and the turn order's last normal turn: phaseNumber, skippedTurns)
     game.phaseTrack = null; game.turnBase = null; game.turnDir = null;
+    game.clock = null; // (the turn gone back to gets a fresh turn clock, docs/turn-timer-spec.md 5)
     game.picked?.clear(); game.answers?.clear(); game.sourceShields = []; game.painTaps = []; game.declaredBlocks = null; game.owedCombat = null; game.lifePays = []; game.chosenSources = []; game.orderAnswer = null;
     // (engine1114-rejoin: a player out at the rewind but in the game at the point it went back to plays again, a
     // concession included; said in the chat and the log, once. Seen from noteOuts' record, so a player the bridge never
@@ -15697,7 +15857,7 @@ if (require.main === module) {
   module.exports = {
     alignment, tableCard, costNow, versionsNow, warnOutOfStep, Seat, onTTS, onTTSDebug, onPrompt, onRoomUpdate, onGameStarted, toTTS, fixWatchdog, debugServer, answerProblem, onIntent, onAnswer, whyNot, refuse, cardLabel, imgOf, displayText, shortUrl, ttsImage, payManaText, manaRank, otherwiseText, distinctLabels, saveResume, resumeGame,
     summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
-    _setGame: (g) => { game = g; }, _getGame: () => game, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _stopTimer: stopTimer, _friendlyCount: friendlyCount,
+    _setGame: (g) => { game = g; }, _getGame: () => game, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _onTimerVote: onTimerVote, _playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
     _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
     _archenemy: archenemy, _onArchenemy: onArchenemy, _onSchemes: onSchemes, _withArchenemy: withArchenemy, _forgeSchemes: forgeSchemes, ARCH_NO_UNDO, ARCH_SWITCH_OFF,
     _engineSetting: () => ({ RELAY, KEY, REMOTE_ENGINE }), _readBody: readBody, _execInTTS: execInTTS, _editorForward: editorForward, _ttsServer: server,
