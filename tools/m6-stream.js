@@ -35,6 +35,9 @@ const KEEP = new Set(["started", "table", "prompt", "gamelog", "texts", "chat", 
 async function stream(rec, turns, extra = {}, seats = SIX) {
   const h = harness.load();
   const frame = (ws, m) => ws.emit("message", JSON.stringify(m));
+  // (a recorded game replayed in virtual time: the turn timer, on by default since 2026-12-06, would run out on the
+  // replay's long gaps and add its warnings to the stream, so it is off here as before)
+  h.B._timerSetting.on = false;
   h.B.onTTS({ t: "hello", json: JSON.stringify({ tableSeats: seats }) });
   h.B.onTTS({ t: "start", json: JSON.stringify({ seats: ["White"], bots: seats.length - 1, fromTable: true, ...extra }) });
   await h.flush();
