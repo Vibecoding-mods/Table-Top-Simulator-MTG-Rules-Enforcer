@@ -291,6 +291,19 @@ const chats = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === 
     ok("pay-for (no otherwise text): another player's 'If they do' is shown", shown(h, mark).some((p) => p.promptId === 597) && calls.length === 0, JSON.stringify(calls));
     harness.restore();
   }
+  // (unlessTax's shape is Pay AND Decline: a "Pay {1}?" labelled Pay / Cancel, with no "otherwise:" text, is no tax and is
+  // shown; suite review 2026-12-06)
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "no" });
+    const mark = h.effects.length;
+    const q = realAsk(598);
+    q.input.denyLabel = "Cancel";
+    h.B.onPrompt(seat, q); await h.flush();
+    ok("shape: Pay with no Decline (and no otherwise text) is shown, not answered", shown(h, mark).some((p) => p.promptId === 598) && calls.length === 0, JSON.stringify(calls));
+    harness.restore();
+  }
   process.stdout.write(failed ? `FAILED: ${passed} passed, ${failed} failed\n` : `PASSED: ${passed} passed, 0 failed\n`);
   process.exit(failed ? 1 : 0);
 })();

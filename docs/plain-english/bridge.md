@@ -168,9 +168,38 @@ just lets the clock run on from where it was held, it doesn't end the turn. With
 are given at once. Only one vote on time can be open at a time, and asking above 0:20, with no clock running, or while
 the timer is paused is refused with a line in chat saying why.
 
+Fixes from the review the same day: once the others say no (or don't answer), the player can't ask again on that same
+clock (the rest of that turn, or that one question), because every ask held the clock for up to 15 seconds and asking
+over and over was a free way to stall; after a yes they may ask again once the clock is low again. Minutes given for one
+question are used up when that question's time runs out, so its next step starts with the usual 10 seconds. And while
+someone answering on another player's turn has a vote open, the turn player's clock is not lost: if the turn player is
+asked something meanwhile, or their clock reaches 0 meanwhile, their clock is started again (or their time-up vote is
+opened) as soon as that vote ends, and the responder's vote is never replaced by theirs.
+
 A new turn always starts at 3:30, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
 vote. A manual fix or a rewind vote stops every clock the moment the table sees it: the turn player keeps the time they
 had left, and anyone answering on someone else's turn gets a fresh 10 seconds when it ends. The host can type `mtg timer
 90` for 1:30 turns (from 10 seconds up to 10 minutes), `mtg timer pause` and `mtg timer resume`. Anyone can type `mtg
 timer` to see the settings and the time left. The bridge counts the time and the table only shows it, so every screen
 shows the same clock. This replaces the old opt-in timer, which gave seconds per decision plus a time bank.
+
+## A game the engine stopped (2026-12-06)
+
+Sometimes the engine's game ends without the usual "game over" question: the relay puts the room back in its lobby, or
+the engine stops with an error (a Java exception; the first one seen was a trample damage split the engine refused).
+Before this the table kept showing "Thinking..." with the clock running, and a concede or rewind came back as "Relay: You
+are not in a room". Now the bridge ends the game on the table itself: every open question closes, the clocks stop and
+disappear, any vote on time is dropped, and the top bar says GAME OVER with the reason. The error is said in chat once,
+as its first line only (the full stack trace stays in the bridge's log). A concede, a rewind or any other request to the
+engine is refused with a line saying the game is over and that Start begins a new one; a rewind can't save it, because
+the engine's restore points went with its game. Start then begins a new game straight away. An abort that arrives while
+a game is still being set up is left to Start, as before.
+
+## Auto-resolve: "Until my turn" and restarts (2026-12-06)
+
+"Until my turn" used to switch itself off the first time an opponent's spell or ability went on the stack, so the
+player then answered every priority of the rest of that turn by hand. Now an opponent's spell only stops it there (so
+the player can respond), and passing carries on afterwards until the player's own next turn. Auto-resolve's "other
+players' turns" setting also survives a restart on either side: the table says it in its greeting, so a restarted
+bridge takes it up, and a reloaded table that forgot it is told the bridge's before the next game. Only real seat
+colours are taken from the greeting.

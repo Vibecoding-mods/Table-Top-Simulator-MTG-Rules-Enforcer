@@ -5983,6 +5983,194 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       harness.restore();
     }
   }
+  // ───── jr-programmer-suite 2026-12-06: today's turn timer, engine stop, auto-resolve and trigger-loop claims ─────
+  {
+    // two people: Blue's turn (player-0), White (player-1) answering on it; the timer on, Blue's clock at 0:15
+    const timed2 = (h, blueLeft = 15000) => {
+      const b = clone(F.board); b.gameView.activePlayerId = "player-0"; b.gameView.step = "main1"; b.gameView.stack = [];
+      const blue = setup(h, b);
+      const G = h.B._getGame();
+      const white = new h.B.Seat("White", "neheb_minotaur_commander");
+      white.slot = "player-1"; white.board = { state: clone(b), fingerprint: null };
+      G.seats.set("White", white); G.slotNames["player-1"] = "White";
+      G.timer = { on: true, seconds: 210 };
+      G.clockTurn = { turn: b.gameView.turn, active: "player-0", over: false };
+      G.clock = { key: `${b.gameView.turn}|player-0`, left: blueLeft, out: false, extras: 0, autoGiven: false, vote: null };
+      return { blue, white, G };
+    };
+    const ask = (id, who) => ({ promptId: id, decidingPlayerId: who, input: { type: "chooseBoolean", presentation: { title: "Counter it?" } } });
+    const tMore = (h, color, minutes) => h.B.onTTS({ t: "moretime", json: JSON.stringify({ t: "moretime", color, minutes }) });
+    const tVote = (h, color, accept) => h.B.onTTS({ t: "rewindVote", json: JSON.stringify({ t: "rewindVote", color, accept }) });
+    // (TTS messages are queued: settle lets those sent just now reach the effects)
+    const chatText = (h, from = 0) => h.effects.slice(from).filter((e) => e.tts && e.tts.t === "chat").map((e) => e.tts.text || e.tts.msg);
+
+    // "one refused ask per clock" (onMoreTime): after a no, asking again on the same clock opens no vote
+    {
+      const h = harness.load();
+      const { blue, G } = timed2(h);
+      h.B.onPrompt(blue, ask(930, "player-0")); await h.settle();
+      ok("precondition: Blue's turn clock runs at 0:15", blue.clockRun?.kind === "turn", JSON.stringify(blue.clockRun));
+      tMore(h, "Blue", 1);
+      ok("precondition: the ask opened a vote", G.clock.vote?.ask === 1, JSON.stringify(G.clock.vote));
+      tVote(h, "White", false);
+      const mark = h.effects.length;
+      tMore(h, "Blue", 1); await h.settle();
+      ok("more time: a second ask after a no on the same turn clock opens no vote", G.clock.vote == null, JSON.stringify(G.clock.vote));
+      ok("more time: and says why", chatText(h, mark).some((t) => /already said no/.test(t)), JSON.stringify(chatText(h, mark)));
+      // (a granted one may be followed by another: a new turn's clock is a new clock)
+      G.clock = { key: "99|player-0", left: 15000, out: false, extras: 0, autoGiven: false, vote: null };
+      blue.board.state.gameView.turn = 99; G.clockTurn.turn = 99;
+      h.B.onPrompt(blue, ask(931, "player-0")); await h.settle();
+      tMore(h, "Blue", 1);
+      ok("more time: a new turn's clock may be asked on again", G.clock.vote?.ask === 1, JSON.stringify(G.clock.vote));
+      harness.restore();
+    }
+    // "a response clock given more time is used up" (timerExpired): the same question id asked again gets a fresh 10 s
+    {
+      const h = harness.load();
+      const { blue, white } = timed2(h);
+      h.B.onPrompt(white, ask(940, "player-1")); await h.settle();
+      tMore(h, "White", 1);
+      tVote(h, "Blue", true);
+      ok("precondition: White's response clock was given the minute", white.clockRun?.hold === true && white.clockRun.ms > 60000, JSON.stringify(white.clockRun));
+      await h.flush(); // (it runs out and takes its default answer)
+      ok("precondition: the question was answered by the timer", white.prompt == null, JSON.stringify(white.prompt?.promptId));
+      h.B.onPrompt(white, ask(940, "player-1")); await h.settle(); // (a question of several steps keeps its id)
+      ok("more time: a used-up response hold isn't given again: the next step has 10 s", white.clockRun?.ms === 10000, JSON.stringify(white.clockRun));
+      harness.restore();
+      void blue;
+    }
+    // "the vote's end arms anyone else it held" (timerVoteEnd): the turn player's question asked during a responder's vote
+    {
+      const h = harness.load();
+      const { blue, white, G } = timed2(h);
+      h.B.onPrompt(white, ask(950, "player-1")); await h.settle();
+      tMore(h, "White", 1);
+      h.B.onPrompt(blue, ask(951, "player-0")); await h.settle();
+      ok("precondition: Blue's question waits for White's vote", blue.prompt?.promptId === 951 && !blue.clockRun && G.clock.vote?.color === "White", JSON.stringify(blue.clockRun));
+      tVote(h, "Blue", true);
+      ok("more time: after a responder's vote the turn player's waiting question gets its clock", blue.clockRun?.kind === "turn", JSON.stringify(blue.clockRun));
+      harness.restore();
+    }
+    // "it stays theirs" (turnTimeUp): the turn clock running out during a responder's vote doesn't take the vote over
+    {
+      const h = harness.load();
+      const { blue, white } = timed2(h);
+      h.B.onPrompt(blue, ask(960, "player-0")); await h.settle();
+      h.B.onPrompt(white, ask(961, "player-1")); await h.settle();
+      tMore(h, "White", 2);
+      await h.flush();
+      const said = chatText(h);
+      ok("more time: a responder's vote ends as itself when the turn clock runs out meanwhile", said.some((t) => /^\[MTG\] No more time for White \(not everyone answered\)/.test(t)), JSON.stringify(said));
+      ok("more time: and the responder's question still gets its default answer", said.some((t) => /^\[MTG\] White ran out of time/.test(t)) && white.prompt == null, JSON.stringify(said));
+      ok("more time: the turn player's time-up vote follows", said.some((t) => /Blue's time ran out\. One more minute/.test(t)), JSON.stringify(said));
+      harness.restore();
+      void blue;
+    }
+    // MORE_TIME_AT is "0:20 or less": at 0:20 the ask opens a vote, at 0:21 it is refused
+    for (const [ms, opens] of [[20000, true], [21000, false]]) {
+      const h = harness.load();
+      const { blue, G } = timed2(h, ms);
+      h.B.onPrompt(blue, ask(935, "player-0")); await h.settle();
+      tMore(h, "Blue", 1);
+      ok(`more time: asked at ${ms / 1000} s ${opens ? "opens a vote" : "is refused"}`, !!G.clock.vote === opens, JSON.stringify(G.clock.vote));
+      harness.restore();
+    }
+    // "the others are voting on this responder's more time: their clock waits for them" (armTimer): a pause and resume
+    // during the vote (it arms every seat again) doesn't start the asker's clock
+    {
+      const h = harness.load();
+      const { white, G } = timed2(h);
+      h.B.onPrompt(white, ask(945, "player-1")); await h.settle();
+      tMore(h, "White", 1);
+      ok("precondition: White's vote is open", G.clock.vote?.color === "White");
+      h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", pause: true }) });
+      h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", pause: false }) }); await h.settle();
+      ok("more time: the responder's clock stays held while the others vote", white.clockRun == null, JSON.stringify(white.clockRun));
+      harness.restore();
+    }
+    // "a response clock given more time goes on from what it showed" (stopTimer): time used before a pause is used
+    {
+      const h = harness.load();
+      const { blue, white } = timed2(h);
+      h.B.onPrompt(white, ask(946, "player-1")); await h.settle();
+      tMore(h, "White", 1);
+      tVote(h, "Blue", true); await h.settle();
+      const given = white.clockRun?.ms;
+      setTimeout(() => {}, 5000); await h.flush(1); // (5 s pass)
+      h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", pause: true }) });
+      h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", pause: false }) }); await h.settle();
+      ok("precondition: White's response clock had the minute", given > 60000, String(given));
+      ok("more time: a held response clock resumes from what it showed, not what it was given", white.clockRun?.ms === given - 5000, `${given} -> ${white.clockRun?.ms}`);
+      harness.restore();
+      void blue;
+    }
+    // "a game the engine ended itself has said so" (stopGame): the engine's error after the game-over question stops nothing
+    {
+      const h = harness.load();
+      const { blue } = timed2(h);
+      h.B._getGame().over = true; // (the game-over question was answered; the board it came with not kept)
+      blue.onEnvelope({ kind: "fatal", message: "java.lang.NullPointerException" }); await h.settle();
+      ok("stopGame: an error after the game ended itself leaves it ended as it said", !h.B._getGame().stopped, JSON.stringify(h.B._getGame().stopped));
+      harness.restore();
+    }
+    // "(no clock on a stopped game: stopGame)" and the open vote it closes
+    {
+      const h = harness.load();
+      const { blue, G } = timed2(h);
+      G.started = true;
+      h.B.onPrompt(blue, ask(970, "player-0")); await h.settle();
+      tMore(h, "Blue", 1);
+      ok("precondition: a clock and a vote on the table", h.B._clockState()?.vote?.ask === 1, JSON.stringify(h.B._clockState()));
+      blue.onRelay({ type: "GameAborted" }); await h.settle();
+      ok("stopGame: a stopped game shows no clock", h.B._clockState() === null, JSON.stringify(h.B._clockState()));
+      ok("stopGame: its open vote on time is closed", G.clock.vote == null, JSON.stringify(G.clock.vote));
+      ok("stopGame: its question is closed", blue.prompt == null);
+      harness.restore();
+    }
+    // "(once, the first line only)": the engine's fatal from each seat says one line, once
+    {
+      const h = harness.load();
+      const { blue, white } = timed2(h);
+      const fatal = { kind: "fatal", message: "java.lang.IllegalStateException: boom\n\tat forge.Game.run(Game.java:1)" };
+      blue.onEnvelope(fatal); white.onEnvelope(fatal); blue.onEnvelope(fatal); await h.settle();
+      const said = chatText(h).filter((t) => /engine stopped/.test(t));
+      ok("fatal: said once for the game, however many seats report it", said.length === 1, JSON.stringify(said));
+      ok("fatal: the first line only, no stack trace", said.length === 1 && /boom/.test(said[0]) && !/Game\.java/.test(said[0]), JSON.stringify(said));
+      harness.restore();
+    }
+    // stopGame's guard: the relay's abort during setup leaves the game to Start (no GAME OVER on a game not started)
+    {
+      const h = harness.load();
+      const seat = setup(h, F.board, { started: false });
+      seat.onRelay({ type: "GameAborted" }); await h.settle();
+      const g = h.B._getGame();
+      ok("stopGame: an abort before the game started stops nothing", !g.stopped && !g.over, JSON.stringify({ stopped: g.stopped, over: g.over }));
+      ok("stopGame: the abort is still noted for Start", g.abortSaid === true);
+      harness.restore();
+    }
+    // the hello's auto-resolve: only seat colours are taken up (each comes back to the table as an autostate)
+    {
+      const h = harness.load();
+      h.B.onTTS({ t: "hello", json: JSON.stringify({ t: "hello", auto: { Blue: true, Bogus: true } }) }); await h.settle();
+      const told = h.effects.filter((e) => e.tts && e.tts.t === "autostate").map((e) => e.tts.color);
+      ok("hello auto: a seat colour is taken up and said back", told.includes("Blue"), JSON.stringify(told));
+      ok("hello auto: a key that is no seat colour is ignored", !told.includes("Bogus"), JSON.stringify(told));
+      harness.restore();
+    }
+    // TLOOP_ACTION reads "the part before the first comma, after an ability word": a cast named after the comma (an ETB's
+    // "if you cast it") is no action trigger; one after an ability word is
+    {
+      const h = harness.load();
+      const re = h.B._tloopAction;
+      ok("tloop action: Rhystic Study's cast trigger", re.test("Whenever an opponent casts a spell, you may draw a card unless that player pays {1}."));
+      ok("tloop action: after an ability word (Magecraft)", re.test("Magecraft — Whenever you cast or copy an instant or sorcery spell, scry 1."));
+      ok("tloop action: a cast after the first comma doesn't count", !re.test("When this creature enters, if you cast it from your hand, create a token."));
+      ok("tloop action: a draw after the first comma doesn't count", !re.test("Whenever enchanted creature deals damage to an opponent, you may draw a card."));
+      ok("tloop action: a death trigger is none", !re.test("Whenever another creature you control dies, each opponent loses 1 life."));
+      harness.restore();
+    }
+  }
   console.log(failed ? `\n${failed} claim checks failed (${passed} passed)` : `all ${passed} claim checks pass`);
   process.exit(failed ? 1 : 0);
 })();

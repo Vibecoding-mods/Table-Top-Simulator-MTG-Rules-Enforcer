@@ -387217,10 +387217,7 @@
     },
     "after": {
      "open": null,
-     "hold": {
-      "promptId": 910,
-      "left": 127000
-     },
+     "hold": null,
      "blueClock": {
       "left": 120000,
       "vote": null

@@ -2371,7 +2371,9 @@ function harmlessAnswer(input) {
 const ENGINE_STOP_WHY = "the engine stopped with an error";
 const ENGINE_STOP_NO_REWIND = "It can't be rewound: the restore points were kept in the engine's game.";
 function stopGame(why) {
-  if (!game || game.closing) return;
+  // (a game still being set up has no clock, question or turn to end, and no game-log line to write: the relay's abort
+  // then is Start's business, which already takes abortSaid as finished)
+  if (!game || game.closing || !game.started) return;
   // (the error's why replaces the bare abort's: the relay's GameAborted comes first, 10:04:59 table log)
   if (game.stopped) {
     if (why === ENGINE_STOP_WHY && game.stopped.why !== why) { game.stopped.why = why; scheduleTable(); }
@@ -11768,6 +11770,11 @@ function onPrompt(seat, prompt) {
       // (only the chosen cards still in your hand: one already put back, by a drag or the list, is out)
       const inHand = (id) => (gv.zones || []).some((z) => z.zone === "hand" && z.cards.some((c) => c.id === id));
       if (u) { u.ids = u.ids.filter(inHand); u.awaitingPick = false; u.putBack = null; }
+      // The ability's own text for its "you may pay / unless you pay" template. The whole card's text stands in only when
+      // it has one pay in it: another ability's "unless you pay" read with this one's "you may pay" swapped Yes and No
+      // (stage 3 review 2026-10-27). (one place for both branches below and unlessTax, suite review 2026-12-06)
+      const payAbilityText = prompt.sourceAbilityText ? String(prompt.sourceAbilityText)
+        : (srcCardText.match(/\bpay\b/gi) || []).length === 1 ? srcCardText : "";
       // (not for Ward, said as itself: its "otherwise" read "No: counter Kenrith, the Returned King's ability unless its
       // controller pays {PayLife<2>}", gap-04)
       const otherwise = /^Ward\b/i.test(String(prompt.sourceAbilityText || "")) ? null : otherwiseText(seat, input, u ? "a card" : null, src)?.replace(/ from your hand/, "");
@@ -11790,11 +11797,7 @@ function onPrompt(seat, prompt) {
         // (Springheart Nantuko's No read "No: create a token that's a copy of Alesha", and created an Insect, playtest
         // 2026-10-27). Told by the ability's own template, "you may pay ... . If you do", and its "If you didn't / don't"
         // sentence says what No does. (Forge marks it UnlessSwitched; sending that flag needs an engine rebuild, deferred.)
-        // The whole card's text stands in only when it has one pay in it: another ability's "unless you pay" read with
-        // this one's "you may pay" swapped Yes and No (stage 3 review 2026-10-27).
-        const cardText = srcCardText;
-        const abilityText = prompt.sourceAbilityText ? String(prompt.sourceAbilityText)
-          : (cardText.match(/\bpay\b/gi) || []).length === 1 ? cardText : "";
+        const abilityText = payAbilityText;
         // (Recover's "If you do, return ... Otherwise, exile ...": Forge's "otherwise" text then holds both sentences,
         // and Pay read "return ... to its owner's hand. Exile ...", hp-22 #8 2026-10-28)
         const ifNot = abilityText.match(/(?:If you (?:didn't|don't|do not|did not)\b[^,]*|\bOtherwise),\s*([^.]+)/i);
@@ -11837,8 +11840,7 @@ function onPrompt(seat, prompt) {
         if (picked.length && OPTIONAL_ASK.test(String(title).split(/\r?\n/)[0])) t = t.replace(/\btarget (?:[a-z]+ )??(?:creature|permanent|artifact|enchantment|land|planeswalker|card)s?\b(?: (?:defending player|an opponent|that player) controls)?/i, picked.join(" and "));
         ui = { title: t, mode: "single", options: [{ id: "yes", label: yes }, { id: "no", label: no }], ...(more ? { text: more } : {}) };
         // (an "unless you pay" with no "otherwise:" text is still a tax: Smothering Tithe's Treasure has none, owner 2026-12-06)
-        if (!u) tax = unlessTax(seat, gv, prompt, input, byId, src, prompt.sourceAbilityText ? String(prompt.sourceAbilityText)
-          : (srcCardText.match(/\bpay\b/gi) || []).length === 1 ? srcCardText : "");
+        if (!u) tax = unlessTax(seat, gv, prompt, input, byId, src, payAbilityText);
         // ("Cast it" on your own card's cast question starts that cast: its payment comes from the pool by itself, as a
         // cast from the hand does; Emrakul's madness cast asked "Pay from mana pool" after it, hp-06 2026-10-28)
         // (whoever is asked casts it, whoever owns the card: Etali's or Villainous Wealth's casts too, suite review)
@@ -13291,7 +13293,8 @@ function stopTimer(seat, keep) {
     game.clock.left = Math.max(0, game.clock.left - (Date.now() - run.from));
   }
   // (a response clock given more time goes on from what it showed; a plain one starts its 10 s afresh, as before)
-  if (run?.hold && !keep && seat.respHold) seat.respHold.left = runLeft(run);
+  // (keep too: keep only spares the turn clock; a held response's time used before a new timer setting is still used)
+  if (run?.hold && seat.respHold) seat.respHold.left = runLeft(run);
   seat.clockRun = null;
   clockSend();
 }
@@ -13364,6 +13367,9 @@ function timerExpired(seat, promptId, timedRun) {
   if (clockHeld(seat.board?.state?.gameView) || (run?.kind === "turn" && game.clock?.key !== run.key)) { armTimer(seat); return; }
   const turn = run?.kind === "turn";
   if (turn) game.clock.left = 0;
+  // (a response clock given more time is used up: a question of several steps that keeps its id gets a fresh 10 s for
+  // its next step, not the minutes again, verifier 2026-12-06)
+  else seat.respHold = null;
   // (the engine's runaway question keeps its own clock: no answer counts as Keep going, two in a row this turn a draw,
   // so the table's timer leaves it unanswered rather than pick End in a draw)
   if (seat.prompt.ui?.title === RUNAWAY_TITLE) return chat(`[MTG] ${seat.color} ran out of time: the engine decides, and no answer counts as Keep going.`);
@@ -13374,6 +13380,10 @@ function timerExpired(seat, promptId, timedRun) {
 // the turn clock is at 0: one more minute by vote (or by itself once, with nobody to ask), else the turn ends
 function turnTimeUp(seat, promptId) {
   const c = game.clock;
+  // (another player's vote on more time is open, a responder's, onMoreTime: it stays theirs. This clock waits at 0 and
+  // the vote's end arms it again (timerVoteEnd), which brings it back here; overwritten, the responder's clock was never
+  // armed again, verifier 2026-12-06)
+  if (c.vote && c.vote.color !== seat.color) return clockSend();
   const voters = fixVoters(seat.board?.state?.gameView || {}, seat.color);
   if (!voters.length) {
     if (!c.autoGiven) {
@@ -13403,8 +13413,9 @@ function waitsForVote(seat) {
   chat(`[MTG] ${voteWaitWords(game.clock.vote)}`, seat.color);
   return true;
 }
-// (a time-up vote is on "your extra minute"; one the player asked for, onMoreTime, on "your more time")
-const voteWaitWords = (v) => `The others are voting on your ${v.ask ? "more time" : "extra minute"}: wait for their answer.`;
+// what a vote on time is about: a time-up vote on "extra minute", one the player asked for (onMoreTime, v.ask) "more time"
+const voteTopic = (v) => (v.ask ? "more time" : "extra minute");
+const voteWaitWords = (v) => `The others are voting on your ${voteTopic(v)}: wait for their answer.`;
 const minutesWords = (n) => `${n} more minute${n === 1 ? "" : "s"}`;
 // the time left on a running clock (stopTimer's charge, onMoreTime's 20 s line)
 const runLeft = (run) => Math.max(0, run.ms - (Date.now() - run.from));
@@ -13412,8 +13423,9 @@ const runLeft = (run) => Math.max(0, run.ms - (Date.now() - run.from));
 // player's own running clock) or "mtg time 1|2|3". The player whose own clock runs, their turn clock or their response
 // clock, asks for n minutes; the same vote as the time-up minute (fixVoters, voteWindow, onTimerVote): every other seated
 // person still playing must say yes within VOTE_SECONDS, the asker's clock held meanwhile (armTimer); yes adds the
-// minutes to the clock they were on (timerVoteEnd), a no or no answer lets it run on from where it was. Nobody else to
-// ask: given at once. One vote at a time. The table only sends the request: what happens is said here.
+// minutes to the clock they were on (timerVoteEnd), a no or no answer lets it run on from where it was and refuses any
+// further ask on that clock (seat.moreNo). Nobody else to ask: given at once. One vote at a time. The table only sends
+// the request: what happens is said here.
 function onMoreTime(color, minutes) {
   const n = Number(minutes);
   if (!MORE_TIME_MINUTES.includes(n)) return chat(`[MTG] Use:  mtg time 1,  mtg time 2  or  mtg time 3  (more minutes, when your clock shows 0:${MORE_TIME_AT} or less).`, color);
@@ -13423,6 +13435,11 @@ function onMoreTime(color, minutes) {
   if (game.clock?.vote) return chat("[MTG] More time: a vote on time is already open; wait for it to end.", color);
   const run = seat.clockRun;
   if (!run || !seat.prompt) return chat(`[MTG] More time: your clock isn't running (ask while you answer a question, at 0:${MORE_TIME_AT} or less).`, color);
+  // (one refused ask per clock: this turn's clock, or this question's response clock. Each ask holds the clock up to
+  // VOTE_SECONDS, so asking again after a no stalled the game for free, verifier 2026-12-06; a granted ask may be
+  // followed by another once the clock is low again)
+  const runKey = run.kind === "turn" ? `turn|${run.key}` : `resp|${seat.prompt.promptId}`;
+  if (seat.moreNo === runKey) return chat("[MTG] More time: the others already said no on this clock; it runs on.", color);
   const shown = Math.ceil(runLeft(run) / 1000);
   if (shown > MORE_TIME_AT) return chat(`[MTG] More time: ask when your clock shows 0:${MORE_TIME_AT} or less (it shows ${clockWords(shown)}).`, color);
   const gv = seat.board?.state?.gameView || {};
@@ -13437,7 +13454,7 @@ function onMoreTime(color, minutes) {
     armTimer(seat);
     return;
   }
-  c.vote = { color, waiting: voters, yes: [], ask: n, kind: run.kind };
+  c.vote = { color, waiting: voters, yes: [], ask: n, kind: run.kind, runKey };
   voteWindow(c.vote);
   chat(`[MTG] ${color} asks for ${minutesWords(n)}. Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (${VOTE_SECONDS} s).`);
   clockSend();
@@ -13452,7 +13469,7 @@ function onTimerVote(color, accept) {
   const v = game?.clock?.vote;
   if (!v) return false;
   // (one this vote doesn't ask: said here, not "No rewind vote is open")
-  if (!v.waiting.includes(color)) { chat(color === v.color ? `[MTG] This vote is on your ${v.ask ? "more time" : "extra minute"}: the others decide.` : `[MTG] Your vote on this ${v.ask ? "time" : "minute"} is in (or not needed).`, color); return true; }
+  if (!v.waiting.includes(color)) { chat(color === v.color ? `[MTG] This vote is on your ${voteTopic(v)}: the others decide.` : `[MTG] Your vote on this ${v.ask ? "time" : "minute"} is in (or not needed).`, color); return true; }
   if (!accept) { timerVoteEnd(v, false, `${color} said no`); return true; }
   v.waiting = v.waiting.filter((c) => c !== color);
   v.yes.push(color);
@@ -13469,8 +13486,12 @@ function timerVoteEnd(v, yes, why) {
   // (more time the player asked for, onMoreTime: a no isn't time up, their clock runs on from where it was held)
   if (v.ask) {
     if (yes && seat) addTime(seat, c, v.kind, v.ask);
+    if (!yes && seat) seat.moreNo = v.runKey; // (no second ask on this clock: onMoreTime)
     chat(yes ? `[MTG] ${minutesWords(v.ask)} for ${v.color} (vote ${v.yes.length}-0).` : `[MTG] No more time for ${v.color} (${why}): their clock goes on.`);
     if (seat) armTimer(seat); else clockSend();
+    // (and anyone else this vote held: a responder's vote sits on the turn clock, so the turn player's question asked
+    // meanwhile, or their clock run out meanwhile (turnTimeUp), waited with no clock; verifier 2026-12-06)
+    for (const s of game.seats.values()) if (s !== seat && s.prompt && !s.clockRun) armTimer(s);
     return;
   }
   if (yes) {
@@ -14221,7 +14242,8 @@ function onTTS(m) {
       // Auto-resolve both ways: a restarted bridge takes up the table's (its button said on and nothing passed), and a
       // reloaded table is told the bridge's (it drew off while the bridge still passed); a running game's seats are
       // told by resendToTable
-      if (isPlain(m.auto)) for (const [c, on] of Object.entries(m.auto)) if (on === true) autoResolve[c] = true;
+      // (a seat colour only: the keys come back to the table as "autostate" lines below)
+      if (isPlain(m.auto)) for (const [c, on] of Object.entries(m.auto)) if (on === true && TTS_SEAT_COLORS.includes(c)) autoResolve[c] = true;
       if (!m.again && !game?.started) for (const c of Object.keys(autoResolve)) if (autoResolve[c]) toTTS({ t: "autostate", color: c, phase: "", on: true });
       // (the table's repeat while it has drawn nothing, with no game running: nothing to send, suite review)
       if (m.again && !game?.started) break;
@@ -16066,7 +16088,7 @@ if (require.main === module) {
   module.exports = {
     alignment, tableCard, costNow, versionsNow, warnOutOfStep, Seat, onTTS, onTTSDebug, onPrompt, onRoomUpdate, onGameStarted, toTTS, fixWatchdog, debugServer, answerProblem, onIntent, onAnswer, whyNot, refuse, cardLabel, imgOf, displayText, shortUrl, ttsImage, payManaText, manaRank, otherwiseText, distinctLabels, saveResume, resumeGame,
     summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
-    _setGame: (g) => { game = g; }, _getGame: () => game, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
+    _setGame: (g) => { game = g; }, _getGame: () => game, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
     _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
     _archenemy: archenemy, _onArchenemy: onArchenemy, _onSchemes: onSchemes, _withArchenemy: withArchenemy, _forgeSchemes: forgeSchemes, ARCH_NO_UNDO, ARCH_SWITCH_OFF,
     _engineSetting: () => ({ RELAY, KEY, REMOTE_ENGINE }), _readBody: readBody, _execInTTS: execInTTS, _editorForward: editorForward, _ttsServer: server,
