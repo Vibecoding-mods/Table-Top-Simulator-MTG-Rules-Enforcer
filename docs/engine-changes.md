@@ -197,7 +197,8 @@ older ids come from the notes.
 
 | Date (image created) | Tag (node id / relay id) | What changed | Protocol? | Source commits | Live since (deploy) | Rollback tag |
 |---|---|---|---|---|---|---|
-| 2026-12-06 (tree `tmp/eb-1136`, build id `eb-44f8b45e0a51`) | `trample` (node `f56db4d98766`; relay unchanged, `engine1135`'s) | On top of engine1135: a trample damage assignment over a blocker with a shield counter (or indestructible) no longer ends the game. The harness's validator and default assignment measure lethal damage by the rules (CR 702.19c: toughness less marked damage, 1 with deathtouch) instead of forge-ai's kill estimate, and a refused assignment falls back to the default one instead of throwing. New `CombatDamageAssignmentTest`. Section 4 entry. | no (node only) | `engine/manabrew.patch` regenerated (work tree `tmp/eb-1136`) | not deployed | engine1135 (`--image engine1135`, `MTG_MANABREW=tmp/eb-1135`) |
+| 2026-12-06 (tree `tmp/eb-1136`, build id `eb-469287f366d4`) | `trample2` (node `d9eb0e5fdb45`; relay unchanged, `engine1135`'s) | `trample` plus the review's fix: with trample over planeswalkers (Thrasta, Tempest's Roar; Kevin, Questing Dragon) Forge puts the attacked planeswalker last in the assignment list, and the rules lethal for that noncreature entry is its loyalty less damage already assigned to it (CR 702.19e), not `getLethalDamage()` (0 or less). Supersedes `trample`. Section 4 entry. | no (node only) | `engine/manabrew.patch` regenerated (work tree `tmp/eb-1136`) | not deployed | engine1135 (`--image engine1135`, `MTG_MANABREW=tmp/eb-1135`) |
+| 2026-12-06 (tree `tmp/eb-1136`, build id `eb-44f8b45e0a51`) | `trample` (node `f56db4d98766`; relay unchanged, `engine1135`'s) | On top of engine1135: a trample damage assignment over a blocker with a shield counter (or indestructible) no longer ends the game. The harness's validator and default assignment measure lethal damage by the rules (CR 702.19c: toughness less marked damage, 1 with deathtouch) instead of forge-ai's kill estimate, and a refused assignment falls back to the default one instead of throwing. New `CombatDamageAssignmentTest`. Section 4 entry. Superseded by `trample2` (do not deploy). | no (node only) | `engine/manabrew.patch` regenerated (work tree `tmp/eb-1136`) | not deployed | engine1135 (`--image engine1135`, `MTG_MANABREW=tmp/eb-1135`) |
 | 2026-11-28 (tree `tmp/eb-1135`, build id `eb-56c52844554c`) | `engine1135` (node `f0cccf63c2d0` / relay `26c9944116e4`; harness test `ebf1aa8c1f88`) | On top of engine1134c: the 2026-11-27 sweep's 22 engine findings. Restricted pool mana no longer counts as payable for any spell, an effect from a card the viewer may not see goes out unnamed, `applyState` restores trigger suppression in a `finally`, a hidden-source effect goes out with no id or duration, the TRK booster sheets name real cards, the relay logs an unusable `seat_order`; 13 tests repaired so they can fail (counted work in place of wall-clock ratios), golden re-recorded; 3 findings skipped with reasons. Section 4 entry. | no | both patches regenerated (work tree `tmp/eb-1135-work`) | deployed 2026-11-28 (table 5f31bd7a, save f0f33c10, main 40f55bd) | engine1134c (`--image engine1134c`, `MTG_MANABREW=tmp/eb-1134c`) |
 | 2026-11-26 (tree `tmp/eb-1134c`, build id `eb-1b51db47fea9`) | `engine1134c` (node `4d4ee3f8a82f` / relay `ced675d235c0`; harness test `40c4732d7633`) | On top of engine1134b. The live slowdown blamed on engine1134b is the AI opponent's hand (damage spells), seen on engine1131 and engine1133-heapdraw too; engine1134b plays the identical game in the same time. Made cheaper: the AI's block prediction stops when no creature can block, damage predictions read each card's name once, and `Card.getName` skips an empty changed-name table (29% less game time on the slow headless seed, the game unchanged). Section 4 entry. | no | outer branch `engine1134c`; both patches regenerated | deployed 2026-11-26 evening (main `cc1d646`; live as of 2026-11-27); deploy `--image engine1134c` with `MTG_MANABREW=tmp/eb-1134c` | engine1133-heapdraw (`--image engine1133-heapdraw`, `MTG_MANABREW=tmp/eb-heapdraw`) |
 | 2026-11-26 (tree `tmp/eb-1134b`, build id `eb-b0494608ff19`) | `engine1134b` (node `b28a69581f33` / relay `9eb23cee5e46`; harness test `bea0066eb45d`) | engine1134 after its jr-programmer-suite review: the cast-board reader gate also reads every card's current states (a copy of a reader whose original left the game) and the `CastSA>` route to the board; the game scan visits cards instead of listing them; `heldRunBatches` reuses `asksHuman`. Section 4 entry. | no | outer branch `engine1134`; both patches regenerated | deployed 2026-11-26 18:47, replaced the same evening by engine1134c; deploy `--image engine1134b` with `MTG_MANABREW=tmp/eb-1134b` | engine1133-heapdraw (`--image engine1133-heapdraw`, `MTG_MANABREW=tmp/eb-heapdraw`) |
@@ -329,6 +330,30 @@ needs a rebuild. Their ids above come from the notes. `mtg-relay:walker` has a d
 creation stamp; it was not the deployed relay (unconfirmed what differs).
 
 ## 4. Changes, newest first
+
+### 2026-12-06 trample2: trample over planeswalkers owes the planeswalker its loyalty (built, not deployed)
+- **The review's finding:** an independent verifier of `trample` found a rules regression. With "trample over
+  planeswalkers" (`Trample:Planeswalker`: Thrasta, Tempest's Roar; Kevin, Questing Dragon) attacking a planeswalker,
+  Forge's `Combat.assignAttackersDamage` appends the attacked planeswalker to the ordered blockers and makes the player
+  the defender. `trample`'s `lethalDamageForAssignment` read `Card.getLethalDamage()` for it, which is 0 or less for
+  a noncreature, so the validator accepted skipping the planeswalker (Thrasta chump-blocked by a 1/1 at a 3-loyalty
+  walker: 1 to the blocker and the rest to the player). CR 702.19e: damage equal to the planeswalker's loyalty must be
+  assigned to it before the rest goes to its controller. The old AI estimate returned the loyalty, so this was a
+  regression of `trample`, never live.
+- **Fix (`ManaBrewInteractiveController.lethalDamageForAssignment`):** a planeswalker that is not a creature is owed
+  `max(0, loyalty - damage already assigned to it)` (Forge's `VAssignCombatDamage` reads the loyalty too). The
+  default assignment uses the same function, so it now gives the walker its loyalty before the player.
+- **Test:** `CombatDamageAssignmentTest.trampleOverPlaneswalkersOwesTheLoyaltyFirst` (Thrasta, Llanowar Elves blocking,
+  Jace Beleren at 3 loyalty, 7 damage): the walker's lethal is 3, 1 / 6-to-the-player is refused, 1 / 3 / 3 is accepted
+  and is the default assignment. **Break-it** (scratch copy without the planeswalker branch): caught by name
+  ("planeswalker lethal: expected 3, got 0"); the other 8 checks pass either way.
+- **Proof:** full `harness-tests.sh` in `mtg-harness-test:engine1135` on `tmp/eb-1136/forge-harness`: all 61 classes
+  passed, 1,345 `ok` lines, log `tmp/harness-1136b.log`.
+- **Build:** `engine/manabrew.patch` regenerated (115 files; forge.patch unchanged, 492). `docker build -f
+  eb-1136/manabrew-rs/crates/self-hosted-node/Dockerfile --build-arg ENGINE_BUILD=eb-469287f366d4 -t
+  mtg-forge-node:trample2 eb-1136` (log `tmp/build-1136-trample2.log`): node `d9eb0e5fdb45`, created 2026-12-06 11:53 EST. Not live-checked.
+- **Deploy (not done):** `MTG_MANABREW=tmp/eb-1136 node tools/deploy.js --image trample2` with TTS closed and no game
+  running. `trample` (`f56db4d98766`) is superseded and must not be deployed. **Rollback:** engine1135.
 
 ### 2026-12-06 trample: a trample assignment over a shield counter ended the game (built, not deployed)
 - **The report:** table log 2026-12-06 10:04:54-59. White attacked with everything (Craterhoof Behemoth gave trample);
