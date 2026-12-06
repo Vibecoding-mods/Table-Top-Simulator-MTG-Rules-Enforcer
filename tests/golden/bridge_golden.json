@@ -288794,7 +288794,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] Passing until your next turn; an opponent's spell stops it. (mtg skip off)\n"
+    "text": "[time] Blue   told: [MTG] Passing until your next turn; an opponent's spell or ability on the stack stops it there, then passing goes on. (mtg skip off)\n"
    },
    {
     "tts": {
@@ -288807,7 +288807,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Passing until your next turn; an opponent's spell stops it. (mtg skip off)",
+     "text": "[MTG] Passing until your next turn; an opponent's spell or ability on the stack stops it there, then passing goes on. (mtg skip off)",
      "color": "Blue"
     }
    },
@@ -289322,7 +289322,7 @@
    ],
    [
     "mine",
-    "[MTG] Passing until your next turn; an opponent's spell stops it. (mtg skip off)",
+    "[MTG] Passing until your next turn; an opponent's spell or ability on the stack stops it there, then passing goes on. (mtg skip off)",
     [
      "passed upkeep",
      "passed main1",
@@ -290852,6 +290852,477 @@
       false
      ]
     ]
+   ]
+  ]
+ },
+ {
+  "name": "skip until my turn: an opponent's spell stops it and it stays on",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   skipto {\"phase\":\"mine\"}\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Passing until your next turn; an opponent's spell or ability on the stack stops it there, then passing goes on. (mtg skip off)\n"
+   },
+   {
+    "tts": {
+     "t": "autostate",
+     "color": "Blue",
+     "phase": "mine",
+     "on": false
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Passing until your next turn; an opponent's spell or ability on the stack stops it there, then passing goes on. (mtg skip off)",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Stopped: Sigil of the Empty Throne (AI 1) is on the stack. \"Until my turn\" stays on.\n"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur"
+   },
+   {
+    "log": "prompt Blue #970: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #970 \"Your priority\": Resolve | Resolve all (1) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Stopped: Sigil of the Empty Throne (AI 1) is on the stack. \"Until my turn\" stays on.",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 970,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur"
+   },
+   {
+    "log": "prompt Blue #971: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #971 \"Your priority\": Resolve | Resolve all (1) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 971,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 972,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 973,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 974,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Skip ended: upkeep, your turn.\n"
+   },
+   {
+    "log": "prompt Blue #975: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #975 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Skip ended: upkeep, your turn.",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "autostate",
+     "color": "Blue",
+     "phase": "",
+     "on": false
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 975,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "log": "prompt Blue #976: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #976 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 976,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   }
+  ],
+  "result": [
+   [
+    "main1",
+    "player-1",
+    "stack",
+    "asked",
+    [
+     "[MTG] Stopped: Sigil of the Empty Throne (AI 1) is on the stack. \"Until my turn\" stays on."
+    ],
+    "mine"
+   ],
+   [
+    "main1",
+    "player-1",
+    "stack",
+    "asked",
+    [],
+    "mine"
+   ],
+   [
+    "main1",
+    "player-1",
+    "",
+    "passed",
+    [],
+    "mine"
+   ],
+   [
+    "combatDeclareAttackers",
+    "player-1",
+    "",
+    "passed",
+    [],
+    "mine"
+   ],
+   [
+    "end",
+    "player-1",
+    "",
+    "passed",
+    [],
+    "mine"
+   ],
+   [
+    "upkeep",
+    "player-0",
+    "",
+    "asked",
+    [
+     "[MTG] Skip ended: upkeep, your turn.",
+     "autostate -"
+    ],
+    "off"
+   ],
+   [
+    "main1",
+    "player-0",
+    "",
+    "asked",
+    [],
+    "off"
+   ]
+  ]
+ },
+ {
+  "name": "auto-resolve: kept across a bridge restart and a table reload",
+  "effects": [
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      table connected\n"
+   },
+   {
+    "log": "TTS connected"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "autostate",
+     "color": "Blue",
+     "phase": "",
+     "on": true
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] -      table connected\n"
+   },
+   {
+    "log": "TTS connected"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "autostate",
+     "color": "Blue",
+     "phase": "",
+     "on": true
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "customBans",
+     "rules": 0,
+     "cards": 0,
+     "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
+     "changed": false
+    }
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 960,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "result": [
+   [
+    "hello with auto",
+    [
+     [
+      "Blue",
+      "",
+      true
+     ]
+    ]
+   ],
+   [
+    "hello without",
+    [
+     [
+      "Blue",
+      "",
+      true
+     ],
+     [
+      "Blue",
+      "",
+      true
+     ]
+    ]
+   ],
+   [
+    "their turn",
+    "passed"
    ]
   ]
  },

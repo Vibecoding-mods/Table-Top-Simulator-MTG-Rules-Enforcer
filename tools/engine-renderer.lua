@@ -8814,6 +8814,8 @@ function engineHello(again)
   if ENGINE_TABLE_SEATS ~= nil then m.tableSeats = ENGINE_TABLE_SEATS end
   if engineRulesInto ~= nil then engineRulesInto(m) end -- (the format and its switches: nothing for Casual Commander)
   if engineTaxAuto ~= nil and next(engineTaxAuto) ~= nil then m.tax = engineTaxAuto end -- (the Taxes settings, engineTaxDraw)
+  -- (Auto-resolve "Other players' turns": a restarted bridge had forgotten it while the button still said on)
+  if engineAutoResolve ~= nil and next(engineAutoResolve) ~= nil then m.auto = engineAutoResolve end
   engineSend("hello", m)
 end
 
