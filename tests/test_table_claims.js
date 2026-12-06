@@ -1241,7 +1241,8 @@ for (const kind of ["Land", "Creature"]) {
 }
 // the engine's buttons are one row at the top left, under TTS's own menu (2026-10-31): at the top right they covered the
 // first items of the cards' right-click menus (2026-10-26, #35). Since batch B one dock of tabs, then Auto-resolve and
-// Fix, all at y -140 and right of TTS's left tool bar (82 px), the window under them. (The fake TTS keeps no layout:
+// Fix, all at y -140 and right of TTS's left tool bar (82 px), the window under them. (The owner, 2026-12-06: the row
+// at y -166 and Fix at x 714, More time between, test_table_turn_timer.js.) (The fake TTS keeps no layout:
 // read from the built XML.)
 {
   const r = run([q('return __sim.longXml()', "xml")]);
@@ -1249,10 +1250,10 @@ for (const kind of ["Land", "Creature"]) {
   const tagOf = (id) => (xml.match(new RegExp(`<\\w+ id="${id}"[^>]*>`)) || [""])[0];
   const cls = (tag) => { const m = /class="(\w+)"/.exec(tag); return m ? (xml.match(new RegExp(`<\\w+ class="${m[1]}"[^>]*>`)) || [""])[0] : ""; };
   const look = (id) => tagOf(id) + " " + cls(tagOf(id));
-  for (const [id, x] of [["eng_dock_Blue", 96], ["eng_autores_Blue", 468], ["eng_fixcall_Blue", 622]]) {
-    ok(`top-left row: ${id} sits at the top left, x ${x}`, /rectAlignment="UpperLeft"/.test(look(id)) && look(id).includes(`offsetXY="${x} -140"`), look(id).slice(0, 300) || "not found");
+  for (const [id, x] of [["eng_dock_Blue", 96], ["eng_autores_Blue", 468], ["eng_fixcall_Blue", 714]]) {
+    ok(`top-left row: ${id} sits at the top left, x ${x}`, /rectAlignment="UpperLeft"/.test(look(id)) && look(id).includes(`offsetXY="${x} -166"`), look(id).slice(0, 300) || "not found");
   }
-  ok("top-left row: the window hangs under the dock", /rectAlignment="UpperLeft"/.test(look("eng_panel_Blue")) && look("eng_panel_Blue").includes('offsetXY="96 -176"'), look("eng_panel_Blue").slice(0, 300));
+  ok("top-left row: the window hangs under the dock", /rectAlignment="UpperLeft"/.test(look("eng_panel_Blue")) && look("eng_panel_Blue").includes('offsetXY="96 -202"'), look("eng_panel_Blue").slice(0, 300));
   const dock = xml.slice(xml.indexOf('id="eng_dock_Blue"'), xml.indexOf("</HorizontalLayout>", xml.indexOf('id="eng_dock_Blue"')));
   const order = [...dock.matchAll(/<Button id="(eng_\w+?)_Blue"/g)].map((m) => m[1]).join(",");
   ok("top-left row: the dock's tabs in order", order === "eng_toggle,eng_browse,eng_undo,eng_set,eng_logbtn", order);

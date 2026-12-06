@@ -646,6 +646,10 @@ function engineChat(message, pl)
     if not isHost then pl.broadcast("[MTG] Only the host can set the turn timer.") return false end
     if rest == "pause" or rest == "resume" then engineSend("timer", { pause = rest == "pause" })
     else engineSend("timer", { on = rest ~= "off", seconds = tonumber(rest) }) end
+  elseif cmd == "time" then
+    -- mtg time 1|2|3: ask for that many more minutes, as the More time button does (the bridge checks the clock shows
+    -- 0:20 or less and opens the vote, onMoreTime; the owner, 2026-12-06)
+    engineSend("moretime", { color = pl.color, minutes = tonumber(rest) or 0 })
   elseif cmd == "fix" then
     -- manual fix by vote (PLAN M7): mtg fix / mtg fix yes|no / done / cancel / life|poison|counters ...
     if rest == "" then engineSend("fix", { color = pl.color, action = "call" })
@@ -769,7 +773,7 @@ function engineChat(message, pl)
       " mtg stop - stop a long run of triggers resolving by itself: your next priority with something on the stack is asked; it also stops a Repeat ×N",
       " mtg repeat <n> - after one pass of a loop by hand, back to the same board, repeat it n more times (up to 1000; also the Repeat ×N button); anyone may respond, and that stops it",
       " mtg refresh - your hand, your question and your panels drawn again (after a lag-out, or a question that never showed)",
-      " mtg timer [seconds|off|pause|resume] (host) - the turn timer (2:00 a turn, on by default); mtg timer - its settings",
+      " mtg timer [seconds|off|pause|resume] (host) - the turn timer (3:30 a turn, on by default); mtg timer - its settings; mtg time 1|2|3 - at 0:20 or less on your clock, ask the others for that many more minutes (also the More time button)",
       " mtg concede - leave the game; mtg winner <colour> (host, Treachery)",
       " mtg engine on/off",
       " mtg effects on/off - your own; mtg sounds on/off (host: shared), mtg sounds test <knockout|wipe|bighit|death|exile|countered|playerhit|damage|lifegain|treasure|treasurespend|sorcery|instant|counter> [N] (N at once); mtg animations on/off (host) - also under Settings",

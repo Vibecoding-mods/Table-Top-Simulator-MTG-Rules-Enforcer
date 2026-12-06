@@ -4699,6 +4699,7 @@ function engineClear()
   enginePlanarRollSeen = nil -- (the next game's planar die rolls count from 1 again)
   engineSchemeSeen = nil -- (and its schemes set in motion)
   engineClock, enginePhaseParts = nil, {} -- (the turn timer's clocks: the next game's first board draws none until it sends one)
+  if engineMoreTimeDraw ~= nil then engineMoreTimeOpen = {} engineMoreTimeDraw() end -- (and More time goes with them)
   enginePrompts = {}
   restoreStash()
   engineRunningMode = nil -- (no game: the host's pick for the next one, engineModeNow)
@@ -4917,8 +4918,8 @@ end
 -- Rewind by vote (M4.5): the Undo tab lists the engine's restore points (engineSidePrompt); a vote pop-up asks the
 -- other players. Auto-resolve sits in the dock's row, right of the tabs (docs/engine-ui-spec.md 3).
 local function rewindXml(c)
-  return '<Button id="eng_autores_' .. c .. '" onClick="onMtgAutoResolve" visibility="' .. c .. '" width="150" height="30" rectAlignment="UpperLeft" offsetXY="468 -140" color="#1A1A1A" textColor="#ffffff" fontSize="14" tooltip="Pass priority by itself: on other players\' turns, or until a phase you pick" active="false">Auto-resolve: off...</Button>\n'
-    .. '<Button id="eng_tax_' .. c .. '" onClick="onMtgTax" visibility="' .. c .. '" width="132" height="30" rectAlignment="UpperLeft" offsetXY="724 -140" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false"> </Button>\n'
+  return '<Button id="eng_autores_' .. c .. '" onClick="onMtgAutoResolve" visibility="' .. c .. '" width="150" height="30" rectAlignment="UpperLeft" offsetXY="468 -166" color="#1A1A1A" textColor="#ffffff" fontSize="14" tooltip="Pass priority by itself: on other players\' turns, or until a phase you pick" active="false">Auto-resolve: off...</Button>\n'
+    .. '<Button id="eng_tax_' .. c .. '" onClick="onMtgTax" visibility="' .. c .. '" width="132" height="30" rectAlignment="UpperLeft" offsetXY="782 -166" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false"> </Button>\n'
     .. '<Panel id="eng_vote_' .. c .. '" visibility="' .. c .. '" width="600" height="146" rectAlignment="UpperCenter" offsetXY="0 -120" color="#161616F0" active="false">'
     .. '<Text id="eng_votetext_' .. c .. '" width="580" height="84" rectAlignment="UpperCenter" offsetXY="0 -6" fontSize="18" color="#FFFFFF" alignment="MiddleCenter"> </Text>'
     .. '<HorizontalLayout width="440" height="40" rectAlignment="LowerCenter" offsetXY="0 10" spacing="16" childForceExpandWidth="true">'
@@ -5004,19 +5005,21 @@ local function panelXml(color)
   end
   local c = color
   -- The dock (batch B, docs/engine-ui-spec.md 3): the window's tabs and the log's switch in one row at the top left,
-  -- under TTS's own menu and right of its left tool bar (82 px wide); Auto-resolve and Fix follow at x 468 and 622. (At
-  -- the top right these covered the first items of the cards' right-click menus, playtest 2026-10-26; at the bottom
-  -- left they sat on the hand and the chat, playtest 2026-10-31.) Undo shows only with restore points; the row closes up.
+  -- under TTS's own menu and right of its left tool bar (82 px wide); Auto-resolve, More time (shared, engineMoreTimeXml),
+  -- Fix and Taxes follow at x 468, 622, 714 and 782. (At the top right these covered the first items of the cards'
+  -- right-click menus, playtest 2026-10-26; at the bottom left they sat on the hand and the chat, playtest 2026-10-31.)
+  -- Undo shows only with restore points; the row closes up. The whole row at y -166, the window under it at -202 (the
+  -- owner, 2026-12-06: at -140 it ran into the turn bar and the name plate and Scoop button, which end at 158 px).
   local function tab(id, fn, w, label)
     return '<Button id="' .. id .. c .. '" onClick="' .. fn .. '" preferredWidth="' .. w .. '" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">' .. label .. '</Button>'
   end
-  return '<HorizontalLayout id="eng_dock_' .. c .. '" visibility="' .. c .. '" width="364" height="30" rectAlignment="UpperLeft" offsetXY="96 -140" spacing="4" childAlignment="MiddleLeft" childForceExpandWidth="false" childForceExpandHeight="true">'
+  return '<HorizontalLayout id="eng_dock_' .. c .. '" visibility="' .. c .. '" width="364" height="30" rectAlignment="UpperLeft" offsetXY="96 -166" spacing="4" childAlignment="MiddleLeft" childForceExpandWidth="false" childForceExpandHeight="true">'
     .. tab("eng_toggle_", "onMtgToggle", 76, "Choices") .. tab("eng_browse_", "onMtgBrowse", 92, "Graveyards")
     .. tab("eng_undo_", "onMtgUndo", 56, "Undo") .. tab("eng_set_", "onMtgSettings", 76, "Settings")
     .. tab("eng_logbtn_", "onMtgLog", 48, "Log") .. '</HorizontalLayout>\n'
     .. '<Panel id="eng_log_' .. c .. '" visibility="' .. c .. '" width="430" height="290" rectAlignment="UpperRight" offsetXY="-10 -150" color="#161616D0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">'
     .. '<Text id="eng_logtext_' .. c .. '" width="414" height="280" fontSize="13" color="#FFFFFF" alignment="LowerLeft"> </Text></Panel>\n'
-    .. '<Panel id="eng_panel_' .. c .. '" visibility="' .. c .. '" width="430" height="600" rectAlignment="UpperLeft" offsetXY="96 -176" color="#161616F0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">\n'
+    .. '<Panel id="eng_panel_' .. c .. '" visibility="' .. c .. '" width="430" height="600" rectAlignment="UpperLeft" offsetXY="96 -202" color="#161616F0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">\n'
     .. '  <VerticalLayout padding="8 8 8 8" spacing="5" childForceExpandHeight="false">\n'
     .. '    <Text id="eng_status_' .. c .. '" fontSize="13" color="#FFFFFF" alignment="UpperLeft" preferredHeight="44"> </Text>\n'
     .. '    <Text id="eng_title_' .. c .. '" fontSize="17" fontStyle="Bold" color="#FFFFFF" alignment="MiddleLeft" preferredHeight="26">Waiting for other players...</Text>\n'
@@ -6444,6 +6447,7 @@ function engineRenderPanels(promptColor)
     for _, c in ipairs(seated) do parts[#parts + 1] = panelXml(c) parts[#parts + 1] = cornerXml(c) end
     parts[#parts + 1] = POPUP_XML
     parts[#parts + 1] = engineAutoListXml()
+    if ENGINE_MODE then parts[#parts + 1] = engineMoreTimeXml() end -- (only in a game: between games it has no clock)
     if ENGINE_TIE_UI then parts[#parts + 1] = engineTieXml() end -- (built while an offer is open: 400 bytes)
     -- (the line breaks between our elements out: a lone space inside an element is its text and stays)
     local raw = table.concat(parts, "\n"):gsub(">%s*\n%s*<", "><")
@@ -7028,7 +7032,7 @@ function engineClockTag()
     local left = tonumber(tu.left) or 0
     if k.paused then word = "PAUSED"
     elseif tu.out then word, col = "TIME UP", "#FF6B6B"
-    elseif k.vote ~= nil then word, col = "+1 MIN?", "#FFD27A"
+    elseif k.vote ~= nil and k.vote.color == tu.color then word, col = "+" .. tostring(k.vote.ask or 1) .. " MIN?", "#FFD27A"
     elseif left <= 10 then col = "#FF6B6B"
     elseif left <= 30 then col = "#FFD27A"
     elseif tu.running then col = "#FFFFFF" end
@@ -7038,12 +7042,77 @@ function engineClockTag()
     local left = tonumber(r.left) or 0
     out = out .. "   " .. string.upper(engineNameOf(r.color)) .. " <b><color=" .. (left <= 3 and "#FF6B6B" or "#FFD27A") .. ">" .. engineClockWords(left) .. "</color></b>"
   end
+  -- (more time a responder asked for: their clock waits for the vote, so it is said after the others)
+  local v = k.vote
+  if v ~= nil and (tu == nil or v.color ~= tu.color) then
+    out = out .. "   " .. string.upper(engineNameOf(v.color)) .. " <b><color=#FFD27A>+" .. tostring(v.ask or 1) .. " MIN?</color></b>"
+  end
   return out
 end
 function engineOnClock(m)
   engineClock = (m ~= nil and not m.none) and m or nil
   for c, parts in pairs(enginePhaseParts) do setText("eng_phase_" .. c, parts[1] .. engineClockTag() .. "      " .. parts[2]) end
   for c in pairs(engineColors) do engineClockVoteDraw(c) end
+  engineMoreTimeDraw()
+end
+-- More time (the owner, 2026-12-06): one button for everyone, in the dock's row right of Auto-resolve (x 622), shown to
+-- each player whose own clock runs and shows 0:20 or less (ENGINE_MORE_TIME_AT, the bridge's MORE_TIME_AT): their turn
+-- clock, or their response clock on someone else's turn; hidden while time is paused, ran out or a vote on time is open.
+-- It opens a list of 1 / 2 / 3 minutes; a pick asks the bridge ("moretime"), which opens the vote and says the result.
+-- One button and one list shared by every seat, as the Auto-resolve list (their "visibility" is who has them), for the
+-- 60 KB limit. The bridge decides: a request the table shows wrongly is refused there, in chat.
+ENGINE_MORE_TIME_AT = 20
+engineMoreTimeOpen = {} -- colour -> true while that player has the minutes list open
+function engineMoreTimeXml()
+  local o = {}
+  for n = 1, 3 do
+    o[n] = '<Button id="eng_time_' .. n .. '" onClick="onMtgTimePick" preferredHeight="26" color="#262626" textColor="#ffffff" fontSize="14">+' .. n .. (n == 1 and " minute" or " minutes") .. '</Button>'
+  end
+  return '<Button id="eng_moretime" onClick="onMtgMoreTime" width="88" height="30" rectAlignment="UpperLeft" offsetXY="622 -166" color="#9A6200" textColor="#ffffff" fontSize="14" active="false">More time</Button>'
+    .. '<Panel id="eng_timelist" width="120" height="94" rectAlignment="UpperLeft" offsetXY="622 -200" color="#161616F0" active="false">'
+    .. '<VerticalLayout padding="4 4 4 4" spacing="2" childForceExpandHeight="false">' .. table.concat(o) .. '</VerticalLayout></Panel>'
+end
+-- the colours that may ask now: colour -> true
+function engineMoreTimeWho()
+  local k, who = engineClock, {}
+  if k == nil or k.paused or k.vote ~= nil then return who end
+  local tu = k.turn
+  if tu ~= nil and tu.running and not tu.out then
+    local left = tonumber(tu.left) or 0
+    if left > 0 and left <= ENGINE_MORE_TIME_AT then who[tu.color] = true end
+  end
+  for _, r in ipairs(k.resp or {}) do
+    local left = tonumber(r.left) or 0
+    if left > 0 and left <= ENGINE_MORE_TIME_AT then who[r.color] = true end
+  end
+  return who
+end
+function engineMoreTimeDraw()
+  local who, v, l = engineMoreTimeWho(), {}, {}
+  for c in pairs(engineMoreTimeOpen) do if not who[c] then engineMoreTimeOpen[c] = nil end end
+  if engineBtnLook["eng_moretime"] == nil then return end -- (not built: the screen UI between games has none)
+  for c in pairs(who) do v[#v + 1] = c end
+  for c in pairs(engineMoreTimeOpen) do l[#l + 1] = c end
+  table.sort(v)
+  table.sort(l)
+  -- (an empty visibility would show them to everyone)
+  if #v > 0 then setAttr("eng_moretime", "visibility", table.concat(v, "|")) end
+  setAttr("eng_moretime", "active", #v > 0 and "true" or "false")
+  if #l > 0 then setAttr("eng_timelist", "visibility", table.concat(l, "|")) end
+  setAttr("eng_timelist", "active", #l > 0 and "true" or "false")
+end
+function onMtgMoreTime(player, value, id)
+  local c = player.color
+  if not engineMoreTimeWho()[c] then return end
+  engineMoreTimeOpen[c] = not engineMoreTimeOpen[c] or nil
+  engineMoreTimeDraw()
+end
+function onMtgTimePick(player, value, id)
+  local c, n = player.color, tonumber(string.sub(tostring(id), 10))
+  if not engineMoreTimeOpen[c] or n == nil then return end
+  engineMoreTimeOpen[c] = nil
+  engineSend("moretime", { color = c, minutes = n })
+  engineMoreTimeDraw()
 end
 -- the extra-minute vote in the rewind vote's pop-up: Yes / No for each player asked, a line for the player timed out.
 -- A rewind vote under way keeps the pop-up (engineRewindUpdate draws it, and this again once it has ended).
@@ -7059,7 +7128,14 @@ function engineClockVoteDraw(c)
   setAttr("eng_votego_" .. c, "active", "false")
   setAttr("eng_voteyes_" .. c, "active", (show and mine) and "true" or "false")
   setAttr("eng_voteno_" .. c, "active", (show and mine) and "true" or "false")
-  if show then
+  if show and v.ask ~= nil then
+    -- (more time the player asked for with More time: v.ask minutes)
+    local who, mins = engineNameOf(v.color), tostring(v.ask) .. (tonumber(v.ask) == 1 and " more minute" or " more minutes")
+    setText("eng_votetext_" .. c, v.color == c and ("You asked for " .. mins .. ".\nThe others are voting...")
+      or (who .. " asks for " .. mins .. ".\nEveryone must say yes."))
+    setText("eng_voteyes_" .. c, "Give " .. tostring(v.ask) .. " min")
+    setText("eng_voteno_" .. c, "No")
+  elseif show then
     local who = engineNameOf(v.color)
     setText("eng_votetext_" .. c, v.color == c and "Your time ran out.\nThe others are voting on one more minute for you..."
       or (who .. "'s time ran out.\nOne more minute for " .. who .. "? Everyone must say yes."))
@@ -7091,7 +7167,7 @@ function engineAutoListXml()
   for i, ch in ipairs(engineAutoChoices) do
     o[i] = '<Button id="eng_auto_' .. ch[1] .. '" onClick="onMtgAutoPick" preferredHeight="26" color="#262626" textColor="#ffffff" fontSize="14">' .. ch[2] .. '</Button>'
   end
-  return '<Panel id="eng_autolist" width="176" height="' .. (#o * 28 + 10) .. '" rectAlignment="UpperLeft" offsetXY="468 -174" color="#161616F0" active="false">'
+  return '<Panel id="eng_autolist" width="176" height="' .. (#o * 28 + 10) .. '" rectAlignment="UpperLeft" offsetXY="468 -200" color="#161616F0" active="false">'
     .. '<VerticalLayout padding="4 4 4 4" spacing="2" childForceExpandHeight="false">' .. table.concat(o) .. '</VerticalLayout></Panel>'
 end
 function engineAutoListDraw()
@@ -7115,7 +7191,8 @@ function engineAutoResolveDraw(c, over)
   engineTaxDraw(c, inGame)
 end
 -- Taxes (2026-11-22, the user's request): your answer to another player's "unless you pay" question (Rhystic Study,
--- Smothering Tithe, Esper Sentinel), the button right of Fix; a click goes ask -> always pay -> never pay -> ask. The
+-- Smothering Tithe, Esper Sentinel), the button right beside Fix (x 782; the owner, 2026-12-06: it sat 38 px further
+-- right, towards the name plate); a click goes ask -> always pay -> never pay -> ask. The
 -- bridge answers for you (bridge.js taxAuto); this table keeps the setting and sends it with every hello.
 engineTaxAuto = {}
 ENGINE_TAX_NEXT = { ask = "pay", pay = "no", no = "ask" }
@@ -11432,7 +11509,7 @@ FIX_HOLD = { editing = true, review = true, applying = true }
 do
   local F = { sig = nil }
   function engineFixXml(c)
-    return '<Button id="eng_fixcall_' .. c .. '" onClick="onMtgFix" visibility="' .. c .. '" width="64" height="30" rectAlignment="UpperLeft" offsetXY="622 -140" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">Fix...</Button>\n'
+    return '<Button id="eng_fixcall_' .. c .. '" onClick="onMtgFix" visibility="' .. c .. '" width="64" height="30" rectAlignment="UpperLeft" offsetXY="714 -166" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">Fix...</Button>\n'
       .. '<Panel id="eng_fixp_' .. c .. '" visibility="' .. c .. '" width="660" height="270" rectAlignment="UpperCenter" offsetXY="0 -250" color="#161616F0" active="false">'
       .. '<Text id="eng_fixtext_' .. c .. '" width="640" height="200" rectAlignment="UpperCenter" offsetXY="0 -8" fontSize="17" resizeTextForBestFit="true" resizeTextMinSize="11" resizeTextMaxSize="17" color="#FFFFFF" alignment="UpperCenter"> </Text>'
       .. '<HorizontalLayout width="560" height="40" rectAlignment="LowerCenter" offsetXY="0 10" spacing="16" childForceExpandWidth="true">'
