@@ -10543,7 +10543,8 @@ function loopPicker(seat, offer) {
 // triggers"). Seen live the same day: each pass of Sanguine Bond + Exquisite Blood asked White "Sanguine Bond: choose a
 // player to lose life" again (one choice, AI 1), and an opponent who could respond is asked at each trigger.
 // The same trigger (its card and ability text) going on the stack TLOOP_AT times in one step, the loop's triggers all one
-// player's, is a loop (tloopFound). Then:
+// player's, is a loop (tloopFound), unless a trigger is on a player's action (a cast, a draw: Rhystic Study) or the loop
+// draws cards (decking): TLOOP_ACTION, TLOOP_DRAW (2026-12-06). Then:
 //  - its controller's next question from a loop card first asks "Run the loop how many times?" (×10, ×100, ×1000, All,
 //    How many…, or answer as usual); a number starts the run (tloopBegin): that question is asked once more, and its
 //    answer is given again to the same question of the loop's cards each pass (tloopOwn), with no prompt
@@ -10596,16 +10597,30 @@ function tloopTrack(gv) {
   const tl = game.tloop;
   if (tl) tl.done = (seen.counts.get(tl.lead) || 0) - tl.at;
 }
+// Triggers never counted toward a loop (the owner, 2026-12-06: Rhystic Study offered "run the loop ×10" after Blue cast
+// four spells in one step; "it isn't an infinite loop 90% of the time", and a repeated draw can deck its player):
+//  - TLOOP_ACTION: a trigger whose condition is a player's own action (casts, copies, activates, plays, cycles, draws:
+//    Rhystic Study, Mystic Remora, Esper Sentinel, Smothering Tithe, Kykar). Each is a separate event a player chose, not
+//    a cycle of triggers (CR 732.2 vs 732.4); the spell that caused it may be another player's, so the per-player cast
+//    reset in tloopTrack can't see it. Read from the trigger's text (Forge's TriggerDescription), the part before the
+//    first comma, after an ability word ("Magecraft — ")
+//  - TLOOP_DRAW: a loop with any trigger that draws (decking protection: Niv-Mizzet + Curiosity too) is never offered
+//  - TLOOP_NOT: the same cards by name, for a stack item with no ability text (isTrigger only); the fallback, not the rule
+const TLOOP_ACTION = /^(?:[^—,.]*— )?(?:When|Whenever)\b[^,.]*?\b(?:cast|casts|copy|copies|activate|activates|play|plays|cycle|cycles|draw|draws)\b/i;
+const TLOOP_DRAW = /\bdraws?\b/i;
+const TLOOP_NOT = new Set(["Rhystic Study", "Mystic Remora", "Esper Sentinel", "Smothering Tithe"]);
+const tloopText = (k) => k.slice(k.indexOf("|") + 1);
 // The loop on this board: the triggers that went on TLOOP_AT - 1 times or more this step, all one player's, one of them
-// TLOOP_AT times; null when there is none
+// TLOOP_AT times, none a player's action's (TLOOP_ACTION) and none drawing (TLOOP_DRAW); null when there is none
 function tloopFound(gv) {
   const seen = game?.tloopSeen;
   if (!seen || seen.turn !== gv.turn || seen.step !== gv.step) return null;
-  const many = [...seen.counts].filter(([, n]) => n >= TLOOP_AT - 1);
+  const many = [...seen.counts].filter(([k, n]) => n >= TLOOP_AT - 1 && !TLOOP_ACTION.test(tloopText(k)) && !TLOOP_NOT.has(seen.names.get(k)));
   const lead = many.filter(([k, n]) => n >= TLOOP_AT && !seen.batch.has(k)).sort((a, b) => b[1] - a[1])[0];
   if (!lead) return null;
   const ctl = seen.ctl.get(lead[0]);
   const sigs = many.map(([k]) => k).filter((k) => seen.ctl.get(k) === ctl);
+  if (sigs.some((k) => TLOOP_DRAW.test(tloopText(k)))) return null;
   const names = [...new Set(sigs.map((k) => seen.names.get(k)))];
   return { sigs: new Set(sigs), srcs: new Set(sigs.map((k) => k.split("|")[0])), lead: lead[0], ctl, at: lead[1], name: names.slice(0, 3).join(" → ") };
 }

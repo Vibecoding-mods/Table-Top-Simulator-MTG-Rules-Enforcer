@@ -8031,6 +8031,52 @@ add(promptCase("rebuilt #7: an opponent's reveal said once as theirs", D2.board,
     const passed = await prio(h, white, gv([own(blood(2))]));
     return { offered, ui, run: h.B._getGame().tloop ? { total: h.B._getGame().tloop.total, acc: h.B._getGame().tloop.acc, proposed: h.B._getGame().tloop.proposed } : null, passedOpen: open(white), passed };
   } });
+  // (2026-12-06, the owner: White's Rhystic Study was offered "run the loop ×10" after Blue cast four spells in one step,
+  // and Blue got "Pass for this loop…". A trigger on a player's action (a cast, a draw) is no loop, nor is one that draws.
+  // Forge's TriggerDescription texts; White's question is the engine's "Do you want to draw a card?")
+  const RHYSTIC = "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.";
+  const KAMBAL = "Whenever an opponent casts a noncreature spell, that player loses 2 life and you gain 2 life.";
+  const NIV = "Whenever you draw a card, Niv-Mizzet, Parun deals 1 damage to any target.";
+  const CURIO = "Whenever enchanted creature deals damage to an opponent, you may draw a card.";
+  const trigOf = (id, src, name, text, ctl) => ({ id, sourceId: src, controllerId: ctl, identity: { name }, isTrigger: true, ...(text ? { sourceAbilityText: text } : {}), text: `${name} - ${text || ""}` });
+  const blueSpell = (i) => ({ id: `engine-stack-${500 + i}`, sourceId: `engine-card-${60 + i}`, controllerId: "player-0", identity: { name: `Spell ${i}` }, text: `Spell ${i}` });
+  const mayDraw = (h, s, gv, src, name, text) => ask(h, s, gv, { type: "chooseBoolean", presentation: { title: "Do you want to draw a card?" } },
+    { sourceCard: { id: src, identity: { name } }, ...(text ? { sourceAbilityText: text } : {}) });
+  // Blue casts four spells; White's trigger goes on above each; White's draw question and Blue's priority over the trigger
+  const castedOn = async (h, src, name, text, draws) => {
+    const { blue, white } = twoSeats(h, tlBoard());
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      const gv = tlBoard({ stack: [blueSpell(i), trigOf(`engine-stack-${100 + i}`, src, name, text, "player-1")] });
+      const b = await prio(h, blue, gv);
+      const bo = open(blue);
+      if (blue.prompt?.promptId === b) await answer(h, b, "__pass");
+      let wo = null;
+      if (draws) { const w = await mayDraw(h, white, gv, src, name, text); wo = open(white); if (white.prompt?.promptId === w) await answer(h, w, "yes", "White"); }
+      seen.push({ blueLoopButton: (bo?.options || []).filter((o) => o.startsWith("__tl")), white: wo?.title || null });
+    }
+    return { seen, run: h.B._getGame().tloop, no: h.B._getGame().tloopNo };
+  };
+  add({ name: "trigger loop: Rhystic Study on each of Blue's four casts is no loop: no offer to White, no Pass for this loop to Blue", run: (h) => castedOn(h, "engine-card-20", "Rhystic Study", RHYSTIC, true) });
+  add({ name: "trigger loop: Rhystic Study with no ability text is no loop either (the name list)", run: (h) => castedOn(h, "engine-card-20", "Rhystic Study", null, true) });
+  add({ name: "trigger loop: a trigger on an opponent's cast that draws nothing (Kambal) is no loop: no Pass for this loop", run: (h) => castedOn(h, "engine-card-21", "Kambal, Consul of Allocation", KAMBAL, false) });
+  // Blue's Niv-Mizzet, Parun + Curiosity: a true loop of triggers, but it draws (decking): never offered
+  add({ name: "trigger loop: a loop that draws cards (Niv-Mizzet + Curiosity) is never offered", run: async (h) => {
+    const { blue, white } = twoSeats(h, tlBoard());
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      const niv = trigOf(`engine-stack-${100 + i}`, "engine-card-22", "Niv-Mizzet, Parun", NIV, "player-0");
+      const cur = trigOf(`engine-stack-${300 + i}`, "engine-card-23", "Curiosity", CURIO, "player-0");
+      const w = await prio(h, white, tlBoard({ stack: [niv] }));
+      const wo = open(white);
+      if (white.prompt?.promptId === w) await answer(h, w, "__pass", "White");
+      const b = await mayDraw(h, blue, tlBoard({ stack: [cur] }), "engine-card-23", "Curiosity", CURIO);
+      const bo = open(blue);
+      if (blue.prompt?.promptId === b) await answer(h, b, "yes");
+      seen.push({ blue: bo?.title || null, whiteLoopButton: (wo?.options || []).filter((o) => o.startsWith("__tl")) });
+    }
+    return { seen, run: h.B._getGame().tloop };
+  } });
 
   // the Taxes setting: Smothering Tithe's "Pay {2}?" (the AI's), Mystic Remora's (Blue's own)
   const TITHE = "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token.";

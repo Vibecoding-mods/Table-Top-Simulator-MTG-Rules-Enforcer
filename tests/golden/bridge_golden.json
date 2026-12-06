@@ -968792,6 +968792,3328 @@
   }
  },
  {
+  "name": "trigger loop: Rhystic Study on each of Blue's four casts is no loop: no offer to White, no Pass for this loop to Blue",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1701: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1701 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1701,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1701,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1701 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1701,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1701,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1702: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1702 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Rhystic Study"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1702,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Sanguine Bond"
+      },
+      {
+       "name": "Exquisite Blood"
+      },
+      {
+       "name": "Spell 0"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 5,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-10",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-11",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [
+      {
+       "id": "engine-stack-500",
+       "n": "Spell 0",
+       "tx": "Spell 0",
+       "ctl": "Blue",
+       "src": "engine-card-60",
+       "spell": true,
+       "tg": [],
+       "f": null
+      },
+      {
+       "id": "engine-stack-100",
+       "n": "Rhystic Study",
+       "tx": "Rhystic Study - Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+       "ctl": "White",
+       "src": "engine-card-20",
+       "spell": false,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "cards": {
+      "engine-card-10": {
+       "n": "Sanguine Bond",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      },
+      "engine-card-11": {
+       "n": "Exquisite Blood",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      }
+     },
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-10": "Whenever you gain life, target opponent loses that much life.",
+      "engine-card-11": "Whenever an opponent loses life, you gain that much life."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 5,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [
+      {
+       "id": "engine-stack-500",
+       "n": "Spell 0",
+       "tx": "Spell 0",
+       "ctl": "Blue",
+       "src": "engine-card-60",
+       "spell": true,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/9/e/9ed5750a-ff1d-859d-83aa-fa02bebeb6b7.webp"
+      },
+      {
+       "id": "engine-stack-100",
+       "n": "Rhystic Study",
+       "tx": "Rhystic Study - Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+       "ctl": "White",
+       "src": "engine-card-20",
+       "spell": false,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "cards": {
+      "engine-card-10": {
+       "n": "Sanguine Bond",
+       "f": "kf9ca75d31-5d60-7e24-3f22-0980d879e5b8",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      },
+      "engine-card-11": {
+       "n": "Exquisite Blood",
+       "f": "kf5ed86c79-91f9-c538-3621-4e77d107b6e6",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      }
+     },
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-10": "Whenever you gain life, target opponent loses that much life.",
+      "engine-card-11": "Whenever an opponent loses life, you gain that much life."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 489
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1702,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1702 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1702,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1702,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1703: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1703 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1703,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1703,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1703 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1703,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1703,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1704: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1704 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1704,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Rhystic Study",
+       "img": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1704,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1704 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1704,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1704,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1705: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1705 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1705,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1705,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1705 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1705,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1705,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1706: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1706 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1706,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Rhystic Study",
+       "img": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1706,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1706 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1706,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1706,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1707: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1707 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1707,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1707,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1707 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1707,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1707,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1708: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1708 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1708,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Rhystic Study",
+       "img": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1708,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1708 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1708,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1708,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "seen": [
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    },
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    },
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    },
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    }
+   ]
+  }
+ },
+ {
+  "name": "trigger loop: Rhystic Study with no ability text is no loop either (the name list)",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1701: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1701 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1701,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1701,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1701 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1701,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1701,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1702: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1702 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Rhystic Study"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1702,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Sanguine Bond"
+      },
+      {
+       "name": "Exquisite Blood"
+      },
+      {
+       "name": "Spell 0"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 5,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-10",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-11",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [
+      {
+       "id": "engine-stack-500",
+       "n": "Spell 0",
+       "tx": "Spell 0",
+       "ctl": "Blue",
+       "src": "engine-card-60",
+       "spell": true,
+       "tg": [],
+       "f": null
+      },
+      {
+       "id": "engine-stack-100",
+       "n": "Rhystic Study",
+       "tx": "Rhystic Study - ",
+       "ctl": "White",
+       "src": "engine-card-20",
+       "spell": true,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "cards": {
+      "engine-card-10": {
+       "n": "Sanguine Bond",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      },
+      "engine-card-11": {
+       "n": "Exquisite Blood",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      }
+     },
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-10": "Whenever you gain life, target opponent loses that much life.",
+      "engine-card-11": "Whenever an opponent loses life, you gain that much life."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 5,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [
+      {
+       "id": "engine-stack-500",
+       "n": "Spell 0",
+       "tx": "Spell 0",
+       "ctl": "Blue",
+       "src": "engine-card-60",
+       "spell": true,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/9/e/9ed5750a-ff1d-859d-83aa-fa02bebeb6b7.webp"
+      },
+      {
+       "id": "engine-stack-100",
+       "n": "Rhystic Study",
+       "tx": "Rhystic Study - ",
+       "ctl": "White",
+       "src": "engine-card-20",
+       "spell": true,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "cards": {
+      "engine-card-10": {
+       "n": "Sanguine Bond",
+       "f": "kf9ca75d31-5d60-7e24-3f22-0980d879e5b8",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      },
+      "engine-card-11": {
+       "n": "Exquisite Blood",
+       "f": "kf5ed86c79-91f9-c538-3621-4e77d107b6e6",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      }
+     },
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-10": "Whenever you gain life, target opponent loses that much life.",
+      "engine-card-11": "Whenever an opponent loses life, you gain that much life."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 489
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1702,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1702 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1702,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1702,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1703: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1703 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1703,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1703,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1703 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1703,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1703,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1704: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1704 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1704,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Rhystic Study",
+       "img": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1704,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1704 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1704,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1704,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1705: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1705 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1705,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1705,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1705 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1705,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1705,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1706: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1706 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1706,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Rhystic Study",
+       "img": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1706,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1706 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1706,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1706,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1707: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1707 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1707,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1707,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1707 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1707,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1707,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #1708: chooseBoolean \"Rhystic Study: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1708 \"Rhystic Study: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1708,
+     "title": "Rhystic Study: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Rhystic Study",
+       "img": "https://img.klrmngr.com/display/front/f/f/ffa158b9-62db-7e6d-711c-c385c5fd135c.webp"
+      }
+     ],
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1708,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1708 \"Rhystic Study: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1708,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1708,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "seen": [
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    },
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    },
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    },
+    {
+     "blueLoopButton": [],
+     "white": "Rhystic Study: draw a card?"
+    }
+   ]
+  }
+ },
+ {
+  "name": "trigger loop: a trigger on an opponent's cast that draws nothing (Kambal) is no loop: no Pass for this loop",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1701: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1701 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1701,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1701,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1701 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1701,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1701,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1702: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1702 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1702,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1702,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1702 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1702,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1702,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1703: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1703 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1703,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1703,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1703 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1703,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1703,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "Blue may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt Blue #1704: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1704 \"Your priority\": Resolve | Resolve all (2) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1704,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1704,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1704 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1704,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1704,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "seen": [
+    {
+     "blueLoopButton": [],
+     "white": null
+    },
+    {
+     "blueLoopButton": [],
+     "white": null
+    },
+    {
+     "blueLoopButton": [],
+     "white": null
+    },
+    {
+     "blueLoopButton": [],
+     "white": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "trigger loop: a loop that draws cards (Niv-Mizzet + Curiosity) is never offered",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "White may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt White #1701: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1701 \"Your priority\": Resolve | Resolve all (1) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1701,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1701,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1701 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1701,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1701,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt Blue #1702: chooseBoolean \"Curiosity: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1702 \"Curiosity: draw a card?\": Yes | No\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Curiosity"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1702,
+     "title": "Curiosity: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Sanguine Bond"
+      },
+      {
+       "name": "Exquisite Blood"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 5,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-10",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-11",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [
+      {
+       "id": "engine-stack-300",
+       "n": "Curiosity",
+       "tx": "Curiosity - Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+       "ctl": "Blue",
+       "src": "engine-card-23",
+       "spell": false,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/4/5/45ac168e-aee7-da65-d269-036c7b5b39e1.webp"
+      }
+     ],
+     "cards": {
+      "engine-card-10": {
+       "n": "Sanguine Bond",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      },
+      "engine-card-11": {
+       "n": "Exquisite Blood",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      }
+     },
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-10": "Whenever you gain life, target opponent loses that much life.",
+      "engine-card-11": "Whenever an opponent loses life, you gain that much life."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 5,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [
+      {
+       "id": "engine-stack-300",
+       "n": "Curiosity",
+       "tx": "Curiosity - Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+       "ctl": "Blue",
+       "src": "engine-card-23",
+       "spell": false,
+       "tg": [],
+       "f": "https://img.klrmngr.com/display/front/4/5/45ac168e-aee7-da65-d269-036c7b5b39e1.webp"
+      }
+     ],
+     "cards": {
+      "engine-card-10": {
+       "n": "Sanguine Bond",
+       "f": "kf9ca75d31-5d60-7e24-3f22-0980d879e5b8",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      },
+      "engine-card-11": {
+       "n": "Exquisite Blood",
+       "f": "kf5ed86c79-91f9-c538-3621-4e77d107b6e6",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 0,
+       "ty": [
+        "Enchantment"
+       ]
+      }
+     },
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-10": "Whenever you gain life, target opponent loses that much life.",
+      "engine-card-11": "Whenever an opponent loses life, you gain that much life."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 368
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1702,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1702 \"Curiosity: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1702,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1702,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "White may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt White #1703: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1703 \"Your priority\": Resolve | Resolve all (1) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1703,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1703,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1703 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1703,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1703,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt Blue #1704: chooseBoolean \"Curiosity: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1704 \"Curiosity: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1704,
+     "title": "Curiosity: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Curiosity",
+       "img": "https://img.klrmngr.com/display/front/4/5/45ac168e-aee7-da65-d269-036c7b5b39e1.webp"
+      }
+     ],
+     "text": "Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1704,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1704 \"Curiosity: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1704,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1704,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "White may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt White #1705: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1705 \"Your priority\": Resolve | Resolve all (1) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1705,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1705,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1705 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1705,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1705,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt Blue #1706: chooseBoolean \"Curiosity: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1706 \"Curiosity: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1706,
+     "title": "Curiosity: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Curiosity",
+       "img": "https://img.klrmngr.com/display/front/4/5/45ac168e-aee7-da65-d269-036c7b5b39e1.webp"
+      }
+     ],
+     "text": "Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1706,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1706 \"Curiosity: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1706,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1706,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "White may respond to the stack with: Cast Lightning Bolt"
+   },
+   {
+    "log": "prompt White #1707: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #1707 \"Your priority\": Resolve | Resolve all (1) | End turn | Cast Lightning Bolt\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 1707,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "prompt-action-0",
+       "cardId": "engine-card-40",
+       "label": "Cast Lightning Bolt"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "White",
+     "promptId": 1707,
+     "choice": [
+      "__pass"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  answers #1707 \"Your priority\": Resolve\n"
+   },
+   {
+    "respond": {
+     "color": "White",
+     "promptId": 1707,
+     "type": "chooseAction",
+     "out": {
+      "type": "pass"
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-1",
+      "promptId": 1707,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt Blue #1708: chooseBoolean \"Curiosity: draw a card?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1708 \"Curiosity: draw a card?\": Yes | No\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1708,
+     "title": "Curiosity: draw a card?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "show": [
+      {
+       "n": "Curiosity",
+       "img": "https://img.klrmngr.com/display/front/4/5/45ac168e-aee7-da65-d269-036c7b5b39e1.webp"
+      }
+     ],
+     "text": "Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1708,
+     "choice": [
+      "yes"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1708 \"Curiosity: draw a card?\": Yes\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1708,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1708,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "seen": [
+    {
+     "blue": "Curiosity: draw a card?",
+     "whiteLoopButton": []
+    },
+    {
+     "blue": "Curiosity: draw a card?",
+     "whiteLoopButton": []
+    },
+    {
+     "blue": "Curiosity: draw a card?",
+     "whiteLoopButton": []
+    },
+    {
+     "blue": "Curiosity: draw a card?",
+     "whiteLoopButton": []
+    }
+   ]
+  }
+ },
+ {
   "name": "taxes: the hello's settings, never pay, always pay with Auto-pay, your own card asked, a question open when it changes",
   "effects": [
    {
