@@ -185946,6 +185946,18 @@
   "result": null
  },
  {
+  "name": "aborted: another room's GameAborted is ignored",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   }
+  ],
+  "result": {
+   "stopped": false,
+   "over": false
+  }
+ },
+ {
   "name": "aborted: a player at 12 poison is named, not an empty library",
   "effects": [
    {
