@@ -1542,6 +1542,26 @@ add({ name: "hello again resends everything without the greeting", run: async (h
   h.B.onTTS({ t: "hello", json: JSON.stringify({ t: "hello", again: true }) }); await h.flush();
   return null;
 } });
+// (the companion's update note, POST /companion-update: the host told between games, never in one; tests/test_bridge_companion_note.js)
+add({ name: "companion update: told on hello with no game, not mid-game, again after the game-over question", run: async (h) => {
+  const r1 = h.B.onCompanionUpdate({ available: "v2026.12.09-1800", current: "v2026.12.06-1405", whatsNew: [" Faster start ", "x".repeat(121), "Fixes"] });
+  h.B.onTTS({ t: "hello", json: "{}" }); await h.flush();
+  const seat = game(h, D2.board);
+  h.effects.push({ mark: "a game running" });
+  h.B.onTTS({ t: "hello", json: "{}" }); await h.flush();
+  global.setTimeout(() => {}, 11 * 60 * 1000); await h.flush();
+  h.effects.push({ mark: "game over" });
+  h.B.onPrompt(seat, { promptId: 901, decidingPlayerId: "player-0", input: { type: "gameOver" } }); await h.flush();
+  return { r1, bad: h.B.onCompanionUpdate({ available: "latest" }) };
+} });
+add({ name: "companion update: null clears it", run: async (h) => {
+  h.B.onTTS({ t: "hello", json: "{}" }); await h.flush();
+  h.B.onCompanionUpdate({ available: "v2026.12.09-1800", whatsNew: [] }); await h.flush();
+  const r = h.B.onCompanionUpdate({ available: null }); await h.flush();
+  global.setTimeout(() => {}, 11 * 60 * 1000); await h.flush();
+  h.B.onTTS({ t: "hello", json: "{}" }); await h.flush();
+  return r;
+} });
 // (TTS's "game loaded" comes after the table's hello, whose answer was lost: the game again then; none without a game)
 add({ name: "game loaded resends the running game", run: async (h) => {
   const seat = game(h, D2.board, { game: { log: ["--- Blue's turn 2 ---"] } });

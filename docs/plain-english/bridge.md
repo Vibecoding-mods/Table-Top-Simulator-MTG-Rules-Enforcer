@@ -203,3 +203,14 @@ the player can respond), and passing carries on afterwards until the player's ow
 players' turns" setting also survives a restart on either side: the table says it in its greeting, so a restarted
 bridge takes it up, and a reloaded table that forgot it is told the bridge's before the next game. Only real seat
 colours are taken from the greeting.
+
+## Companion update note (2026-12-06)
+
+When the MTG Companion app finds a new release, it tells the bridge (`POST /companion-update`, local only like every
+other route: a request from a web page is refused). The bridge checks it (a release tag such as v2026.12.09-1800, or
+none; at most five short lines about what's new) and then tells the table's host, and only the host, one line on the
+table: the update is ready, open the companion from its tray icon and press Update now. It never says it during a
+game. It says it when the news arrives with no game on, when the table connects, and after each game ends (so a host
+who missed it sees it again), but only once per release for each table connection plus once after each game, and never
+twice within ten minutes. When the companion says nothing is waiting any more (installed or gone back), it stops. The
+table finds its host itself, so a host who is only watching (not seated) is told too.

@@ -88,6 +88,8 @@ anyone into your server's games.
   package is out. It only installs releases signed with the project's key, never whatever was last pushed to the repository.
   The line says what the release changes, for example "changes the table and the app" (the table, the app, the engine). Nothing
   installs until you press **Update now**, and never during a game: it waits, and installs 2 minutes after the game ends.
+- When a release is waiting, the table's host also gets a one-line note on the table between games ("MTG Companion:
+  update … is ready"), never during one; it comes back after a game ends, at most once every 10 minutes.
 - Each update keeps a copy of what it replaced. **Revert to v…** (beside Check for updates, and in the tray menu) goes back to
   the version before the last update: the table, the app and the engine as they were, and the companion itself if the update
   changed it. It asks first, and during a game it waits like an update (Update now is greyed out until it has gone back). If something goes wrong half way (even a power cut), the

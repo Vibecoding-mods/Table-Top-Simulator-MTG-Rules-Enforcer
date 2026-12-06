@@ -14076,5 +14076,39 @@ function onPlayerConnect(player)
 end
 -- ═════════════════════ end of REJOIN PROMPT ═════════════════════
 
+-- ═════════════════════ COMPANION UPDATE NOTE ═════════════════════
+-- The bridge's "companionNote" { text, lines }: the MTG Companion has a release waiting (bridge.js companionNote, sent
+-- only between games). Only the host is told, seated or not (a Grey host too: a Player's own broadcast reaches them
+-- wherever they are); the release's lines follow in their chat only. No host found: nobody is told.
+engineCompanion = { prevMsg = engineOnMessage }
+function engineCompanion.onMessage(m)
+  local d = m
+  if type(m.json) == "string" then
+    local ok, x = pcall(engineJsonDecode, m.json)
+    if not ok or type(x) ~= "table" then ok, x = pcall(JSON.decode, m.json) end
+    if not ok or type(x) ~= "table" then return end
+    d = x
+  end
+  if type(d.text) ~= "string" or d.text == "" then return end
+  for _, p in ipairs(Player.getPlayers() or {}) do
+    if p.host then
+      p.broadcast(d.text, { 1, 0.85, 0.4 })
+      for _, l in ipairs(type(d.lines) == "table" and d.lines or {}) do
+        if type(l) == "string" then p.print("  - " .. l, { 0.85, 0.85, 0.85 }) end
+      end
+      return
+    end
+  end
+end
+function engineOnMessage(m)
+  if type(m) == "table" and m.t == "companionNote" then
+    local ok, err = pcall(engineCompanion.onMessage, m)
+    if not ok then print("[MTG] companion note: " .. tostring(err)) end
+    return
+  end
+  return engineCompanion.prevMsg(m)
+end
+-- ═════════════════════ end of COMPANION UPDATE NOTE ═════════════════════
+
 -- This script's version, set in the save by tools/patch-save.js; the bridge compares it with the last deploy
 function engineStamp() return "dev" end

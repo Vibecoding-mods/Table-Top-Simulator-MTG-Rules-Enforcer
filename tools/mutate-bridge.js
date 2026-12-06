@@ -406,7 +406,7 @@ const GATES = [
   "test_bridge_attack_tax_lethal", "test_bridge_cost_badge_4", "test_bridge_loop_quiet", "test_bridge_trigger_loop",
   "test_bridge_stack_split", "test_bridge_hand_land_question", "test_bridge_archenemy", "test_bridge_tie_offer",
   "test_bridge_planar_order", "test_bridge_library_order", "test_bridge_ability_sweep2", "test_bridge_sac_x_mana",
-  "test_bridge_2hg_level2", "test_bridge_repeat_loop", "test_bridge_custom_art", "test_bridge_tax_auto",
+  "test_bridge_2hg_level2", "test_bridge_repeat_loop", "test_bridge_custom_art", "test_bridge_tax_auto", "test_bridge_companion_note",
   "test_bridge_archenemy_resume", "test_bridge_sideboard_imported", "test_bridge_mairsil_answers",
   "test_bridge_trigger_groups", "test_bridge_teams", "test_bridge_mairsil_look", "test_bridge_art_owner", "test_bridge_planar",
   "test_bridge_prompt_shapes", "test_bridge_archenemy_team_turns", "test_bridge_stress_catalog2", "test_bridge_formats",

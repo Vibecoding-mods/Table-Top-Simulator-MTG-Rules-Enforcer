@@ -151,3 +151,9 @@ says +2 MIN? meanwhile. The button hides again when the clock is stopped, above 
 vote on time is open. On the same day the whole row (Choices, Graveyards, Undo, Settings, Log, Auto-resolve, More time,
 Fix and Taxes) moved 26 pixels lower, so it no longer runs into the turn bar or the name plate and Scoop button above
 it, and the Taxes button now sits right beside Fix instead of a gap further right.
+
+## Companion update note (2026-12-06)
+
+When the bridge says the MTG Companion has an update waiting (only ever between games), the table shows that one line
+to its host alone, in the table's usual gold, with the release's short "what's new" lines under it in the host's chat.
+The table looks up who the host is itself, so a host who is only watching is told too; other players never see it.

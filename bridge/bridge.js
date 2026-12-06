@@ -2392,6 +2392,7 @@ function stopGame(why) {
   clearResume(); // (nothing to rejoin)
   clockSend();
   scheduleTable();
+  companionNoteAfterGame(); // (the companion's waiting update, to the host)
 }
 // why a stopped game refuses a player's request (concede, rewind, a fix): said instead of the relay's "not in a room"
 function stoppedWords() {
@@ -13136,6 +13137,7 @@ function onPrompt(seat, prompt) {
       // (a loop of triggers that ended the game: how many times it ran, said first)
       tloopEnd("the game ended");
       const told = game ? (game.overSaid ??= new Set()) : null;
+      const ended = !!game && !game.over; // (the first seat's question: the game ended just now)
       if (!told?.has(seat.color)) chat(why ? `[MTG] Game over: ${why}.` : `[MTG] Game over.`, seat.color);
       told?.add(seat.color);
       // (and in the game log, once: White's loss to an empty library under Reforge the Soul ended it unsaid, hp-15 gap)
@@ -13148,6 +13150,7 @@ function onPrompt(seat, prompt) {
       for (const s of game ? game.seats.values() : [seat]) if (s.prompt) closePrompt(s);
       matchGameOver(gv); // (best of three: the result, the score, the next game's play or draw)
       clearResume(); // (a finished game is never rejoined)
+      if (ended) companionNoteAfterGame(); // (the companion's waiting update, to the host: never during a game)
       return;
     }
     default:
@@ -14256,6 +14259,8 @@ function onTTS(m) {
       if (!m.again && tableKnowsFormats(m)) sendBanlist(banlistFormat(m)); // (the ban list data for the table's format, and the formats with none)
       if (!m.again) guarded("custom bans", () => toTTS({ t: "customBans", ...customBans.message(), changed: false })); // (the table writes its Notebook tab on load)
       if (game) for (const s of game.seats.values()) { scheduleView(s); }
+      // (a new table connection: the companion's waiting update is told again, if no game is on)
+      if (!m.again) { companionUpdate.toldTag = null; companionNote(); }
       break;
     case "start": {
       // (best of three: while a player is sideboarding the game stays set, so their questions can still be answered)
@@ -15867,6 +15872,54 @@ function execInTTS(script, timeoutMs = 8000) {
   });
 }
 
+// ───── The companion's update note (POST /companion-update): the table's host is told between games ─────
+// The MTG Companion app posts { available: "<release tag>" | null, current, whatsNew: [up to 5 lines] } when it finds
+// (or stops having) a release waiting, again after a bridge restart, and may repeat it. The host is told on the table,
+// never while a game is running: when it arrives, when a game ends, and when the table says hello. At most once per tag
+// per table connection plus once after each game end, and never twice within COMPANION_NOTE_GAP_MS. A note held back
+// waits for the next of those moments. The table shows it only to its host ("companionNote", engine-renderer.lua).
+const COMPANION_TAG = /^v\d{4}\.\d{2}\.\d{2}-\d{4}$/;
+const COMPANION_NOTE_GAP_MS = 10 * 60 * 1000;
+const COMPANION_LINE_MAX = 120, COMPANION_LINES_MAX = 5;
+// toldTag: the tag told on this table connection (a non-repeat hello forgets it); owed: a game ended since the last note
+const companionUpdate = { available: null, current: null, whatsNew: [], toldTag: null, owed: false, lastAt: 0 };
+// the body checked: { ok: true, value } or { ok: false, message }
+function companionUpdateOf(b) {
+  if (!isPlain(b)) return { ok: false, message: "The body must be a JSON object." };
+  if (b.available !== null && !(typeof b.available === "string" && COMPANION_TAG.test(b.available))) {
+    return { ok: false, message: "available must be a release tag like v2026.12.09-1800, or null." };
+  }
+  const current = typeof b.current === "string" && b.current.trim() && b.current.trim().length <= 40 ? b.current.trim() : null;
+  // (lines that aren't text, are empty or are over COMPANION_LINE_MAX are dropped; then the first five)
+  const whatsNew = (Array.isArray(b.whatsNew) ? b.whatsNew : []).filter((l) => typeof l === "string").map((l) => l.trim())
+    .filter((l) => l && l.length <= COMPANION_LINE_MAX).slice(0, COMPANION_LINES_MAX);
+  return { ok: true, value: { available: b.available, current, whatsNew } };
+}
+function onCompanionUpdate(b) {
+  const r = companionUpdateOf(b);
+  if (!r.ok) return r;
+  const { available, current, whatsNew } = r.value;
+  if (available !== companionUpdate.available) log(`companion: ${available ? `update ${available} is ready` : "no update waiting"}${current ? ` (running ${current})` : ""}`);
+  if (!available) companionUpdate.owed = false;
+  Object.assign(companionUpdate, { available, current, whatsNew });
+  companionNote();
+  return { ok: true };
+}
+// No game on: none, or the last one is over (won, conceded, stopped, aborted at setup). A game being set up counts as on.
+const noGameOn = () => !game || !!game.over || !!game.abortSaid;
+// tells the host if a tag is waiting and this is a moment to: see above
+function companionNote() {
+  const u = companionUpdate;
+  if (!u.available || ttsLink.up !== true || !noGameOn()) return;
+  if (u.toldTag === u.available && !u.owed) return;
+  if (u.lastAt && Date.now() - u.lastAt < COMPANION_NOTE_GAP_MS) return;
+  Object.assign(u, { toldTag: u.available, owed: false, lastAt: Date.now() });
+  toTTS({ t: "companionNote", text: `MTG Companion: update ${u.available} is ready. Open the companion (tray icon) and press Update now; it never installs during a game.`,
+    lines: u.whatsNew });
+}
+// a game ended (after its game-over handling): owed once more, so a host who missed it sees it again
+function companionNoteAfterGame() { if (companionUpdate.available) companionUpdate.owed = true; companionNote(); }
+
 const MAX_BODY = 4 * 1024 * 1024;
 const LOCAL_HOSTS = new Set([`127.0.0.1:${DEBUG_PORT}`, `localhost:${DEBUG_PORT}`]);
 // collects a request body up to MAX_BODY; bigger requests get 413 and done is never called
@@ -15940,6 +15993,14 @@ const debugServer = http.createServer((req, res) => {
       let r;
       try { r = onToolsPost(JSON.parse(body)); } catch (e) { r = { ok: false, message: e instanceof SyntaxError ? "The body isn't JSON." : `Failed: ${e.message}` }; log(`POST /tools: ${e.message}`); }
       res.writeHead(200, { "Content-Type": "application/json" }); // (a refusal too: its message is the answer, r.ok false)
+      res.end(JSON.stringify(r));
+    });
+  } else if (req.url === "/companion-update" && req.method === "POST") {
+    // the companion's release note for the table's host (onCompanionUpdate)
+    readBody(req, res, (body) => {
+      let r;
+      try { r = onCompanionUpdate(JSON.parse(body)); } catch (e) { r = { ok: false, message: e instanceof SyntaxError ? "The body isn't JSON." : `Failed: ${e.message}` }; log(`POST /companion-update: ${e.message}`); }
+      res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(r));
     });
   } else if (req.url === "/stats") {
@@ -16100,5 +16161,6 @@ if (require.main === module) {
     _customBans: customBans, _onCustomBans: onCustomBans, _readyFor: readyFor, // the custom bans (docs/custom-bans-spec.md)
     rulesKey, rulesWords, presetsFor, gameOverLine, _readyForGame: readyForGame, _onLegalityChanged: (l) => onLegalityChanged(l), _setLegality: (l) => { legalData = l; legalStandard.clear(); },
     onGifMessage, onGifKey, _gifs: gifs, _gifFavs: gifFavs, // GIF frames
+    onCompanionUpdate, _companionUpdate: companionUpdate, COMPANION_NOTE_GAP_MS, _stopGame: stopGame, // the companion's update note
   };
 }
