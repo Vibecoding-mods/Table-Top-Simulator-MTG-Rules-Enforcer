@@ -1,12 +1,12 @@
 {
  "note": "screen UI bytes by seats, engine mode on (tests/test_ui_budget.js)",
  "engineOn": {
-  "1": 16976,
-  "2": 25755,
-  "3": 32612,
-  "4": 39532,
-  "5": 46431,
-  "6": 53351
+  "1": 17532,
+  "2": 26317,
+  "3": 33174,
+  "4": 40094,
+  "5": 46993,
+  "6": 53913
  },
  "sixEngineOff": 59424
 }

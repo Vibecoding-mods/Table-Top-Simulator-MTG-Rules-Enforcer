@@ -1,6 +1,6 @@
 # Turn timer spec: two minutes a turn, and a vote for one more minute
 
-Status: decided 2026-12-06 (the owner answered the five questions in section 7); built 2026-12-06 on branch turn-timer, section 8 lists what differs.
+Status: decided 2026-12-06 (the owner answered the five questions in section 7); built 2026-12-06 on branch turn-timer, section 8 lists what differs. Later the same day the owner made the turn 3:30 and added the More time button (section 8, "More time").
 
 ## 1. What the owner asked for (2026-12-05)
 
@@ -109,13 +109,16 @@ Built as sections 2, 3 and 7 say, with these differences:
   `mtg vote yes/no` reach the bridge as a rewind vote, and an open timer vote takes them first. A rewind vote already
   open keeps the pop-up.
 - **Settings:** chat only. `mtg timer` shows them (anyone); the host has `mtg timer [seconds|off|pause|resume]`
-  (10 to 600 seconds). The bridge keeps the setting across games until it restarts, which turns it back on at 2:00.
+  (10 to 600 seconds). The bridge keeps the setting across games until it restarts, which turns it back on at the
+  default: 3:30 since 2026-12-06 (the owner: "make the timer 3 mins 30 seconds"; it was 2:00).
   **Not built:** the setup-tile switch and the "Extra minute: vote / never / automatic" setting.
 - **No clock before turn 1 or on a mulligan:** a mulligan isn't anybody's turn, and a 10 s response clock would have
   kept hands for people.
 - **The clock message:** `clock {turn: {color, left, running, out?, extras?}, resp: [{color, left}], vote:
-  {color, waiting, yes}, paused?}` or `{none}`, sent when what it shows changes; the bridge looks 4 times a second while
-  a clock runs.
+  {color, waiting, yes, ask?}, paused?}` or `{none}`, sent when what it shows changes; the bridge looks 4 times a second
+  while a clock runs. `vote.ask` (added 2026-12-06) is the minutes of a More time request (1, 2 or 3); absent, the vote
+  is the time-up minute. The vote is now sent on any turn of the game, an AI's too (a responder's request), and a
+  message with only a vote is sent too. A `resp` entry's `left` can be over 10 once More time was given.
 - **Replaced:** the old opt-in timer (seconds per decision plus a 120 s time bank).
 - **Holds:** a manual fix or a rewind vote stops every clock as soon as the table's board shows it (`noteClockBoard`):
   the turn player keeps the time left at that moment, a responder gets a fresh 10 s afterwards, and a question asked
@@ -128,8 +131,29 @@ Built as sections 2, 3 and 7 say, with these differences:
 - **`mtg timer`** says the turn player's time left after the settings ("Blue: 1:40 left.").
 - **Each timer belongs to its clock run:** a timer of a run since stopped or replaced, of a seat no longer in the game, or
   a vote window since replaced does nothing, so a missed clearTimeout can't end someone's turn early.
+- **More time (the owner, 2026-12-06):** "add ask for more time button (1min, 2 min, 3min) in the ui next to auto
+  resolve at 20 seconds". A player whose own clock runs (their turn clock, or their response clock while they answer on
+  someone else's turn) and shows 0:20 or less (`MORE_TIME_AT`) gets a More time button in the dock's row right of
+  Auto-resolve (x 622); it opens +1 / +2 / +3 minutes, and a pick sends `moretime {color, minutes}`. `mtg time 1|2|3`
+  sends the same. The bridge (`onMoreTime`) decides: refused above 0:20, with no running clock, while paused, while a
+  vote on time is open (one at a time), or for any other amount, each with a line in chat. Otherwise the clock is held
+  (a response clock keeps what it had for that question, `seat.respHold`) and the time-up vote's machinery runs:
+  `fixVoters`, `voteWindow` (15 s), `onTimerVote` (the pop-up's buttons, relabelled "Give N min" / "No", and `mtg vote`).
+  The asker can't act while it is open (as with the time-up vote). Unanimous yes adds the minutes to the clock they were
+  on (a response's 10 s becomes 1:10 to 3:10 for that question, a response clock given more time also gets the 10 s
+  warning); a no or a missing answer lets the clock run on from where it was held. Nobody else to ask: given at once,
+  every time (it is the player's own game against the AI). The phase bar says "+N MIN?" on the turn clock, or after the
+  responders for a responder's request. The table shows one shared button and list (their visibility is who may see
+  them), not one per seat, for the 60 KB screen-UI limit.
+- **The button row (2026-12-06):** the whole row (dock tabs, Auto-resolve, More time, Fix, Taxes) moved from y -140 to
+  y -166 (26 px lower), the window under it from -176 to -202 and the Auto-resolve list from -174 to -200: at -140 it
+  ran into the turn bar and the name plate and Scoop button, which end at 158 px. Fix moved from x 622 to 714 (More
+  time takes 622) and Taxes from 724 to 782, right beside Fix.
 - **Tests:** tests/golden/bridge-cases.js "turn timer: ..." (14 cases, the rewind reset among them; 29 of 30 mutations of
   the jr-programmer-suite pass caught, the one left equivalent: a response run's key is null and never matches a turn
   clock's) and tests/test_table_turn_timer.js (24 checks; 15 of 17 mutations caught, the two left equivalent: a `none` message
   draws nothing either way, and TIME UP with an open vote is never sent, the vote ends before a turn plays out). Not
-  covered: a real game.
+  covered: a real game. More time (2026-12-06) added 6 "turn timer: more time ..." golden cases (6 of 6 mutations
+  caught: the 0:20 line, the turn minutes added, a response clock's hold, one vote at a time, the clock held, a no adding
+  nothing) and 23 table checks in test_table_turn_timer.js (the 20 s line, the list, the request, the vote's words, the
+  row's offsets; 2 of 2 mutations caught: the 20 s edge and the minutes sent).

@@ -85,6 +85,72 @@ ok("timer vote: a rewind vote keeps the pop-up", both[6] === "true" && (both[9] 
 ok("timer vote: the minute's vote shows once the rewind vote is over", after[6] === "true" && (after[9] || "").includes("time ran out") && after[10] === "One more minute", after.slice(6, 11).join(" / "));
 ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).join(" | "));
 
+// More time (the owner, 2026-12-06): one shared button right of Auto-resolve, shown to the player whose own clock runs
+// and shows 0:20 or less (their turn clock, or their response clock); its list of 1 / 2 / 3 minutes sends "moretime".
+// The vote it opens uses the time-up vote's pop-up, in its own words; the phase bar says +N MIN?.
+{
+  const mt = (mark) => ({ mark, lua: `return tostring(UI.getAttribute("eng_moretime", "active")) .. "|" .. tostring(UI.getAttribute("eng_moretime", "visibility")) .. "|" .. tostring(UI.getAttribute("eng_timelist", "active")) .. "|" .. tostring(UI.getAttribute("eng_timelist", "visibility"))` });
+  const steps2 = base.concat([
+    { lua: `moreSent = {} engineSend = function(t, m) moreSent[#moreSent + 1] = tostring(t) .. ":" .. tostring(m.color) .. ":" .. tostring(m.minutes) end` },
+    mt("mt before"),
+    clock({ turn: { color: A, left: 21, running: true } }), mt("mt 21"),
+    clock({ turn: { color: A, left: 20, running: true } }), mt("mt 20"),
+    clock({ turn: { color: A, left: 20, running: false } }), mt("mt stopped"),
+    clock({ turn: { color: O, left: 90, running: false }, resp: [{ color: A, left: 7 }] }), mt("mt resp"),
+    clock({ turn: { color: O, left: 90, running: false }, resp: [{ color: A, left: 25 }] }), mt("mt resp 25"),
+    clock({ turn: { color: A, left: 12, running: true }, paused: true }), mt("mt paused"),
+    clock({ turn: { color: A, left: 0, running: false, out: true } }), mt("mt out"),
+    clock({ turn: { color: A, left: 12, running: true } }), mt("mt again"),
+    // (a press opens the list for that player only; a pick sends the request and closes it)
+    { lua: `onMtgMoreTime(Player["${O}"], nil, "eng_moretime")`, mark: "other press" }, mt("mt other"),
+    { lua: `onMtgMoreTime(Player["${A}"], nil, "eng_moretime")`, mark: "press" }, mt("mt open"),
+    { lua: `onMtgTimePick(Player["${A}"], nil, "eng_time_2")`, mark: "pick" }, mt("mt picked"),
+    { lua: "return table.concat(moreSent, ',')", mark: "sent" },
+    // (the list closes when the button goes: a vote opened)
+    { lua: `onMtgMoreTime(Player["${A}"], nil, "eng_moretime")` },
+    clock({ turn: { color: A, left: 12, running: false }, vote: { color: A, waiting: [O], yes: 0, ask: 2 } }), mt("mt vote"), look("asker"),
+    clock({ turn: { color: O, left: 15, running: false }, vote: { color: O, waiting: [A], yes: 0, ask: 2 } }), look("asked"),
+    clock({ turn: { color: O, left: 60, running: false }, vote: { color: A, waiting: [O], yes: 0, ask: 3 } }), look("resp vote"),
+    clock({ none: true }), mt("mt none"),
+    { lua: "return __sim.longXml()", mark: "xml" },
+  ]);
+  const r3 = simulate({ save: buildSave(), steps: steps2, prelude: "engineFxBundle = { fx = nil, sounds = nil }\n" });
+  const val3 = (m) => String((r3.steps.find((s) => s.step === m) || {}).value);
+  const btn = (m) => val3(m).split("|");
+  ok("more time: hidden before any clock", btn("mt before")[0] !== "true", val3("mt before"));
+  ok("more time: hidden at 0:21, shown at 0:20 for the turn player only", btn("mt 21")[0] === "false" && btn("mt 20")[0] === "true" && btn("mt 20")[1] === A, `${val3("mt 21")} / ${val3("mt 20")}`);
+  ok("more time: hidden while the turn clock is stopped", btn("mt stopped")[0] === "false", val3("mt stopped"));
+  ok("more time: shown to a responder on their 10 s, for them only", btn("mt resp")[0] === "true" && btn("mt resp")[1] === A, val3("mt resp"));
+  ok("more time: a response clock over 0:20 (given more time) hides it", btn("mt resp 25")[0] === "false", val3("mt resp 25"));
+  ok("more time: hidden when paused and when the time ran out", btn("mt paused")[0] === "false" && btn("mt out")[0] === "false", `${val3("mt paused")} / ${val3("mt out")}`);
+  ok("more time: a player whose clock doesn't show it can't open the list", btn("mt other")[2] !== "true", val3("mt other"));
+  ok("more time: a press opens the 1 / 2 / 3 minutes list for that player", btn("mt open")[2] === "true" && btn("mt open")[3] === A, val3("mt open"));
+  const asks = val3("sent").split(",").filter((s) => s.startsWith("moretime:")).join(",");
+  ok("more time: a pick sends the request to the bridge and closes the list", asks === `moretime:${A}:2` && btn("mt picked")[2] === "false", `${val3("sent")} / ${val3("mt picked")}`);
+  ok("more time: a vote open hides the button and its list", btn("mt vote")[0] === "false" && btn("mt vote")[2] === "false", val3("mt vote"));
+  ok("more time: none (game over, reset) hides it", btn("mt none")[0] === "false", val3("mt none"));
+  const g3 = (m) => val3(m).split("\n|");
+  const bar3 = (m) => (g3(m)[2] || "").replace(/<textcolor color="(#[0-9A-Fa-f]+)">/g, "<color=$1>").replace(/<\/textcolor>/g, "</color>");
+  ok("more time vote: the asker sees a line, no buttons", g3("asker")[3] === "true" && g3("asker")[4] !== "true" && (g3("asker")[5] || "").includes("You asked for 2 more minutes"), g3("asker").slice(3, 6).join(" / "));
+  ok("more time vote: the phase bar says +2 MIN?", /\+2 MIN\?/.test(bar3("asker")), bar3("asker"));
+  ok("more time vote: the player asked sees its words and Give 2 min / No", g3("asked")[6] === "true" && g3("asked")[7] === "true" && (g3("asked")[9] || "").includes("asks for 2 more minutes") && g3("asked")[10] === "Give 2 min", g3("asked").slice(6, 11).join(" / "));
+  ok("more time vote: a responder's request is said after the turn's clock, the turn's own word unchanged", /\+3 MIN\?/.test(bar3("resp vote")) && /<color=#B8C0CC>1:00</.test(bar3("resp vote")), bar3("resp vote"));
+  // the row (the owner, 2026-12-06): the dock, Auto-resolve, More time, Fix and Taxes side by side at y -166 (26 px under
+  // the -140 it had, clear of the turn bar and the name plate and Scoop button, which end at 158 px), the window at -202
+  const xml = val3("xml");
+  const tagOf = (id) => (xml.match(new RegExp(`<\\w+ id="${id}"[^>]*>`)) || [""])[0];
+  const cls = (tag) => { const m = /class="(\w+)"/.exec(tag); return m ? (xml.match(new RegExp(`<\\w+ class="${m[1]}"[^>]*>`)) || [""])[0] : ""; };
+  const lookX = (id) => tagOf(id) + " " + cls(tagOf(id));
+  for (const [id, x] of [[`eng_dock_${A}`, 96], [`eng_autores_${A}`, 468], ["eng_moretime", 622], [`eng_fixcall_${A}`, 714], [`eng_tax_${A}`, 782]]) {
+    ok(`row: ${id} at x ${x}, y -166`, /rectAlignment="UpperLeft"/.test(lookX(id)) && lookX(id).includes(`offsetXY="${x} -166"`), lookX(id).slice(0, 300) || "not found");
+  }
+  ok("row: the window hangs under it, at -202; the lists at -200", lookX(`eng_panel_${A}`).includes('offsetXY="96 -202"') && lookX("eng_autolist").includes('offsetXY="468 -200"') && lookX("eng_timelist").includes('offsetXY="622 -200"'), [lookX(`eng_panel_${A}`), lookX("eng_autolist"), lookX("eng_timelist")].map((s) => s.slice(0, 160)).join(" / "));
+  // (side by side, 4 px apart: Auto-resolve 150 wide, More time 88, Fix 64)
+  const wOf = (id) => Number((/ width="(\d+)"/.exec(lookX(id)) || [])[1]);
+  ok("row: Auto-resolve, More time, Fix and Taxes 4 px apart", 468 + wOf(`eng_autores_${A}`) + 4 === 622 && 622 + wOf("eng_moretime") + 4 === 714 && 714 + wOf(`eng_fixcall_${A}`) + 4 === 782, [wOf(`eng_autores_${A}`), wOf("eng_moretime"), wOf(`eng_fixcall_${A}`)].join(","));
+  ok("more time: no script errors", (r3.errors || []).length === 0, (r3.errors || []).join(" | "));
+}
+
 // a reset (the bridge's "clear") forgets the clock and the phase bars it was drawn on: the next game's first board drew
 // the last game's clock until its own came
 const rc = simulate({ save: buildSave(), prelude: "engineFxBundle = { fx = nil, sounds = nil }\n",

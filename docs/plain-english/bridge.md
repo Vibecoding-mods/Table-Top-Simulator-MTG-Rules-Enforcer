@@ -144,8 +144,8 @@ still asked. Once sent, chat says the split, for example "Split evenly: 6 at Blu
 
 ## Turn timer (2026-12-06)
 
-Every game now has a turn timer, unless the host switches it off with `mtg timer off`. Each turn gives its player two
-minutes, and the clock only runs while that player has a question to answer. When someone else has to answer during the
+Every game now has a turn timer, unless the host switches it off with `mtg timer off`. Each turn gives its player three
+and a half minutes (3:30; it was two minutes until the owner asked for more on 2026-12-06), and the clock only runs while that player has a question to answer. When someone else has to answer during the
 turn (a response, blockers, "pay or not"), the turn player's clock stops and the other player gets 10 seconds for that
 one question. If those 10 seconds run out, the bridge gives the safe answer for them: pass, no blockers, don't pay, no.
 
@@ -158,7 +158,17 @@ rewind vote would share its pop-up). Pausing the timer pauses the vote too, and 
 resume. A player can be given more minutes as many times as the table agrees. Playing only against AI, there is nobody
 to ask, so one extra minute is given automatically and then the turn ends.
 
-A new turn always starts at 2:00, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
+A player can also ask for more time before running out. Once their own clock shows 0:20 or less, whether it is their
+turn clock or the 10 seconds they have to answer on someone else's turn (searching their library, choosing for a
+trigger), a More time button appears for them, and `mtg time 1`, `mtg time 2` or `mtg time 3` in chat does the same.
+They pick 1, 2 or 3 minutes, and the others vote exactly as for the extra minute: everyone has to say yes within 15
+seconds. Their clock is held while the vote is open, and they can't answer until it ends. A yes adds the minutes to the
+clock they were on (10 seconds to answer becomes 1:10, 2:10 or 3:10 for that one question); a no, or a missing answer,
+just lets the clock run on from where it was held, it doesn't end the turn. With nobody else at the table the minutes
+are given at once. Only one vote on time can be open at a time, and asking above 0:20, with no clock running, or while
+the timer is paused is refused with a line in chat saying why.
+
+A new turn always starts at 3:30, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
 vote. A manual fix or a rewind vote stops every clock the moment the table sees it: the turn player keeps the time they
 had left, and anyone answering on someone else's turn gets a fresh 10 seconds when it ends. The host can type `mtg timer
 90` for 1:30 turns (from 10 seconds up to 10 minutes), `mtg timer pause` and `mtg timer resume`. Anyone can type `mtg

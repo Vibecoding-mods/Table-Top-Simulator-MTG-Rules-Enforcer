@@ -3856,6 +3856,90 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     await h.flush();
     return { seen, answers: sentAnswers(h), said: timerSaid(h) };
   } });
+  // (More time, the owner 2026-12-06: the table's button or "mtg time 1|2|3", at 0:20 or less on the asker's own running
+  // clock; the same unanimous vote, the clock held while it is open; yes adds the minutes to the clock they were on)
+  const tMore = (h, color, minutes) => h.B.onTTS({ t: "moretime", json: JSON.stringify({ t: "moretime", color, minutes }) });
+  const lowClock = (G, ms = 15000) => { G.clock = { key: `${G.clockTurn.turn}|player-0`, left: ms, out: false, extras: 0, autoGiven: false, vote: null }; };
+  add({ name: "turn timer: more time: asked at 0:15, everyone says yes: the minute is added, the clock held while they voted", run: async (h) => {
+    const { blue, G } = timedGame(h);
+    lowClock(G);
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    const seen = {};
+    setTimeout(() => { tMore(h, "Blue", 1); seen.voting = h.B._clockState(); }, 2000);
+    setTimeout(() => { seen.held = h.B._clockState(); tVote(h, "White", true); seen.granted = { state: h.B._clockState(), left: G.clock.left, extras: G.clock.extras }; }, 9000);
+    setTimeout(() => { seen.later = h.B._clockState(); h.B._stopTimer(blue, true); }, 12000);
+    await h.flush();
+    return { seen, open: blue.prompt?.promptId ?? null, said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: more time: one no refuses it and the clock runs on from where it was", run: async (h) => {
+    const { blue, G } = timedGame(h);
+    lowClock(G);
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    const seen = {};
+    setTimeout(() => tMore(h, "Blue", 2), 2000);
+    setTimeout(() => { tVote(h, "White", false); seen.afterNo = { state: h.B._clockState(), vote: G.clock.vote, out: G.clock.out }; }, 6000);
+    setTimeout(() => { seen.later = h.B._clockState(); h.B._stopTimer(blue, true); }, 8000);
+    await h.flush();
+    return { seen, said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: more time: a vote nobody finishes in 15 s gives nothing; the clock runs on", run: async (h) => {
+    const { blue, G } = timedGame(h);
+    lowClock(G);
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    const seen = {};
+    setTimeout(() => tMore(h, "Blue", 3), 2000);
+    setTimeout(() => { seen.at16 = h.B._clockState(); }, 16000);
+    setTimeout(() => { seen.at18 = h.B._clockState(); h.B._stopTimer(blue, true); }, 18000);
+    await h.flush();
+    return { seen, left: G.clock.left, said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: more time: nobody else to ask: given at once, 2 and 3 minutes", run: async (h) => {
+    const { blue, G } = timedGame(h, { white: false });
+    lowClock(G);
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    const seen = {};
+    setTimeout(() => { tMore(h, "Blue", 2); seen.two = { state: h.B._clockState(), vote: G.clock.vote }; }, 5000);
+    // (2:10 left: too early to ask again; at 0:20 it may)
+    setTimeout(() => { tMore(h, "Blue", 3); seen.early = h.B._clockState(); }, 6000);
+    setTimeout(() => { tMore(h, "Blue", 3); seen.three = h.B._clockState(); h.B._stopTimer(blue, true); }, 6000 + 110000);
+    await h.flush();
+    return { seen, said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: more time on a response clock: the minutes go onto its 10 s; the asker waits for the vote", run: async (h) => {
+    const { blue, white, G } = timedGame(h);
+    const seen = {};
+    // (Blue passed: White is asked on Blue's turn, 10 s)
+    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
+    setTimeout(() => { tMore(h, "White", 2); seen.voting = h.B._clockState(); }, 3000);
+    // (White tries to answer meanwhile: told to wait; Blue says yes)
+    setTimeout(() => { tAnswer(h, "White", 910, ["yes"]); seen.whiteOpen = white.prompt?.promptId ?? null; tVote(h, "Blue", true); seen.granted = h.B._clockState(); }, 5000);
+    setTimeout(() => { seen.later = h.B._clockState(); }, 25000);
+    await h.flush(); // (2:07 later it runs out and takes its default answer)
+    seen.after = { open: white.prompt?.promptId ?? null, hold: white.respHold, blueClock: G.clock && { left: G.clock.left, vote: G.clock.vote } };
+    return { seen, answers: sentAnswers(h), said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: more time refused: over 0:20, no running clock, a vote already open, paused, a wrong amount", run: async (h) => {
+    const { blue, white, G } = timedGame(h);
+    const timer = (m) => h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", ...m }) });
+    const seen = {};
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    tMore(h, "Blue", 1); // (2:00 left)
+    tMore(h, "White", 1); // (White has no question: no clock running)
+    tMore(h, "Blue", 5); tMore(h, "Blue", "x");
+    seen.noVote = G.clock.vote;
+    h.B._stopTimer(blue);
+    lowClock(G);
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 901 })); await h.settle();
+    timer({ pause: true }); tMore(h, "Blue", 1); timer({ pause: false });
+    // (Blue's vote open; White, answering on a 10 s clock of their own, asks too: refused, one at a time)
+    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
+    tMore(h, "Blue", 1);
+    tMore(h, "White", 1);
+    seen.oneVote = G.clock.vote && { color: G.clock.vote.color, ask: G.clock.vote.ask };
+    h.B._stopTimer(blue, true); h.B._stopTimer(white, true);
+    await h.settle();
+    return { seen, said: timerSaid(h) };
+  } });
   add({ name: "turn timer: stale timers do nothing: a seat since replaced, a clock replaced mid-run, a vote replaced, a reset", run: async (h) => {
     const seen = {};
     const fresh = (G) => ({ key: `${G.clockTurn.turn}|player-0`, left: 1000, out: false, extras: 0, autoGiven: false, vote: null });
