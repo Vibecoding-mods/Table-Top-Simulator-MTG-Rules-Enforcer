@@ -8062,6 +8062,21 @@ add(promptCase("rebuilt #7: an opponent's reveal said once as theirs", D2.board,
     await send(h, "taxauto", { color: "Blue", mode: "no" });
     return { afterNo, boltShown, ownShown, lastOpen: open(seat), id, taxPay: seat.taxPay ?? null };
   } });
+  // (the real Tithe question has no "otherwise:" text, owner 2026-12-06: shown "Pay {2} | Don't pay", never answered)
+  const realTithe = () => [{ type: "chooseBoolean", confirmLabel: "Pay", denyLabel: "Decline", presentation: { title: "Pay {2}?" } }, { sourceCard: tithe, sourceAbilityText: TITHE }];
+  for (const mode of ["no", "pay"]) add({ name: `taxes: Smothering Tithe's real question (no otherwise text), ${mode === "pay" ? "always pay" : "never pay"}`, run: async (h) => {
+    const seat = mkSeat(h, "Blue", "player-0", taxGv());
+    h.B._setGame({ seats: new Map([["Blue", seat]]), bots: 1, total: 2, playerOrder: ["tts-Blue-ab12", "self-hosted-node-77-bot"],
+      slotNames: { "player-0": "Blue", "player-1": "AI 1" }, slotColor: { "player-0": "Blue", "player-1": "White" }, started: true, closing: false, fromTable: true, sentStatic: {}, sentZones: {} });
+    const asked = await ask(h, seat, taxGv(), ...realTithe());
+    const shownAsk = open(seat);
+    if (seat.prompt) await answer(h, seat.prompt.promptId, "no");
+    await send(h, "taxauto", { color: "Blue", mode });
+    const id = await ask(h, seat, taxGv(), ...realTithe());
+    const afterSetting = open(seat);
+    if (mode === "pay") await ask(h, seat, taxGv(), taxPayment("Smothering Tithe", "{2}", tithe.id));
+    return { asked, shownAsk, id, afterSetting, afterPayment: open(seat), taxPay: seat.taxPay ?? null };
+  } });
 
   // the exile link: which exiled cards keep ew (laid with the card that exiled them)
   add({ name: "exile link: the Emperor's exile goes to the pile; Oblivion Ring, Banishing Light, play-through and a face-down host keep the link", run: async (h) => {

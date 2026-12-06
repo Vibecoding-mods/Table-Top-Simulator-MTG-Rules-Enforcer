@@ -435,7 +435,8 @@ const deckChoice = {}; // color → preset id
 // with an instant or a sacrifice outlet in hand (no "Resolve" to press each time). Kept from game to game.
 const autoResolve = {};
 // color → "pay" | "no": the player's Taxes button (2026-11-22): another player's "unless you pay" question (Rhystic
-// Study, Smothering Tithe, Esper Sentinel, Mystic Remora's draw) answered by itself, Pay and then Auto-pay, or No; unset
+// Study, Smothering Tithe, Esper Sentinel, Mystic Remora's draw; any card, by the question's shape, unlessTax) answered
+// by itself, Pay and then Auto-pay, or No; unset
 // asks as before. Kept from game to game; the table says it again with every hello, so a restarted bridge takes it up.
 const taxAuto = {};
 const TAX_WORDS = { ask: "ask me each time", pay: "always pay another player's tax (Rhystic Study, Smothering Tithe...), with Auto-pay", no: "never pay another player's tax" };
@@ -11740,9 +11741,7 @@ function onPrompt(seat, prompt) {
           ...(u ? { show: u.ids.filter((id) => imgOf(byId[id])).map((id) => ({ n: cname(id), img: imgOf(byId[id]) })) } : {}),
           ...(otherwiseDo === "library" ? { text: `Chosen: ${names}. Each one you don't pay for goes back on top of your library. Or drag one of them onto your library.` }
             : otherwiseDo === "sacrifice" ? { text: `Or drag ${src} to your graveyard to sacrifice it.` } : xv ? { text: `${xv.why}: ${xv.n}.` } : {}) };
-        const taxCtl = byId[prompt.sourceCard?.id]?.controllerId ?? prompt.sourceCard?.controllerId;
-        // (a teammate's is no tax: the partner's Rhystic Tutor asks every player, and Always pay paid {2} to stop it)
-        if (!u && !paysFor && prompt.sourceCard?.id && taxCtl != null && taxCtl !== seat.slot && !teammateOf(gv, taxCtl, seat.slot)) tax = { card: prompt.sourceCard.id, name: src };
+        if (!u && !paysFor) tax = unlessTax(seat, gv, prompt, input, byId, src, abilityText);
         toOutput = (a) => {
           if (u && a[0] !== "yes") u.awaitingPick = true;
           // (Pay: the payment that follows is the player's own, paid from the pool by itself, see payManaCost; Springheart
@@ -11772,6 +11771,9 @@ function onPrompt(seat, prompt) {
           : (resolving?.targets || []).filter((x) => x.kind === "card").map((x) => byId[x.id]?.identity?.name).filter(Boolean);
         if (picked.length && OPTIONAL_ASK.test(String(title).split(/\r?\n/)[0])) t = t.replace(/\btarget (?:[a-z]+ )??(?:creature|permanent|artifact|enchantment|land|planeswalker|card)s?\b(?: (?:defending player|an opponent|that player) controls)?/i, picked.join(" and "));
         ui = { title: t, mode: "single", options: [{ id: "yes", label: yes }, { id: "no", label: no }], ...(more ? { text: more } : {}) };
+        // (an "unless you pay" with no "otherwise:" text is still a tax: Smothering Tithe's Treasure has none, owner 2026-12-06)
+        if (!u) tax = unlessTax(seat, gv, prompt, input, byId, src, prompt.sourceAbilityText ? String(prompt.sourceAbilityText)
+          : (srcCardText.match(/\bpay\b/gi) || []).length === 1 ? srcCardText : "");
         // ("Cast it" on your own card's cast question starts that cast: its payment comes from the pool by itself, as a
         // cast from the hand does; Emrakul's madness cast asked "Pay from mana pool" after it, hp-06 2026-10-28)
         // (whoever is asked casts it, whoever owns the card: Etali's or Villainous Wealth's casts too, suite review)
@@ -13458,6 +13460,21 @@ function noteClockBoard(pub) {
 // (askUnder) closed by anything but its own answer gives its card back (refused: the table turned or moved it at the
 // gesture, and nothing else redraws it until the next board; review 2026-11-06). answered: the open question itself was
 // answered (onAnswer), so its card goes ahead.
+// Another player's "unless you pay" question, a tax for the Taxes setting: { card, name }, else null. Told by the shape
+// of the harness's question for Forge's payCostToPreventEffect (a chooseBoolean labelled Pay / Decline, "otherwise:"
+// text or not), whatever the card: Smothering Tithe's Treasure has no "otherwise:" text, so its "Pay {2}?" was read as
+// any yes/no ("Pay {2} | Don't pay") and the setting never answered it, owner 2026-12-06. Not a tax: the seat's own
+// card's (Mystic Remora's upkeep), a teammate's (the partner's Rhystic Tutor asks every player, and Always pay paid {2}
+// to stop it), Ward's (the player's own spell is at stake), and a "may pay ... If they do" (paying is what it offers).
+function unlessTax(seat, gv, prompt, input, byId, src, abilityText) {
+  const asked = (input.confirmLabel === "Pay" && input.denyLabel === "Decline") || /^otherwise:/.test(String(input.presentation?.text || ""));
+  if (!asked || !/^Pay\b/i.test(String(input.presentation?.title || "").trim()) || !prompt.sourceCard?.id) return null;
+  if (/^Ward\b/i.test(String(prompt.sourceAbilityText || ""))) return null;
+  if (/\bmay pay\b[^.]*\.\s*If (?:you|they|that player|the player|he or she|its controller) do(?:es)?\b(?!n't| not)/i.test(abilityText || "")) return null;
+  const ctl = byId[prompt.sourceCard.id]?.controllerId ?? prompt.sourceCard.controllerId;
+  if (ctl == null || ctl === seat.slot || teammateOf(gv, ctl, seat.slot)) return null;
+  return { card: prompt.sourceCard.id, name: src };
+}
 // Another player's tax answered by the player's Taxes setting: Pay (its payment made next with Auto-pay, seat.taxPay)
 // or No. False when the question has no such answer (it is then shown as usual).
 function taxAnswer(seat, promptId, type, ui, toOutput, tax) {
