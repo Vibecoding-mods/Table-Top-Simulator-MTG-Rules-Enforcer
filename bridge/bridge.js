@@ -2055,7 +2055,10 @@ class Seat {
     this.send({ type: "BroadcastState", state: { kind: "response", fromPlayer: this.slot, promptId: promptId ?? 0, action: { type, output } } });
   }
   // engine directives (rewind: requestRestore / restoreVote; engine-interface-reference §6)
-  directive(d) { this.send({ type: "BroadcastState", state: { kind: "directive", fromPlayer: this.slot, directive: d } }); }
+  directive(d) {
+    // (a stopped game has no room: any directive would come back "Relay: You are not in a room", stopGame)
+    if (game?.stopped && game.seats.get(this.color) === this) { log(`${this.color}: ${d?.type} not sent, the game was stopped`); return chat(stoppedWords(), this.color); }
+    this.send({ type: "BroadcastState", state: { kind: "directive", fromPlayer: this.slot, directive: d } }); }
   onRelay(msg) {
     switch (msg.type) {
       case "AuthResult":
@@ -2176,6 +2179,7 @@ class Seat {
         // (else the bare fact: the relay sends this for every game that ends, a normal end too ("room reset to lobby"),
         // and every concession ended with "Game aborted.", which reads as a crash, live 2026-11-08)
         chat(why ? `[MTG] Game over: ${why}.` : "[MTG] The game has ended.");
+        stopGame(why); // (the room is back in its lobby: the table ends the game too, 2026-12-06)
         break;
       }
     }
@@ -2213,10 +2217,16 @@ class Seat {
       case "log":
         if (this === leadSeat()) onGameLog(env.entry);
         break;
-      case "fatal":
+      case "fatal": {
         log(`engine fatal: ${env.message}`);
-        chat(`[MTG] Engine error: ${env.message}`);
+        // (once, the first line only: the whole Java stack trace went to every seat's chat, 2026-12-06; the log keeps it)
+        if (game?.fatalSaid) break;
+        if (game) game.fatalSaid = true;
+        const first = String(env.message ?? "").split("\n")[0].trim();
+        chat(`[MTG] The engine stopped with an error, so the game is over${first ? ` (${shorten(first, 200)})` : ""}. ${ENGINE_STOP_NO_REWIND} Press Start for a new game.`);
+        stopGame(ENGINE_STOP_WHY);
         break;
+      }
     }
   }
   // The first board after a dropped link or a bridge restart: the seat is in the game again. The table says so on the
@@ -2345,6 +2355,43 @@ function harmlessAnswer(input) {
     }
     default: return null;
   }
+}
+
+// ───────── A game the engine stopped (2026-12-06) ─────────
+// The engine's game can end with no game-over question: the relay resets the room to its lobby (GameAborted, sent for a
+// room's game whatever ended it) or the engine stops with an error ("fatal": a Java exception on the game thread, today
+// a trample damage assignment the harness refused). The seats are then in no room. Before this the table stayed on
+// "Thinking..." with the phase bar and the turn clock up, and a concede or rewind went to the relay ("Relay: You are not
+// in a room"). stopGame ends it on the table instead: every open question closed, the clocks stopped, the top bar GAME
+// OVER with why (sendTable reads game.stopped), so the players see it ended and Start begins a new game (Start already
+// takes a game whose abort was said as finished). A rewind can't save it: the restore points are Forge snapshots kept in
+// the engine's game, which is gone with it, and a new room starts from a fresh deal.
+const ENGINE_STOP_WHY = "the engine stopped with an error";
+const ENGINE_STOP_NO_REWIND = "It can't be rewound: the restore points were kept in the engine's game.";
+function stopGame(why) {
+  if (!game || game.closing) return;
+  // (the error's why replaces the bare abort's: the relay's GameAborted comes first, 10:04:59 table log)
+  if (game.stopped) {
+    if (why === ENGINE_STOP_WHY && game.stopped.why !== why) { game.stopped.why = why; scheduleTable(); }
+    return;
+  }
+  // (a game the engine ended itself has said so with its own game-over question and board)
+  if (game.over || [...game.seats.values()].some((st) => st.board?.state?.gameView?.gameOver)) return;
+  game.stopped = { why: why || "the game was stopped" };
+  game.over = true;
+  log(`game stopped (no game-over question): ${game.stopped.why}`);
+  tloopEnd("the game ended");
+  for (const s of game.seats.values()) loopEnd(s, "the game ended");
+  for (const s of game.seats.values()) if (s.prompt) closePrompt(s); else stopTimer(s, true);
+  if (game.clock?.vote) { clearTimeout(game.clock.vote.timer); game.clock.vote = null; }
+  gameLogLine(gameOverLine(game.stopped.why));
+  clearResume(); // (nothing to rejoin)
+  clockSend();
+  scheduleTable();
+}
+// why a stopped game refuses a player's request (concede, rewind, a fix): said instead of the relay's "not in a room"
+function stoppedWords() {
+  return `[MTG] The game is over (${game.stopped.why}).${game.stopped.why === ENGINE_STOP_WHY ? ` ${ENGINE_STOP_NO_REWIND}` : ""} Press Start for a new game.`;
 }
 
 // ───────── Crash recovery (2026-10-22) ─────────
@@ -7247,8 +7294,9 @@ function sendTable() {
     ...(teams2hg.sharesTurns(pub) && teams2hg.turnPlayerIds(pub).length > 1 ? { activeTeam: teams2hg.turnPlayerIds(pub).map((id) => game.slotColor[id] || id) } : {}),
     activeTurnNo: game.turnsTaken?.[pub.activePlayerId] || 1,
     ...(phaseNo ? { phaseNo } : {}), // (an extra combat's or main phase's number, the phase bar's "COMBAT (2)": phaseNumber)
-    priority: game.slotColor[pub.priorityPlayerId] || null, gameOver: !!pub.gameOver,
-    ...(pub.gameOver ? { overWhy: gameEndWords(pub) } : {}), // (why it ended, on the top bar: Kykar hand test #16)
+    priority: game.slotColor[pub.priorityPlayerId] || null, gameOver: !!pub.gameOver || !!game.stopped,
+    // (why it ended, on the top bar: Kykar hand test #16; a game the engine stopped, its own why: stopGame)
+    ...(pub.gameOver ? { overWhy: gameEndWords(pub) } : game.stopped ? { overWhy: game.stopped.why } : {}),
     ...(pub.dayTime === "day" || pub.dayTime === "night" ? { day: pub.dayTime } : {}), // (shown beside the turn on the table)
     // (best of three: the phase bar's "GAME 2 OF 3", and game 1's roll for the table's banner, matchGameWords, matchRollFirst)
     ...(matchGameWords() ? { match: matchGameWords() } : {}),
@@ -13484,7 +13532,7 @@ function setTimer(m) {
 // question open), any responders' 10 s, and an open vote. null: no clock (off, no game, an AI's turn with no responder).
 function clockState() {
   const t = game?.timer;
-  if (!t?.on || !game.started || !game.clockTurn) return null;
+  if (!t?.on || !game.started || !game.clockTurn || game.stopped) return null; // (no clock on a stopped game: stopGame)
   const now = Date.now(), { turn, active } = game.clockTurn;
   const out = {};
   const color = game.slotColor?.[active];
@@ -14211,7 +14259,7 @@ function onTTS(m) {
         // a game that ended (won, conceded, aborted) left its room in the lobby again (the relay resets it): the new
         // game starts there at once. Only a game cut off midway needs the Forge room restarted (15-30 s, playtest
         // 2026-10-23: "why does it take so long to restart a game?")
-        const finished = game && !roomRestarting && (game.abortSaid || [...game.seats.values()].some((st) => st.board?.state?.gameView?.gameOver));
+        const finished = game && !roomRestarting && (game.abortSaid || game.stopped || [...game.seats.values()].some((st) => st.board?.state?.gameView?.gameOver));
         if (finished) { resetGame("Starting a new game..."); go(); return; }
         // a game still running (the table was reloaded or TTS closed): Start brings it back instead of throwing it away.
         // Only while the engine still has it (every seat in its room with a board); otherwise the fresh setup below.
@@ -14516,6 +14564,7 @@ function onRewind(color, checkpointId) {
   const seat = game?.seats.get(color);
   const gv = seat?.board?.state?.gameView;
   if (!gv || !game.started) return chat("[MTG] Only a player in the running game can ask to rewind.", color);
+  if (game.stopped) return chat(stoppedWords(), color); // (the engine's game is gone, restore points and all: stopGame)
   // (a finished game first: the engine ended Kykar's game as a draw and every player was "lost", so the refusal read
   // "Players who are out can't ask to rewind", Kykar hand test #16)
   if (gv.gameOver || game.over) { const why = gameEndWords(gv); return chat(`[MTG] The game has ended${why ? ` (${why})` : ""}, so it can't be rewound. Start a new game.`, color); }
@@ -15620,6 +15669,7 @@ function onConcede(color) {
   const seat = game?.seats.get(color);
   const gv = seat?.board?.state?.gameView;
   if (!seat || !game.started || !gv?.players?.some((p) => p.id === seat.slot)) return chat("[MTG] Only a player in the running game can concede.", color);
+  if (game.stopped) return chat(stoppedWords(), color); // (no room to concede in: stopGame)
   if (!isPlaying(gv, seat.slot)) return chat("[MTG] You are already out of the game.", color);
   log(`${color} concedes`);
   seat.directive({ type: "concede" });
