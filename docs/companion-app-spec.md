@@ -586,7 +586,12 @@ against every line (`Update.cs:160-200`, `make-friend-package.js:241-260, 619-63
 old key whose companion carries both lines (`release-keys.txt` header).
 
 ### 11.4 Checking and downloading (`Update.cs`, `Updater.cs`)
-- At start (friend, not observe) at most every 6 h (`Updates.CheckEvery` `Update.cs:133`), and from the tray: `GET
+- At start (friend, not observe) when the last check is an hour old, then every hour while the app runs (`Updates.CheckEvery`,
+  1 h since 2026-12-06, 6 h before; due from the last check of the run, failed ones too, so an offline PC asks once an hour);
+  when the status window or page opens, only if the last check is older than 10 minutes (`Updates.OpenCheckEvery`,
+  `Controller.CheckOnOpen`; the page posts `update-check` with `opened: true` once as it loads); never in home mode or
+  observe. An automatic check pops the offer dialog once per release in a run and never during a game (`Updates.AutoOffer`);
+  the page's strip, the tray icon's gold dot and the bridge's note show it instead. From the tray: `GET
   https://api.github.com/repos/Vibecoding-mods/Table-Top-Simulator-MTG-Rules-Enforcer/releases/latest` with `User-Agent: MTG-Companion`
   (`Update.cs:127-129`; the repository was renamed from Table-Top-Simulator-Mock-MTGA on 2026-11-14, and the check uses the
   new name since 2026-11-17). 404 (private repo or no release) → the quiet line "Updates will work once the project is public"
@@ -624,9 +629,26 @@ Never during a game: the update waits, is remembered in `updates.json` `pending`
 An install killed half way is finished or undone by `Updater.Recover` at the next start, before the package is read
 (`Program.cs:147-160`). State and UI: one `UpdateState` snapshot (`Controller.cs:143-149`) with status idle, checking, up-to-date,
 not-public, skipped, available, downloading, ready, installing, restarting, updated, failed, interrupted, and for Revert reverting,
-revert-ready and reverted; the page's update banner has
-**Update now**, **Later**, **Check for updates**, **Revert to <version>** (`WebUi.cs:724-744`). An update that replaces the app itself
+revert-ready and reverted; the page's update strip (always one line under the header, 2026-12-06) has
+**Update now**, **Later**, **Check now**, **Revert to <version>** (`WebUi.UpdateSection`). An update that replaces the app itself
 also copies the old exe into `backup\<old version>\companion\MTG Companion.exe`, so Revert can put the app back (§11.6).
+- **The update strip** (`WebPage.cs` `updateView`): up to date: a quiet line, a green check, "Up to date · <version> ·
+  checked N min ago · next check in M min" (the times tick at each draw from `lastCheckMs`/`nextCheckMs`) and **Check now**;
+  an update offered: gold with a pulsing dot (still under prefers-reduced-motion), **Update available: <tag>**, a short
+  summary, **Update now** / **What's new** (the page's own button: shows or hides the list) / **Later**, and below it the
+  what's-new list (open by default), the size with "never installs during a game", and the release notes link;
+  downloading, installing, ready after the game, failed, checking, reverting: the state, with a thin bar while it downloads.
+  Revert is a small button at the end. Home mode and observe: one muted line ("Home mode: this PC updates with git, not
+  here." / "Observe mode: no updates."), no buttons. The Linux/macOS companion's `web.js updateSection` sends the same shape.
+- **Tray icon**: a small gold dot in its corner while an update is offered or waits (`Updates.TrayDotTag`: available,
+  ready, or failed with a release offered), and the tooltip's second line "Update ready: <tag>" (`Updates.TrayTip`). The
+  icons are drawn once per light and dot and kept (`Icons.Tray`), disposed at exit.
+- **The bridge's note** (`Updates.BridgeNote`, `Controller.TellBridge`; node: `logic.bridgeNote`, `controller.tellBridge`):
+  `POST <bridge>/companion-update` with `{"available": tag or null, "current": version, "whatsNew": [at most 5 items of at
+  most 120 characters]}` whenever the offered tag changes (Later keeps it; an install, a revert or a check that finds
+  nothing clears it), and again each time the bridge comes up (its `/versions` answers after not answering, or after the
+  companion stopped it). Friend mode only, fire and forget on its own thread with a 3 s timeout; a bridge that is down or
+  older (404) is only logged.
 
 ### 11.6 Revert update (`Updater.Revert`, `RevertFiles`; `Updates.PlanRevert`, `RevertPaths`, `SkipReverted`; 2026-11-17)
 - **What it goes back to**: the newest `backup\<old version>\` (by creation time, as the prune keeps them), that is the

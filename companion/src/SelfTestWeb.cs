@@ -443,7 +443,8 @@ namespace MtgCompanion
             Check("update-now with nothing offered: refused, says to check first", !J.Bool(nu, "ok") && J.Str(nu, "message").Contains("check for updates first"), J.Write(nu));
             nu = Act(w, "update-later");
             Check("update-later with nothing offered: refused", !J.Bool(nu, "ok") && J.Str(nu, "message").Contains("No update is offered"), J.Write(nu));
-            Check("observe: no update section", J.Get(J.Parse(Send(ow, Get(ow, "/api/status", ow.Token)).Body), "update") == null);
+            var oup = J.Get(J.Parse(Send(ow, Get(ow, "/api/status", ow.Token)).Body), "update");
+            Check("observe: the update strip is muted, one line, no buttons", J.Bool(oup, "muted") && J.Str(oup, "line") == WebUi.ObserveUpdateLine && J.Arr(oup, "actions").Length == 0, J.Write(oup));
             Check("observe: the update actions refused", new[] { "update-check", "update-now", "update-later" }.All(id => !J.Bool(Act(ow, id), "ok")));
             Func<UpdateState, bool, bool, object> Sec = (us, fr, ob) => J.Parse(J.Write(WebUi.UpdateSection(us, fr, ob))); // (as the page gets it)
             var avail = new UpdateState { Status = "available", Current = "v1", Available = "v2", Notes = "Update available: v2 (bridge and decks; 1.0 MB to download).", Text = "Update available: v2 (bridge and decks; 1.0 MB to download).", LastCheck = "2026-11-10T12:00:00Z" };
@@ -461,7 +462,8 @@ namespace MtgCompanion
             Check("update: failed with a release offered: Update now again, no Later, the error", J.Arr(sec, "actions").Select(a => J.Str(a, "id")).SequenceEqual(new[] { "update-now", "update-check", "update-revert" }) && J.Str(sec, "error").Contains("undone") && J.Str(sec, "title") == "Update problem", J.Write(sec));
             sec = Sec(new UpdateState { Status = "ready", Available = "v2", DeferredUntilGameEnds = true, Text = "Update ready — will install after this game." }, true, false);
             Check("update: waiting for the game: says so, nothing to install by hand", J.Bool(sec, "deferred") && J.Str(sec, "title").Contains("after the game") && !J.Arr(sec, "actions").Any(a => J.Str(a, "id") == "update-now"), J.Write(sec));
-            Check("update: home mode and observe: no section", Sec(avail, false, false) == null && Sec(avail, true, true) == null);
+            Check("update: home mode and observe: a muted strip, no buttons, nothing offered", J.Bool(Sec(avail, false, false), "muted") && J.Str(Sec(avail, false, false), "line") == WebUi.HomeUpdateLine && J.Arr(Sec(avail, false, false), "actions").Length == 0 && J.Get(Sec(avail, false, false), "available") == null
+                && J.Bool(Sec(avail, true, true), "muted") && J.Str(Sec(avail, true, true), "line") == WebUi.ObserveUpdateLine && J.Arr(Sec(avail, true, true), "actions").Length == 0);
             Check("update: an interrupted install has its own title", WebUi.UpdateTitle(new UpdateState { Status = "interrupted" }).Contains("interrupted") && WebUi.UpdateTitle(new UpdateState { Status = "installing" }) == "Installing update");
 
             sb.AppendLine("-- status page: when it opens by itself");

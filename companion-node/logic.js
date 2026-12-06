@@ -738,7 +738,9 @@ const Updates = {
   ManifestAsset: "update-manifest.json",
   SignatureAsset: "update-manifest.json.sig",
   NotPublic: "Updates will work once the project is public.",
-  CheckEveryMs: 6 * 3600 * 1000,
+  CheckEveryMs: 3600 * 1000, // (the background check, every hour; 6 h before 2026-12-06; the Windows app's Updates.CheckEvery)
+  OpenCheckEveryMs: 10 * 60 * 1000, // (the page's check as it opens: not when the last is newer; Updates.OpenCheckEvery)
+  BridgePath: "/companion-update", BridgeNewsMax: 5, BridgeNewsChars: 120,
   // the parts a Unix package can take from a release (runtime and companion are the Windows node.exe and exe)
   PartOrder: ["app", "table", "images"],
   KnownParts: ["app", "table", "runtime", "images", "companion"],
@@ -904,11 +906,33 @@ function checkFailed(status, error) {
   return `Couldn't check for updates (${status > 0 ? `HTTP ${status}` : error || "no answer"}).`;
 }
 
-function checkDue(lastCheckIso, nowMs) {
+function due(lastCheckIso, nowMs, every) {
   const last = Date.parse(lastCheckIso || "");
   if (!Number.isFinite(last)) return true;
   const since = nowMs - last;
-  return since >= Updates.CheckEveryMs || since < 0; // (a clock set back: check)
+  return since >= every || since < 0; // (a clock set back: check)
+}
+const checkDue = (lastCheckIso, nowMs) => due(lastCheckIso, nowMs, Updates.CheckEveryMs);
+// the check when the status page opens: only when the last one is older than 10 minutes
+const openCheckDue = (lastCheckIso, nowMs) => due(lastCheckIso, nowMs, Updates.OpenCheckEveryMs);
+// an ISO time as ms since 1970, or null (the page's "checked 3 min ago")
+const epochMs = (iso) => { const t = Date.parse(iso || ""); return Number.isFinite(t) ? t : null; };
+
+// POST /companion-update to the bridge (the Windows app's Updates.BridgeNote): {"available": tag or null, "current",
+// "whatsNew": at most 5 items of at most 120 characters}
+function bridgeNote(available, current, whatsNew) {
+  const news = [];
+  if (available && Array.isArray(whatsNew)) {
+    for (const w of whatsNew) {
+      if (news.length >= Updates.BridgeNewsMax) break;
+      const t = String(w === null || w === undefined ? "" : w).trim();
+      if (t) news.push(t.length > Updates.BridgeNewsChars ? `${t.slice(0, Updates.BridgeNewsChars - 1)}…` : t);
+    }
+  }
+  // (current: the version as the tray says it, without its "Version " word)
+  let cur = current === undefined ? null : current;
+  if (typeof cur === "string" && cur.startsWith("Version ")) cur = cur.slice(8);
+  return JSON.stringify({ available: available || null, current: cur, whatsNew: news });
 }
 
 // Whether a URL may be fetched, and whether it is the API (the only host a token goes to). { ok, api }
@@ -957,5 +981,5 @@ module.exports = {
   DefaultSaveName, Room, ttsHowTo, decideTts, sha8, clip, relayKey, worst, overall,
   NotStartedPhase, StoppedPhase, StartHint, engineUp, beforeStart, nextHint, autoStart,
   Updates, validTag, imagesVersion, parseKeys, verifySignature, parseManifest, localVersion, builtTime, downgrade,
-  updatePlan, planAvailable, describe, changes, changesWords, parseRelease, whatsNew, releasePage, checkFailed, checkDue, allowedUrl, tokenFor, updateChecked, mb,
+  updatePlan, planAvailable, describe, changes, changesWords, parseRelease, whatsNew, releasePage, checkFailed, checkDue, openCheckDue, epochMs, bridgeNote, allowedUrl, tokenFor, updateChecked, mb,
 };

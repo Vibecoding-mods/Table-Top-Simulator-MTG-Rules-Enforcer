@@ -65,6 +65,12 @@ class El {
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
   removeAttribute(k) { delete this.attrs[k]; }
   appendChild(c) { this.children.push(c); c.parent = this; return c; }
+  insertBefore(c, ref) { // (as a browser: a node already in the list moves; a missing ref appends)
+    this.children = this.children.filter((x) => x !== c);
+    const i = ref ? this.children.indexOf(ref) : -1;
+    if (i < 0) this.children.push(c); else this.children.splice(i, 0, c);
+    c.parent = this; return c;
+  }
   addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }
   click() { (this.listeners.click || []).forEach((f) => f()); }
   fire(t, ev) { (this.listeners[t] || []).forEach((f) => f(ev || {})); }
@@ -265,9 +271,12 @@ ok("vm: the script defines MtgPage without a document (and starts nothing)", P &
       { id: "update-check", label: "Check for updates", enabled: true, title: "Last checked 2026-11-10T12:00:00Z", confirm: null, confirmLocked: false }] };
   const uo = status(); uo.update = offered;
   const vo = P.viewModel(uo, none);
-  same("vm: an offered update: the server's title and line, three buttons", [vo.update.title, vo.update.text, vo.update.actions.map((a) => [a.id, a.disabled])], ["Update available: v2", offered.line, [["update-now", false], ["update-later", false], ["update-check", false]]]);
+  same("vm: an offered update: the server's title, gold, Update now (primary) and Later; Check now waits (the strip's design)", [vo.update.title, vo.update.kind, vo.update.actions.map((a) => [a.id, a.disabled, a.primary])], ["Update available: v2", "avail", [["update-now", false, true], ["update-later", false, false]]]);
+  const un = status(); un.update = Object.assign({}, offered, { actions: offered.actions.filter((a) => a.id !== "update-now") });
+  same("vm: an offer with no Update now (the server held it back) keeps Check now", P.viewModel(un, none).update.actions.map((a) => a.id), ["update-later", "update-check"]);
+  same("vm: an offer's '(parts; size)' moves to the note, with 'never installs during a game'", [vo.update.text, vo.update.note], ["", "Bridge and decks: 1.0 MB to download · Never installs during a game: it waits until 2 minutes after the game ends."]);
   same("click: Update now asks first (its confirm), never confirmLocked", P.clickPlan(vo.update.actions[0], none), { do: "act", id: "update-now", confirm: "Install update v2 now?\n\n…", confirmLocked: false });
-  same("click: Later and Check go straight through", [P.clickPlan(vo.update.actions[1], none), P.clickPlan(vo.update.actions[2], none)], [{ do: "act", id: "update-later", confirm: null, confirmLocked: false }, { do: "act", id: "update-check", confirm: null, confirmLocked: false }]);
+  same("click: Later goes straight through", P.clickPlan(vo.update.actions[1], none), { do: "act", id: "update-later", confirm: null, confirmLocked: false });
   const ud = status();
   ud.update = { title: "Downloading update (40%)", line: "Downloading app.zip: 40% of 1.0 MB.", status: "downloading", available: "v2", progress: 40, actions: [{ id: "update-check", label: "Check for updates", enabled: false, title: "Last checked 2026-11-10T12:00:00Z", confirm: null, confirmLocked: false }] };
   const vd = P.viewModel(ud, none);
@@ -275,7 +284,7 @@ ok("vm: the script defines MtgPage without a document (and starts nothing)", P &
   same("click: a disabled update button says its title, sends nothing", P.clickPlan(vd.update.actions[0], none), { do: "say", text: "Last checked 2026-11-10T12:00:00Z", kind: "warn" });
   same("tip: a disabled update button says it's busy with an update (not its title), and when it last checked", [vd.update.actions[0].tip.endsWith("\nRight now: an update is being checked, downloaded or installed."), vd.update.actions[0].tip.indexOf("\nLast checked 2026-11-10T12:00:00Z\n") > 0],
     [true, true]);
-  same("tip: Update now and Later say what they do", [/installs 2 minutes after the game ends/.test(vo.update.actions[0].tip), vo.update.actions[1].tip.startsWith("Later: no reminder"), vo.update.actions.map((a) => a.icon)], [true, true, ["download", "clock", "search"]]);
+  same("tip: Update now and Later say what they do", [/installs 2 minutes after the game ends/.test(vo.update.actions[0].tip), vo.update.actions[1].tip.startsWith("Later: no reminder"), vo.update.actions.map((a) => a.icon)], [true, true, ["download", "clock"]]);
   same("vm: down: every update button disabled", P.viewModel(uo, { mode: "down", inflight: {} }).update.actions.every((a) => a.disabled), true);
   // Revert update (WebUi.UpdateSection's update-revert): enabled with a backup, asks first; greyed out with its why
   const withRevert = status();
@@ -286,7 +295,7 @@ ok("vm: the script defines MtgPage without a document (and starts nothing)", P &
   const vr = P.viewModel(withRevert, none).update.actions[1];
   same("revert: the button's label, enabled, its icon", [vr.id, vr.label, vr.disabled, vr.icon, vr.kind], ["update-revert", "Revert to v1", false, "untap", "menu"]);
   same("click: Revert asks first (its confirm), never confirmLocked", P.clickPlan(vr, none), { do: "act", id: "update-revert", confirm: "Go back to v1?\n\nThis puts back the app as they were before the last update (v2).", confirmLocked: false });
-  ok("tip: Revert says what it does, the wait for a game and the skip, and where it goes", vr.tip.startsWith("Revert: goes back to the version before the last update") && /2 minutes after the game ends/.test(vr.tip) && /Check for updates offers it again/.test(vr.tip) && vr.tip.includes("\nGoes back to v1 (from v2)"), vr.tip);
+  ok("tip: Revert says what it does, the wait for a game and the skip, and where it goes", vr.tip.startsWith("Revert: goes back to the version before the last update") && /2 minutes after the game ends/.test(vr.tip) && /Check now offers it again/.test(vr.tip) && vr.tip.includes("\nGoes back to v1 (from v2)"), vr.tip);
   const noBackup = status();
   noBackup.update = { title: "Updates", line: "Up to date (v2).", status: "up-to-date", revert: { possible: false, why: "No earlier version is kept yet: the first update makes one." },
     actions: [{ id: "update-check", label: "Check for updates", enabled: true, title: "Not checked yet.", confirm: null, confirmLocked: false },
@@ -305,6 +314,45 @@ ok("vm: the script defines MtgPage without a document (and starts nothing)", P &
     same("vm: no what's new sent: an empty list", P.viewModel(Object.assign(status(), { update: { line: "x", actions: [], whatsNew: "nope" } }), none).update.whatsNew, []);
   }
   same("vm: update not an object: no section", [P.updateView("x", { down: false, inflight: {} }), P.updateView(null, { down: false, inflight: {} })], [null, null]);
+
+  // the update strip (2026-12-06): one line under the header in every state, as WebUi.UpdateSection / web.js send it
+  {
+    const T0 = Date.parse("2026-12-06T12:00:00Z"), MIN = 60000;
+    const chk = (enabled) => ({ id: "update-check", label: "Check now", enabled, title: "", confirm: null, confirmLocked: false });
+    const rev = { id: "update-revert", label: "Revert update", enabled: false, title: "No earlier version is kept yet: the first update makes one.", confirm: null, confirmLocked: false };
+    const strip = (u, now, hidden) => P.viewModel(Object.assign(status(), { update: u }), { mode: "ok", inflight: {}, now, newsHidden: hidden }).update;
+    const upToDate = { mode: "friend", muted: false, title: "Up to date", line: "Up to date (v2026.12.06-1405).", status: "up-to-date", current: "Version v2026.12.06-1405", lastCheckMs: T0, nextCheckMs: T0 + 60 * MIN, everyMin: 60, actions: [chk(true), rev] };
+    const s1 = strip(upToDate, T0 + 3 * MIN);
+    same("strip: up to date: quiet, a check icon, the version, checked/next check, Check now then a small Revert", [s1.kind, s1.title, s1.text, s1.when, s1.actions.map((a) => [a.id, a.label, !!a.sub]), s1.more, s1.progress],
+      ["ok", "Up to date", "· v2026.12.06-1405", " · checked 3 min ago · next check in 57 min", [["update-check", "Check now", false], ["update-revert", "Revert update", true]], false, -1]);
+    same("strip: the times tick with the page's clock (no new answer needed)", [strip(upToDate, T0 + 4 * MIN).when, strip(upToDate, T0 + 30 * 1000).when, strip(upToDate, T0 + 61 * MIN).when, strip(upToDate, T0 + 3 * 60 * MIN).when],
+      [" · checked 4 min ago · next check in 56 min", " · checked just now · next check in 60 min", " · checked 1 h ago · next check soon", " · checked 3 h ago · next check soon"]);
+    same("strip: never checked: says so", strip(Object.assign({}, upToDate, { lastCheckMs: null, nextCheckMs: null }), T0).when, " · not checked yet");
+    const offer = { mode: "friend", muted: false, title: "Update available: v3", line: "Update available: v3: changes the table and the app (table, bridge and decks; 2.0 MB to download).", status: "available", available: "v3", current: "v2",
+      lastCheckMs: T0, nextCheckMs: T0 + 60 * MIN, whatsNew: ["Loops run themselves.", "Decks move again."], releaseUrl: "https://github.com/o/r/releases/tag/v3",
+      actions: [{ id: "update-now", label: "Update now", enabled: true, title: "", confirm: "Install?", confirmLocked: false }, { id: "update-later", label: "Later", enabled: true, title: "", confirm: null, confirmLocked: false }, chk(true), rev] };
+    const s2 = strip(offer, T0 + MIN);
+    same("strip: an offer: gold, its tag, a short summary, Update now / What's new / Later (then Revert), the list open", [s2.kind, s2.title, s2.text, s2.actions.map((a) => a.id), s2.actions[1].kind, s2.actions[1].expanded, s2.newsOpen, s2.more, s2.when],
+      ["avail", "Update available: v3", "Changes the table and the app.", ["update-now", "update-news", "update-later", "update-revert"], "local", true, true, true, ""]);
+    same("strip: an offer's note: the size, and it never installs during a game; the release link", [s2.note, s2.url], ["Table, bridge and decks: 2.0 MB to download · Never installs during a game: it waits until 2 minutes after the game ends.", "https://github.com/o/r/releases/tag/v3"]);
+    same("click: What's new is the page's own: nothing is sent", P.clickPlan(s2.actions[1], none), { do: "local", id: "update-news" });
+    const s2h = strip(offer, T0, "v3");
+    same("strip: the list hidden for this release: closed, the note and link stay; a newer release opens it again", [s2h.newsOpen, s2h.actions[1].expanded, s2h.more, strip(Object.assign({}, offer, { available: "v4" }), T0, "v3").newsOpen], [false, false, true, true]);
+    same("strip: the node companion's note replaces 'never installs'", strip(Object.assign({}, offer, { note: "Download the new package." }), T0).note, "Table, bridge and decks: 2.0 MB to download · Download the new package.");
+    const dl = { mode: "friend", muted: false, title: "Downloading update (40%)", line: "Downloading app.zip: 40% of 2.0 MB.", status: "downloading", available: "v3", progress: 40, actions: [chk(false), rev] };
+    const s3 = strip(dl, T0);
+    same("strip: downloading: busy, the state and a 40% bar", [s3.kind, s3.title, s3.text, s3.progress, s3.more], ["busy", "Downloading update (40%)", "Downloading app.zip: 40% of 2.0 MB.", 40, false]);
+    same("strip: the other states' looks", ["ready", "installing", "checking", "reverting", "revert-ready", "interrupted", "updated", "not-public"].map((st) => strip({ status: st, title: st, line: "x", available: "v3", actions: [] }, T0).kind)
+      .concat([strip({ status: "failed", available: "v3", actions: [] }, T0).kind, strip({ status: "failed", available: null, actions: [] }, T0).kind]),
+      ["avail", "busy", "busy", "busy", "avail", "bad", "ok", "ok", "avail", "bad"]);
+    const home = { mode: "home", muted: true, title: "Home mode", line: "Home mode: this PC updates with git, not here.", status: "off", actions: [] };
+    const obs = { mode: "observe", muted: true, title: "Observe mode", line: "Observe mode: no updates.", status: "off", actions: [] };
+    same("strip: home mode and observe: muted, one line, no title, no buttons, no times", [strip(home, T0), strip(obs, T0)].map((s) => [s.kind, s.title, s.text, s.when, s.actions.length, s.more]),
+      [["muted", "", "Home mode: this PC updates with git, not here.", "", 0, false], ["muted", "", "Observe mode: no updates.", "", 0, false]]);
+    // the page's own check as it opens: only when the last check is older than 10 minutes, never muted, never busy
+    same("open check: 9 min no, 11 min yes, never checked yes, a clock set back yes", [P.openCheckDue(upToDate, T0 + 9 * MIN), P.openCheckDue(upToDate, T0 + 11 * MIN), P.openCheckDue(Object.assign({}, upToDate, { lastCheckMs: null }), T0), P.openCheckDue(upToDate, T0 - MIN)], [false, true, true, true]);
+    same("open check: never in home mode, observe, without a usable Check now, or with no strip", [P.openCheckDue(home, T0 + 99 * MIN), P.openCheckDue(obs, T0 + 99 * MIN), P.openCheckDue(Object.assign({}, upToDate, { actions: [chk(false)] }), T0 + 99 * MIN), P.openCheckDue(null, T0)], [false, false, false, false]);
+  }
 }
 
 // ───────────────────────────── pure: clicks, answers, polling, headers ─────────────────────────────
@@ -560,12 +608,12 @@ function boot(body) {
   {
     // the section as the companion sends it: its title, then a download in progress
     const up = status();
-    up.update = { title: "Update available: v2", line: "Update available: v2 (1.0 MB to download).", status: "available", available: "v2",
+    up.update = { title: "Update available: v2", line: "Update available: v2 (1.0 MB to download).", status: "available", available: "v2", lastCheckMs: 1000000,
       actions: [{ id: "update-now", label: "Update now", enabled: true, title: "", confirm: null, confirmLocked: false }, { id: "update-check", label: "Check for updates", enabled: true, title: "", confirm: null, confirmLocked: false }] };
     const h = boot(up);
     await h.clock.advance(0);
     const box = h.$("update-actions");
-    same("shell: the server's update title and both buttons", [h.$("update-title").textContent, box.children.map((b) => b.textContent)], ["Update available: v2", ["Update now", "Check for updates"]]);
+    same("shell: an offer: the server's title, the strip gold, Update now only (Check now waits while an update is offered)", [h.$("update-title").textContent, h.$("update").className, box.children.filter((b) => !b.hidden).map((b) => b.textContent)], ["Update available: v2", "ustrip avail", ["Update now"]]);
     same("shell: no what's new sent: the list and the link stay hidden", [h.$("update-new").hidden, h.$("update-link").hidden], [true, true]);
     {
       const wn = status();
@@ -597,9 +645,73 @@ function boot(body) {
   }
 
   {
+    // the strip in the shell: the page opens with a check older than 10 minutes: one quiet update-check (opened)
+    const NOW = 1000000, MIN = 60000;
+    const st = status();
+    st.update = { mode: "friend", muted: false, title: "Up to date", line: "Up to date (v2).", status: "up-to-date", current: "v2", lastCheckMs: NOW - 30 * MIN, nextCheckMs: NOW + 30 * MIN,
+      actions: [{ id: "update-check", label: "Check now", enabled: true, title: "", confirm: null, confirmLocked: false }] };
+    const h = boot(st);
+    await h.clock.advance(0);
+    for (let i = 0; i < 4; i++) await flush();
+    same("shell: the page opens, last check 30 min ago: one update-check with opened, no toast", [h.posts.map((p) => [p.body.id, p.body.opened]), h.toast()], [[["update-check", true]], ""]);
+    same("shell: up to date: the quiet strip, its check icon, the line and the times", [h.$("update").className, h.$("update-ico").getAttribute("data-icon"), h.$("update-title").textContent, h.$("update-text").textContent, h.$("update-when").textContent, h.$("update-bar").hidden, h.$("update-more").hidden],
+      ["ustrip ok", "check", "Up to date", "· v2", " · checked 30 min ago · next check in 30 min", true, true]);
+    ok("shell: the strip's words are a polite live region; the ticking times sit outside it", h.$("update-live").attrs.role === "status" && h.$("update-live").attrs["aria-live"] === "polite" && h.$("update-when").parent !== h.$("update-live"));
+    await h.clock.advance(5 * MIN);
+    // (the last draw was at the last poll, up to 2.5 s before the clock's 5 minutes)
+    ok("shell: later polls never check again by themselves; the times tick", h.posts.length === 1 && / · checked 3[45] min ago · next check in 2[56] min$/.test(h.$("update-when").textContent), `${h.posts.length} ${h.$("update-when").textContent}`);
+    const fresh = status();
+    fresh.update = Object.assign({}, st.update, { lastCheckMs: NOW - 2 * MIN });
+    const h2 = boot(fresh);
+    await h2.clock.advance(0);
+    for (let i = 0; i < 4; i++) await flush();
+    same("shell: the page opens, last check 2 min ago: no check", h2.posts.length, 0);
+    const homeSt = status();
+    homeSt.update = { mode: "home", muted: true, title: "Home mode", line: "Home mode: this PC updates with git, not here.", status: "off", actions: [] };
+    const h3 = boot(homeSt);
+    await h3.clock.advance(0);
+    for (let i = 0; i < 4; i++) await flush();
+    same("shell: home mode: the muted strip, its one line, no buttons, no check", [h3.$("update").hidden, h3.$("update").className, h3.$("update-title").hidden, h3.$("update-text").textContent, h3.$("update-actions").children.length, h3.posts.length],
+      [false, "ustrip muted", true, "Home mode: this PC updates with git, not here.", 0, 0]);
+  }
+
+  {
+    // an offer with its list: What's new toggles the list (open by default), a download draws its bar
+    const NOW = 1000000;
+    const st = status();
+    st.update = { mode: "friend", muted: false, title: "Update available: v3", line: "Update available: v3: changes the app (bridge and decks; 1.0 MB to download).", status: "available", available: "v3", lastCheckMs: NOW,
+      whatsNew: ["Loops run themselves."], releaseUrl: "https://github.com/o/r/releases/tag/v3",
+      actions: [{ id: "update-now", label: "Update now", enabled: true, title: "", confirm: null, confirmLocked: false }, { id: "update-later", label: "Later", enabled: true, title: "", confirm: null, confirmLocked: false },
+        { id: "update-check", label: "Check now", enabled: true, title: "", confirm: null, confirmLocked: false }] };
+    const h = boot(st);
+    await h.clock.advance(0);
+    const box = h.$("update-actions"), shown = () => box.children.filter((b) => !b.hidden);
+    same("shell: an offer: gold strip, a dot (no check icon), Update now / What's new / Later in that order, the list open",
+      [h.$("update").className, h.$("update-ico").getAttribute("data-icon"), shown().map((b) => [b.textContent, b.className]), h.$("update-more").hidden, h.$("update-new").hidden, h.$("update-note").textContent],
+      ["ustrip avail", null, [["Update now", "btn fix"], ["What’s new", "btn"], ["Later", "btn"]], false, false, "Bridge and decks: 1.0 MB to download · Never installs during a game: it waits until 2 minutes after the game ends."]);
+    const news = shown()[1];
+    same("shell: What's new says it controls the list, expanded", [news.getAttribute("aria-expanded"), news.getAttribute("aria-controls")], ["true", "update-more"]);
+    news.click();
+    for (let i = 0; i < 3; i++) await flush();
+    same("shell: What's new pressed: the list hides, nothing is sent, the note stays", [h.$("update-new").hidden, news.getAttribute("aria-expanded"), h.posts.length, h.$("update-more").hidden], [true, "false", 0, false]);
+    await h.clock.advance(2500);
+    same("shell: still hidden at the next poll", h.$("update-new").hidden, true);
+    news.click();
+    same("shell: pressed again: open", [h.$("update-new").hidden, news.getAttribute("aria-expanded")], [false, "true"]);
+    const dl = status();
+    dl.update = { mode: "friend", muted: false, title: "Downloading update (40%)", line: "Downloading app.zip: 40%.", status: "downloading", available: "v3", progress: 40,
+      actions: [{ id: "update-check", label: "Check now", enabled: false, title: "Busy.", confirm: null, confirmLocked: false }] };
+    h.$("update-bar-fill").style = {};
+    h.body = dl;
+    await h.clock.advance(2500);
+    same("shell: downloading: a busy strip, the bar at 40%, the list and the What's new button gone", [h.$("update").className, h.$("update-bar").hidden, h.$("update-bar-fill").style.width, h.$("update-more").hidden, shown().map((b) => b.textContent)],
+      ["ustrip busy", false, "40%", true, ["Check now"]]);
+  }
+
+  {
     // Revert update: asks first; declined sends nothing, accepted posts update-revert; greyed out it sends nothing
     const up = status();
-    up.update = { title: "Updates", line: "Up to date (v2).", status: "up-to-date",
+    up.update = { title: "Updates", line: "Up to date (v2).", status: "up-to-date", lastCheckMs: 1000000,
       actions: [{ id: "update-check", label: "Check for updates", enabled: true, title: "", confirm: null, confirmLocked: false },
         { id: "update-revert", label: "Revert to v1", enabled: true, title: "Goes back to v1 (from v2).", confirm: "Go back to v1?", confirmLocked: false }] };
     const h = boot(up);
