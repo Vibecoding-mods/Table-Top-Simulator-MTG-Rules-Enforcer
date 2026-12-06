@@ -2064,6 +2064,14 @@ add({ name: "aborted: an empty library first seen in the draw step names no reas
   await h.flush();
   return null;
 } });
+// 2026-12-06: another room's abort doesn't end this game (stopGame would put GAME OVER on the table)
+add({ name: "aborted: another room's GameAborted is ignored", run: async (h) => {
+  const seat = game(h, clone(D2.board));
+  seat.roomId = "room-1";
+  frame(h.sockets.at(-1), { type: "GameAborted", room_id: "room-other" });
+  await h.flush();
+  return { stopped: !!h.B._getGame()?.stopped, over: !!h.B._getGame()?.over };
+} });
 // 2026-10-27: a game won by poison (Blightsteel) ended with "White had to draw from an empty library": the loser's
 // poison or life is the reason, whoever's library is empty
 for (const [label, set] of [["12 poison", (p) => { p.counters = { ...(p.counters || {}), POISON: 12 }; }], ["life -3", (p) => { p.life = -3; }],

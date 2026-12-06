@@ -2162,6 +2162,8 @@ class Seat {
         if (msg.code !== "NotHost" && msg.code !== "not_host") chat(`[MTG] Relay: ${msg.message}`, this.color);
         break;
       case "GameAborted": {
+        // (another room's abort is not this game's: it would end the table's game, stopGame; verifier, 2026-12-06)
+        if (msg.room_id && this.roomId && msg.room_id !== this.roomId) break;
         log(`${this.color}: game aborted by the relay`);
         // Forge stops with a NullPointerException while writing the result of a game a player lost by drawing from an
         // empty library (2026-10-22: turn 28, library 0, right after declining Abundance), and the relay calls that
