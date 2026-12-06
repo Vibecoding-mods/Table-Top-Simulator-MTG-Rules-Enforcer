@@ -145,6 +145,13 @@ Built as sections 2, 3 and 7 say, with these differences:
   every time (it is the player's own game against the AI). The phase bar says "+N MIN?" on the turn clock, or after the
   responders for a responder's request. The table shows one shared button and list (their visibility is who may see
   them), not one per seat, for the 60 KB screen-UI limit.
+  Review fixes the same day (jr-programmer-suite): a refused ask (no, or not everyone answered) marks that clock
+  (`seat.moreNo` = `turn|<clock key>` or `resp|<promptId>`) and a second ask on it is refused, since each ask held the
+  clock up to 15 s; a granted one may be followed by another. A response hold is dropped when that response's time runs
+  out (`timerExpired`), so a question that keeps its id for its next step gets 10 s again. A responder's vote sits on the
+  turn clock (`game.clock.vote`): `turnTimeUp` leaves it alone (the turn clock waits at 0) and the vote's end arms every
+  seat with an open question and no running clock, which brings the turn player's own time-up vote after it.
+  `stopTimer(seat, keep)` lowers a held response's `left` too (keep spares only the turn clock).
 - **The button row (2026-12-06):** the whole row (dock tabs, Auto-resolve, More time, Fix, Taxes) moved from y -140 to
   y -166 (26 px lower), the window under it from -176 to -202 and the Auto-resolve list from -174 to -200: at -140 it
   ran into the turn bar and the name plate and Scoop button, which end at 158 px. Fix moved from x 622 to 714 (More

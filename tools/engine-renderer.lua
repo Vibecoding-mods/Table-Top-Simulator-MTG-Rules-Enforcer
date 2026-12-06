@@ -7076,14 +7076,14 @@ end
 function engineMoreTimeWho()
   local k, who = engineClock, {}
   if k == nil or k.paused or k.vote ~= nil then return who end
-  local tu = k.turn
-  if tu ~= nil and tu.running and not tu.out then
-    local left = tonumber(tu.left) or 0
-    if left > 0 and left <= ENGINE_MORE_TIME_AT then who[tu.color] = true end
+  local function low(left)
+    left = tonumber(left) or 0
+    return left > 0 and left <= ENGINE_MORE_TIME_AT
   end
+  local tu = k.turn
+  if tu ~= nil and tu.running and not tu.out and low(tu.left) then who[tu.color] = true end
   for _, r in ipairs(k.resp or {}) do
-    local left = tonumber(r.left) or 0
-    if left > 0 and left <= ENGINE_MORE_TIME_AT then who[r.color] = true end
+    if low(r.left) then who[r.color] = true end
   end
   return who
 end

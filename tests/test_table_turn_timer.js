@@ -111,6 +111,8 @@ ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).jo
     clock({ turn: { color: A, left: 12, running: false }, vote: { color: A, waiting: [O], yes: 0, ask: 2 } }), mt("mt vote"), look("asker"),
     clock({ turn: { color: O, left: 15, running: false }, vote: { color: O, waiting: [A], yes: 0, ask: 2 } }), look("asked"),
     clock({ turn: { color: O, left: 60, running: false }, vote: { color: A, waiting: [O], yes: 0, ask: 3 } }), look("resp vote"),
+    // (another player low on their own clock while someone's vote is open: still hidden, one vote at a time)
+    clock({ turn: { color: O, left: 15, running: true }, resp: [{ color: A, left: 8 }], vote: { color: O, waiting: [A], yes: 0, ask: 1 } }), mt("mt vote other"),
     clock({ none: true }), mt("mt none"),
     { lua: "return __sim.longXml()", mark: "xml" },
   ]);
@@ -128,6 +130,7 @@ ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).jo
   const asks = val3("sent").split(",").filter((s) => s.startsWith("moretime:")).join(",");
   ok("more time: a pick sends the request to the bridge and closes the list", asks === `moretime:${A}:2` && btn("mt picked")[2] === "false", `${val3("sent")} / ${val3("mt picked")}`);
   ok("more time: a vote open hides the button and its list", btn("mt vote")[0] === "false" && btn("mt vote")[2] === "false", val3("mt vote"));
+  ok("more time: a vote open hides it from everyone, a low running clock too", btn("mt vote other")[0] === "false", val3("mt vote other"));
   ok("more time: none (game over, reset) hides it", btn("mt none")[0] === "false", val3("mt none"));
   const g3 = (m) => val3(m).split("\n|");
   const bar3 = (m) => (g3(m)[2] || "").replace(/<textcolor color="(#[0-9A-Fa-f]+)">/g, "<color=$1>").replace(/<\/textcolor>/g, "</color>");
