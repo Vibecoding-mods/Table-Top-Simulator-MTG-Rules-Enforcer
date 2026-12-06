@@ -117,7 +117,19 @@ Built as sections 2, 3 and 7 say, with these differences:
   {color, waiting, yes}, paused?}` or `{none}`, sent when what it shows changes; the bridge looks 4 times a second while
   a clock runs.
 - **Replaced:** the old opt-in timer (seconds per decision plus a 120 s time bank).
-- **Tests:** tests/golden/bridge-cases.js "turn timer: ..." (9 cases; 19 of 20 mutations caught, the one left is
-  equivalent: a stale 15 s vote timer finds no vote, since a second vote can't open within 60 s) and
-  tests/test_table_turn_timer.js (21 checks; 12 of 13 caught, the one left equivalent: a `none` message has no fields to
-  draw). Not covered: a rewind resetting the clock (`game.clock = null` at the rewind), and a real game.
+- **Holds:** a manual fix or a rewind vote stops every clock as soon as the table's board shows it (`noteClockBoard`):
+  the turn player keeps the time left at that moment, a responder gets a fresh 10 s afterwards, and a question asked
+  during the hold gets no clock until it ends. A timer running out in the moment before the board shows the hold gives
+  its run back (as before), and so does any game with no table.
+- **While the vote is open** the player who ran out can't answer, drag a card to play, use `mtg skip` or `mtg repeat`, or
+  have the Taxes button answer for them; and nobody can ask for a rewind (it would share the pop-up and `mtg vote`).
+  `mtg timer pause` holds the vote too, and resuming gives it the whole 15 s again. A rewind, a new `mtg timer` setting
+  or the game ending takes an open vote away, unsaid.
+- **`mtg timer`** says the turn player's time left after the settings ("Blue: 1:40 left.").
+- **Each timer belongs to its clock run:** a timer of a run since stopped or replaced, of a seat no longer in the game, or
+  a vote window since replaced does nothing, so a missed clearTimeout can't end someone's turn early.
+- **Tests:** tests/golden/bridge-cases.js "turn timer: ..." (14 cases, the rewind reset among them; 29 of 30 mutations of
+  the jr-programmer-suite pass caught, the one left equivalent: a response run's key is null and never matches a turn
+  clock's) and tests/test_table_turn_timer.js (24 checks; 15 of 17 mutations caught, the two left equivalent: a `none` message
+  draws nothing either way, and TIME UP with an open vote is never sent, the vote ends before a turn plays out). Not
+  covered: a real game.

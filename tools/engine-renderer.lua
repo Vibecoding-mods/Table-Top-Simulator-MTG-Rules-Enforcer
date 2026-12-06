@@ -4698,6 +4698,7 @@ function engineClear()
   lastTable = nil
   enginePlanarRollSeen = nil -- (the next game's planar die rolls count from 1 again)
   engineSchemeSeen = nil -- (and its schemes set in motion)
+  engineClock, enginePhaseParts = nil, {} -- (the turn timer's clocks: the next game's first board draws none until it sends one)
   enginePrompts = {}
   restoreStash()
   engineRunningMode = nil -- (no game: the host's pick for the next one, engineModeNow)
@@ -5487,8 +5488,9 @@ function engineUpdateCorner(color, p)
     enginePhaseParts[color] = nil
     setText("eng_phase_" .. color, "<b><color=#FFD27A>GAME OVER</color></b>" .. (t.overWhy and ("      " .. engineCut(tostring(t.overWhy), 150)) or ""))
   else
-    -- (the turn timer's clocks after whose turn it is; kept, so the clock's ticks redraw only this line, engineOnClock)
-    enginePhaseParts[color] = { whose, table.concat(parts, "   ›   ") .. day }
+    -- (the turn timer's clocks after whose turn it is; kept, so the clock's ticks redraw only this line, engineOnClock;
+    -- none with no game: the bar is hidden then)
+    enginePhaseParts[color] = t ~= nil and { whose, table.concat(parts, "   ›   ") .. day } or nil
     setText("eng_phase_" .. color, whose .. engineClockTag() .. "      " .. table.concat(parts, "   ›   ") .. day)
   end
   -- instruction line (Arena-style): what the open question wants, in table terms; or who you're waiting for

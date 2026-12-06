@@ -34,9 +34,14 @@ const O = A === "Red" ? "Blue" : "Red"; // (another player: the one asked, or th
 const steps = base.concat([
   look("before"),
   clock({ turn: { color: A, left: 102, running: true } }), look("running"),
+  base[11], look("board"), // (a board drawn while the clock shows: engineUpdateCorner puts it in the same place)
   clock({ turn: { color: A, left: 102, running: false } }), look("stopped"),
   clock({ turn: { color: A, left: 25, running: true } }), look("yellow"),
   clock({ turn: { color: A, left: 8, running: true } }), look("red"),
+  // (both sides of each colour's edge: 0:31 white, 0:30 yellow, 0:11 yellow, 0:10 red; a responder red from 0:03)
+  clock({ turn: { color: A, left: 31, running: true } }), look("31"), clock({ turn: { color: A, left: 30, running: true } }), look("30"),
+  clock({ turn: { color: A, left: 11, running: true } }), look("11"), clock({ turn: { color: A, left: 10, running: true } }), look("10"),
+  clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 4 }] }), look("resp4"), clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 3 }] }), look("resp3"),
   clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 7 }] }), look("resp"),
   clock({ turn: { color: A, left: 90, running: false }, paused: true }), look("paused"),
   clock({ turn: { color: O, left: 0, running: false }, vote: { color: O, waiting: [A], yes: 0 } }), look("vote"),
@@ -57,7 +62,11 @@ ok("timer: running shows 1:42 in white", /<b><color=#FFFFFF>1:42<\/color><\/b>/.
 ok("timer: stopped shows 1:42 in grey", /<b><color=#B8C0CC>1:42<\/color><\/b>/.test(bar("stopped")), bar("stopped"));
 ok("timer: 0:25 is yellow", /<b><color=#FFD27A>0:25<\/color><\/b>/.test(bar("yellow")), bar("yellow"));
 ok("timer: 0:08 is red", /<b><color=#FF6B6B>0:08<\/color><\/b>/.test(bar("red")), bar("red"));
-ok("timer: the clock comes after whose turn it is", bar("running").indexOf("TURN") < bar("running").indexOf("1:42"), bar("running"));
+ok("timer: the colour edges: 0:31 white, 0:30 yellow, 0:11 yellow, 0:10 red", /<color=#FFFFFF>0:31</.test(bar("31")) && /<color=#FFD27A>0:30</.test(bar("30")) && /<color=#FFD27A>0:11</.test(bar("11")) && /<color=#FF6B6B>0:10</.test(bar("10")), ["31", "30", "11", "10"].map(bar).join(" / "));
+ok("timer: a responder is red from 0:03", /<color=#FFD27A>0:04</.test(bar("resp4")) && /<color=#FF6B6B>0:03</.test(bar("resp3")), bar("resp4") + " / " + bar("resp3"));
+// (and before the phases: "RED'S TURN 1:42 ... Upkeep > Draw", not at the end of the bar)
+ok("timer: the clock comes after whose turn it is, before the phases", bar("running").indexOf("TURN") < bar("running").indexOf("1:42") && bar("running").indexOf("1:42") < bar("running").indexOf("›")
+  && bar("board").indexOf("TURN") < bar("board").indexOf("1:42") && bar("board").indexOf("1:42") < bar("board").indexOf("›"), bar("running") + " / " + bar("board"));
 ok("timer: a responder's 10 s shows with their name", /<b><color=#FFD27A>0:07<\/color><\/b>/.test(bar("resp")) && /1:30/.test(bar("resp")), bar("resp"));
 ok("timer: paused says PAUSED", /PAUSED/.test(bar("paused")) && !/1:30/.test(bar("paused")), bar("paused"));
 ok("timer: a vote says +1 MIN?", /\+1 MIN\?/.test(bar("vote")), bar("vote"));
@@ -75,6 +84,16 @@ const both = got("both"), after = got("after rewind");
 ok("timer vote: a rewind vote keeps the pop-up", both[6] === "true" && (both[9] || "").includes("asks to rewind") && both[10] === "Rewind", both.slice(6, 11).join(" / "));
 ok("timer vote: the minute's vote shows once the rewind vote is over", after[6] === "true" && (after[9] || "").includes("time ran out") && after[10] === "One more minute", after.slice(6, 11).join(" / "));
 ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).join(" | "));
+
+// a reset (the bridge's "clear") forgets the clock and the phase bars it was drawn on: the next game's first board drew
+// the last game's clock until its own came
+const rc = simulate({ save: buildSave(), prelude: "engineFxBundle = { fx = nil, sounds = nil }\n",
+  steps: base.concat([clock({ turn: { color: A, left: 102, running: true } }),
+    { lua: "return tostring(engineClock ~= nil) .. '|' .. tostring(next(enginePhaseParts) ~= nil)", mark: "set" },
+    { lua: "engineClear()", mark: "clear" },
+    { lua: "return tostring(engineClock ~= nil) .. '|' .. tostring(next(enginePhaseParts) ~= nil)", mark: "cleared" }]) });
+const val = (m) => String((rc.steps.find((s) => s.step === m) || {}).value);
+ok("timer: a reset forgets the clock", val("set") === "true|true" && val("cleared") === "false|false", `${val("set")} -> ${val("cleared")} ${JSON.stringify(rc.errors).slice(0, 300)}`);
 
 // the 1v1 recording to its game-over board: a clock before it, the bridge's "none" after it, and GAME OVER stays
 const one = scenarios()[1];

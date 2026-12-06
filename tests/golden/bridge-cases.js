@@ -3597,7 +3597,7 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     timer({ pause: true }); await h.flush();
     h.B.onPrompt(seat, prompt("chooseAction", { actions: acts })); await h.flush();
     const pausedOpen = seat.prompt?.promptId ?? null; // (paused: no clock ran it out)
-    const pausedArmed = seat.timerFrom != null;
+    const pausedArmed = seat.clockRun != null;
     timer({ pause: false }); await h.flush(); // (resumed: the clock runs and the turn ends by itself)
     const afterResume = seat.prompt?.promptId ?? null;
     timer({ on: false }); await h.flush();
@@ -3691,10 +3691,10 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
   add({ name: "turn timer: no clock on a mulligan or before the first turn", run: async (h) => {
     const { blue, white, G } = timedGame(h);
     h.B.onPrompt(blue, prompt("mulligan", { mulliganCount: 0 })); await h.flush();
-    const mulligan = { open: blue.prompt?.promptId ?? null, armed: blue.timerFrom != null };
+    const mulligan = { open: blue.prompt?.promptId ?? null, armed: blue.clockRun != null };
     for (const s of [blue, white]) s.board.state.gameView.turn = 0;
     h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 912, decidingPlayerId: "player-1" })); await h.flush();
-    const turn0 = { open: white.prompt?.promptId ?? null, armed: white.timerFrom != null, clock: G.clock ?? null };
+    const turn0 = { open: white.prompt?.promptId ?? null, armed: white.clockRun != null, clock: G.clock ?? null };
     return { mulligan, turn0, said: timerSaid(h) };
   } });
   add({ name: "turn timer: the passive answers", run: async (h) => {
@@ -3709,12 +3709,155 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
     G.fix = { id: 1 };
     h.B._timerExpired(blue, 900);
-    const held = { open: blue.prompt?.promptId ?? null, armed: blue.timerFrom != null, left: G.clock.left };
+    const held = { open: blue.prompt?.promptId ?? null, armed: blue.clockRun != null, left: G.clock.left };
     h.B._stopTimer(blue, true);
     G.fix = null;
     h.B._timerExpired(blue, 901); // (another question's timer: nothing)
     const wrongId = blue.prompt?.promptId ?? null;
     return { held, wrongId, said: timerSaid(h) };
+  } });
+  // (jr-programmer-suite 2026-12-06: the table's board holds every clock while a manual fix or a rewind vote is on, and
+  // starts them again after, the time charged up to the hold; and the turn is noted with the timer off)
+  add({ name: "turn timer: a manual fix or a rewind vote on the table's board stops every clock until it ends", run: async (h) => {
+    const { blue, white, G } = timedGame(h);
+    const pub = () => blue.board.state.gameView;
+    const seen = {};
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
+    // (10 s in, then a manual fix's vote: both clocks stop; 50 s later nothing has run out)
+    setTimeout(() => { G.fix = { id: 1, state: "voting" }; h.B._noteClockBoard(pub()); seen.fix = h.B._clockState(); }, 5000);
+    // (a new question during the hold gets no clock either)
+    setTimeout(() => { h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 911, decidingPlayerId: "player-1" })); seen.askedInFix = h.B._clockState(); }, 30000);
+    setTimeout(() => { seen.fixLater = { state: h.B._clockState(), blue: blue.prompt?.promptId ?? null, white: white.prompt?.promptId ?? null, left: G.clock.left }; }, 55000);
+    // (the fix over: they run again, Blue's from where it stopped, White's 10 s afresh)
+    setTimeout(() => { G.fix = null; h.B._noteClockBoard(pub()); seen.fixOver = h.B._clockState(); }, 56000);
+    setTimeout(() => { seen.fixOver2 = h.B._clockState(); }, 58000);
+    // (a rewind vote open on the board holds them the same way)
+    setTimeout(() => { pub().restoreVote = { voteId: 1, status: { type: "pending" } }; h.B._noteClockBoard(pub()); seen.rewind = h.B._clockState(); }, 59000);
+    setTimeout(() => { seen.rewindLater = { state: h.B._clockState(), blue: blue.prompt?.promptId ?? null }; }, 200000);
+    setTimeout(() => { pub().restoreVote = { voteId: 1, status: { type: "rejected" } }; h.B._noteClockBoard(pub()); seen.rewindOver = h.B._clockState(); }, 201000);
+    // (and then the game goes on: White's 10 s, Blue's clock to 0 and the vote)
+    await h.flush();
+    return { seen, said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: the turn is noted with the timer off; mtg timer says the time left", run: async (h) => {
+    const { blue, G, b } = timedGame(h);
+    const timer = (m) => h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", ...m }) });
+    timer({ on: false }); await h.settle();
+    // (White's turn 12 seen while it is off)
+    const next = clone(b); next.gameView.turn = b.gameView.turn + 1; next.gameView.activePlayerId = "player-1";
+    h.B._noteClockBoard(next.gameView);
+    timer({ on: true }); await h.settle();
+    const onAgain = h.B._clockState();
+    // (Blue's turn 13: asked, 20 s in, mtg timer)
+    const mine = clone(b); mine.gameView.turn = b.gameView.turn + 2;
+    blue.board = { state: mine, fingerprint: null };
+    h.B._noteClockBoard(mine.gameView);
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 920 })); await h.settle();
+    setTimeout(() => { timer({ status: true }); h.B._stopTimer(blue, true); }, 20000);
+    await h.flush();
+    return { onAgain, said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: a rewind gives the turn a fresh clock and takes an open vote away", run: async (h) => {
+    const { blue, G } = timedGame(h);
+    G.clock = { key: `${G.clockTurn.turn}|player-0`, left: 1000, out: false, extras: 0, autoGiven: false, vote: null };
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    const seen = {};
+    // (the vote open, a rewind is refused; then the engine rewinds anyway, the board's turn back: Undo by vote was earlier)
+    setTimeout(() => {
+      seen.voting = h.B._clockState();
+      h.B.onTTS({ t: "rewind", json: JSON.stringify({ t: "rewind", color: "White", checkpointId: 1 }) });
+      blue.lastTurn = G.clockTurn.turn + 1;
+      h.B._checkRestored(blue);
+      seen.afterRewind = { clock: G.clock, state: h.B._clockState(), open: blue.prompt?.promptId ?? null };
+      h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 930 }));
+      seen.asked = h.B._clockState();
+    }, 3000);
+    // (at 20 s the old vote's window has found nothing to end)
+    setTimeout(() => { seen.later = { state: h.B._clockState(), open: blue.prompt?.promptId ?? null }; h.B._stopTimer(blue, true); }, 20000);
+    await h.flush();
+    return { seen, said: timerSaid(h), clocks: clocks(h).slice(-3) };
+  } });
+  add({ name: "turn timer: during the vote the player who ran out can't act; a pause holds the vote; a game over ends it", run: async (h) => {
+    const { blue, G } = timedGame(h);
+    G.clock = { key: `${G.clockTurn.turn}|player-0`, left: 1000, out: false, extras: 0, autoGiven: false, vote: null };
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    const timer = (m) => h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", ...m }) });
+    const seen = {};
+    setTimeout(() => {
+      // (a card dragged to play, mtg skip, mtg repeat: each refused, nothing sent to the engine)
+      h.B.onTTS({ t: "intent", json: JSON.stringify({ t: "intent", color: "Blue", kind: "play", id: "engine-card-43" }) });
+      h.B.onTTS({ t: "skipto", json: JSON.stringify({ t: "skipto", color: "Blue", phase: "end" }) });
+      h.B.onTTS({ t: "repeatloop", json: JSON.stringify({ t: "repeatloop", color: "Blue", n: 3 }) });
+      seen.refused = { open: blue.prompt?.promptId ?? null, answers: sentAnswers(h).length };
+      timer({ pause: true });
+    }, 2000);
+    // (paused 40 s: the vote is still open; resumed, it has its 15 s again and then ends unanswered)
+    setTimeout(() => { seen.paused = h.B._clockState(); timer({ pause: false }); }, 42000);
+    setTimeout(() => { seen.resumed = h.B._clockState(); }, 55000);
+    await h.flush();
+    seen.after = { out: G.clock.out, vote: G.clock.vote };
+    // (the Taxes button's automatic answer waits too: a tax question shown to Blue meanwhile)
+    G.clock = { key: `${G.clockTurn.turn}|player-0`, left: 1000, out: false, extras: 0, autoGiven: false, vote: null };
+    blue.clearFollowUps();
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 935 })); await h.settle();
+    setTimeout(() => {
+      Object.assign(blue.prompt, { tax: { name: "Rhystic Study" }, ui: { title: "Pay {1}?", options: [{ id: "yes", label: "Pay" }, { id: "no", label: "Don't pay" }] } });
+      h.B.onTTS({ t: "taxauto", json: JSON.stringify({ t: "taxauto", color: "Blue", mode: "no" }) });
+      seen.taxWaits = { open: blue.prompt?.promptId ?? null, answers: sentAnswers(h).filter((x) => x.id === 935).length };
+      h.B.onTTS({ t: "taxauto", json: JSON.stringify({ t: "taxauto", color: "Blue", mode: "ask" }) });
+      blue.prompt.tax = null;
+    }, 2000);
+    await h.flush();
+    // (then a vote open when the game ends goes, unsaid; the End turn the play-out gave forgotten first)
+    blue.clearFollowUps();
+    G.clock = { key: `${G.clockTurn.turn}|player-0`, left: 1000, out: false, extras: 0, autoGiven: false, vote: null };
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 940 })); await h.settle();
+    setTimeout(() => { const over = clone(blue.board.state.gameView); over.gameOver = true; h.B._noteClockBoard(over); seen.overVote = G.clock.vote; }, 2000);
+    await h.flush();
+    return { seen, answers: sentAnswers(h), said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: stale timers do nothing: a seat since replaced, a clock replaced mid-run, a vote replaced, a reset", run: async (h) => {
+    const seen = {};
+    const fresh = (G) => ({ key: `${G.clockTurn.turn}|player-0`, left: 1000, out: false, extras: 0, autoGiven: false, vote: null });
+    {
+      // (a game started over this one: Blue's seat is a new one, the old seat's timer finds itself gone)
+      const { blue, G } = timedGame(h);
+      G.clock = fresh(G);
+      h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+      const again = new h.B.Seat("Blue", "neheb_minotaur_commander");
+      again.slot = "player-0"; again.board = blue.board;
+      G.seats.set("Blue", again);
+      await h.flush();
+      seen.replacedSeat = { vote: G.clock.vote, left: G.clock.left, said: timerSaid(h).length };
+    }
+    {
+      // (the turn clock replaced while Blue's ran, as the lead seat's rewind does: Blue's timer starts the fresh one)
+      const { blue, G } = timedGame(h);
+      G.clock = fresh(G);
+      h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 950 })); await h.settle();
+      setTimeout(() => { G.clock = null; }, 500);
+      setTimeout(() => { seen.replacedClock = h.B._clockState(); h.B._stopTimer(blue, true); }, 5000);
+      await h.flush();
+    }
+    {
+      // (a vote open, the host sets 0:10 turns: the new clock runs out and its vote opens before the old vote's window ends)
+      const { blue, G } = timedGame(h);
+      G.clock = fresh(G);
+      h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 960 })); await h.settle();
+      setTimeout(() => h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", on: true, seconds: 10 }) }), 2000);
+      setTimeout(() => { seen.newVoteAt20 = h.B._clockState(); }, 20000);
+      await h.flush();
+      h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", on: true, seconds: 120 }) });
+    }
+    {
+      // (a reset: the table's clocks go)
+      const { blue } = timedGame(h);
+      h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 970 })); await h.settle();
+      h.B.onTTS({ t: "reset", json: "{}" }); await h.settle();
+      seen.afterReset = clocks(h).at(-1);
+    }
+    return { seen, errors: h.effects.filter((e) => /Error/.test(e.log || "")).length, said: timerSaid(h) };
   } });
   // (a board's AI hand over seven discarded at the end of its turn, an instant or sorcery among them; a cast between two
   // boards with no big hand stays the neutral line)
