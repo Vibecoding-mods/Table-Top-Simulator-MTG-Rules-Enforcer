@@ -72,6 +72,14 @@ For an AI's loop, the other players get "Pass for this loop" instead.
 Triggers that come from casting spells are not counted (that is a different rule, CR 732.4), and the same trigger twice on
 the stack at once (three creatures entering together) is a batch, not a loop. An Undo forgets the loop and the counting.
 
+Since 2026-12-06 two more kinds of trigger are never offered as a loop. First, a trigger that fires when a player does
+something (casts a spell, draws a card, activates an ability, plays a land, cycles): Rhystic Study, Mystic Remora, Esper
+Sentinel, Smothering Tithe, Kambal. Each of those triggers is a separate event someone chose, not a cycle, even when it
+happens four times in one turn; before this, Rhystic Study triggering on four of an opponent's spells was offered
+"Run the loop x10". Second, any loop that draws cards (Niv-Mizzet with Curiosity), so repeating it can never deck the
+player by accident. Both are read from the trigger's own wording; a short list of those four cards by name covers a
+trigger that arrives without its wording.
+
 ## Repeat xN (fixes, 2026-11-24)
 
 "Repeat xN" replays a whole sequence of plays (a combo that comes back to the same board). Two fixes: a sequence that ends
