@@ -197,6 +197,7 @@ older ids come from the notes.
 
 | Date (image created) | Tag (node id / relay id) | What changed | Protocol? | Source commits | Live since (deploy) | Rollback tag |
 |---|---|---|---|---|---|---|
+| 2026-12-06 (tree `tmp/eb-1136`, build id `eb-44f8b45e0a51`) | `trample` (node `f56db4d98766`; relay unchanged, `engine1135`'s) | On top of engine1135: a trample damage assignment over a blocker with a shield counter (or indestructible) no longer ends the game. The harness's validator and default assignment measure lethal damage by the rules (CR 702.19c: toughness less marked damage, 1 with deathtouch) instead of forge-ai's kill estimate, and a refused assignment falls back to the default one instead of throwing. New `CombatDamageAssignmentTest`. Section 4 entry. | no (node only) | `engine/manabrew.patch` regenerated (work tree `tmp/eb-1136`) | not deployed | engine1135 (`--image engine1135`, `MTG_MANABREW=tmp/eb-1135`) |
 | 2026-11-28 (tree `tmp/eb-1135`, build id `eb-56c52844554c`) | `engine1135` (node `f0cccf63c2d0` / relay `26c9944116e4`; harness test `ebf1aa8c1f88`) | On top of engine1134c: the 2026-11-27 sweep's 22 engine findings. Restricted pool mana no longer counts as payable for any spell, an effect from a card the viewer may not see goes out unnamed, `applyState` restores trigger suppression in a `finally`, a hidden-source effect goes out with no id or duration, the TRK booster sheets name real cards, the relay logs an unusable `seat_order`; 13 tests repaired so they can fail (counted work in place of wall-clock ratios), golden re-recorded; 3 findings skipped with reasons. Section 4 entry. | no | both patches regenerated (work tree `tmp/eb-1135-work`) | deployed 2026-11-28 (table 5f31bd7a, save f0f33c10, main 40f55bd) | engine1134c (`--image engine1134c`, `MTG_MANABREW=tmp/eb-1134c`) |
 | 2026-11-26 (tree `tmp/eb-1134c`, build id `eb-1b51db47fea9`) | `engine1134c` (node `4d4ee3f8a82f` / relay `ced675d235c0`; harness test `40c4732d7633`) | On top of engine1134b. The live slowdown blamed on engine1134b is the AI opponent's hand (damage spells), seen on engine1131 and engine1133-heapdraw too; engine1134b plays the identical game in the same time. Made cheaper: the AI's block prediction stops when no creature can block, damage predictions read each card's name once, and `Card.getName` skips an empty changed-name table (29% less game time on the slow headless seed, the game unchanged). Section 4 entry. | no | outer branch `engine1134c`; both patches regenerated | deployed 2026-11-26 evening (main `cc1d646`; live as of 2026-11-27); deploy `--image engine1134c` with `MTG_MANABREW=tmp/eb-1134c` | engine1133-heapdraw (`--image engine1133-heapdraw`, `MTG_MANABREW=tmp/eb-heapdraw`) |
 | 2026-11-26 (tree `tmp/eb-1134b`, build id `eb-b0494608ff19`) | `engine1134b` (node `b28a69581f33` / relay `9eb23cee5e46`; harness test `bea0066eb45d`) | engine1134 after its jr-programmer-suite review: the cast-board reader gate also reads every card's current states (a copy of a reader whose original left the game) and the `CastSA>` route to the board; the game scan visits cards instead of listing them; `heldRunBatches` reuses `asksHuman`. Section 4 entry. | no | outer branch `engine1134`; both patches regenerated | deployed 2026-11-26 18:47, replaced the same evening by engine1134c; deploy `--image engine1134b` with `MTG_MANABREW=tmp/eb-1134b` | engine1133-heapdraw (`--image engine1133-heapdraw`, `MTG_MANABREW=tmp/eb-heapdraw`) |
@@ -328,6 +329,50 @@ needs a rebuild. Their ids above come from the notes. `mtg-relay:walker` has a d
 creation stamp; it was not the deployed relay (unconfirmed what differs).
 
 ## 4. Changes, newest first
+
+### 2026-12-06 trample: a trample assignment over a shield counter ended the game (built, not deployed)
+- **The report:** table log 2026-12-06 10:04:54-59. White attacked with everything (Craterhoof Behemoth gave trample);
+  Ashling, the Limitless (2/3, one shield counter since 10:03:04) blocked Neo Exdeath, Dimension's End (8/3). White
+  answered "Auto-assign" to "assign 8 combat damage"; the bridge sent 3 to Ashling and 5 to AI 1, which is the rules'
+  assignment. The engine thread died with `IllegalArgumentException: trample damage assigned before all blockers have
+  lethal damage` (`ManaBrewInteractiveController.validateCombatDamageAssignment`), `runMatch` recorded the engine error,
+  the relay reset the room, and the game was lost.
+- **Root cause:** the validator (and the default assignment, `fallbackCombatDamage`) measured "lethal" with forge-ai's
+  `ComputerUtilCombat.getEnoughDamageToKill(blocker, damageDealt, attacker, false, false)`, which is the AI's estimate
+  of the damage that would actually destroy the blocker: for an indestructible blocker or one with a shield counter it
+  returns `maxDamage + 1` (no amount kills it), and it also counts prevention. So no trample assignment of 8 could ever
+  pass over Ashling, and the default would have put all 8 on her. CR 702.19c (and 510.1c) define lethal damage without
+  any of that: toughness less the damage already marked and already assigned this step, 1 from a deathtouch source.
+  Forge's own human dialog uses exactly that (`VAssignCombatDamage.getDamageToKill`: `Card.getLethalDamage()`, at most 1
+  with deathtouch). The same game would have died over any indestructible blocker or a damage-prevention shield.
+- **Fixed in the engine (`forge-harness`, `ManaBrewInteractiveController`):** `lethalDamageForAssignment(blocker,
+  attacker)` mirrors `VAssignCombatDamage`'s rule and is used by both `validateCombatDamageAssignment` and
+  `fallbackCombatDamage`. An assignment the harness still refuses (wrong total, out of order, trample before lethal, an
+  unknown assignee, a refused skip) no longer leaves the game thread: `assignCombatDamage` logs it to stderr
+  (`[mana-brew] combat damage assignment for ... refused, default assignment used`) and returns the default assignment
+  (lethal to each blocker in order, the rest to the defender with trample, else to the last blocker). The parity
+  runner's `DeterministicController` keeps forge-ai's estimate on purpose (the Rust engine mirrors it).
+- **Test:** `CombatDamageAssignmentTest` (8 checks, added to `engine/checks/harness-tests.sh`'s default list): a shield
+  counter blocker and an indestructible one need only their toughness; less than lethal before trample is refused;
+  marked damage counts; deathtouch makes 1 lethal; the default assignment tramples over a shielded blocker; the live
+  case end to end (the bridge's 2-and-4 answer over a shielded Grizzly Bears through the session and the controller is
+  kept); a refused 1-and-5 answer comes back as the default 2-and-4 instead of throwing. **Break-it** (scratch copy, the
+  old `getEnoughDamageToKill` lethal and no fallback): 5 of 8 fail, the end-to-end check with the exact live exception.
+- **Proof:** full `harness-tests.sh` in `mtg-harness-test:engine1135` (Forge unchanged) on `tmp/eb-1136/forge-harness`:
+  all 61 classes passed, 1,344 `ok` lines (1,336 on engine1135; the new class adds 8), log `tmp/harness-1136.log`.
+- **Build:** tree `tmp/eb-1136` (a local clone of `tmp/eb-1135`'s pinned commits with main's patches applied, checked
+  identical to `tmp/eb-1135/forge-harness` before the change), clean tree `tmp/eb-1136-clean`. Patches regenerated
+  (`ENGINE_WORK_DIR=tmp/eb-1136 ENGINE_BUILD_DIR=tmp/eb-1136-clean bash engine/make-patches.sh`; forge.patch unchanged,
+  492 files; manabrew.patch 115). Node only (no protocol change): `docker build -f
+  eb-1136/manabrew-rs/crates/self-hosted-node/Dockerfile --build-arg ENGINE_BUILD=eb-44f8b45e0a51 -t
+  mtg-forge-node:trample eb-1136` (log `tmp/build-1136-trample.log`): node `f56db4d98766`, created 2026-12-06 11:09 EST. Not live-checked against a running stack (the live stack was left alone).
+- **Bridge (same day, not an engine change):** after an engine death the table stayed on "Thinking..." with the phase
+  bar and turn clock up, and the concede and rewind went to the relay ("You are not in a room"). `stopGame` in
+  `bridge/bridge.js` now ends such a game on the table (see its comment). A rewind after an engine death is not
+  possible: the restore points are Forge snapshots inside the dead game, and the relay has reset the room.
+- **Deploy (not done):** `MTG_MANABREW=tmp/eb-1136 node tools/deploy.js --image trample` with TTS closed and no game
+  running (the relay keeps `engine1135`'s image; deploy retags the relay only when `mtg-relay:trample` exists).
+  **Rollback:** engine1135 (`--image engine1135`, `MTG_MANABREW=tmp/eb-1135`).
 
 ### 2026-11-28 engine1135: the 2026-11-27 sweep's 22 engine findings (deployed 2026-11-28)
 - **Source:** `tmp/swarm-2026-11-27/batches/engine.json` (22 findings). On top of engine1134c; work tree

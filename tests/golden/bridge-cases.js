@@ -2101,6 +2101,39 @@ add({ name: "aborted: otherwise just aborted", run: async (h) => {
   await h.flush();
   return null;
 } });
+// (2026-12-06, table log 10:04:59) the engine died on a trample damage assignment: the relay's GameAborted, then the
+// engine's fatal with a Java stack trace. The table stayed on "Thinking..." with the phase bar and clock up, and the
+// concede and rewind that followed got "Relay: You are not in a room". Now: questions closed, the top bar GAME OVER with
+// the engine's why, the trace said in one line, and the concede, rewind and any other directive refused at the bridge.
+const engineDeath = async (h, order) => {
+  const seat = game(h, D2.board);
+  h.B.onPrompt(seat, prompt("chooseCombatDamageAssignment", { attackerId: "engine-card-22", blockerIds: ["engine-card-192", "engine-card-126"], defenderId: "player-1", totalDamage: 8 }));
+  await h.flush();
+  const ws = h.sockets.at(-1);
+  const fatal = { type: "StateUpdate", state: { kind: "fatal", message: "java.lang.IllegalArgumentException: trample damage assigned before all blockers have lethal damage\n\tat forge.harness.host.ManaBrewInteractiveController.validateCombatDamageAssignment(ManaBrewInteractiveController.java:719)" } };
+  for (const m of order === "abort first" ? [{ type: "GameAborted" }, fatal] : [fatal, { type: "GameAborted" }]) { frame(ws, m); await h.flush(); }
+  h.B.sendTable(); await h.flush();
+  return seat;
+};
+for (const order of ["abort first", "fatal first"]) add({ name: `engine stopped (${order}): the table shows game over, nothing open`, run: async (h) => {
+  const seat = await engineDeath(h, order);
+  const table = h.effects.filter((e) => e.tts?.t === "table").at(-1)?.tts;
+  return { open: seat.prompt?.type ?? null, gameOver: table?.gameOver ?? null, overWhy: table?.overWhy ?? null, over: !!h.B._getGame()?.over };
+} });
+add({ name: "engine stopped: concede, rewind and a directive are refused at the bridge, nothing goes to the relay", run: async (h) => {
+  const seat = await engineDeath(h, "abort first");
+  const mark = h.effects.length;
+  h.B.onTTS({ t: "concede", color: "Blue" }); await h.flush();
+  h.B.onTTS({ t: "rewind", json: JSON.stringify({ color: "Blue", checkpointId: 188 }) }); await h.flush();
+  seat.directive({ type: "requestRestore", checkpointId: 188 }); await h.flush();
+  return { relay: h.effects.slice(mark).filter((e) => e.relay).length };
+} });
+add({ name: "engine stopped: Start begins a new game with no room restart", run: async (h) => {
+  await engineDeath(h, "fatal first");
+  h.B.onTTS({ t: "start", json: JSON.stringify({ seats: ["Blue"], bots: 1, requireReady: false, fromTable: true, autoReset: true }) });
+  await h.flush();
+  return { fresh: !h.B._getGame()?.stopped, restarted: h.effects.some((e) => e.execFile && e.execFile.includes("restart")) };
+} });
 add({ name: "reconnect: a link that drops mid-game is reconnected, logged in again and resynced", run: async (h) => {
   const seat = game(h, D2.board, { seat: { roomId: "room-1" } }); // (a kept session needs no JoinRoom)
   const first = h.sockets.at(-1);

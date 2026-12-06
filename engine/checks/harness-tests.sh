@@ -32,7 +32,7 @@ cd /build
   SnapshotSpeedTest StressCapsTest ReplacementIndexTest TieOfferTest UnboundedTokensTest HeldPassResponseTest CostBadgeTest \
   BigBoardFixesTest TeamChoiceTest LongTailTest common.GiftTargetsTest AutoPayBudgetTest BigTurnTimingTest \
   BlockBudgetTest DependencyScanTest ManaSourcesTest OpeningHandTest SnapshotViewersTest StaticPassTest TokenBatchTest TriggerBatchTest HeapGuardTest \
-  common.ActionSpaceTest common.HarnessPlayPlumbingTest \
+  CombatDamageAssignmentTest common.ActionSpaceTest common.HarnessPlayPlumbingTest \
   GoldenFileTest ProtocolGoldenTest SnapshotGoldenTest
 failed=""
 for c in "$@"; do
