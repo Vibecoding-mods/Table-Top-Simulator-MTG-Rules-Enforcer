@@ -208,6 +208,77 @@ const chats = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === 
     ok("pay-for: another player's 'If you do' is shown", shown(h, mark).some((p) => p.promptId === 585) && !calls.some((c) => c.promptId === 585), JSON.stringify(calls));
     harness.restore();
   }
+  // 11. the real Smothering Tithe question (owner 2026-12-06: "wasn't getting always paid or never paid"): the harness
+  // sends its "Pay {2}?" with no "otherwise:" text (the Treasure has no stack words), and the table read
+  // "Smothering Tithe: pay {2}?": Pay {2} | Don't pay. Both settings answer it all the same.
+  const realAsk = (id, card = titheCard, ability = TITHE, cost = "{2}") => ({ promptId: id, decidingPlayerId: "player-0", sourceCard: card,
+    sourceAbilityText: ability, input: { type: "chooseBoolean", confirmLabel: "Pay", denyLabel: "Decline", presentation: { title: `Pay ${cost}?` } } });
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    h.B.onPrompt(seat, realAsk(590)); await h.flush();
+    const p = shown(h).find((x) => x.promptId === 590);
+    ok("real Tithe, ask: shown as the log read it", p && /Smothering Tithe: pay \{2\}\?/.test(p.ui?.title || p.title || JSON.stringify(p)) && calls.length === 0, JSON.stringify(p));
+    harness.restore();
+  }
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "no" });
+    const mark = h.effects.length;
+    h.B.onPrompt(seat, realAsk(591)); await h.flush();
+    ok("real Tithe, never pay: answered No unseen", calls.length === 1 && calls[0].promptId === 591 && calls[0].out?.value === false && !shown(h, mark).some((p) => p.promptId === 591), JSON.stringify(calls));
+    ok("real Tithe, never pay: said in chat", chats(h, mark).some((t) => /Taxes \(auto\)/.test(t) && /Smothering Tithe/.test(t) && /Don't pay/.test(t)), JSON.stringify(chats(h, mark)));
+    harness.restore();
+  }
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "pay" });
+    const mark = h.effects.length;
+    h.B.onPrompt(seat, realAsk(592)); await h.flush();
+    h.B.onPrompt(seat, payment(593)); await h.flush();
+    ok("real Tithe, always pay: Pay then Auto-pay, nothing shown", calls.length === 2 && calls[0].out?.value === true && calls[1].promptId === 593 && calls[1].out?.auto === true
+      && !shown(h, mark).some((p) => p.promptId === 592 || p.promptId === 593), JSON.stringify(calls));
+    harness.restore();
+  }
+  // (the same shape for any other player's "unless" card, by no name: one with "otherwise:" text still works, Rhystic
+  // Study's "No: White draws a card")
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "no" });
+    const RHYSTIC = "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.";
+    const rhystic = { id: "engine-card-105", controllerId: "player-1", identity: { name: "Rhystic Study" }, text: RHYSTIC };
+    h.B.onPrompt(seat, payAsk(594, rhystic, "AI 1 draws a card.", RHYSTIC, "{1}")); await h.flush();
+    const SENTINEL = "Whenever an opponent casts their first noncreature spell each turn, draw a card unless that player pays {X}, where X is Esper Sentinel's power.";
+    const sentinel = { id: "engine-card-106", controllerId: "player-1", identity: { name: "Esper Sentinel" }, text: SENTINEL };
+    h.B.onPrompt(seat, realAsk(595, sentinel, SENTINEL, "{1}")); await h.flush();
+    ok("other tax cards: Rhystic Study and Esper Sentinel answered No", calls.length === 2 && calls.every((c) => c.out?.value === false), JSON.stringify(calls));
+    harness.restore();
+  }
+  // (Ward's pay on another player's permanent is the player's own spell at stake: shown)
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "no" });
+    const mark = h.effects.length;
+    const throne = { id: "engine-card-107", controllerId: "player-1", identity: { name: "Roaming Throne" }, text: "Ward {2}" };
+    h.B.onPrompt(seat, realAsk(596, throne, "Ward {2}", "{2}")); await h.flush();
+    ok("ward: another player's ward payment is shown, not answered", shown(h, mark).some((p) => p.promptId === 596) && calls.length === 0, JSON.stringify(calls));
+    harness.restore();
+  }
+  // (and another player's "may pay ... If they do" with no "otherwise:" text: a buy, shown)
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "pay" });
+    const mark = h.effects.length;
+    const OFFER = "At the beginning of each opponent's upkeep, that player may pay {1}. If they do, they draw a card.";
+    h.B.onPrompt(seat, realAsk(597, { ...titheCard, identity: { name: "Some Offer" }, text: OFFER }, OFFER, "{1}")); await h.flush();
+    ok("pay-for (no otherwise text): another player's 'If they do' is shown", shown(h, mark).some((p) => p.promptId === 597) && calls.length === 0, JSON.stringify(calls));
+    harness.restore();
+  }
   process.stdout.write(failed ? `FAILED: ${passed} passed, ${failed} failed\n` : `PASSED: ${passed} passed, 0 failed\n`);
   process.exit(failed ? 1 : 0);
 })();

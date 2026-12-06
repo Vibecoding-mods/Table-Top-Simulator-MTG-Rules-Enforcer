@@ -961613,6 +961613,520 @@
   }
  },
  {
+  "name": "taxes: Smothering Tithe's real question (no otherwise text), never pay",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "prompt Blue #1701: chooseBoolean \"Smothering Tithe: pay {2}?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1701 \"Smothering Tithe: pay {2}?\": Pay {2} | Don't pay\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Smothering Tithe"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1701,
+     "title": "Smothering Tithe: pay {2}?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Pay {2}"
+      },
+      {
+       "id": "no",
+       "label": "Don't pay"
+      }
+     ],
+     "kind": "yesno",
+     "text": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 4,
+     "step": "draw",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "AI 1",
+       "ai": true,
+       "pool": null,
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": null,
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [],
+     "cards": {},
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 127
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1701,
+     "choice": [
+      "no"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1701 \"Smothering Tithe: pay {2}?\": Don't pay\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1701,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": false
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1701,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": false
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "said": {
+     "t": "taxauto",
+     "color": "Blue",
+     "mode": "no"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   taxauto {\"mode\":\"no\"}\n"
+   },
+   {
+    "log": "Blue: taxes no"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Taxes: never pay another player's tax.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Taxes: never pay another player's tax.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Taxes (auto): Smothering Tithe: pay {2}: Don't pay.\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1702,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": false
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1702,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": false
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Taxes (auto): Smothering Tithe: pay {2}: Don't pay.",
+     "color": "Blue"
+    }
+   }
+  ],
+  "result": {
+   "asked": 1701,
+   "shownAsk": {
+    "id": 1701,
+    "title": "Smothering Tithe: pay {2}?",
+    "options": [
+     "yes=Pay {2}",
+     "no=Don't pay"
+    ]
+   },
+   "id": 1702,
+   "afterSetting": null,
+   "afterPayment": null,
+   "taxPay": null
+  }
+ },
+ {
+  "name": "taxes: Smothering Tithe's real question (no otherwise text), always pay",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "prompt Blue #1701: chooseBoolean \"Smothering Tithe: pay {2}?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #1701 \"Smothering Tithe: pay {2}?\": Pay {2} | Don't pay\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Smothering Tithe"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 1701,
+     "title": "Smothering Tithe: pay {2}?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Pay {2}"
+      },
+      {
+       "id": "no",
+       "label": "Don't pay"
+      }
+     ],
+     "kind": "yesno",
+     "text": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token.",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 4,
+     "step": "draw",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": [],
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "AI 1",
+       "ai": true,
+       "pool": null,
+       "cmdDamage": {},
+       "tax": [],
+       "library": 0,
+       "handCount": 0,
+       "hand": null,
+       "battlefield": [],
+       "graveyard": [],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [],
+     "cards": {},
+     "rewind": {
+      "points": [],
+      "vote": null
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 127
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
+    "said": {
+     "t": "answer",
+     "color": "Blue",
+     "promptId": 1701,
+     "choice": [
+      "no"
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #1701 \"Smothering Tithe: pay {2}?\": Don't pay\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1701,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": false
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1701,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": false
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "said": {
+     "t": "taxauto",
+     "color": "Blue",
+     "mode": "pay"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   taxauto {\"mode\":\"pay\"}\n"
+   },
+   {
+    "log": "Blue: taxes pay"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Taxes: always pay another player's tax (Rhystic Study, Smothering Tithe...), with Auto-pay.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Taxes: always pay another player's tax (Rhystic Study, Smothering Tithe...), with Auto-pay.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] Taxes (auto): Smothering Tithe: pay {2}: Pay {2}.\n"
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1702,
+     "type": "chooseBoolean",
+     "out": {
+      "type": "decision",
+      "value": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1702,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": true
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Taxes (auto): Smothering Tithe: pay {2}: Pay {2}.",
+     "color": "Blue"
+    }
+   },
+   {
+    "respond": {
+     "color": "Blue",
+     "promptId": 1703,
+     "type": "payManaCost",
+     "out": {
+      "type": "pay",
+      "auto": true
+     }
+    }
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 1703,
+      "action": {
+       "type": "payManaCost",
+       "output": {
+        "type": "pay",
+        "auto": true
+       }
+      }
+     }
+    }
+   }
+  ],
+  "result": {
+   "asked": 1701,
+   "shownAsk": {
+    "id": 1701,
+    "title": "Smothering Tithe: pay {2}?",
+    "options": [
+     "yes=Pay {2}",
+     "no=Don't pay"
+    ]
+   },
+   "id": 1702,
+   "afterSetting": null,
+   "afterPayment": null,
+   "taxPay": null
+  }
+ },
+ {
   "name": "exile link: the Emperor's exile goes to the pile; Oblivion Ring, Banishing Light, play-through and a face-down host keep the link",
   "effects": [],
   "result": {

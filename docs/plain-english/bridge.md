@@ -55,6 +55,12 @@ question; a player's own card (their Mystic Remora's upkeep cost) is always aske
 question is open answers that question at once. The setting is kept from game to game, and the table repeats it to a
 restarted bridge. If the player rewinds the game, a pending "pay this with Auto-pay" is forgotten with the rest.
 
+The bridge knows such a question by its shape (the engine's "pay this or else" question about another player's card),
+not by the card's name, so any card that makes others pay works the same way. Until 2026-12-06 it also needed the
+engine to say what happens if you don't pay; Smothering Tithe's question doesn't say that ("Pay {2} | Don't pay"), so
+the button never answered it. A Ward payment (your own spell is at stake) and an offer to pay for something good ("you
+may pay {1}. If you do, draw a card") are not taxes and are always asked.
+
 ## The trigger-loop shortcut (2026-11-23 to 11-24)
 
 Some card pairs trigger each other forever (Sanguine Bond with Exquisite Blood). Clicking through every trigger is
