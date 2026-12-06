@@ -1,7 +1,6 @@
 # Turn timer spec: two minutes a turn, and a vote for one more minute
 
-Status: draft 2026-12-05, from the owner's request. Nothing is built yet. Section 7 lists the decisions the owner
-still has to make; the rest uses the defaults written here.
+Status: decided 2026-12-06 (the owner answered the five questions in section 7). Not built yet.
 
 ## 1. What the owner asked for (2026-12-05)
 
@@ -20,8 +19,8 @@ still has to make; the rest uses the defaults written here.
 4. **At 0:00, the others vote** on whether to give one more minute. A pop-up asks every other seated human player:
    "Give RED one more minute? Yes / No". It works the same way as the manual fix vote, and `mtg vote yes` /
    `mtg vote no` in chat count too.
-   - **Majority yes:** +1:00. The clock goes on from 1:00, and the banner says "+1 min (vote 2-1)".
-   - **Majority no, a tie, or 15 s without enough answers:** the turn ends (section 3).
+   - **Everyone votes yes (unanimous):** +1:00. The clock goes on from 1:00, and the banner says "+1 min (vote 3-0)".
+   - **Any no, or 15 s without every answer:** the turn ends (section 3).
    - A player can be given more minutes as often as the table votes yes. Each vote adds exactly 1:00.
    - With no other human at the table (playing only against AI), there's no vote: the extra minute is given once
      automatically, then the turn ends.
@@ -43,17 +42,17 @@ The bridge plays out the rest of the turn for that player, giving the passive an
 | A choice the rules force (a target for a trigger, a card to discard, sacrifice) | The engine's first legal choice |
 
 The table says so in chat: "[MTG] RED's time ran out: the turn ends." The other players' own questions
-during that ending (responses, blocks) aren't timed and aren't answered for them.
+during that ending (responses, blocks) keep their own 10 s response clock (7.5).
 
 ## 4. Settings (host only, setup tile)
 
 - **Turn timer: Off / 2 min / custom.** It's a switch on the setup tile like the other format switches, and it's
-  saved with the table's rules. The default is **2 min** ("universal"), but see 7.1.
+  saved with the table's rules. The default is **2 min** ("universal") (7.1).
 - **Extra minute: vote / never / automatic.** The default is **vote**.
 - **Chat commands:**
   - `mtg timer pause` / `mtg timer resume` (host, for a break). The banner shows "paused".
   - `mtg timer` shows the settings and the time left.
-- The timer is off in a game against AI only, unless the host turns it on.
+- The timer is on in every game, AI-only games too, unless the host turns it off.
 
 ## 5. Where it lives (technical)
 
@@ -86,14 +85,14 @@ during that ending (responses, blocks) aren't timed and aren't answered for them
   stopping at game over.
 - **Live:** one real game with the timer on, and one turn left to run out on purpose.
 
-## 7. Decisions for the owner
+## 7. Owner decisions (answered 2026-12-06)
 
-1. **On by default, or a host switch that starts off?** "Universal" reads as always on. With friends who play slowly
-   on purpose (big combo turns), a switch is kinder. Draft default: on at 2 min, and the host can turn it off.
-2. **Does the clock stop during opponents' responses** (draft: yes), or run for the whole turn no matter who is
-   thinking?
-3. **Who votes:** everyone else (draft), or only the player whose turn is next? And is a tie a yes or a no (draft: no)?
-4. **What does time running out do:** end the turn (draft), only pass priority once, or just say so in chat and let
-   the table decide?
-5. **Should responses also have a short clock** (e.g. 30 s for a block or a "respond?"), so one slow opponent can't
-   stall someone else's turn? Draft: not in the first version.
+1. **On by default.** Every game starts with the 2:00 timer. The host can still switch it off on the setup tile.
+2. **Responses stop the turn clock, for up to 10 seconds.** When an opponent has to answer during the turn (a
+   response, blockers, a "pay or not"), the turn player's clock stops and the opponent gets a 10 s response clock,
+   shown on the banner beside their name.
+3. **Everyone else votes, and it must be unanimous.** One no, or one missing answer after 15 s, ends the turn.
+4. **Running out ends the turn** (the section 3 play-out).
+5. **Responses have a clock: 10 s** (the same 10 s as point 2). When it runs out, the bridge gives that player the
+   passive answer: pass priority, no blockers, decline to pay, "no" to a may. Nobody's turn clock changes. Each new
+   question gets a fresh 10 s, and there's no vote for it.
