@@ -3579,7 +3579,7 @@ index c69b549..a3b1bdd 100644
  
      public static final class CardIdentity {
 diff --git a/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveController.java b/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveController.java
-index fb82e6d..b1a07b6 100644
+index fb82e6d..5300935 100644
 --- a/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveController.java
 +++ b/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveController.java
 @@ -11,6 +11,8 @@ import forge.harness.common.HarnessPlayPlumbing;
@@ -3951,7 +3951,7 @@ index fb82e6d..b1a07b6 100644
      @Override
      public CardCollection orderBlockers(final Card attacker, final CardCollection blockers) {
          return session.awaitDamageAssignmentOrder(me(), attacker, blockers);
-@@ -481,19 +672,32 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -481,19 +672,35 @@ public final class ManaBrewInteractiveController extends PlayerController implem
                          || (attacker.hasKeyword("Trample:Planeswalker") && defender instanceof Card)
                          || (dividesFreely && !blockers.isEmpty()));
          final boolean maySkip = remaining != null && remaining.size() > 1 && attacker.isAttacking();
@@ -3982,6 +3982,9 @@ index fb82e6d..b1a07b6 100644
  
 -    private static void validateCombatDamageAssignment(
 +    static int lethalDamageForAssignment(final Card blocker, final Card attacker) {
++        if (blocker.isPlaneswalker() && !blocker.isCreature()) {
++            return Math.max(0, blocker.getCurrentLoyalty() - blocker.getTotalAssignedDamage());
++        }
 +        final int lethal = Math.max(0, blocker.getLethalDamage());
 +        if (attacker != null && attacker.hasKeyword(Keyword.DEATHTOUCH)) {
 +            return Math.min(lethal, 1);
@@ -3993,7 +3996,7 @@ index fb82e6d..b1a07b6 100644
              final Map<Card, Integer> assignment,
              final Card attacker,
              final CardCollectionView blockers,
-@@ -520,7 +724,7 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -520,7 +727,7 @@ public final class ManaBrewInteractiveController extends PlayerController implem
                  throw new IllegalArgumentException(
                          "combat damage assigned out of damage assignment order to " + blocker);
              }
@@ -4002,7 +4005,7 @@ index fb82e6d..b1a07b6 100644
              priorLethal &= assigned >= lethal;
              allBlockersLethal &= assigned >= lethal;
          }
-@@ -730,7 +934,10 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -730,7 +937,10 @@ public final class ManaBrewInteractiveController extends PlayerController implem
      public CardCollection chooseCardsToDiscardFrom(
              final Player playerDiscard, final SpellAbility sa, final CardCollection validCards, final int min, final int max,
              final CardCollectionView visibleToChooser) {
@@ -4014,7 +4017,7 @@ index fb82e6d..b1a07b6 100644
      }
  
      @Override
-@@ -760,8 +967,8 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -760,8 +970,8 @@ public final class ManaBrewInteractiveController extends PlayerController implem
      @Override
      public CardCollectionView chooseCardsForCost(final CardCollectionView optionList, final SpellAbility sa,
              final CostPartWithList cpl, final int amount, final boolean isOptional, final String prompt) {
@@ -4025,7 +4028,7 @@ index fb82e6d..b1a07b6 100644
          if (isOptional && selected.size() != amount) {
              return null;
          }
-@@ -790,8 +997,16 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -790,8 +1000,16 @@ public final class ManaBrewInteractiveController extends PlayerController implem
          if (sourceList.isEmpty()) {
              return CardCollection.EMPTY;
          }
@@ -4044,7 +4047,7 @@ index fb82e6d..b1a07b6 100644
      }
  
      @Override
-@@ -832,7 +1047,7 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -832,7 +1050,7 @@ public final class ManaBrewInteractiveController extends PlayerController implem
          final CardCollection cards = cardOptions(optionList);
          if (cards == null) {
              return rememberSecretPlayerViewer(
@@ -4053,7 +4056,7 @@ index fb82e6d..b1a07b6 100644
          }
          final CardCollection selected = session.awaitCardChoice(
                  "choose_cards_for_effect", me(), cards, 1, 1, sourceName(sa), sourceCardId(sa), title, isOptional);
-@@ -895,7 +1110,8 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -895,7 +1113,8 @@ public final class ManaBrewInteractiveController extends PlayerController implem
              CardLists.sortByCmcDesc(sorted);
              return new CardCollection(sorted.subList(0, Math.max(min, Math.min(cappedMax, 1))));
          }
@@ -4063,7 +4066,7 @@ index fb82e6d..b1a07b6 100644
      }
  
      @Override
-@@ -1495,7 +1711,7 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -1495,7 +1714,7 @@ public final class ManaBrewInteractiveController extends PlayerController implem
                  && cost.getCostMana() != null
                  && cost.getCostMana().getAmountOfX() > 0;
          if (manaX) {
@@ -4072,7 +4075,7 @@ index fb82e6d..b1a07b6 100644
          }
          final Integer chosen;
          if (bounds[0] >= bounds[1]) {
-@@ -1826,7 +2042,23 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -1826,7 +2045,23 @@ public final class ManaBrewInteractiveController extends PlayerController implem
  
      @Override
      public boolean payCombatCost(final Card card, final Cost cost, final SpellAbility sa, final String prompt) {
@@ -4097,7 +4100,7 @@ index fb82e6d..b1a07b6 100644
      }
  
      // ── Mana payment (interactive) ────────────────────────────────────
-@@ -2514,6 +2746,10 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -2514,6 +2749,10 @@ public final class ManaBrewInteractiveController extends PlayerController implem
  
      @Override
      public void notifyOfValue(final SpellAbility saSource, final GameObject realtedTarget, final String value) {
@@ -4108,7 +4111,7 @@ index fb82e6d..b1a07b6 100644
          final String message = MessageUtil.formatNotificationMessage(saSource, player, realtedTarget, value);
          if (saSource != null && saSource.isManaAbility()) {
              game.getGameLog().add(GameLogEntryType.LAND, message);
-@@ -2620,7 +2856,8 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -2620,7 +2859,8 @@ public final class ManaBrewInteractiveController extends PlayerController implem
      }
  
      private <T extends GameEntity> T chooseSingleEntityGeneric(
@@ -4118,7 +4121,7 @@ index fb82e6d..b1a07b6 100644
          final List<T> opts = new ArrayList<>();
          for (final T option : optionList) {
              opts.add(option);
-@@ -2632,7 +2869,12 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -2632,7 +2872,12 @@ public final class ManaBrewInteractiveController extends PlayerController implem
          for (final T option : opts) {
              labels.add(option == null ? "?" : option.toString());
          }
@@ -4132,7 +4135,7 @@ index fb82e6d..b1a07b6 100644
          if (chosen.isEmpty()) {
              return null;
          }
-@@ -2823,13 +3065,13 @@ public final class ManaBrewInteractiveController extends PlayerController implem
+@@ -2823,13 +3068,13 @@ public final class ManaBrewInteractiveController extends PlayerController implem
          return "C";
      }
  
@@ -13989,10 +13992,10 @@ index 0000000..ff5e353
 +}
 diff --git a/forge-harness/src/test/java/forge/harness/host/CombatDamageAssignmentTest.java b/forge-harness/src/test/java/forge/harness/host/CombatDamageAssignmentTest.java
 new file mode 100644
-index 0000000..c9151eb
+index 0000000..15a7826
 --- /dev/null
 +++ b/forge-harness/src/test/java/forge/harness/host/CombatDamageAssignmentTest.java
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,243 @@
 +package forge.harness.host;
 +
 +import forge.StaticData;
@@ -14044,6 +14047,7 @@ index 0000000..c9151eb
 +        check("theDefaultAssignmentTramplesOverAShieldedBlocker", CombatDamageAssignmentTest::theDefaultAssignmentTramplesOverAShieldedBlocker);
 +        check("anAutoAssignOverAShieldedBlockerIsKept", CombatDamageAssignmentTest::anAutoAssignOverAShieldedBlockerIsKept);
 +        check("aRefusedAssignmentFallsBackInsteadOfEndingTheGame", CombatDamageAssignmentTest::aRefusedAssignmentFallsBackInsteadOfEndingTheGame);
++        check("trampleOverPlaneswalkersOwesTheLoyaltyFirst", CombatDamageAssignmentTest::trampleOverPlaneswalkersOwesTheLoyaltyFirst);
 +        System.out.println(failed == 0 ? "PASS CombatDamageAssignmentTest" : "FAIL CombatDamageAssignmentTest: " + failed + " failed");
 +        System.exit(failed == 0 ? 0 : 1);
 +    }
@@ -14152,6 +14156,29 @@ index 0000000..c9151eb
 +        final Card dreadmaw = add("Colossal Dreadmaw", f.white);
 +        final Card bears = add("Grizzly Bears", f.ai);
 +        expect("assignment", assignment(bears, 2, 4), answer(f, dreadmaw, bears, 1, 5));
++    }
++
++    private static void trampleOverPlaneswalkersOwesTheLoyaltyFirst() throws Exception {
++        final Fixture f = new Fixture();
++        final Card thrasta = add("Thrasta, Tempest's Roar", f.white);
++        final Card elves = add("Llanowar Elves", f.ai);
++        final Card jace = add("Jace Beleren", f.ai);
++        jace.setCounters(CounterEnumType.LOYALTY, 3);
++        final CardCollection ordered = new CardCollection(elves);
++        ordered.add(jace);
++        expect("planeswalker lethal", 3, ManaBrewInteractiveController.lethalDamageForAssignment(jace, thrasta));
++        final Map<Card, Integer> skipsTheWalker = assignment(elves, 1, 6);
++        try {
++            ManaBrewInteractiveController.validateCombatDamageAssignment(skipsTheWalker, thrasta, ordered, 7, false, false);
++            throw new AssertionError("trample to the player past a planeswalker with loyalty left was accepted");
++        } catch (final IllegalArgumentException expected) {
++        }
++        final Map<Card, Integer> legal = new LinkedHashMap<>();
++        legal.put(elves, 1);
++        legal.put(jace, 3);
++        legal.put(null, 3);
++        ManaBrewInteractiveController.validateCombatDamageAssignment(legal, thrasta, ordered, 7, false, false);
++        expect("default assignment", legal, ManaBrewInteractiveController.fallbackCombatDamage(thrasta, ordered, 7, f.ai));
 +    }
 +
 +    private static Map<Card, Integer> answer(final Fixture f, final Card attacker, final Card blocker, final int toBlocker,
