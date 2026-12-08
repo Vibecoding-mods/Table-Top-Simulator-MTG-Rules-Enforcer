@@ -1,6 +1,6 @@
 # Turn timer spec: two minutes a turn, and a vote for one more minute
 
-Status: decided 2026-12-06 (the owner answered the five questions in section 7); built 2026-12-06 on branch turn-timer, section 8 lists what differs. Later the same day the owner made the turn 3:30 and added the More time button (section 8, "More time").
+Status: decided 2026-12-06 (the owner answered the five questions in section 7); built 2026-12-06 on branch turn-timer, section 8 lists what differs. Later the same day the owner made the turn 3:30 and added the More time button (section 8, "More time"). On 2026-12-08 the owner changed the clocks after Arena's timer (section 9).
 
 ## 1. What the owner asked for (2026-12-05)
 
@@ -164,3 +164,48 @@ Built as sections 2, 3 and 7 say, with these differences:
   caught: the 0:20 line, the turn minutes added, a response clock's hold, one vote at a time, the clock held, a no adding
   nothing) and 23 table checks in test_table_turn_timer.js (the 20 s line, the list, the request, the vote's words, the
   row's offsets; 2 of 2 mutations caught: the 20 s edge and the minutes sent).
+
+## 9. Arena-style clocks (2026-12-08)
+
+The owner: "Make turn timers 5 min in the last min make it flicker red and white, for 'ok'/'resolves' pause the main
+timer the make that 30 seconds long, for choices pause the main timer until a choice was made look up MTGA turn timer
+and how it works", then "Pause the turn timer when a spell and resolves is cast and or a permanent actives an ability".
+
+**Arena, for comparison** (community guides; Wizards publishes no exact numbers): each turn has a time budget that grows
+with the actions taken; when it runs low a burning rope shows; a rope that burns out spends a timeout (an extension,
+about 30 s by player reports), and with none left the player is passed. Playing turns without roping earns timeouts back.
+The common complaint is that Arena's clock keeps running while the stack resolves; this table's does not.
+
+What changed (bridge.js clockKindOf, armTimer; engine-renderer.lua engineClockTag):
+
+- **The turn clock is 5:00** (TIMER_DEFAULT 300; mtg timer still sets 10 to 600 s).
+- **Each question runs one of three clocks** (clockKindOf):
+  - **turn**: the turn player's priority with an empty stack, and their attackers. The turn clock runs.
+  - **quick, 30 s** (QUICK_SECONDS, was RESPONSE_SECONDS 10): a priority with anything on the stack (Resolve), anyone's
+    priority on someone else's turn, a question whose only answer is OK. Whoever is asked, the turn player too. The turn
+    clock waits. At 0 the safe answer is taken (Resolve/pass, OK). More time works on it as on the old response clock.
+  - **choice, 2:00** (CHOICE_SECONDS; no clock at all until the owner's "Do that" the same day): everything else
+    (targets, modes, a may, Pay or not, blockers, discards, orders, mana payment, X). The turn clock waits; at 0 the
+    safe answer is taken (No, cancel the payment, no blockers, keep the order, the first legal pick). More time works on
+    it from 0:20.
+- **The turn player's own Resolve** (later the same day, the owner: "Turn clock paused while anything is on the
+  [stack] for 30 seconds until something new is placed then it's pause for 15 then 7 then 3 then 0"): no 30 s clock of
+  its own; the turn clock is held for a grace, STACK_GRACE 30 s for the first thing put on the stack, and each time
+  something new goes on it the grace grows by 15, then 7, then 3, then 0 s (the owner: "No it adds 15 s, then 7, then 3,
+  then 0"), so a chain holds the clock 55 s at most (a look at the board that finds new stack ids is one placement,
+  however many: a spell and the triggers it causes, seen together, count once). The grace is shared by every Resolve on
+  that chain: what one used is gone for the next. When it runs out the turn clock runs, the question still open. An
+  empty stack, or a stack holding none of the items seen, starts a new chain at 30 s. Shown after the turn clock as the
+  player's own ("BLUE 0:12"); More time is refused during it (the turn clock is held). A responder's Resolve keeps its
+  own 30 s each question. Golden case "turn timer: the turn player's Resolve holds the turn clock ...".
+- So from casting a spell or activating an ability (its costs and targets are choices) until it resolves (Resolve is
+  quick), the turn clock is stopped. Triggers too: they go on the stack.
+- **The 10 s warning** goes to every timed question over 10 s (it went to the turn clock and a held response only).
+- **The phase bar**: the turn clock in its last minute flickers red and white, one swap per second (odd seconds white),
+  while it runs, and is red while it waits; a quick clock shows yellow, red from 0:10 (was 0:03).
+- **Stalling:** the choice clock caps a choice at 2:00 (plus any More time the table votes), so nobody can sit on one
+  for ever; it was untimed for a few hours on 2026-12-08.
+- **Tests:** golden case "turn timer: a choice has no clock ..." (the kinds for own turn, own turn with a stack, someone
+  else's turn; a choice open 2:00 costs the turn clock nothing and then takes its default answer; an OK on the player's own turn runs 30 s and leaves
+  the turn clock alone); the response cases now ask an OK (a yes/no is a choice); test_table_turn_timer.js checks the
+  flicker's edges (1:01 white, 1:00 red, 0:59 white, 0:58 red), a waiting last minute red, a quick clock red from 0:10.

@@ -3679,6 +3679,8 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
   };
   const tAnswer = (h, color, promptId, choice) => h.B.onTTS({ t: "answer", json: JSON.stringify({ color, promptId, choice }) });
   const tVote = (h, color, accept) => h.B.onTTS({ t: "rewindVote", json: JSON.stringify({ t: "rewindVote", color, accept }) });
+  // (an OK on Blue's turn for White: the 30 s quick clock; a yes/no would be a choice, with no clock, 2026-12-08)
+  const okAsk = (id) => prompt("revealCards", { presentation: { title: "Look" }, cards: [H(43)] }, { promptId: id, decidingPlayerId: "player-1" });
   const sentAnswers = (h) => h.effects.filter((e) => e.relay?.state?.kind === "response").map((e) => ({ from: e.relay.state.fromPlayer, id: e.relay.state.promptId, action: e.relay.state.action }));
   add({ name: "turn timer: the settings, on by default, off, a pause", run: async (h) => {
     const b = myMain(D2.board);
@@ -3704,7 +3706,7 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     const off = { ...h.B._getGame().timer, setting: { ...h.B._timerSetting } };
     return { dflt, set1, tooShort, kept, pausedOpen, pausedArmed, afterResume, off, said: timerSaid(h), clocks: clocks(h) };
   } });
-  add({ name: "turn timer: the turn clock counts only the turn player's questions; a response gets 10 s", run: async (h) => {
+  add({ name: "turn timer: the turn clock counts only the turn player's questions; an OK gets 30 s", run: async (h) => {
     const { blue, white, G } = timedGame(h);
     const seen = {};
     h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
@@ -3714,17 +3716,18 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     setTimeout(() => { seen.at30 = h.B._clockState(); tAnswer(h, "Blue", 900, ["__pass"]); }, 30000);
     await h.flush();
     seen.afterPass = { left: G.clock.left, state: h.B._clockState() };
-    // White is asked on Blue's turn: 10 s, Blue's clock waits; White doesn't answer
-    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
+    // White is asked on Blue's turn: 30 s, Blue's clock waits; White doesn't answer
+    h.B.onPrompt(white, okAsk(910)); await h.settle();
     seen.whiteAsked = h.B._clockState();
     setTimeout(() => { seen.white4s = h.B._clockState(); }, 4000);
-    setTimeout(() => { seen.white11s = white.prompt?.promptId ?? null; }, 11000); // (answered for White at 10 s)
+    setTimeout(() => { seen.white29s = white.prompt?.promptId ?? null; }, 29000);
+    setTimeout(() => { seen.white11s = white.prompt?.promptId ?? null; }, 31000); // (answered for White at 30 s)
     await h.flush();
     seen.whiteOpen = white.prompt?.promptId ?? null;
     seen.blueLeft = G.clock.left;
-    // White asked again: a fresh 10 s, answered in time
-    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 911, decidingPlayerId: "player-1" })); await h.settle();
-    setTimeout(() => tAnswer(h, "White", 911, ["yes"]), 8000);
+    // White asked again: a fresh 30 s, answered in time
+    h.B.onPrompt(white, okAsk(911)); await h.settle();
+    setTimeout(() => tAnswer(h, "White", 911, ["ok"]), 8000);
     await h.flush();
     seen.whiteAnswered = white.prompt?.promptId ?? null;
     // Blue again: the clock goes on from 1:30
@@ -3732,6 +3735,66 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     seen.blueAgain = h.B._clockState();
     h.B._stopTimer(blue, true);
     return { seen, answers: sentAnswers(h), said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: a choice runs 2:00 and a Resolve or an OK 30 s, the turn clock waiting for both", run: async (h) => {
+    const { blue, white, G } = timedGame(h);
+    const seen = {};
+    // (the seat's open question as the bridge keeps it: its type and the ui it drew)
+    const kinds = (gv, own) => ["chooseAction", "chooseAttackers", "chooseBoolean", "chooseCards", "revealCards"].map((type) => ({ type }))
+      .map((p) => h.B._clockKindOf({ ...p, ui: p.type === "chooseAction" ? { options: [{ id: "__pass" }, { id: "__endturn" }] } : p.type === "revealCards" ? { mode: "single", options: [{ id: "ok" }] } : { mode: "single", options: [{ id: "a" }, { id: "__back" }] } }, gv, own));
+    const b = blue.board.state.gameView;
+    seen.kindsOwn = kinds(b, true);
+    seen.kindsOwnStack = kinds({ ...b, stack: [{ id: "s1" }] }, true);
+    seen.kindsOther = kinds(b, false);
+    // Blue's priority: the turn clock runs; 20 s later a choice: the turn clock stops, the choice runs 2:00 and takes its
+    // default answer at 0
+    h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
+    setTimeout(() => { h.B.onPrompt(blue, prompt("chooseBoolean", { title: "Pay?" }, { promptId: 905 })); seen.choice = { state: h.B._clockState(), run: blue.clockRun }; }, 20000);
+    setTimeout(() => { seen.choiceLater = { state: h.B._clockState(), open: blue.prompt?.promptId ?? null, left: G.clock.left }; }, 139000);
+    setTimeout(() => { seen.choiceOut = { state: h.B._clockState(), open: blue.prompt?.promptId ?? null, left: G.clock.left }; }, 141000);
+    await h.flush();
+    // an OK for Blue on their own turn: 30 s of its own, the turn clock waiting; not answered: OK'd at 30 s, turn clock unchanged
+    h.B.onPrompt(blue, prompt("revealCards", { presentation: { title: "Look" }, cards: [H(43)] }, { promptId: 906 })); await h.settle();
+    seen.ok = h.B._clockState();
+    setTimeout(() => { seen.ok29 = blue.prompt?.promptId ?? null; }, 29000);
+    await h.flush();
+    seen.okAfter = { open: blue.prompt?.promptId ?? null, left: G.clock.left };
+    // White's choice on Blue's turn: 2:00 of their own
+    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Pay?" }, { promptId: 912, decidingPlayerId: "player-1" })); await h.settle();
+    seen.whiteChoice = { state: h.B._clockState(), run: white.clockRun };
+    h.B._stopTimer(white, true);
+    return { seen, answers: sentAnswers(h), said: timerSaid(h) };
+  } });
+  add({ name: "turn timer: the turn player's Resolve holds the turn clock 30 s, and each new stack item adds 15, 7, 3, then 0; a new chain starts at 30", run: async (h) => {
+    const { blue, G } = timedGame(h);
+    const gvB = blue.board.state.gameView;
+    const wait = async (ms) => { let done = false; setTimeout(() => { done = true; }, ms); for (let k = 0; k < 4000 && !done; k++) await h.flush(1); };
+    const look = () => ({ state: h.B._clockState(), run: blue.clockRun && { kind: blue.clockRun.kind, ms: blue.clockRun.ms }, left: G.clock.left });
+    const ask = async (id, ids) => {
+      gvB.stack = ids.map((s) => ({ id: s, sourceId: "engine-card-991", controllerId: "player-1", identity: { name: "Lightning Bolt" }, sourceAbilityText: "x" }));
+      h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: id })); await h.settle();
+      return look();
+    };
+    const pass = async (id) => { tAnswer(h, "Blue", id, ["__pass"]); await h.settle(); };
+    const seen = {};
+    seen.first = await ask(920, ["st1"]);
+    await wait(10000); seen.tenIn = look(); await pass(920);
+    seen.again = await ask(921, ["st1"]); // (the same stack: what was left of its 30 s, not a fresh one)
+    await pass(921);
+    seen.second = await ask(922, ["st1", "st2"]); await pass(922);
+    seen.third = await ask(923, ["st1", "st2", "st3"]); await pass(923);
+    seen.fourth = await ask(924, ["st1", "st2", "st3", "st4"]); await pass(924);
+    seen.fifth = await ask(925, ["st1", "st2", "st3", "st4", "st5"]); await pass(925);
+    seen.empty = await ask(926, []); await pass(926);
+    seen.newChain = await ask(927, ["x1"]);
+    await wait(31000); seen.graceOver = look();
+    h.B._onMoreTime("Blue", 1); // (the turn clock runs now: refused only for being over 0:20)
+    await pass(927);
+    seen.sameAfter = await ask(928, ["x1"]);
+    seen.graceAsk = await ask(929, ["x1", "x2"]);
+    h.B._onMoreTime("Blue", 1); await h.settle(); // (refused: the turn clock is held)
+    h.B._stopTimer(blue, true);
+    return { seen, said: timerSaid(h) };
   } });
   add({ name: "turn timer: at 0:00 everyone else votes; yes adds a minute, one no ends the turn", run: async (h) => {
     const { blue, G } = timedGame(h);
@@ -3823,20 +3886,20 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     const pub = () => blue.board.state.gameView;
     const seen = {};
     h.B.onPrompt(blue, prompt("chooseAction", { actions: acts })); await h.settle();
-    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
-    // (10 s in, then a manual fix's vote: both clocks stop; 50 s later nothing has run out)
+    h.B.onPrompt(white, okAsk(910)); await h.settle();
+    // (5 s in, then a manual fix's vote: both clocks stop; 50 s later nothing has run out)
     setTimeout(() => { G.fix = { id: 1, state: "voting" }; h.B._noteClockBoard(pub()); seen.fix = h.B._clockState(); }, 5000);
     // (a new question during the hold gets no clock either)
-    setTimeout(() => { h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 911, decidingPlayerId: "player-1" })); seen.askedInFix = h.B._clockState(); }, 30000);
+    setTimeout(() => { h.B.onPrompt(white, okAsk(911)); seen.askedInFix = h.B._clockState(); }, 30000);
     setTimeout(() => { seen.fixLater = { state: h.B._clockState(), blue: blue.prompt?.promptId ?? null, white: white.prompt?.promptId ?? null, left: G.clock.left }; }, 55000);
-    // (the fix over: they run again, Blue's from where it stopped, White's 10 s afresh)
+    // (the fix over: they run again, Blue's from where it stopped, White's 30 s afresh)
     setTimeout(() => { G.fix = null; h.B._noteClockBoard(pub()); seen.fixOver = h.B._clockState(); }, 56000);
     setTimeout(() => { seen.fixOver2 = h.B._clockState(); }, 58000);
     // (a rewind vote open on the board holds them the same way)
     setTimeout(() => { pub().restoreVote = { voteId: 1, status: { type: "pending" } }; h.B._noteClockBoard(pub()); seen.rewind = h.B._clockState(); }, 59000);
     setTimeout(() => { seen.rewindLater = { state: h.B._clockState(), blue: blue.prompt?.promptId ?? null }; }, 200000);
     setTimeout(() => { pub().restoreVote = { voteId: 1, status: { type: "rejected" } }; h.B._noteClockBoard(pub()); seen.rewindOver = h.B._clockState(); }, 201000);
-    // (and then the game goes on: White's 10 s, Blue's clock to 0 and the vote)
+    // (and then the game goes on: White's 30 s, Blue's clock to 0 and the vote)
     await h.flush();
     return { seen, said: timerSaid(h) };
   } });
@@ -3966,15 +4029,15 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     await h.flush();
     return { seen, said: timerSaid(h) };
   } });
-  add({ name: "turn timer: more time on a response clock: the minutes go onto its 10 s; the asker waits for the vote", run: async (h) => {
+  add({ name: "turn timer: more time on a response clock: the minutes go onto its 30 s; the asker waits for the vote", run: async (h) => {
     const { blue, white, G } = timedGame(h);
     const seen = {};
-    // (Blue passed: White is asked on Blue's turn, 10 s)
-    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
-    setTimeout(() => { tMore(h, "White", 2); seen.voting = h.B._clockState(); }, 3000);
+    // (Blue passed: White is asked on Blue's turn, 30 s; More time from 0:20)
+    h.B.onPrompt(white, okAsk(910)); await h.settle();
+    setTimeout(() => { tMore(h, "White", 2); seen.voting = h.B._clockState(); }, 13000);
     // (White tries to answer meanwhile: told to wait; Blue says yes)
-    setTimeout(() => { tAnswer(h, "White", 910, ["yes"]); seen.whiteOpen = white.prompt?.promptId ?? null; tVote(h, "Blue", true); seen.granted = h.B._clockState(); }, 5000);
-    setTimeout(() => { seen.later = h.B._clockState(); }, 25000);
+    setTimeout(() => { tAnswer(h, "White", 910, ["ok"]); seen.whiteOpen = white.prompt?.promptId ?? null; tVote(h, "Blue", true); seen.granted = h.B._clockState(); }, 15000);
+    setTimeout(() => { seen.later = h.B._clockState(); }, 35000);
     await h.flush(); // (2:07 later it runs out and takes its default answer)
     seen.after = { open: white.prompt?.promptId ?? null, hold: white.respHold, blueClock: G.clock && { left: G.clock.left, vote: G.clock.vote } };
     return { seen, answers: sentAnswers(h), said: timerSaid(h) };
@@ -3992,8 +4055,8 @@ add({ name: "bad json from TTS is logged", run: async (h) => { h.B.onTTS({ t: "a
     lowClock(G);
     h.B.onPrompt(blue, prompt("chooseAction", { actions: acts }, { promptId: 901 })); await h.settle();
     timer({ pause: true }); tMore(h, "Blue", 1); timer({ pause: false });
-    // (Blue's vote open; White, answering on a 10 s clock of their own, asks too: refused, one at a time)
-    h.B.onPrompt(white, prompt("chooseBoolean", { title: "Counter it?" }, { promptId: 910, decidingPlayerId: "player-1" })); await h.settle();
+    // (Blue's vote open; White, answering on a 30 s clock of their own, asks too: refused, one at a time)
+    h.B.onPrompt(white, okAsk(910)); await h.settle();
     tMore(h, "Blue", 1);
     tMore(h, "White", 1);
     seen.oneVote = G.clock.vote && { color: G.clock.vote.color, ask: G.clock.vote.ask };
@@ -7426,7 +7489,7 @@ add(promptCase("rebuilt #7: an opponent's reveal said once as theirs", D2.board,
     } });
     // (a turn timer runs for a free play's question, as for any other: the game is the engine's again while it applies;
     // in the other fix states every clock waits)
-    add({ name: "fix from hand: a free play's question is timed", run: async (h) => {
+    add({ name: "fix from hand: a free play's question takes its default answer when its time runs out", run: async (h) => {
       const { seat, send, g } = await pausedFix(h);
       g.timer = { on: true, seconds: 90 };
       await send(fixMsg("Blue", "done", { kind: "hand", ops: handOps.slice(3) }), "done");

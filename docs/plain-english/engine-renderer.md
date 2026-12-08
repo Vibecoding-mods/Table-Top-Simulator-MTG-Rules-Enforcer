@@ -143,17 +143,20 @@ put its tag on a newer deck.
 ## The turn timer on the phase bar (2026-12-06)
 
 The bar at the top that says whose turn it is now shows the turn player's time after their name, for example "RED'S TURN
-1:42". It's grey while the clock is stopped, white while it runs, yellow from 0:30 and red from 0:10. It says PAUSED
+1:42". It's grey while the clock is stopped and white while it runs. In the last minute it flickers red and white, swapping
+every second, while it runs, and stays red while it waits (since 2026-12-08; it was yellow from 0:30, red from 0:10). It says PAUSED
 when the host paused it, TIME UP when the turn ran out, and +1 MIN? while the others vote. A player answering on someone
-else's turn shows after it with their 10 seconds, for example "BLUE 0:07". The extra-minute vote uses the same pop-up as
+else's turn, or the turn player on an OK, a Resolve or a choice, shows after it with their own clock (30 seconds,
+or two minutes for a choice), for example "BLUE 0:07"
+(yellow, red from 0:10). The extra-minute vote uses the same pop-up as
 the rewind vote, with "One more minute" and "No" buttons. The player who ran out sees a line saying the others are
 voting. A rewind vote that's already open keeps the pop-up until it's over. The bridge counts all of this. The table
 only redraws that one line when a shown second changes. A reset forgets the clock, so the next game's first board
 doesn't show the last game's time.
 
 Since 2026-12-06 a More time button appears in the row of buttons at the top left, right of Auto-resolve, for the
-player whose own clock is running and shows 0:20 or less (their turn, or their 10 seconds to answer on someone else's
-turn). It opens a small list of +1, +2 and +3 minutes; a pick asks the bridge, which runs the vote and says the result
+player whose own clock is running and shows 0:20 or less (their turn, or the 30 seconds of an OK or a
+Resolve). It opens a small list of +1, +2 and +3 minutes; a pick asks the bridge, which runs the vote and says the result
 in chat. The vote uses the same pop-up ("Blue asks for 2 more minutes", with "Give 2 min" and "No"), and the phase bar
 says +2 MIN? meanwhile. The button hides again when the clock is stopped, above 0:20, paused, out of time, or while a
 vote on time is open. On the same day the whole row (Choices, Graveyards, Undo, Settings, Log, Auto-resolve, More time,

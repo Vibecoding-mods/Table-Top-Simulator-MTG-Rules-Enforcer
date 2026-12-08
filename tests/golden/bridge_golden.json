@@ -382812,12 +382812,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -382842,12 +382842,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -382857,12 +382857,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -382872,12 +382872,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -383076,7 +383076,7 @@
   "result": {
    "dflt": {
     "on": true,
-    "seconds": 210
+    "seconds": 300
    },
    "set1": {
     "on": true,
@@ -383096,11 +383096,11 @@
     }
    },
    "said": [
-    "[MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Timer: no turn timer is running.",
-    "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
-    "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
-    "[MTG] Turn timer on: 1:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Turn timer paused (mtg timer resume).",
     "[MTG] Turn timer running again.",
     "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
@@ -383111,7 +383111,7 @@
   }
  },
  {
-  "name": "turn timer: the turn clock counts only the turn player's questions; a response gets 10 s",
+  "name": "turn timer: the turn clock counts only the turn player's questions; an OK gets 30 s",
   "effects": [
    {
     "wsOpen": "ws://127.0.0.1:9443"
@@ -383259,34 +383259,58 @@
     }
    },
    {
-    "log": "prompt White #910: chooseBoolean \"Yes or no?\""
+    "appendFile": "game-log.txt",
+    "text": "[time] === Game: Blue, White ===\n[time] White saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt White #910: revealCards \"Look\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #910 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #910 \"Look\": OK\n"
    },
    {
     "interval": 250
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Vraska's Fall"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "gamelog",
+     "lines": [
+      "White saw: Look: Vraska's Fall"
+     ]
+    }
    },
    {
     "tts": {
      "t": "prompt",
      "color": "White",
      "promptId": 910,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
     }
@@ -383302,14 +383326,1091 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
    },
    {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Venomous Changeling"
+      },
+      {
+       "name": "Hurloon Minotaur"
+      },
+      {
+       "name": "Pestilence"
+      },
+      {
+       "name": "Heated Debate"
+      },
+      {
+       "name": "Simian Spirit Guide"
+      },
+      {
+       "name": "Fire-Belly Changeling"
+      },
+      {
+       "name": "Evolving Wilds"
+      },
+      {
+       "name": "Mountain"
+      },
+      {
+       "name": "Swamp"
+      },
+      {
+       "name": "Fatal Blow"
+      },
+      {
+       "name": "Neheb, the Worthy"
+      },
+      {
+       "name": "Smoldering Marsh"
+      },
+      {
+       "name": "Forest"
+      },
+      {
+       "name": "Radiant Summit"
+      },
+      {
+       "name": "Secluded Courtyard"
+      },
+      {
+       "name": "Eclipsed Flamekin"
+      },
+      {
+       "name": "Sodden Verdure"
+      },
+      {
+       "name": "Ashling, the Limitless"
+      },
+      {
+       "name": "Farseek"
+      },
+      {
+       "name": "Omnath, Locus of Rage"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "hand": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-22",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-64",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-65",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-36",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-70",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "exile": [],
+       "command": [
+        {
+         "s": 1,
+         "id": "engine-card-199",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "revealed": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-192",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-126",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-195",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-110",
+         "ctl": "White",
+         "kw": [
+          "Chosen type: Elemental"
+         ]
+        },
+        {
+         "s": 1,
+         "id": "engine-card-134",
+         "p": "1",
+         "t": "4",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-104",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-200",
+         "p": "2",
+         "t": "3",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-181",
+         "ctl": "White"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-196",
+         "sick": true,
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-107",
+         "p": "5",
+         "t": "5",
+         "sick": true,
+         "ctl": "White"
+        }
+       ],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-43": {
+       "n": "Vraska's Fall",
+       "f": "kf137039a7-fbc5-0163-ccfc-d6e994a31618",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-43": "Each opponent sacrifices a creature or planeswalker and gets a poison counter.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn.",
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)"
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command",
+        "revealed"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "f": "kf0dcc7874-b771-3100-4f72-472474a54a99",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "f": "kf8c8afead-7fec-9d27-3411-3d237d052a1f",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "f": "kfe4f0ad5e-f0ac-3037-084d-8a5e3ca1cabc",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "f": "kf791e108f-20be-4d50-ca8a-5a5fd3bbfa49",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "f": "kf8c31ec2a-c8eb-c1a2-3e59-5b05359dde8f",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "f": "kfd221926f-b370-cf89-0fec-2a8d69cdb34c",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "f": "kf77df3ef0-65d7-29cd-b6cf-a36b5feba164",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "f": "kf2b6f48ac-3e1c-5315-76cb-06c03d0cb81b",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "f": "kf73a2a128-d463-3be4-100c-318bee2dc921",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "f": "kf0bbf3870-e068-35e3-a853-b72dc1c508fb",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "f": "kfd7f72139-917e-923c-b313-53e07626e87d",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "f": "kfac12ee4a-edb1-76eb-73ce-3f6c0d1e9036",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "f": "kf984da1cf-69c9-8424-8adf-52f02801ccfb",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "f": "kfe0dfd5d1-79e1-a153-2651-8ed193318aa9",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "f": "kfd7fe53ac-bde6-bc4b-3b79-0b3516585663",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "f": "kf777de00e-b6bd-ecce-2126-6b3b80a4611f",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "f": "kf82859e42-603e-3e73-6d6a-fd26e1fdb895",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "f": "kf76f27164-f67e-96a1-1cb6-ea35711e1bbc",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "f": "kfc23ca3a5-cbe9-e2e9-8d45-05765e606b58",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-134": "When this creature enters, look at the top four cards of your library. You may reveal an Elemental, Island, or Mountain card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+      "engine-card-104": "({T}: Add {G} or {U}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-200": "Elemental permanent spells you cast from your hand have evoke {4}. (If you cast a spell for its evoke cost, it's sacrificed when it enters.)\nWhenever you sacrifice a nontoken Elemental, create a token that's a copy of it. The token gains haste until end of turn. At the beginning of your next end step, sacrifice it unless you pay {W}{U}{B}{R}{G}.",
+      "engine-card-181": "({T}: Add {R}.)",
+      "engine-card-196": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-107": "Landfall — Whenever a land you control enters, create a 5/5 red and green Elemental creature token.\nWhenever Omnath, Locus of Rage or another Elemental you control dies, Omnath deals 3 damage to any target.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)",
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 2611
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] White ran out of time: Yes or no? took its default answer.\n"
+    "text": "[time] White  told: [MTG] 10 seconds left to answer.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left to answer.",
+     "color": "White"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] White ran out of time: Look took its default answer.\n"
    },
    {
     "relay": {
@@ -383319,10 +384420,9 @@
       "fromPlayer": "player-1",
       "promptId": 910,
       "action": {
-       "type": "chooseBoolean",
+       "type": "revealCards",
        "output": {
-        "type": "decision",
-        "value": false
+        "type": "revealCardsAcknowledged"
        }
       }
      }
@@ -383331,7 +384431,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] White ran out of time: Yes or no? took its default answer.",
+     "text": "[MTG] White ran out of time: Look took its default answer.",
      "color": null
     }
    },
@@ -383353,34 +384453,48 @@
     }
    },
    {
-    "log": "prompt White #911: chooseBoolean \"Yes or no?\""
+    "appendFile": "game-log.txt",
+    "text": "[time] White saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt White #911: revealCards \"Look\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #911 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #911 \"Look\": OK\n"
    },
    {
     "interval": 250
    },
    {
     "tts": {
+     "t": "gamelog",
+     "lines": [
+      "White saw: Look: Vraska's Fall"
+     ]
+    }
+   },
+   {
+    "tts": {
      "t": "prompt",
      "color": "White",
      "promptId": 911,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall",
+       "img": "https://img.klrmngr.com/display/front/1/3/137039a7-fbc5-0163-ccfc-d6e994a31618.webp"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
     }
@@ -383396,14 +384510,14 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  answers #911 \"Yes or no?\": Yes\n"
+    "text": "[time] White  answers #911 \"Look\": OK\n"
    },
    {
     "relay": {
@@ -383413,10 +384527,9 @@
       "fromPlayer": "player-1",
       "promptId": 911,
       "action": {
-       "type": "chooseBoolean",
+       "type": "revealCards",
        "output": {
-        "type": "decision",
-        "value": true
+        "type": "revealCardsAcknowledged"
        }
       }
      }
@@ -383574,7 +384687,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     },
@@ -383587,10 +384700,11 @@
      "resp": [
       {
        "color": "White",
-       "left": 6
+       "left": 26
       }
      ]
     },
+    "white29s": 910,
     "white11s": null,
     "whiteOpen": null,
     "blueLeft": 90000,
@@ -383618,6 +384732,1615 @@
      "from": "player-1",
      "id": 910,
      "action": {
+      "type": "revealCards",
+      "output": {
+       "type": "revealCardsAcknowledged"
+      }
+     }
+    },
+    {
+     "from": "player-1",
+     "id": 911,
+     "action": {
+      "type": "revealCards",
+      "output": {
+       "type": "revealCardsAcknowledged"
+      }
+     }
+    }
+   ],
+   "said": [
+    "[MTG] White ran out of time: Look took its default answer."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: a choice runs 2:00 and a Resolve or an OK 30 s, the turn clock waiting for both",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #900: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
+    }
+   },
+   {
+    "log": "prompt Blue #905: chooseBoolean \"Yes or no?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #905 \"Yes or no?\": Yes | No\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 905,
+     "title": "Yes or no?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 120
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left to answer.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left to answer.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue ran out of time: Yes or no? took its default answer.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 905,
+      "action": {
+       "type": "chooseBoolean",
+       "output": {
+        "type": "decision",
+        "value": false
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue ran out of time: Yes or no? took its default answer.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "appendFile": "game-log.txt",
+    "text": "[time] === Game: Blue, White ===\n[time] Blue saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt Blue #906: revealCards \"Look\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #906 \"Look\": OK\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Vraska's Fall"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "gamelog",
+     "lines": [
+      "Blue saw: Look: Vraska's Fall"
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 906,
+     "title": "Look",
+     "mode": "single",
+     "text": "Vraska's Fall",
+     "options": [
+      {
+       "id": "ok",
+       "label": "OK"
+      }
+     ],
+     "show": [
+      {
+       "n": "Vraska's Fall"
+      }
+     ],
+     "kind": "reveal",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 30
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Venomous Changeling"
+      },
+      {
+       "name": "Hurloon Minotaur"
+      },
+      {
+       "name": "Pestilence"
+      },
+      {
+       "name": "Heated Debate"
+      },
+      {
+       "name": "Simian Spirit Guide"
+      },
+      {
+       "name": "Fire-Belly Changeling"
+      },
+      {
+       "name": "Evolving Wilds"
+      },
+      {
+       "name": "Mountain"
+      },
+      {
+       "name": "Swamp"
+      },
+      {
+       "name": "Fatal Blow"
+      },
+      {
+       "name": "Neheb, the Worthy"
+      },
+      {
+       "name": "Smoldering Marsh"
+      },
+      {
+       "name": "Forest"
+      },
+      {
+       "name": "Radiant Summit"
+      },
+      {
+       "name": "Secluded Courtyard"
+      },
+      {
+       "name": "Eclipsed Flamekin"
+      },
+      {
+       "name": "Sodden Verdure"
+      },
+      {
+       "name": "Ashling, the Limitless"
+      },
+      {
+       "name": "Farseek"
+      },
+      {
+       "name": "Omnath, Locus of Rage"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "hand": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-22",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-64",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-65",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-36",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-70",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "exile": [],
+       "command": [
+        {
+         "s": 1,
+         "id": "engine-card-199",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "revealed": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-192",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-126",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-195",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-110",
+         "ctl": "White",
+         "kw": [
+          "Chosen type: Elemental"
+         ]
+        },
+        {
+         "s": 1,
+         "id": "engine-card-134",
+         "p": "1",
+         "t": "4",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-104",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-200",
+         "p": "2",
+         "t": "3",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-181",
+         "ctl": "White"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-196",
+         "sick": true,
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-107",
+         "p": "5",
+         "t": "5",
+         "sick": true,
+         "ctl": "White"
+        }
+       ],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-43": {
+       "n": "Vraska's Fall",
+       "f": "kf137039a7-fbc5-0163-ccfc-d6e994a31618",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-43": "Each opponent sacrifices a creature or planeswalker and gets a poison counter.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn.",
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)"
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command",
+        "revealed"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "f": "kf0dcc7874-b771-3100-4f72-472474a54a99",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "f": "kf8c8afead-7fec-9d27-3411-3d237d052a1f",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "f": "kfe4f0ad5e-f0ac-3037-084d-8a5e3ca1cabc",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "f": "kf791e108f-20be-4d50-ca8a-5a5fd3bbfa49",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "f": "kf8c31ec2a-c8eb-c1a2-3e59-5b05359dde8f",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "f": "kfd221926f-b370-cf89-0fec-2a8d69cdb34c",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "f": "kf77df3ef0-65d7-29cd-b6cf-a36b5feba164",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "f": "kf2b6f48ac-3e1c-5315-76cb-06c03d0cb81b",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "f": "kf73a2a128-d463-3be4-100c-318bee2dc921",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "f": "kf0bbf3870-e068-35e3-a853-b72dc1c508fb",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "f": "kfd7f72139-917e-923c-b313-53e07626e87d",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "f": "kfac12ee4a-edb1-76eb-73ce-3f6c0d1e9036",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "f": "kf984da1cf-69c9-8424-8adf-52f02801ccfb",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "f": "kfe0dfd5d1-79e1-a153-2651-8ed193318aa9",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "f": "kfd7fe53ac-bde6-bc4b-3b79-0b3516585663",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "f": "kf777de00e-b6bd-ecce-2126-6b3b80a4611f",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "f": "kf82859e42-603e-3e73-6d6a-fd26e1fdb895",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "f": "kf76f27164-f67e-96a1-1cb6-ea35711e1bbc",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "f": "kfc23ca3a5-cbe9-e2e9-8d45-05765e606b58",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-134": "When this creature enters, look at the top four cards of your library. You may reveal an Elemental, Island, or Mountain card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+      "engine-card-104": "({T}: Add {G} or {U}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-200": "Elemental permanent spells you cast from your hand have evoke {4}. (If you cast a spell for its evoke cost, it's sacrificed when it enters.)\nWhenever you sacrifice a nontoken Elemental, create a token that's a copy of it. The token gains haste until end of turn. At the beginning of your next end step, sacrifice it unless you pay {W}{U}{B}{R}{G}.",
+      "engine-card-181": "({T}: Add {R}.)",
+      "engine-card-196": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-107": "Landfall — Whenever a land you control enters, create a 5/5 red and green Elemental creature token.\nWhenever Omnath, Locus of Rage or another Elemental you control dies, Omnath deals 3 damage to any target.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)",
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 2611
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] 10 seconds left to answer.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left to answer.",
+     "color": "Blue"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] Blue ran out of time: Look took its default answer.\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 906,
+      "action": {
+       "type": "revealCards",
+       "output": {
+        "type": "revealCardsAcknowledged"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] Blue ran out of time: Look took its default answer.",
+     "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "prompt White #912: chooseBoolean \"Yes or no?\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] White  is asked #912 \"Yes or no?\": Yes | No\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": 912,
+     "title": "Yes or no?",
+     "mode": "single",
+     "options": [
+      {
+       "id": "yes",
+       "label": "Yes"
+      },
+      {
+       "id": "no",
+       "label": "No"
+      }
+     ],
+     "kind": "yesno",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "White",
+       "left": 120
+      }
+     ]
+    }
+   }
+  ],
+  "result": {
+   "seen": {
+    "kindsOwn": [
+     "turn",
+     "turn",
+     "choice",
+     "choice",
+     "quick"
+    ],
+    "kindsOwnStack": [
+     "quick",
+     "turn",
+     "choice",
+     "choice",
+     "quick"
+    ],
+    "kindsOther": [
+     "quick",
+     "choice",
+     "choice",
+     "choice",
+     "quick"
+    ],
+    "choice": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 100,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 120
+       }
+      ]
+     },
+     "run": {
+      "from": 1792500020000,
+      "kind": "resp",
+      "key": null,
+      "ms": 120000
+     }
+    },
+    "choiceLater": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 100,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 1
+       }
+      ]
+     },
+     "open": 905,
+     "left": 100000
+    },
+    "choiceOut": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 100,
+       "running": false
+      }
+     },
+     "open": null,
+     "left": 100000
+    },
+    "ok": {
+     "turn": {
+      "color": "Blue",
+      "left": 100,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 30
+      }
+     ]
+    },
+    "ok29": 906,
+    "okAfter": {
+     "open": null,
+     "left": 100000
+    },
+    "whiteChoice": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 100,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "White",
+        "left": 120
+       }
+      ]
+     },
+     "run": {
+      "from": 1792500171000,
+      "kind": "resp",
+      "key": null,
+      "ms": 120000
+     }
+    }
+   },
+   "answers": [
+    {
+     "from": "player-0",
+     "id": 905,
+     "action": {
       "type": "chooseBoolean",
       "output": {
        "type": "decision",
@@ -383626,19 +386349,1679 @@
      }
     },
     {
-     "from": "player-1",
-     "id": 911,
+     "from": "player-0",
+     "id": 906,
      "action": {
-      "type": "chooseBoolean",
+      "type": "revealCards",
       "output": {
-       "type": "decision",
-       "value": true
+       "type": "revealCardsAcknowledged"
       }
      }
     }
    ],
    "said": [
-    "[MTG] White ran out of time: Yes or no? took its default answer."
+    "[MTG] Blue ran out of time: Yes or no? took its default answer.",
+    "[MTG] Blue ran out of time: Look took its default answer."
+   ]
+  }
+ },
+ {
+  "name": "turn timer: the turn player's Resolve holds the turn clock 30 s, and each new stack item adds 15, 7, 3, then 0; a new chain starts at 30",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #920: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #920 \"Your priority\": Resolve | Resolve all (1) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 920,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 30
+      }
+     ]
+    }
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #920 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 920,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #921: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #921 \"Your priority\": Resolve | Resolve all (1) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 921,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 20
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #921 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 921,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #922: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #922 \"Your priority\": Resolve | Resolve all (2) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 922,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 35
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #922 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 922,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #923: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #923 \"Your priority\": Resolve | Resolve all (3) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 923,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (3)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 42
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #923 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 923,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #924: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #924 \"Your priority\": Resolve | Resolve all (4) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 924,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (4)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 45
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #924 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 924,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #925: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #925 \"Your priority\": Resolve | Resolve all (5) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 925,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (5)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 45
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #925 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 925,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "prompt Blue #926: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #926 \"Your priority\": Next | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | Cast Vraska's Fall — foretell (exile it face down) | ... (11)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 926,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Next"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #926 \"Your priority\": Next\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 926,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #927: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #927 \"Your priority\": Resolve | Resolve all (1) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 927,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 30
+      }
+     ]
+    }
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "interval": 250
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": false
+     }
+    }
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 120,
+      "running": true
+     }
+    }
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "flushLimit": 1
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] More time: ask when your clock shows 0:20 or less (it shows 1:59).\n"
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #927 \"Your priority\": Resolve\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 927,
+      "action": {
+       "type": "chooseAction",
+       "output": {
+        "type": "pass"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] More time: ask when your clock shows 0:20 or less (it shows 1:59).",
+     "color": "Blue"
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 119,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #928: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #928 \"Your priority\": Resolve | Resolve all (1) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 928,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (1)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 119,
+      "running": true
+     }
+    }
+   },
+   {
+    "log": "special actions Blue (main1): Cast Hurloon Minotaur (WebSlinging) {\"type\":\"alternative\",\"cost\":\"webSlinging\"} | Cast Heated Debate {\"type\":\"backFaceLand\"} | Cast Vraska's Fall {\"type\":\"foretellExile\"} | Ninjutsu {1}{B} {}"
+   },
+   {
+    "log": "Blue may respond to the stack with: Play Fire-Belly Changeling | Cast Hurloon Minotaur | Cast Hurloon Minotaur (WebSlinging) | Cast Hurloon Minotaur | Cast Heated Debate | Cast Vraska's Fall | Ninjutsu {1}{B}"
+   },
+   {
+    "log": "prompt Blue #929: chooseAction \"Your priority\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #929 \"Your priority\": Resolve | Resolve all (2) | End turn | Fire-Belly Changeling: ability | Cast Hurloon Minotaur | Cast Hurloon Minotaur — web slinging | Cast Hurloon Minotaur (option 2) | Cast Heated Debate — back face | ... (12)\n"
+   },
+   {
+    "interval": 250
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 929,
+     "title": "Your priority",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__pass",
+       "label": "Resolve"
+      },
+      {
+       "id": "__resolve",
+       "label": "Resolve all (2)"
+      },
+      {
+       "id": "__endturn",
+       "label": "End turn"
+      },
+      {
+       "id": "a-land",
+       "cardId": "engine-card-74",
+       "label": "Fire-Belly Changeling: ability"
+      },
+      {
+       "id": "a-cast1",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur"
+      },
+      {
+       "id": "a-cast2",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur — web slinging"
+      },
+      {
+       "id": "a-cast3",
+       "cardId": "engine-card-75",
+       "label": "Cast Hurloon Minotaur (option 2)"
+      },
+      {
+       "id": "a-back",
+       "cardId": "engine-card-97",
+       "label": "Cast Heated Debate — back face"
+      },
+      {
+       "id": "a-fore",
+       "cardId": "engine-card-43",
+       "label": "Cast Vraska's Fall — foretell (exile it face down)"
+      },
+      {
+       "id": "a-abil",
+       "cardId": "engine-card-200",
+       "label": "Ashling, the Limitless: Ninjutsu {1}{B}",
+       "ab": "Ninjutsu {1}{B}"
+      },
+      {
+       "id": "__mana:engine-card-94",
+       "cardId": "engine-card-94",
+       "label": "Mana: tap Simian Spirit Guide"
+      },
+      {
+       "id": "__mana:engine-card-35",
+       "cardId": "engine-card-35",
+       "label": "Mana: tap Venomous Changeling"
+      }
+     ],
+     "kind": "priority",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 119,
+      "running": false
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "clock",
+     "turn": {
+      "color": "Blue",
+      "left": 119,
+      "running": false
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 15
+      }
+     ]
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   told: [MTG] More time: your turn clock is held while the stack resolves; ask once it runs.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] More time: your turn clock is held while the stack resolves; ask once it runs.",
+     "color": "Blue"
+    }
+   }
+  ],
+  "result": {
+   "seen": {
+    "first": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 30
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 30000
+     },
+     "left": 120000
+    },
+    "tenIn": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 20
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 30000
+     },
+     "left": 120000
+    },
+    "again": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 20
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 20000
+     },
+     "left": 120000
+    },
+    "second": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 35
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 35000
+     },
+     "left": 120000
+    },
+    "third": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 42
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 42000
+     },
+     "left": 120000
+    },
+    "fourth": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 45
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 45000
+     },
+     "left": 120000
+    },
+    "fifth": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 45
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 45000
+     },
+     "left": 120000
+    },
+    "empty": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": true
+      }
+     },
+     "run": {
+      "kind": "turn",
+      "ms": 120000
+     },
+     "left": 120000
+    },
+    "newChain": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 120,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 30
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 30000
+     },
+     "left": 120000
+    },
+    "graceOver": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 119,
+       "running": true
+      }
+     },
+     "run": {
+      "kind": "turn",
+      "ms": 120000
+     },
+     "left": 120000
+    },
+    "sameAfter": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 119,
+       "running": true
+      }
+     },
+     "run": {
+      "kind": "turn",
+      "ms": 119000
+     },
+     "left": 119000
+    },
+    "graceAsk": {
+     "state": {
+      "turn": {
+       "color": "Blue",
+       "left": 119,
+       "running": false
+      },
+      "resp": [
+       {
+        "color": "Blue",
+        "left": 15
+       }
+      ]
+     },
+     "run": {
+      "kind": "grace",
+      "ms": 15000
+     },
+     "left": 119000
+    }
+   },
+   "said": [
+    "[MTG] More time: ask when your clock shows 0:20 or less (it shows 1:59).",
+    "[MTG] More time: your turn clock is held while the stack resolves; ask once it runs."
    ]
   }
  },
@@ -385409,31 +389792,55 @@
     }
    },
    {
-    "log": "prompt White #910: chooseBoolean \"Yes or no?\""
+    "appendFile": "game-log.txt",
+    "text": "[time] === Game: Blue, White ===\n[time] White saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt White #910: revealCards \"Look\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #910 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #910 \"Look\": OK\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Vraska's Fall"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "gamelog",
+     "lines": [
+      "White saw: Look: Vraska's Fall"
+     ]
+    }
    },
    {
     "tts": {
      "t": "prompt",
      "color": "White",
      "promptId": 910,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
     }
@@ -385449,10 +389856,1076 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Venomous Changeling"
+      },
+      {
+       "name": "Hurloon Minotaur"
+      },
+      {
+       "name": "Pestilence"
+      },
+      {
+       "name": "Heated Debate"
+      },
+      {
+       "name": "Simian Spirit Guide"
+      },
+      {
+       "name": "Fire-Belly Changeling"
+      },
+      {
+       "name": "Evolving Wilds"
+      },
+      {
+       "name": "Mountain"
+      },
+      {
+       "name": "Swamp"
+      },
+      {
+       "name": "Fatal Blow"
+      },
+      {
+       "name": "Neheb, the Worthy"
+      },
+      {
+       "name": "Smoldering Marsh"
+      },
+      {
+       "name": "Forest"
+      },
+      {
+       "name": "Radiant Summit"
+      },
+      {
+       "name": "Secluded Courtyard"
+      },
+      {
+       "name": "Eclipsed Flamekin"
+      },
+      {
+       "name": "Sodden Verdure"
+      },
+      {
+       "name": "Ashling, the Limitless"
+      },
+      {
+       "name": "Farseek"
+      },
+      {
+       "name": "Omnath, Locus of Rage"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "hand": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-22",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-64",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-65",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-36",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-70",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "exile": [],
+       "command": [
+        {
+         "s": 1,
+         "id": "engine-card-199",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "revealed": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-192",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-126",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-195",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-110",
+         "ctl": "White",
+         "kw": [
+          "Chosen type: Elemental"
+         ]
+        },
+        {
+         "s": 1,
+         "id": "engine-card-134",
+         "p": "1",
+         "t": "4",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-104",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-200",
+         "p": "2",
+         "t": "3",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-181",
+         "ctl": "White"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-196",
+         "sick": true,
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-107",
+         "p": "5",
+         "t": "5",
+         "sick": true,
+         "ctl": "White"
+        }
+       ],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-43": {
+       "n": "Vraska's Fall",
+       "f": "kf137039a7-fbc5-0163-ccfc-d6e994a31618",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-43": "Each opponent sacrifices a creature or planeswalker and gets a poison counter.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn.",
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)"
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command",
+        "revealed"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "f": "kf0dcc7874-b771-3100-4f72-472474a54a99",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "f": "kf8c8afead-7fec-9d27-3411-3d237d052a1f",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "f": "kfe4f0ad5e-f0ac-3037-084d-8a5e3ca1cabc",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "f": "kf791e108f-20be-4d50-ca8a-5a5fd3bbfa49",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "f": "kf8c31ec2a-c8eb-c1a2-3e59-5b05359dde8f",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "f": "kfd221926f-b370-cf89-0fec-2a8d69cdb34c",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "f": "kf77df3ef0-65d7-29cd-b6cf-a36b5feba164",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "f": "kf2b6f48ac-3e1c-5315-76cb-06c03d0cb81b",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "f": "kf73a2a128-d463-3be4-100c-318bee2dc921",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "f": "kf0bbf3870-e068-35e3-a853-b72dc1c508fb",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "f": "kfd7f72139-917e-923c-b313-53e07626e87d",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "f": "kfac12ee4a-edb1-76eb-73ce-3f6c0d1e9036",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "f": "kf984da1cf-69c9-8424-8adf-52f02801ccfb",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "f": "kfe0dfd5d1-79e1-a153-2651-8ed193318aa9",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "f": "kfd7fe53ac-bde6-bc4b-3b79-0b3516585663",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "f": "kf777de00e-b6bd-ecce-2126-6b3b80a4611f",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "f": "kf82859e42-603e-3e73-6d6a-fd26e1fdb895",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "f": "kf76f27164-f67e-96a1-1cb6-ea35711e1bbc",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "f": "kfc23ca3a5-cbe9-e2e9-8d45-05765e606b58",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-134": "When this creature enters, look at the top four cards of your library. You may reveal an Elemental, Island, or Mountain card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+      "engine-card-104": "({T}: Add {G} or {U}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-200": "Elemental permanent spells you cast from your hand have evoke {4}. (If you cast a spell for its evoke cost, it's sacrificed when it enters.)\nWhenever you sacrifice a nontoken Elemental, create a token that's a copy of it. The token gains haste until end of turn. At the beginning of your next end step, sacrifice it unless you pay {W}{U}{B}{R}{G}.",
+      "engine-card-181": "({T}: Add {R}.)",
+      "engine-card-196": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-107": "Landfall — Whenever a land you control enters, create a 5/5 red and green Elemental creature token.\nWhenever Omnath, Locus of Rage or another Elemental you control dies, Omnath deals 3 damage to any target.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)",
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 2611
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
    },
    {
     "tts": {
@@ -385465,7 +390938,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 5
+       "left": 25
       }
      ]
     }
@@ -385481,31 +390954,45 @@
     }
    },
    {
-    "log": "prompt White #911: chooseBoolean \"Yes or no?\""
+    "appendFile": "game-log.txt",
+    "text": "[time] White saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt White #911: revealCards \"Look\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #911 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #911 \"Look\": OK\n"
+   },
+   {
+    "tts": {
+     "t": "gamelog",
+     "lines": [
+      "White saw: Look: Vraska's Fall"
+     ]
+    }
    },
    {
     "tts": {
      "t": "prompt",
      "color": "White",
      "promptId": 911,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall",
+       "img": "https://img.klrmngr.com/display/front/1/3/137039a7-fbc5-0163-ccfc-d6e994a31618.webp"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
     }
@@ -385534,7 +391021,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
@@ -385550,7 +391037,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 7
+       "left": 27
       }
      ]
     }
@@ -385589,14 +391076,25 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] White ran out of time: Yes or no? took its default answer.\n"
+    "text": "[time] White  told: [MTG] 10 seconds left to answer.\n"
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] 10 seconds left to answer.",
+     "color": "White"
+    }
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] all    told: [MTG] White ran out of time: Look took its default answer.\n"
    },
    {
     "relay": {
@@ -385606,10 +391104,9 @@
       "fromPlayer": "player-1",
       "promptId": 911,
       "action": {
-       "type": "chooseBoolean",
+       "type": "revealCards",
        "output": {
-        "type": "decision",
-        "value": false
+        "type": "revealCardsAcknowledged"
        }
       }
      }
@@ -385618,7 +391115,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] White ran out of time: Yes or no? took its default answer.",
+     "text": "[MTG] White ran out of time: Look took its default answer.",
      "color": null
     }
    },
@@ -385627,7 +391124,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 102,
+      "left": 82,
       "running": true
      }
     }
@@ -385772,7 +391269,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     },
@@ -385785,7 +391282,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 8
+       "left": 28
       }
      ]
     },
@@ -385815,13 +391312,13 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
    },
    "said": [
-    "[MTG] White ran out of time: Yes or no? took its default answer.",
+    "[MTG] White ran out of time: Look took its default answer.",
     "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
     "[MTG] No extra minute for Blue (not everyone answered).",
     "[MTG] Blue's time ran out: the turn ends."
@@ -385874,14 +391371,14 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "clock",
      "turn": {
       "color": "White",
-      "left": 210,
+      "left": 300,
       "running": false
      }
     }
@@ -385889,7 +391386,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -385911,7 +391408,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 210,
+      "left": 300,
       "running": false
      }
     }
@@ -385990,7 +391487,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 210,
+      "left": 300,
       "running": true
      }
     }
@@ -386001,12 +391498,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:10 left.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:10 left.",
+     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left.",
      "color": null
     }
    },
@@ -386015,7 +391512,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 210,
+      "left": 300,
       "running": false
      }
     }
@@ -386025,14 +391522,14 @@
    "onAgain": {
     "turn": {
      "color": "White",
-     "left": 210,
+     "left": 300,
      "running": false
     }
    },
    "said": [
     "[MTG] Turn timer off.",
-    "[MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
-    "[MTG] Turn timer on: 3:30 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:10 left."
+    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left."
    ]
   }
  },
@@ -388183,7 +393680,7 @@
   }
  },
  {
-  "name": "turn timer: more time on a response clock: the minutes go onto its 10 s; the asker waits for the vote",
+  "name": "turn timer: more time on a response clock: the minutes go onto its 30 s; the asker waits for the vote",
   "effects": [
    {
     "wsOpen": "ws://127.0.0.1:9443"
@@ -388192,34 +393689,58 @@
     "wsOpen": "ws://127.0.0.1:9443"
    },
    {
-    "log": "prompt White #910: chooseBoolean \"Yes or no?\""
+    "appendFile": "game-log.txt",
+    "text": "[time] === Game: Blue, White ===\n[time] White saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt White #910: revealCards \"Look\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #910 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #910 \"Look\": OK\n"
    },
    {
     "interval": 250
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Vraska's Fall"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "gamelog",
+     "lines": [
+      "White saw: Look: Vraska's Fall"
+     ]
+    }
    },
    {
     "tts": {
      "t": "prompt",
      "color": "White",
      "promptId": 910,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
     }
@@ -388245,10 +393766,1076 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
+   },
+   {
+    "appendFile": "guess-log.log",
+    "text": "[time] no feed: this engine sends no events\n"
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Venomous Changeling"
+      },
+      {
+       "name": "Hurloon Minotaur"
+      },
+      {
+       "name": "Pestilence"
+      },
+      {
+       "name": "Heated Debate"
+      },
+      {
+       "name": "Simian Spirit Guide"
+      },
+      {
+       "name": "Fire-Belly Changeling"
+      },
+      {
+       "name": "Evolving Wilds"
+      },
+      {
+       "name": "Mountain"
+      },
+      {
+       "name": "Swamp"
+      },
+      {
+       "name": "Fatal Blow"
+      },
+      {
+       "name": "Neheb, the Worthy"
+      },
+      {
+       "name": "Smoldering Marsh"
+      },
+      {
+       "name": "Forest"
+      },
+      {
+       "name": "Radiant Summit"
+      },
+      {
+       "name": "Secluded Courtyard"
+      },
+      {
+       "name": "Eclipsed Flamekin"
+      },
+      {
+       "name": "Sodden Verdure"
+      },
+      {
+       "name": "Ashling, the Limitless"
+      },
+      {
+       "name": "Farseek"
+      },
+      {
+       "name": "Omnath, Locus of Rage"
+      }
+     ]
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "hand": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-22",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-64",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-65",
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-36",
+         "ctl": "Blue"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-70",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "exile": [],
+       "command": [
+        {
+         "s": 1,
+         "id": "engine-card-199",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ],
+       "revealed": [
+        {
+         "s": 1,
+         "id": "engine-card-43",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-35",
+         "p": "1",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-75",
+         "p": "2",
+         "t": "3",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-77",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-97",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-94",
+         "p": "2",
+         "t": "2",
+         "sick": true,
+         "ctl": "Blue"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-74",
+         "p": "1",
+         "t": "1",
+         "sick": true,
+         "ctl": "Blue"
+        }
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "hand": [],
+       "battlefield": [
+        {
+         "s": 1,
+         "id": "engine-card-192",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-126",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-195",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-110",
+         "ctl": "White",
+         "kw": [
+          "Chosen type: Elemental"
+         ]
+        },
+        {
+         "s": 1,
+         "id": "engine-card-134",
+         "p": "1",
+         "t": "4",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-104",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-200",
+         "p": "2",
+         "t": "3",
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-181",
+         "ctl": "White"
+        }
+       ],
+       "graveyard": [
+        {
+         "s": 1,
+         "id": "engine-card-196",
+         "sick": true,
+         "ctl": "White"
+        },
+        {
+         "s": 1,
+         "id": "engine-card-107",
+         "p": "5",
+         "t": "5",
+         "sick": true,
+         "ctl": "White"
+        }
+       ],
+       "exile": [],
+       "command": []
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-43": {
+       "n": "Vraska's Fall",
+       "f": "kf137039a7-fbc5-0163-ccfc-d6e994a31618",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-43": "Each opponent sacrifices a creature or planeswalker and gets a poison counter.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn.",
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)"
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "table",
+     "turn": 11,
+     "step": "main1",
+     "active": "Blue",
+     "activeTurnNo": 1,
+     "priority": "Blue",
+     "gameOver": false,
+     "winner": null,
+     "players": [
+      {
+       "color": "Blue",
+       "slot": "player-0",
+       "name": "Blue",
+       "ai": false,
+       "life": 30,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {
+        "White": 2
+       },
+       "tax": [
+        0
+       ],
+       "library": 87,
+       "handCount": 7,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command",
+        "revealed"
+       ]
+      },
+      {
+       "color": "White",
+       "slot": "player-1",
+       "name": "White",
+       "ai": false,
+       "life": 40,
+       "status": "playing",
+       "pool": {},
+       "cmdDamage": {},
+       "tax": [
+        2
+       ],
+       "library": 86,
+       "handCount": 4,
+       "keep": [
+        "hand",
+        "battlefield",
+        "graveyard",
+        "exile",
+        "command"
+       ]
+      }
+     ],
+     "stack": [],
+     "cards": {
+      "engine-card-35": {
+       "n": "Venomous Changeling",
+       "f": "kf0dcc7874-b771-3100-4f72-472474a54a99",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "B"
+      },
+      "engine-card-75": {
+       "n": "Hurloon Minotaur",
+       "f": "kf8c8afead-7fec-9d27-3411-3d237d052a1f",
+       "b": "",
+       "tl": "Creature — Minotaur",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-77": {
+       "n": "Pestilence",
+       "f": "kfe4f0ad5e-f0ac-3037-084d-8a5e3ca1cabc",
+       "b": "",
+       "tl": "Enchantment",
+       "cmc": 4,
+       "ty": [
+        "Enchantment"
+       ],
+       "cl": "B"
+      },
+      "engine-card-97": {
+       "n": "Heated Debate",
+       "f": "kf791e108f-20be-4d50-ca8a-5a5fd3bbfa49",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 3,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "R"
+      },
+      "engine-card-94": {
+       "n": "Simian Spirit Guide",
+       "f": "kf8c31ec2a-c8eb-c1a2-3e59-5b05359dde8f",
+       "b": "",
+       "tl": "Creature — Ape Spirit",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-74": {
+       "n": "Fire-Belly Changeling",
+       "f": "kfd221926f-b370-cf89-0fec-2a8d69cdb34c",
+       "b": "",
+       "tl": "Creature — Shapeshifter",
+       "cmc": 2,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-22": {
+       "n": "Evolving Wilds",
+       "f": "kf77df3ef0-65d7-29cd-b6cf-a36b5feba164",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-64": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-65": {
+       "n": "Swamp",
+       "f": "kf2b6f48ac-3e1c-5315-76cb-06c03d0cb81b",
+       "b": "",
+       "tl": "Basic Land — Swamp",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-36": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-70": {
+       "n": "Fatal Blow",
+       "f": "kf73a2a128-d463-3be4-100c-318bee2dc921",
+       "b": "",
+       "tl": "Instant",
+       "cmc": 1,
+       "ty": [
+        "Instant"
+       ],
+       "cl": "B"
+      },
+      "engine-card-199": {
+       "n": "Neheb, the Worthy",
+       "f": "kf0bbf3870-e068-35e3-a853-b72dc1c508fb",
+       "b": "",
+       "tl": "Legendary Creature — Minotaur Warrior",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "BR"
+      },
+      "engine-card-192": {
+       "n": "Smoldering Marsh",
+       "f": "kfd7f72139-917e-923c-b313-53e07626e87d",
+       "b": "",
+       "tl": "Land — Swamp Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-126": {
+       "n": "Forest",
+       "f": "kfac12ee4a-edb1-76eb-73ce-3f6c0d1e9036",
+       "b": "",
+       "tl": "Basic Land — Forest",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-195": {
+       "n": "Radiant Summit",
+       "f": "kf984da1cf-69c9-8424-8adf-52f02801ccfb",
+       "b": "",
+       "tl": "Land — Mountain Plains",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-110": {
+       "n": "Secluded Courtyard",
+       "f": "kfe0dfd5d1-79e1-a153-2651-8ed193318aa9",
+       "b": "",
+       "tl": "Land",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-134": {
+       "n": "Eclipsed Flamekin",
+       "f": "kfd7fe53ac-bde6-bc4b-3b79-0b3516585663",
+       "b": "",
+       "tl": "Creature — Elemental Scout",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "UR"
+      },
+      "engine-card-104": {
+       "n": "Sodden Verdure",
+       "f": "kf777de00e-b6bd-ecce-2126-6b3b80a4611f",
+       "b": "",
+       "tl": "Land — Forest Island",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-200": {
+       "n": "Ashling, the Limitless",
+       "f": "kf82859e42-603e-3e73-6d6a-fd26e1fdb895",
+       "b": "",
+       "tl": "Legendary Creature — Elemental Sorcerer",
+       "cmc": 3,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "R"
+      },
+      "engine-card-181": {
+       "n": "Mountain",
+       "f": "kfec9903c7-9dd5-10ff-a43f-69ee867a9002",
+       "b": "",
+       "tl": "Basic Land — Mountain",
+       "cmc": 0,
+       "ty": [
+        "Land"
+       ],
+       "cl": "C"
+      },
+      "engine-card-196": {
+       "n": "Farseek",
+       "f": "kf76f27164-f67e-96a1-1cb6-ea35711e1bbc",
+       "b": "",
+       "tl": "Sorcery",
+       "cmc": 2,
+       "ty": [
+        "Sorcery"
+       ],
+       "cl": "G"
+      },
+      "engine-card-107": {
+       "n": "Omnath, Locus of Rage",
+       "f": "kfc23ca3a5-cbe9-e2e9-8d45-05765e606b58",
+       "b": "",
+       "tl": "Legendary Creature — Elemental",
+       "cmc": 7,
+       "ty": [
+        "Creature"
+       ],
+       "cl": "RG"
+      }
+     },
+     "rewind": {
+      "points": [
+       {
+        "id": 84,
+        "label": "turn 11, White's upkeep"
+       },
+       {
+        "id": 82,
+        "label": "turn 10, Blue's second main phase"
+       },
+       {
+        "id": 80,
+        "label": "turn 10, Blue's attacks"
+       },
+       {
+        "id": 78,
+        "label": "turn 10, Blue's main phase"
+       },
+       {
+        "id": 76,
+        "label": "turn 10, Blue's upkeep"
+       },
+       {
+        "id": 74,
+        "label": "turn 9, White's second main phase"
+       },
+       {
+        "id": 70,
+        "label": "turn 9, White's attacks"
+       },
+       {
+        "id": 68,
+        "label": "turn 9, White's main phase"
+       },
+       {
+        "id": 66,
+        "label": "turn 9, White's upkeep"
+       },
+       {
+        "id": 64,
+        "label": "turn 8, Blue's second main phase"
+       },
+       {
+        "id": 62,
+        "label": "turn 8, Blue's attacks"
+       },
+       {
+        "id": 60,
+        "label": "turn 8, Blue's main phase"
+       }
+      ],
+      "vote": null
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-134": "When this creature enters, look at the top four cards of your library. You may reveal an Elemental, Island, or Mountain card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+      "engine-card-104": "({T}: Add {G} or {U}.)\nThis land enters tapped unless you control two or more basic lands.",
+      "engine-card-200": "Elemental permanent spells you cast from your hand have evoke {4}. (If you cast a spell for its evoke cost, it's sacrificed when it enters.)\nWhenever you sacrifice a nontoken Elemental, create a token that's a copy of it. The token gains haste until end of turn. At the beginning of your next end step, sacrifice it unless you pay {W}{U}{B}{R}{G}.",
+      "engine-card-181": "({T}: Add {R}.)",
+      "engine-card-196": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-107": "Landfall — Whenever a land you control enters, create a 5/5 red and green Elemental creature token.\nWhenever Omnath, Locus of Rage or another Elemental you control dies, Omnath deals 3 damage to any target.",
+      "engine-card-35": "Changeling (This card is every creature type.)\nDeathtouch",
+      "engine-card-77": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice Pestilence.\n{B}: Pestilence deals 1 damage to each creature and each player.",
+      "engine-card-97": "This spell can't be countered. (This includes by the ward ability.)\nHeated Debate deals 4 damage to target creature or planeswalker.",
+      "engine-card-94": "Exile Simian Spirit Guide from your hand: Add {R}.",
+      "engine-card-74": "Changeling (This card is every creature type.)\n{R}: Fire-Belly Changeling gets +1/+0 until end of turn. Activate no more than twice each turn."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-22": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "engine-card-64": "({T}: Add {R}.)",
+      "engine-card-65": "({T}: Add {B}.)",
+      "engine-card-36": "({T}: Add {R}.)",
+      "engine-card-70": "Destroy target creature that was dealt damage this turn. It can't be regenerated.",
+      "engine-card-199": "First strike\nOther Minotaurs you control have first strike.\nAs long as you have one or fewer cards in hand, Minotaurs you control get +2/+0.\nWhenever Neheb, the Worthy deals combat damage to a player, each player discards a card.",
+      "engine-card-192": "({T}: Add {B} or {R}.)\nSmoldering Marsh enters tapped unless you control two or more basic lands.",
+      "engine-card-126": "({T}: Add {G}.)",
+      "engine-card-195": "({T}: Add {R} or {W}.)\nThis land enters tapped unless you control two or more basic lands."
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "texts",
+     "texts": {
+      "engine-card-110": "As Secluded Courtyard enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature or creature card of the chosen type."
+     }
+    }
+   },
+   {
+    "writeFile": "image-cache-klrmngr.json.tmp",
+    "bytes": 2611
+   },
+   {
+    "rename": [
+     "image-cache-klrmngr.json.tmp",
+     "image-cache-klrmngr.json"
+    ]
    },
    {
     "appendFile": "table-log.log",
@@ -388295,7 +394882,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  answers #910 \"Yes or no?\": Yes\n"
+    "text": "[time] White  answers #910 \"Look\": OK\n"
    },
    {
     "appendFile": "table-log.log",
@@ -388303,7 +394890,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #910 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #910 \"Look\": OK\n"
    },
    {
     "appendFile": "table-log.log",
@@ -388328,20 +394915,21 @@
      "t": "prompt",
      "color": "White",
      "promptId": 910,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
     }
@@ -388374,7 +394962,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 127
+       "left": 137
       }
      ]
     }
@@ -388392,7 +394980,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] White ran out of time: Yes or no? took its default answer.\n"
+    "text": "[time] all    told: [MTG] White ran out of time: Look took its default answer.\n"
    },
    {
     "relay": {
@@ -388402,10 +394990,9 @@
       "fromPlayer": "player-1",
       "promptId": 910,
       "action": {
-       "type": "chooseBoolean",
+       "type": "revealCards",
        "output": {
-        "type": "decision",
-        "value": false
+        "type": "revealCardsAcknowledged"
        }
       }
      }
@@ -388414,7 +395001,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] White ran out of time: Yes or no? took its default answer.",
+     "text": "[MTG] White ran out of time: Look took its default answer.",
      "color": null
     }
    },
@@ -388463,7 +395050,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 127
+       "left": 137
       }
      ]
     },
@@ -388476,7 +395063,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 107
+       "left": 117
       }
      ]
     },
@@ -388494,10 +395081,9 @@
      "from": "player-1",
      "id": 910,
      "action": {
-      "type": "chooseBoolean",
+      "type": "revealCards",
       "output": {
-       "type": "decision",
-       "value": false
+       "type": "revealCardsAcknowledged"
       }
      }
     }
@@ -388506,7 +395092,7 @@
     "[MTG] White asks for 2 more minutes. Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
     "[MTG] The others are voting on your more time: wait for their answer.",
     "[MTG] 2 more minutes for White (vote 1-0).",
-    "[MTG] White ran out of time: Yes or no? took its default answer."
+    "[MTG] White ran out of time: Look took its default answer."
    ]
   }
  },
@@ -388821,11 +395407,15 @@
     "text": "[time] all    told: [MTG] Turn timer running again.\n"
    },
    {
-    "log": "prompt White #910: chooseBoolean \"Yes or no?\""
+    "appendFile": "game-log.txt",
+    "text": "[time] === Game: Blue, White ===\n[time] White saw: Look: Vraska's Fall\n"
+   },
+   {
+    "log": "prompt White #910: revealCards \"Look\""
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] White  is asked #910 \"Yes or no?\": Yes | No\n"
+    "text": "[time] White  is asked #910 \"Look\": OK\n"
    },
    {
     "tts": {
@@ -388836,6 +395426,17 @@
       "running": false
      },
      "paused": true
+    }
+   },
+   {
+    "fetch": "https://api.scryfall.com/cards/collection",
+    "method": "POST",
+    "body": {
+     "identifiers": [
+      {
+       "name": "Vraska's Fall"
+      }
+     ]
     }
    },
    {
@@ -388884,22 +395485,31 @@
      "t": "prompt",
      "color": "White",
      "promptId": 910,
-     "title": "Yes or no?",
+     "title": "Look",
      "mode": "single",
+     "text": "Vraska's Fall",
      "options": [
       {
-       "id": "yes",
-       "label": "Yes"
-      },
-      {
-       "id": "no",
-       "label": "No"
+       "id": "ok",
+       "label": "OK"
       }
      ],
-     "kind": "yesno",
-     "text": "",
+     "show": [
+      {
+       "n": "Vraska's Fall"
+      }
+     ],
+     "kind": "reveal",
      "min": 1,
      "max": 1
+    }
+   },
+   {
+    "tts": {
+     "t": "gamelog",
+     "lines": [
+      "White saw: Look: Vraska's Fall"
+     ]
     }
    },
    {
@@ -388913,7 +395523,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
@@ -388945,7 +395555,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
@@ -388976,7 +395586,7 @@
      "resp": [
       {
        "color": "White",
-       "left": 10
+       "left": 30
       }
      ]
     }
@@ -389428,7 +396038,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 0:10 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 0:10 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
@@ -389453,7 +396063,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 0:10 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 0:10 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -389547,7 +396157,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 2:00 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 2:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "wsOpen": "ws://127.0.0.1:9443"
@@ -389581,7 +396191,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 2:00 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 2:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -389779,11 +396389,11 @@
    "errors": 0,
    "said": [
     "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
-    "[MTG] Turn timer on: 0:10 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 0:10 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Blue's time ran out. One more minute for Blue? Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
     "[MTG] No extra minute for Blue (not everyone answered).",
     "[MTG] Blue's time ran out: the turn ends.",
-    "[MTG] Turn timer on: 2:00 a turn, 10 s to answer on someone else's turn, one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes."
+    "[MTG] Turn timer on: 2:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes."
    ]
   }
  },
@@ -870190,7 +876800,7 @@
   ]
  },
  {
-  "name": "fix from hand: a free play's question is timed",
+  "name": "fix from hand: a free play's question takes its default answer when its time runs out",
   "effects": [
    {
     "wsOpen": "ws://127.0.0.1:9443"
@@ -871609,69 +878219,30 @@
      "turn": {
       "color": "Blue",
       "left": 90,
-      "running": true
-     }
-    }
-   },
-   {
-    "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
-   },
-   {
-    "tts": {
-     "t": "chat",
-     "text": "[MTG] 10 seconds left in your turn.",
-     "color": "Blue"
-    }
-   },
-   {
-    "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Blue's time ran out: one more minute (nobody else to ask).\n"
-   },
-   {
-    "interval": 250
-   },
-   {
-    "tts": {
-     "t": "chat",
-     "text": "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
-     "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 60,
       "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 60,
-      "running": true
-     }
+     },
+     "resp": [
+      {
+       "color": "Blue",
+       "left": 120
+      }
+     ]
     }
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] 10 seconds left in your turn.\n"
+    "text": "[time] Blue   told: [MTG] 10 seconds left to answer.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] 10 seconds left in your turn.",
+     "text": "[MTG] 10 seconds left to answer.",
      "color": "Blue"
     }
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Blue's time ran out: the turn ends.\n"
+    "text": "[time] all    told: [MTG] Blue ran out of time: Pay the kicker? took its default answer.\n"
    },
    {
     "relay": {
@@ -871693,7 +878264,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Blue's time ran out: the turn ends.",
+     "text": "[MTG] Blue ran out of time: Pay the kicker? took its default answer.",
      "color": null
     }
    },
@@ -871702,9 +878273,8 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 0,
-      "running": false,
-      "out": true
+      "left": 90,
+      "running": false
      }
     }
    },

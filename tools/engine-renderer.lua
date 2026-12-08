@@ -7027,8 +7027,9 @@ function engineRewindUpdate(r, gameOver)
 end
 -- ───────── turn timer (docs/turn-timer-spec.md): the bridge's "clock" message, drawn on the phase bar ─────────
 -- The bridge counts every clock (bridge.js clockSend) and sends what to show when it changes: the turn player's time
--- after whose turn it is ("1:42": yellow from 0:30, red from 0:10; PAUSED, TIME UP, "+1 MIN?" while the others vote),
--- then each player answering on someone else's turn with their 10 s. The vote on the extra minute borrows the rewind
+-- after whose turn it is ("4:42"; in the last minute it flickers red and white, one swap per second, while it runs and
+-- stays red while it waits; PAUSED, TIME UP, "+1 MIN?" while the others vote), then each player's own clock: 30 s
+-- for an OK or a Resolve, 2:00 for a choice (the owner 2026-12-08: "in the last min make it flicker red and white"). The vote on the extra minute borrows the rewind
 -- vote's pop-up (its buttons send a rewind vote, which the bridge gives to the open timer vote first).
 engineClock = nil
 enginePhaseParts = {} -- colour -> { whose turn, the rest of the phase bar } as engineUpdateCorner last drew it
@@ -7047,14 +7048,14 @@ function engineClockTag()
     if k.paused then word = "PAUSED"
     elseif tu.out then word, col = "TIME UP", "#FF6B6B"
     elseif k.vote ~= nil and k.vote.color == tu.color then word, col = "+" .. tostring(k.vote.ask or 1) .. " MIN?", "#FFD27A"
-    elseif left <= 10 then col = "#FF6B6B"
-    elseif left <= 30 then col = "#FFD27A"
+    elseif left <= 60 and tu.running and left % 2 == 1 then col = "#FFFFFF"
+    elseif left <= 60 then col = "#FF6B6B"
     elseif tu.running then col = "#FFFFFF" end
     out = "   <b><color=" .. col .. ">" .. word .. "</color></b>"
   end
   for _, r in ipairs(k.resp or {}) do
     local left = tonumber(r.left) or 0
-    out = out .. "   " .. string.upper(engineNameOf(r.color)) .. " <b><color=" .. (left <= 3 and "#FF6B6B" or "#FFD27A") .. ">" .. engineClockWords(left) .. "</color></b>"
+    out = out .. "   " .. string.upper(engineNameOf(r.color)) .. " <b><color=" .. (left <= 10 and "#FF6B6B" or "#FFD27A") .. ">" .. engineClockWords(left) .. "</color></b>"
   end
   -- (more time a responder asked for: their clock waits for the vote, so it is said after the others)
   local v = k.vote

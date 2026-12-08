@@ -36,12 +36,13 @@ const steps = base.concat([
   clock({ turn: { color: A, left: 102, running: true } }), look("running"),
   base[11], look("board"), // (a board drawn while the clock shows: engineUpdateCorner puts it in the same place)
   clock({ turn: { color: A, left: 102, running: false } }), look("stopped"),
-  clock({ turn: { color: A, left: 25, running: true } }), look("yellow"),
+  clock({ turn: { color: A, left: 25, running: true } }), look("yellow"), clock({ turn: { color: A, left: 45, running: false } }), look("waitlast"),
   clock({ turn: { color: A, left: 8, running: true } }), look("red"),
-  // (both sides of each colour's edge: 0:31 white, 0:30 yellow, 0:11 yellow, 0:10 red; a responder red from 0:03)
-  clock({ turn: { color: A, left: 31, running: true } }), look("31"), clock({ turn: { color: A, left: 30, running: true } }), look("30"),
-  clock({ turn: { color: A, left: 11, running: true } }), look("11"), clock({ turn: { color: A, left: 10, running: true } }), look("10"),
-  clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 4 }] }), look("resp4"), clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 3 }] }), look("resp3"),
+  // (both sides of the last minute's edge: 1:01 white, 1:00 red, 0:59 white, 0:58 red, flickering a swap a second; a
+  // responder red from 0:10)
+  clock({ turn: { color: A, left: 61, running: true } }), look("31"), clock({ turn: { color: A, left: 60, running: true } }), look("30"),
+  clock({ turn: { color: A, left: 59, running: true } }), look("11"), clock({ turn: { color: A, left: 58, running: true } }), look("10"),
+  clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 11 }] }), look("resp4"), clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 10 }] }), look("resp3"),
   clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 7 }] }), look("resp"),
   clock({ turn: { color: A, left: 90, running: false }, paused: true }), look("paused"),
   clock({ turn: { color: O, left: 0, running: false }, vote: { color: O, waiting: [A], yes: 0 } }), look("vote"),
@@ -60,14 +61,15 @@ const bar = (m) => (got(m)[2] || "").replace(/<textcolor color="(#[0-9A-Fa-f]+)"
 ok("timer: no clock before one is sent", !/\d:\d\d/.test(bar("before").replace(/TURN \d+/g, "")), bar("before"));
 ok("timer: running shows 1:42 in white", /<b><color=#FFFFFF>1:42<\/color><\/b>/.test(bar("running")), bar("running"));
 ok("timer: stopped shows 1:42 in grey", /<b><color=#B8C0CC>1:42<\/color><\/b>/.test(bar("stopped")), bar("stopped"));
-ok("timer: 0:25 is yellow", /<b><color=#FFD27A>0:25<\/color><\/b>/.test(bar("yellow")), bar("yellow"));
+ok("timer: 0:25 running is white (the flicker's odd second)", /<b><color=#FFFFFF>0:25<\/color><\/b>/.test(bar("yellow")), bar("yellow"));
+ok("timer: the last minute waiting (a choice open) is red, not flickering", /<b><color=#FF6B6B>0:45<\/color><\/b>/.test(bar("waitlast")), bar("waitlast"));
 ok("timer: 0:08 is red", /<b><color=#FF6B6B>0:08<\/color><\/b>/.test(bar("red")), bar("red"));
-ok("timer: the colour edges: 0:31 white, 0:30 yellow, 0:11 yellow, 0:10 red", /<color=#FFFFFF>0:31</.test(bar("31")) && /<color=#FFD27A>0:30</.test(bar("30")) && /<color=#FFD27A>0:11</.test(bar("11")) && /<color=#FF6B6B>0:10</.test(bar("10")), ["31", "30", "11", "10"].map(bar).join(" / "));
-ok("timer: a responder is red from 0:03", /<color=#FFD27A>0:04</.test(bar("resp4")) && /<color=#FF6B6B>0:03</.test(bar("resp3")), bar("resp4") + " / " + bar("resp3"));
+ok("timer: the last minute flickers: 1:01 white, 1:00 red, 0:59 white, 0:58 red", /<color=#FFFFFF>1:01</.test(bar("31")) && /<color=#FF6B6B>1:00</.test(bar("30")) && /<color=#FFFFFF>0:59</.test(bar("11")) && /<color=#FF6B6B>0:58</.test(bar("10")), ["31", "30", "11", "10"].map(bar).join(" / "));
+ok("timer: a responder is red from 0:10", /<color=#FFD27A>0:11</.test(bar("resp4")) && /<color=#FF6B6B>0:10</.test(bar("resp3")), bar("resp4") + " / " + bar("resp3"));
 // (and before the phases: "RED'S TURN 1:42 ... Upkeep > Draw", not at the end of the bar)
 ok("timer: the clock comes after whose turn it is, before the phases", bar("running").indexOf("TURN") < bar("running").indexOf("1:42") && bar("running").indexOf("1:42") < bar("running").indexOf("›")
   && bar("board").indexOf("TURN") < bar("board").indexOf("1:42") && bar("board").indexOf("1:42") < bar("board").indexOf("›"), bar("running") + " / " + bar("board"));
-ok("timer: a responder's 10 s shows with their name", /<b><color=#FFD27A>0:07<\/color><\/b>/.test(bar("resp")) && /1:30/.test(bar("resp")), bar("resp"));
+ok("timer: a responder's 30 s shows with their name", /<b><color=#FF6B6B>0:07<\/color><\/b>/.test(bar("resp")) && /1:30/.test(bar("resp")), bar("resp"));
 ok("timer: paused says PAUSED", /PAUSED/.test(bar("paused")) && !/1:30/.test(bar("paused")), bar("paused"));
 ok("timer: a vote says +1 MIN?", /\+1 MIN\?/.test(bar("vote")), bar("vote"));
 ok("timer: a played-out turn says TIME UP", /TIME UP/.test(bar("out")), bar("out"));
@@ -137,7 +139,7 @@ ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).jo
   ok("more time vote: the asker sees a line, no buttons", g3("asker")[3] === "true" && g3("asker")[4] !== "true" && (g3("asker")[5] || "").includes("You asked for 2 more minutes"), g3("asker").slice(3, 6).join(" / "));
   ok("more time vote: the phase bar says +2 MIN?", /\+2 MIN\?/.test(bar3("asker")), bar3("asker"));
   ok("more time vote: the player asked sees its words and Give 2 min / No", g3("asked")[6] === "true" && g3("asked")[7] === "true" && (g3("asked")[9] || "").includes("asks for 2 more minutes") && g3("asked")[10] === "Give 2 min", g3("asked").slice(6, 11).join(" / "));
-  ok("more time vote: a responder's request is said after the turn's clock, the turn's own word unchanged", /\+3 MIN\?/.test(bar3("resp vote")) && /<color=#B8C0CC>1:00</.test(bar3("resp vote")), bar3("resp vote"));
+  ok("more time vote: a responder's request is said after the turn's clock, the turn's own word unchanged", /\+3 MIN\?/.test(bar3("resp vote")) && /<color=#FF6B6B>1:00</.test(bar3("resp vote")), bar3("resp vote"));
   // the row (the owner, 2026-12-06): the dock, Auto-resolve, More time, Fix and Taxes side by side at y -166 (26 px under
   // the -140 it had, clear of the turn bar and the name plate and Scoop button, which end at 158 px), the window at -202
   const xml = val3("xml");

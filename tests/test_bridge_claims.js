@@ -1032,7 +1032,8 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
     {
       const { h, seat } = fresh({ turn: 5 });
       h.B._getGame().timer = { on: true, seconds: 30 };
-      await asked(h, seat, { type: "chooseBoolean", title: "Draw a card?" });
+      // (a priority with something to cast: the turn clock; a yes/no is a choice, with no clock, since 2026-12-08)
+      await asked(h, seat, { type: "chooseAction", actions: [{ id: "a1", type: "cast", cardId: "engine-card-43", label: "Cast it" }] });
       const warn = chats(h).filter(([t]) => /seconds left in your turn/.test(t));
       // (twice: the turn's 0:10, then the automatic extra minute's, nobody else being there to vote)
       ok("timer warning: to the player asked only", warn.length === 2 && warn.every(([, c]) => c === "Blue"), JSON.stringify(warn));
@@ -5998,7 +5999,13 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       G.clock = { key: `${b.gameView.turn}|player-0`, left: blueLeft, out: false, extras: 0, autoGiven: false, vote: null };
       return { blue, white, G };
     };
-    const ask = (id, who) => ({ promptId: id, decidingPlayerId: who, input: { type: "chooseBoolean", presentation: { title: "Counter it?" } } });
+    // the turn player's question runs the turn clock (a priority with something to cast); a responder's runs the 30 s
+    // quick clock (an OK); a yes/no would be a choice, with no clock (2026-12-08)
+    const ask = (id, who) => (who === "player-0"
+      ? { promptId: id, decidingPlayerId: who, input: { type: "chooseAction", actions: [{ id: "a1", type: "cast", cardId: "engine-card-43", label: "Cast it" }] } }
+      : { promptId: id, decidingPlayerId: who, input: { type: "revealCards", presentation: { title: "Look" }, cards: [{ id: "engine-card-957", identity: { name: "Elvish Visionary" }, types: ["Creature"] }] } });
+    // (10 s pass: a responder's 30 s shows 0:20, where More time may be asked)
+    const tenSeconds = async (h) => { let done = false; setTimeout(() => { done = true; }, 10000); for (let k = 0; k < 400 && !done; k++) await h.flush(1); };
     const tMore = (h, color, minutes) => h.B.onTTS({ t: "moretime", json: JSON.stringify({ t: "moretime", color, minutes }) });
     const tVote = (h, color, accept) => h.B.onTTS({ t: "rewindVote", json: JSON.stringify({ t: "rewindVote", color, accept }) });
     // (TTS messages are queued: settle lets those sent just now reach the effects)
@@ -6025,18 +6032,18 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       ok("more time: a new turn's clock may be asked on again", G.clock.vote?.ask === 1, JSON.stringify(G.clock.vote));
       harness.restore();
     }
-    // "a response clock given more time is used up" (timerExpired): the same question id asked again gets a fresh 10 s
+    // "a response clock given more time is used up" (timerExpired): the same question id asked again gets a fresh 30 s
     {
       const h = harness.load();
       const { blue, white } = timed2(h);
-      h.B.onPrompt(white, ask(940, "player-1")); await h.settle();
+      h.B.onPrompt(white, ask(940, "player-1")); await h.settle(); await tenSeconds(h);
       tMore(h, "White", 1);
       tVote(h, "Blue", true);
       ok("precondition: White's response clock was given the minute", white.clockRun?.hold === true && white.clockRun.ms > 60000, JSON.stringify(white.clockRun));
       await h.flush(); // (it runs out and takes its default answer)
       ok("precondition: the question was answered by the timer", white.prompt == null, JSON.stringify(white.prompt?.promptId));
       h.B.onPrompt(white, ask(940, "player-1")); await h.settle(); // (a question of several steps keeps its id)
-      ok("more time: a used-up response hold isn't given again: the next step has 10 s", white.clockRun?.ms === 10000, JSON.stringify(white.clockRun));
+      ok("more time: a used-up response hold isn't given again: the next step has 30 s", white.clockRun?.ms === 30000, JSON.stringify(white.clockRun));
       harness.restore();
       void blue;
     }
@@ -6044,7 +6051,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
     {
       const h = harness.load();
       const { blue, white, G } = timed2(h);
-      h.B.onPrompt(white, ask(950, "player-1")); await h.settle();
+      h.B.onPrompt(white, ask(950, "player-1")); await h.settle(); await tenSeconds(h);
       tMore(h, "White", 1);
       h.B.onPrompt(blue, ask(951, "player-0")); await h.settle();
       ok("precondition: Blue's question waits for White's vote", blue.prompt?.promptId === 951 && !blue.clockRun && G.clock.vote?.color === "White", JSON.stringify(blue.clockRun));
@@ -6057,7 +6064,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       const h = harness.load();
       const { blue, white } = timed2(h);
       h.B.onPrompt(blue, ask(960, "player-0")); await h.settle();
-      h.B.onPrompt(white, ask(961, "player-1")); await h.settle();
+      h.B.onPrompt(white, ask(961, "player-1")); await h.settle(); await tenSeconds(h);
       tMore(h, "White", 2);
       await h.flush();
       const said = chatText(h);
@@ -6081,7 +6088,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
     {
       const h = harness.load();
       const { white, G } = timed2(h);
-      h.B.onPrompt(white, ask(945, "player-1")); await h.settle();
+      h.B.onPrompt(white, ask(945, "player-1")); await h.settle(); await tenSeconds(h);
       tMore(h, "White", 1);
       ok("precondition: White's vote is open", G.clock.vote?.color === "White");
       h.B.onTTS({ t: "timer", json: JSON.stringify({ t: "timer", pause: true }) });
@@ -6093,7 +6100,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
     {
       const h = harness.load();
       const { blue, white } = timed2(h);
-      h.B.onPrompt(white, ask(946, "player-1")); await h.settle();
+      h.B.onPrompt(white, ask(946, "player-1")); await h.settle(); await tenSeconds(h);
       tMore(h, "White", 1);
       tVote(h, "Blue", true); await h.settle();
       const given = white.clockRun?.ms;

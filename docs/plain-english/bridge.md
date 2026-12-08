@@ -144,10 +144,24 @@ still asked. Once sent, chat says the split, for example "Split evenly: 6 at Blu
 
 ## Turn timer (2026-12-06)
 
-Every game now has a turn timer, unless the host switches it off with `mtg timer off`. Each turn gives its player three
-and a half minutes (3:30; it was two minutes until the owner asked for more on 2026-12-06), and the clock only runs while that player has a question to answer. When someone else has to answer during the
-turn (a response, blockers, "pay or not"), the turn player's clock stops and the other player gets 10 seconds for that
-one question. If those 10 seconds run out, the bridge gives the safe answer for them: pass, no blockers, don't pay, no.
+Every game now has a turn timer, unless the host switches it off with `mtg timer off`. Each turn gives its player five
+minutes (5:00 since 2026-12-08; it was 3:30, and 2:00 before that). The turn clock only runs while the turn player has
+an ordinary turn question open: their priority with nothing on the stack, and declaring attackers.
+
+Since 2026-12-08 (the owner, after Arena's timer) every other question works one of two ways, and the turn clock stops
+for both. An OK or a Resolve (a priority while a spell or ability is on the stack, anyone's priority on someone else's
+turn, a question whose only button is OK) gets 30 seconds of its own, whoever is asked; when they run out the bridge
+presses Resolve or OK for them. Any other question is a choice (a target, a mode, a yes/no, blockers, a card to discard,
+an order, a payment) and gets two minutes of its own, the turn clock waiting meanwhile; if the two minutes run out the
+bridge gives the safe answer (no, cancel the payment, no blockers, the first legal pick), so nobody can stall for ever. So casting a spell
+or activating an ability stops the turn clock while its costs and targets are asked.
+
+The turn player's own Resolve works a little differently (also 2026-12-08): while something is on the stack their turn
+clock is held for 30 seconds; each time something new is put on the stack the hold grows, by 15 seconds, then 7, then
+3, then nothing more (55 seconds at most for one stack), and once it is used up the turn clock runs again even with the
+stack full. A long back-and-forth on
+the stack therefore costs the turn player time, but a single spell resolving doesn't. When the stack empties the next
+spell starts at 30 seconds again.
 
 When the turn clock reaches 0:00, every other seated player still in the game is asked whether to give one more minute.
 Everyone has to say yes, in the pop-up or with `mtg vote yes`. One no, or anyone not answering within 15 seconds, ends
@@ -159,11 +173,10 @@ resume. A player can be given more minutes as many times as the table agrees. Pl
 to ask, so one extra minute is given automatically and then the turn ends.
 
 A player can also ask for more time before running out. Once their own clock shows 0:20 or less, whether it is their
-turn clock or the 10 seconds they have to answer on someone else's turn (searching their library, choosing for a
-trigger), a More time button appears for them, and `mtg time 1`, `mtg time 2` or `mtg time 3` in chat does the same.
+turn clock or the 30 seconds of an OK or a Resolve, a More time button appears for them, and `mtg time 1`, `mtg time 2` or `mtg time 3` in chat does the same.
 They pick 1, 2 or 3 minutes, and the others vote exactly as for the extra minute: everyone has to say yes within 15
 seconds. Their clock is held while the vote is open, and they can't answer until it ends. A yes adds the minutes to the
-clock they were on (10 seconds to answer becomes 1:10, 2:10 or 3:10 for that one question); a no, or a missing answer,
+clock they were on (30 seconds becomes up to 1:30, 2:30 or 3:30 for that one question); a no, or a missing answer,
 just lets the clock run on from where it was held, it doesn't end the turn. With nobody else at the table the minutes
 are given at once. Only one vote on time can be open at a time, and asking above 0:20, with no clock running, or while
 the timer is paused is refused with a line in chat saying why.
@@ -171,14 +184,14 @@ the timer is paused is refused with a line in chat saying why.
 Fixes from the review the same day: once the others say no (or don't answer), the player can't ask again on that same
 clock (the rest of that turn, or that one question), because every ask held the clock for up to 15 seconds and asking
 over and over was a free way to stall; after a yes they may ask again once the clock is low again. Minutes given for one
-question are used up when that question's time runs out, so its next step starts with the usual 10 seconds. And while
+question are used up when that question's time runs out, so its next step starts with the usual 30 seconds. And while
 someone answering on another player's turn has a vote open, the turn player's clock is not lost: if the turn player is
 asked something meanwhile, or their clock reaches 0 meanwhile, their clock is started again (or their time-up vote is
 opened) as soon as that vote ends, and the responder's vote is never replaced by theirs.
 
-A new turn always starts at 3:30, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
+A new turn always starts at 5:00, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
 vote. A manual fix or a rewind vote stops every clock the moment the table sees it: the turn player keeps the time they
-had left, and anyone answering on someone else's turn gets a fresh 10 seconds when it ends. The host can type `mtg timer
+had left, and anyone answering on someone else's turn gets a fresh 30 seconds when it ends. The host can type `mtg timer
 90` for 1:30 turns (from 10 seconds up to 10 minutes), `mtg timer pause` and `mtg timer resume`. Anyone can type `mtg
 timer` to see the settings and the time left. The bridge counts the time and the table only shows it, so every screen
 shows the same clock. This replaces the old opt-in timer, which gave seconds per decision plus a time bank.
