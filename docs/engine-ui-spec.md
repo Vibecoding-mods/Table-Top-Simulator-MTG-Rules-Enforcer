@@ -116,9 +116,11 @@ bar (82 px wide), now that nothing covers it.
  └──────────────────────────────────────────────┘
 ```
 
-- The dock (`eng_dock_<C>`, a HorizontalLayout) is one row at x 96, y -140, height 30. Auto-resolve (x 468, 150
-  wide) and Fix... (x 622, 64 wide) follow on the same row, apart from the tabs (they act at once or open their own
-  list, they are not tabs); Auto-resolve's list opens under it (x 468, y -174).
+- The dock (`eng_dock_<C>`, a HorizontalLayout) is one row at x 96, y -166, height 30, 782 wide. After the tabs and
+  Log come Auto-resolve (150 wide), Fix... (64, or 96 as "Cancel fix") and Taxes (132, or 160 once set) in the same
+  row (2026-12-08: they used to sit at fixed spots, so a hidden Undo or More time left gaps); a hidden button drops
+  out and the row closes up. They act at once or open their own list; they are not tabs. Auto-resolve's list opens at
+  x 404, y -200. More time, one button for every seat, sits past the row at x 884.
 - Clicking a tab opens the window on that tab. Clicking the open Choices tab shuts the window; clicking the open side
   tab (Graveyards, Undo, Settings) goes back to what was open before it: the answers if they were open, else the window
   shuts. A question that isn't priority closes a side tab (as Graveyards did). The open tab is drawn gold on warm
