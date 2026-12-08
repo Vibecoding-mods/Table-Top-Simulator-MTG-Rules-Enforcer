@@ -4928,11 +4928,9 @@ local function rowXml(c)
 end
 
 -- Rewind by vote (M4.5): the Undo tab lists the engine's restore points (engineSidePrompt); a vote pop-up asks the
--- other players. Auto-resolve sits in the dock's row, right of the tabs (docs/engine-ui-spec.md 3).
+-- other players. (Auto-resolve, Fix... and Taxes are in the dock, panelXml.)
 local function rewindXml(c)
-  return '<Button id="eng_autores_' .. c .. '" onClick="onMtgAutoResolve" visibility="' .. c .. '" width="150" height="30" rectAlignment="UpperLeft" offsetXY="468 -166" color="#1A1A1A" textColor="#ffffff" fontSize="14" tooltip="Pass priority by itself: on other players\' turns, or until a phase you pick" active="false">Auto-resolve: off...</Button>\n'
-    .. '<Button id="eng_tax_' .. c .. '" onClick="onMtgTax" visibility="' .. c .. '" width="132" height="30" rectAlignment="UpperLeft" offsetXY="782 -166" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false"> </Button>\n'
-    .. '<Panel id="eng_vote_' .. c .. '" visibility="' .. c .. '" width="600" height="146" rectAlignment="UpperCenter" offsetXY="0 -120" color="#161616F0" active="false">'
+  return '<Panel id="eng_vote_' .. c .. '" visibility="' .. c .. '" width="600" height="146" rectAlignment="UpperCenter" offsetXY="0 -120" color="#161616F0" active="false">'
     .. '<Text id="eng_votetext_' .. c .. '" width="580" height="84" rectAlignment="UpperCenter" offsetXY="0 -6" fontSize="18" color="#FFFFFF" alignment="MiddleCenter"> </Text>'
     .. '<HorizontalLayout width="440" height="40" rectAlignment="LowerCenter" offsetXY="0 10" spacing="16" childForceExpandWidth="true">'
     .. '<Button id="eng_voteyes_' .. c .. '" onClick="onMtgVote" color="#2e7d32" textColor="#ffffff" fontSize="18" fontStyle="Bold" active="false">Rewind</Button>'
@@ -5017,18 +5015,22 @@ local function panelXml(color)
   end
   local c = color
   -- The dock (batch B, docs/engine-ui-spec.md 3): the window's tabs and the log's switch in one row at the top left,
-  -- under TTS's own menu and right of its left tool bar (82 px wide); Auto-resolve, More time (shared, engineMoreTimeXml),
-  -- Fix and Taxes follow at x 468, 622, 714 and 782. (At the top right these covered the first items of the cards'
-  -- right-click menus, playtest 2026-10-26; at the bottom left they sat on the hand and the chat, playtest 2026-10-31.)
-  -- Undo shows only with restore points; the row closes up. The whole row at y -166, the window under it at -202 (the
+  -- under TTS's own menu and right of its left tool bar (82 px wide), then Auto-resolve, Fix... and Taxes right after
+  -- Log (the owner, 2026-12-08: at fixed spots a hidden Undo or More time left gaps). (At the top right these covered
+  -- the first items of the cards' right-click menus, playtest 2026-10-26; at the bottom left they sat on the hand and
+  -- the chat, playtest 2026-10-31.) A hidden button drops out and the row closes up (Undo shows only with restore
+  -- points); 782 px fits every button at its widest (Fix 96, Taxes 160). More time is one button for every seat
+  -- (engineMoreTimeXml), so it sits past that, at x 884; the Auto-resolve list opens at x 404, under its button. The whole row at y -166, the window under it at -202 (the
   -- owner, 2026-12-06: at -140 it ran into the turn bar and the name plate and Scoop button, which end at 158 px).
   local function tab(id, fn, w, label)
     return '<Button id="' .. id .. c .. '" onClick="' .. fn .. '" preferredWidth="' .. w .. '" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">' .. label .. '</Button>'
   end
-  return '<HorizontalLayout id="eng_dock_' .. c .. '" visibility="' .. c .. '" width="364" height="30" rectAlignment="UpperLeft" offsetXY="96 -166" spacing="4" childAlignment="MiddleLeft" childForceExpandWidth="false" childForceExpandHeight="true">'
+  return '<HorizontalLayout id="eng_dock_' .. c .. '" visibility="' .. c .. '" width="782" height="30" rectAlignment="UpperLeft" offsetXY="96 -166" spacing="4" childAlignment="MiddleLeft" childForceExpandWidth="false" childForceExpandHeight="true">'
     .. tab("eng_toggle_", "onMtgToggle", 76, "Choices") .. tab("eng_browse_", "onMtgBrowse", 92, "Graveyards")
     .. tab("eng_undo_", "onMtgUndo", 56, "Undo") .. tab("eng_set_", "onMtgSettings", 76, "Settings")
-    .. tab("eng_logbtn_", "onMtgLog", 48, "Log") .. '</HorizontalLayout>\n'
+    .. tab("eng_logbtn_", "onMtgLog", 48, "Log")
+    .. '<Button id="eng_autores_' .. c .. '" onClick="onMtgAutoResolve" preferredWidth="150" color="#1A1A1A" textColor="#ffffff" fontSize="14" tooltip="Pass priority by itself: on other players\' turns, or until a phase you pick" active="false">Auto-resolve: off...</Button>'
+    .. tab("eng_fixcall_", "onMtgFix", 64, "Fix...") .. tab("eng_tax_", "onMtgTax", 132, " ") .. '</HorizontalLayout>\n'
     .. '<Panel id="eng_log_' .. c .. '" visibility="' .. c .. '" width="430" height="290" rectAlignment="UpperRight" offsetXY="-10 -150" color="#161616D0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">'
     .. '<Text id="eng_logtext_' .. c .. '" width="414" height="280" fontSize="13" color="#FFFFFF" alignment="LowerLeft"> </Text></Panel>\n'
     .. '<Panel id="eng_panel_' .. c .. '" visibility="' .. c .. '" width="430" height="600" rectAlignment="UpperLeft" offsetXY="96 -202" color="#161616F0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">\n'
@@ -7067,7 +7069,7 @@ function engineOnClock(m)
   for c in pairs(engineColors) do engineClockVoteDraw(c) end
   engineMoreTimeDraw()
 end
--- More time (the owner, 2026-12-06): one button for everyone, in the dock's row right of Auto-resolve (x 622), shown to
+-- More time (the owner, 2026-12-06): one button for everyone, past the end of the dock's row (x 884), shown to
 -- each player whose own clock runs and shows 0:20 or less (ENGINE_MORE_TIME_AT, the bridge's MORE_TIME_AT): their turn
 -- clock, or their response clock on someone else's turn; hidden while time is paused, ran out or a vote on time is open.
 -- It opens a list of 1 / 2 / 3 minutes; a pick asks the bridge ("moretime"), which opens the vote and says the result.
@@ -7080,8 +7082,8 @@ function engineMoreTimeXml()
   for n = 1, 3 do
     o[n] = '<Button id="eng_time_' .. n .. '" onClick="onMtgTimePick" preferredHeight="26" color="#262626" textColor="#ffffff" fontSize="14">+' .. n .. (n == 1 and " minute" or " minutes") .. '</Button>'
   end
-  return '<Button id="eng_moretime" onClick="onMtgMoreTime" width="88" height="30" rectAlignment="UpperLeft" offsetXY="622 -166" color="#9A6200" textColor="#ffffff" fontSize="14" active="false">More time</Button>'
-    .. '<Panel id="eng_timelist" width="120" height="94" rectAlignment="UpperLeft" offsetXY="622 -200" color="#161616F0" active="false">'
+  return '<Button id="eng_moretime" onClick="onMtgMoreTime" width="88" height="30" rectAlignment="UpperLeft" offsetXY="884 -166" color="#9A6200" textColor="#ffffff" fontSize="14" active="false">More time</Button>'
+    .. '<Panel id="eng_timelist" width="120" height="94" rectAlignment="UpperLeft" offsetXY="884 -200" color="#161616F0" active="false">'
     .. '<VerticalLayout padding="4 4 4 4" spacing="2" childForceExpandHeight="false">' .. table.concat(o) .. '</VerticalLayout></Panel>'
 end
 -- the colours that may ask now: colour -> true
@@ -7179,7 +7181,7 @@ function engineAutoListXml()
   for i, ch in ipairs(engineAutoChoices) do
     o[i] = '<Button id="eng_auto_' .. ch[1] .. '" onClick="onMtgAutoPick" preferredHeight="26" color="#262626" textColor="#ffffff" fontSize="14">' .. ch[2] .. '</Button>'
   end
-  return '<Panel id="eng_autolist" width="176" height="' .. (#o * 28 + 10) .. '" rectAlignment="UpperLeft" offsetXY="468 -200" color="#161616F0" active="false">'
+  return '<Panel id="eng_autolist" width="176" height="' .. (#o * 28 + 10) .. '" rectAlignment="UpperLeft" offsetXY="404 -200" color="#161616F0" active="false">'
     .. '<VerticalLayout padding="4 4 4 4" spacing="2" childForceExpandHeight="false">' .. table.concat(o) .. '</VerticalLayout></Panel>'
 end
 function engineAutoListDraw()
@@ -7203,7 +7205,7 @@ function engineAutoResolveDraw(c, over)
   engineTaxDraw(c, inGame)
 end
 -- Taxes (2026-11-22, the user's request): your answer to another player's "unless you pay" question (Rhystic Study,
--- Smothering Tithe, Esper Sentinel), the button right beside Fix (x 782; the owner, 2026-12-06: it sat 38 px further
+-- Smothering Tithe, Esper Sentinel), in the dock right after Fix (2026-12-08; before, a fixed spot once 38 px further
 -- right, towards the name plate); a click goes ask -> always pay -> never pay -> ask. The
 -- bridge answers for you (bridge.js taxAuto); this table keeps the setting and sends it with every hello.
 engineTaxAuto = {}
@@ -7213,7 +7215,7 @@ function engineTaxDraw(c, inGame)
   local mode = engineTaxAuto[c] or "ask"
   setAttr("eng_tax_" .. c, "active", inGame and "true" or "false")
   setText("eng_tax_" .. c, ENGINE_TAX_LABEL[mode])
-  setAttr("eng_tax_" .. c, "width", mode == "ask" and "132" or "160")
+  setAttr("eng_tax_" .. c, "preferredWidth", mode == "ask" and "132" or "160")
   setAttr("eng_tax_" .. c, "color", mode == "ask" and ENGINE_THEME.dock or (mode == "pay" and "#2e7d32" or "#8e2a2a"))
 end
 function onMtgTax(player, value, id)
@@ -11519,8 +11521,8 @@ FIX_HOLD = { editing = true, review = true, applying = true }
 do
   local F = { sig = nil }
   function engineFixXml(c)
-    return '<Button id="eng_fixcall_' .. c .. '" onClick="onMtgFix" visibility="' .. c .. '" width="64" height="30" rectAlignment="UpperLeft" offsetXY="714 -166" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">Fix...</Button>\n'
-      .. '<Panel id="eng_fixp_' .. c .. '" visibility="' .. c .. '" width="660" height="270" rectAlignment="UpperCenter" offsetXY="0 -250" color="#161616F0" active="false">'
+    -- (the Fix... button itself, eng_fixcall_, is in the dock: panelXml)
+    return '<Panel id="eng_fixp_' .. c .. '" visibility="' .. c .. '" width="660" height="270" rectAlignment="UpperCenter" offsetXY="0 -250" color="#161616F0" active="false">'
       .. '<Text id="eng_fixtext_' .. c .. '" width="640" height="200" rectAlignment="UpperCenter" offsetXY="0 -8" fontSize="17" resizeTextForBestFit="true" resizeTextMinSize="11" resizeTextMaxSize="17" color="#FFFFFF" alignment="UpperCenter"> </Text>'
       .. '<HorizontalLayout width="560" height="40" rectAlignment="LowerCenter" offsetXY="0 10" spacing="16" childForceExpandWidth="true">'
       .. '<Button id="eng_fixbyes_' .. c .. '" onClick="onMtgFix" color="#2e7d32" textColor="#ffffff" fontSize="18" fontStyle="Bold" active="false">Yes</Button>'
@@ -11648,7 +11650,7 @@ do
         setAttr("eng_fixcall_" .. c, "active", ((fix == nil and not over) or aside) and "true" or "false")
         if aside ~= (F.asideOn[c] == true) then
           F.asideOn[c] = aside
-          setAttr("eng_fixcall_" .. c, "width", aside and "96" or "64")
+          setAttr("eng_fixcall_" .. c, "preferredWidth", aside and "96" or "64")
           setText("eng_fixcall_" .. c, aside and "Cancel fix" or "Fix...")
         end
         setAttr("eng_fixp_" .. c, "active", (fix ~= nil and not aside) and "true" or "false")

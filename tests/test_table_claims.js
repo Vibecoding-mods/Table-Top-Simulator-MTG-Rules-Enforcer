@@ -568,7 +568,7 @@ for (const m of s1.slice(0, 40)) if (m.t === "table") { const pl = JSON.parse(m.
 // panel over the question's: a small "Cancel fix" where Fix... sits, which cancels; the panel is back once the question
 // is answered (live 2026-11-16: the two panels lay over each other in the middle of the screen)
 {
-  const st = (mark) => q('return tostring(UI.getAttribute("eng_fixp_Blue", "active")) .. "|" .. tostring(UI.getAttribute("eng_fixcall_Blue", "active")) .. "|" .. tostring(UI.getAttribute("eng_fixcall_Blue", "text")) .. "|" .. tostring(UI.getAttribute("eng_fixcall_Blue", "width"))', mark);
+  const st = (mark) => q('return tostring(UI.getAttribute("eng_fixp_Blue", "active")) .. "|" .. tostring(UI.getAttribute("eng_fixcall_Blue", "active")) .. "|" .. tostring(UI.getAttribute("eng_fixcall_Blue", "text")) .. "|" .. tostring(UI.getAttribute("eng_fixcall_Blue", "preferredWidth"))', mark);
   const sent = (r, mark) => fxOf(r, mark).filter((l) => l.includes("WebRequest")).join(" ").split("\\").join("");
   const tithe = ask({ promptId: 9101, kind: "yesno", title: "Smothering Tithe: pay {2}?", mode: "single", text: "AI 1 creates a Treasure token.",
     options: [{ id: "yes", label: "Pay" }, { id: "no", label: "Decline" }] });
@@ -1250,13 +1250,13 @@ for (const kind of ["Land", "Creature"]) {
   const tagOf = (id) => (xml.match(new RegExp(`<\\w+ id="${id}"[^>]*>`)) || [""])[0];
   const cls = (tag) => { const m = /class="(\w+)"/.exec(tag); return m ? (xml.match(new RegExp(`<\\w+ class="${m[1]}"[^>]*>`)) || [""])[0] : ""; };
   const look = (id) => tagOf(id) + " " + cls(tagOf(id));
-  for (const [id, x] of [["eng_dock_Blue", 96], ["eng_autores_Blue", 468], ["eng_fixcall_Blue", 714]]) {
+  for (const [id, x] of [["eng_dock_Blue", 96]]) {
     ok(`top-left row: ${id} sits at the top left, x ${x}`, /rectAlignment="UpperLeft"/.test(look(id)) && look(id).includes(`offsetXY="${x} -166"`), look(id).slice(0, 300) || "not found");
   }
   ok("top-left row: the window hangs under the dock", /rectAlignment="UpperLeft"/.test(look("eng_panel_Blue")) && look("eng_panel_Blue").includes('offsetXY="96 -202"'), look("eng_panel_Blue").slice(0, 300));
   const dock = xml.slice(xml.indexOf('id="eng_dock_Blue"'), xml.indexOf("</HorizontalLayout>", xml.indexOf('id="eng_dock_Blue"')));
   const order = [...dock.matchAll(/<Button id="(eng_\w+?)_Blue"/g)].map((m) => m[1]).join(",");
-  ok("top-left row: the dock's tabs in order", order === "eng_toggle,eng_browse,eng_undo,eng_set,eng_logbtn", order);
+  ok("top-left row: the dock's tabs in order, Auto-resolve, Fix and Taxes right after Log (2026-12-08)", order === "eng_toggle,eng_browse,eng_undo,eng_set,eng_logbtn,eng_autores,eng_fixcall,eng_tax", order);
 }
 // the Auto-resolve button opens one list shared by every seat (2026-10-31): only the players who opened it see it, a pick
 // goes to the bridge, and the button shows what the bridge says, which ends a skip by itself. One choice at a time.

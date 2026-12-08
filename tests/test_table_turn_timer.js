@@ -144,13 +144,17 @@ ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).jo
   const tagOf = (id) => (xml.match(new RegExp(`<\\w+ id="${id}"[^>]*>`)) || [""])[0];
   const cls = (tag) => { const m = /class="(\w+)"/.exec(tag); return m ? (xml.match(new RegExp(`<\\w+ class="${m[1]}"[^>]*>`)) || [""])[0] : ""; };
   const lookX = (id) => tagOf(id) + " " + cls(tagOf(id));
-  for (const [id, x] of [[`eng_dock_${A}`, 96], [`eng_autores_${A}`, 468], ["eng_moretime", 622], [`eng_fixcall_${A}`, 714], [`eng_tax_${A}`, 782]]) {
+  for (const [id, x] of [[`eng_dock_${A}`, 96], ["eng_moretime", 884]]) {
     ok(`row: ${id} at x ${x}, y -166`, /rectAlignment="UpperLeft"/.test(lookX(id)) && lookX(id).includes(`offsetXY="${x} -166"`), lookX(id).slice(0, 300) || "not found");
   }
-  ok("row: the window hangs under it, at -202; the lists at -200", lookX(`eng_panel_${A}`).includes('offsetXY="96 -202"') && lookX("eng_autolist").includes('offsetXY="468 -200"') && lookX("eng_timelist").includes('offsetXY="622 -200"'), [lookX(`eng_panel_${A}`), lookX("eng_autolist"), lookX("eng_timelist")].map((s) => s.slice(0, 160)).join(" / "));
-  // (side by side, 4 px apart: Auto-resolve 150 wide, More time 88, Fix 64)
-  const wOf = (id) => Number((/ width="(\d+)"/.exec(lookX(id)) || [])[1]);
-  ok("row: Auto-resolve, More time, Fix and Taxes 4 px apart", 468 + wOf(`eng_autores_${A}`) + 4 === 622 && 622 + wOf("eng_moretime") + 4 === 714 && 714 + wOf(`eng_fixcall_${A}`) + 4 === 782, [wOf(`eng_autores_${A}`), wOf("eng_moretime"), wOf(`eng_fixcall_${A}`)].join(","));
+  ok("row: the window hangs under it, at -202; the lists at -200", lookX(`eng_panel_${A}`).includes('offsetXY="96 -202"') && lookX("eng_autolist").includes('offsetXY="404 -200"') && lookX("eng_timelist").includes('offsetXY="884 -200"'), [lookX(`eng_panel_${A}`), lookX("eng_autolist"), lookX("eng_timelist")].map((s) => s.slice(0, 160)).join(" / "));
+  // (2026-12-08: Auto-resolve, Fix and Taxes are in the dock after Log; the dock is wide enough for every button at its
+  // widest, Fix 96 and Taxes 160, and More time starts 6 px past its end)
+  const pw = (id) => Number((/ preferredWidth="(\d+)"/.exec(lookX(id)) || [])[1]);
+  const dockW = Number((/ width="(\d+)"/.exec(lookX(`eng_dock_${A}`)) || [])[1]);
+  const tabs = [76, 92, 56, 76, 48].reduce((a, b) => a + b, 0);
+  const widest = tabs + pw(`eng_autores_${A}`) + 96 + 160 + 7 * 4;
+  ok("row: the dock fits every button at its widest, More time just past it", pw(`eng_autores_${A}`) === 150 && pw(`eng_fixcall_${A}`) === 64 && pw(`eng_tax_${A}`) === 132 && dockW === widest && 96 + dockW + 6 === 884, [dockW, widest, pw(`eng_autores_${A}`), pw(`eng_fixcall_${A}`), pw(`eng_tax_${A}`)].join(","));
   ok("more time: no script errors", (r3.errors || []).length === 0, (r3.errors || []).join(" | "));
 }
 
