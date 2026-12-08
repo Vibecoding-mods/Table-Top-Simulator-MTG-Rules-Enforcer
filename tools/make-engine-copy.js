@@ -258,6 +258,33 @@ patchScripts("Card Importer: help names DeckCheck",
 patchScripts("Card Importer: 'not supported' names DeckCheck",
   "Use Archidekt/Moxfield or paste a deck list.",
   "Use Archidekt, Moxfield or DeckCheck, or paste a deck list.");
+// 7b. Scryfall refuses TTS's own User-Agent ("UnityPlayer/...": 400, rule generic_user_agent, seen 2026-12-08) on its
+// API and on cards.scryfall.io, and a card's picture can't be given headers, so such a card draws blank. The Card
+// Importer already sends its own User-Agent and spawns klrmngr pictures; Global's Search, Import and fixDeck and the
+// "get deck data" tool did neither. Their Scryfall asks now go through scryfallGet (WebRequest.custom with a named
+// User-Agent) and Global's pictures come from the same paths on img.klrmngr.com, as the Card Importer's do.
+{
+  const shim = `
+
+${TAG} Scryfall refuses TTS's default User-Agent (2026-12-08): ask it with a named one (tools/make-engine-copy.js 7b)
+SCRYFALL_HEADERS = { ["User-Agent"] = "MTG-Table-TTS/1.0", ["Accept"] = "application/json" }
+function scryfallGet(url, cb) return WebRequest.custom(url, "GET", true, nil, SCRYFALL_HEADERS, cb) end
+`;
+  for (const [label, find, global] of [
+    ["Global: Scryfall search asks with a named User-Agent", "WebRequest.get(requestUrl, function(a) objectProccessor(", true],
+    ["Global: Scryfall card asks with a named User-Agent", "WebRequest.get(cardUri, function(a) objectProccessor(", true],
+    ["Global: Scryfall deck-list asks with a named User-Agent", "WebRequest.get(requestUrl, function(a) getDeck(", true],
+    ["get deck data: Scryfall asks with a named User-Agent", "WebRequest.get(requestUrl, function(webReturn) fixText(", false],
+  ]) patchScripts(label, find, find.replace("WebRequest.get(", "scryfallGet("), 1, { global });
+  patchScripts("Global: Scryfall pictures from img.klrmngr.com", ".image_uris.large:gsub('%?.*','')",
+    ".image_uris.large:gsub('%?.*',''):gsub('^https://cards%.scryfall%.io/', 'https://img.klrmngr.com/')", 1, { global: true });
+  let n = 0;
+  for (const o of [save, ...allObjects(save.ObjectStates)]) {
+    if (typeof o.LuaScript === "string" && o.LuaScript.includes("scryfallGet(") && !o.LuaScript.includes("function scryfallGet(")) { o.LuaScript += shim; n++; }
+  }
+  report.push(`${n >= 2 ? "OK  " : "FAIL"} scryfallGet added (${n} scripts)`);
+  if (n < 2) process.exitCode = 1;
+}
 {
   const lua = ["deckcheck.lua", "deckcheck-import.lua"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n\n");
   let n = 0;

@@ -85,8 +85,14 @@
  {
   "name": "TABLE_SOURCE (names)",
   "result": [
+   "tools/make-table.js",
+   "tools/make-engine-copy.js",
+   "tools/table-profile.js",
+   "tools/engine-json.lua",
    "tools/engine-renderer.lua",
-   "tools/engine-json.lua"
+   "tools/deckcheck.lua",
+   "tools/deckcheck-import.lua",
+   "tools/deckcheck-rik.lua"
   ]
  },
  {

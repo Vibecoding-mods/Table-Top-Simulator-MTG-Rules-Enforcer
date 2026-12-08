@@ -137,7 +137,8 @@ function runGatesParallel(gates, lanes) {
     const take = (b) => { out += b.toString(); };
     p.stdout.on("data", take);
     p.stderr.on("data", take);
-    const timer = setTimeout(() => { out += "\n(timed out after 10 min)\n"; p.kill(); }, 600000);
+    // (15 min: test_table_claims alone took 9 min 18 s on a busy PC, 2026-12-08, and ran out of a 10 min limit beside the other lanes)
+    const timer = setTimeout(() => { out += "\n(timed out after 15 min)\n"; p.kill(); }, 900000);
     p.on("close", (code) => {
       clearTimeout(timer);
       kids.delete(p);

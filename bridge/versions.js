@@ -12,9 +12,10 @@ const ROOT = path.join(__dirname, "..");
 const MANIFEST = home.data("stack", "deployed.json");
 const COMPOSE = home.data("stack", "compose.yml");
 const BRIDGE_FILES = ["bridge.js", "state-delta.js", "presets.js", "versions.js", "editor-forward.js", "home.js", "gifs.js", "teams.js", "accomplishments.js", "legality.js", "legality-worker.js", "format-rules.js", "custom-bans.js"].map((f) => path.join(__dirname, f));
-// the table script's source: tools/make-engine-copy.js appends both to the table's Global (engine-json.lua is the JSON
-// decoder, 2026-11-05)
-const TABLE_SOURCE = [path.join(ROOT, "tools", "engine-renderer.lua"), path.join(ROOT, "tools", "engine-json.lua")];
+// the table's source: every file that makes it (tools/make-table.js PATCHER_FILES). Until 2026-12-08 only the two Lua
+// files make-engine-copy.js appends to Global were counted, so a change to make-engine-copy.js's own patches (the
+// Scryfall User-Agent one) left the hash equal while the table changed
+const TABLE_SOURCE = ["make-table.js", "make-engine-copy.js", "table-profile.js", "engine-json.lua", "engine-renderer.lua", "deckcheck.lua", "deckcheck-import.lua", "deckcheck-rik.lua"].map((f) => path.join(ROOT, "tools", f));
 // The engine's containers, named as compose names them: COMPOSE_PROJECT_NAME, else the compose file's `name:`, else its
 // folder ("stack": stack-forge-room-1). The friend package's file says `name: mtg-table`.
 const PROJECT = process.env.COMPOSE_PROJECT_NAME || (() => { try { return /^name:\s*["']?([\w.-]+)/m.exec(fs.readFileSync(COMPOSE, "utf8"))[1]; } catch { return null; } })() || path.basename(path.dirname(COMPOSE));
@@ -72,7 +73,7 @@ function outOfStep(now, deployed) {
 // friend package: nothing to wait for.)
 const waiting = (deployed) => (deployed ? [
   ...(bridgeHash() !== deployed.bridge ? ["the bridge's code"] : []),
-  ...(![null, deployed.tableSource].includes(fileHash(TABLE_SOURCE)) ? ["tools/engine-renderer.lua or tools/engine-json.lua"] : []),
+  ...(![null, deployed.tableSource].includes(fileHash(TABLE_SOURCE)) ? ["the table's source (tools/engine-renderer.lua, tools/make-engine-copy.js and the files beside them)"] : []),
 ] : []);
 
 module.exports = { MANIFEST, COMPOSE, BRIDGE_FILES, TABLE_SOURCE, sha8, fileHash, bridgeHash, readManifest, containerImages, containerBuild, outOfStep, waiting };
