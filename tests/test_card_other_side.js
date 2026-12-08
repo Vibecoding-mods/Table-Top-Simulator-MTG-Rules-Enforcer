@@ -1,9 +1,9 @@
 // See and cast a card's other side (docs/card-other-side-spec.md). The bridge sends a two-faced card's other face (o2,
 // the picture) and its name (n2), in a hand too, where the card's back is the plain Magic back; it marks each cast or
 // play of such a card with the side it plays (side 1 the face it shows, 2 its other face); a drag carrying the side
-// shown plays that side, or says it can't be. The table spawns the card with two TTS states (state 2 its other face,
-// the plain back behind it in a hand), keeps the object a player turns to state 2, and sends the side shown with the
-// drag. Engine strings as Forge's harness makes them: "Cast <face name>" / "Play <face name>" (ActionSpace
+// shown plays that side, or says it can't be. In a hand the table spawns the card with two TTS states (state 2 its
+// other face, the plain back behind both); elsewhere with one, its back the other face, read by flipping it. It keeps
+// the object a player turns to state 2, and sends the side shown (state, or flipped) with the drag. Engine strings as Forge's harness makes them: "Cast <face name>" / "Play <face name>" (ActionSpace
 // actionBaseLabel + formatActionLabel), mode "normal" for both faces of a modal double-faced card; isDoubleFaced is
 // false for one (Forge's Card.isDoubleFaced is transform or meld only).
 //   node tests/test_card_other_side.js
@@ -390,17 +390,18 @@ const intent = (h, m) => h.B.onTTS({ t: "intent", json: JSON.stringify({ color: 
   const PLAIN = ""; // (the bridge's short form of the plain Magic back)
   const cards = {
     dfc1: { n: VALKI, n2: TIBALT, t2: textOf(TIBALT), f: VF, b: PLAIN, o2: VB, tl: "Legendary Creature — God", cmc: 3, ty: ["Creature"] },
+    dfc4: { n: VALKI, n2: TIBALT, t2: textOf(TIBALT), f: VF, b: PLAIN, o2: VB, tl: "Legendary Creature — God", cmc: 3, ty: ["Creature"] },
     dfc2: { n: "Exdeath, Void Warlock", n2: "Neo Exdeath, Dimension's End", f: "https://img.example/exdeath.webp", b: "https://img.example/neo.webp", o2: "https://img.example/neo.webp", tl: "Legendary Creature — Spirit Warlock", cmc: 3, ty: ["Creature"] },
     dfc3: { n: "Emeria's Call", n2: "Emeria, Shattered Skyclave", f: "https://img.example/call.webp", b: "https://img.example/skyclave.webp", o2: "https://img.example/skyclave.webp", tl: "Sorcery", cmc: 7, ty: ["Sorcery"] },
     adv1: { n: "Bonecrusher Giant", n2: "Stomp", t2: textOf("Stomp"), f: "https://img.example/bonecrusher.webp", b: PLAIN, tx: textOf("Bonecrusher Giant"), tl: "Creature — Giant", cmc: 3, ty: ["Creature"] },
     p1: { n: "Grizzly Bears", f: "https://img.example/bears.webp", b: PLAIN, tl: "Creature — Bear", cmc: 2, ty: ["Creature"] },
   };
-  const tbl = () => {
+  const tbl = (played) => {
     const pl = (color, slot, s) => ({ color, slot, name: color, ai: color === "White", life: 40, status: "playing", pool: {}, cmdDamage: {}, tax: [0], library: 50,
       handCount: (s.hand || []).length, hand: color === "Blue" ? (s.hand || []).map((id) => ({ s: 1, id })) : null,
-      battlefield: (s.bf || []).map((id) => ({ s: 1, id, ctl: color, p: 1, t: 1, bp: 1, bt: 1 })), graveyard: [], exile: [], command: (s.cmd || []).map((id) => ({ s: 1, id, ctl: color })) });
+      battlefield: (s.bf || []).map((id) => ({ s: 1, id, ctl: color, p: 1, t: 1, bp: 1, bt: 1, ...(id === "dfc4" ? { b: VB } : {}) })), graveyard: [], exile: [], command: (s.cmd || []).map((id) => ({ s: 1, id, ctl: color })) });
     return JSON.stringify({ t: "table", turn: 3, step: "main1", active: "Blue", activeTurnNo: 2, priority: "Blue", gameOver: false, winner: null,
-      players: [pl("Blue", "player-0", { hand: ["dfc1", "p1", "adv1"], bf: ["dfc2"], cmd: ["dfc3"] }), pl("White", "player-1", {})], stack: [], cards });
+      players: [pl("Blue", "player-0", { hand: ["dfc1", "p1", "adv1", "dfc4"].filter((id) => id !== played), bf: played ? ["dfc2", played] : ["dfc2"], cmd: ["dfc3"] }), pl("White", "player-1", {})], stack: [], cards });
   };
   const STARTED = JSON.stringify({ t: "started", colors: { "player-0": "Blue", "player-1": "White" }, names: { "player-0": "Blue", "player-1": "AI 1" }, ai: ["White"] });
   const lua = (code, mark, frames) => ({ lua: code, mark, ...(frames != null ? { frames } : {}) });
@@ -412,11 +413,11 @@ local send = engineSend
 engineSend = function(t, p) if t == "intent" then __intents[#__intents + 1] = tostring(p.kind) .. " " .. tostring(p.id) .. " side=" .. tostring(p.side) end return send(t, p) end
 return "ok"`;
   // a card's states as its object holds them: its own and each in States, face and back
-  const statesOf = (id) => lua(`${objOf(id)} if o == nil then return "{}" end
+  const statesOf = (id, mark) => lua(`${objOf(id)} if o == nil then return "{}" end
     local function pics(d) for _, e in pairs(d.CustomDeck or {}) do return { face = e.FaceURL, back = e.BackURL } end return {} end
     local d = o.getData() local out = { state = o.getStateId(), name = o.getName(), desc = o.getDescription(), own = pics(d), others = {} }
     for k, s in pairs(d.States or {}) do local p = pics(s) out.others[tostring(k)] = { face = p.face, back = p.back, gm = s.GMNotes, name = s.Nickname, desc = s.Description, locked = s.Locked == true, tags = s.Tags and #s.Tags or 0 } end
-    return JSON.encode(out)`, `states ${id}`, 1);
+    return JSON.encode(out)`, mark || `states ${id}`, 1);
   const turn = (id, how) => lua(`${objOf(id)} if o == nil then return "no object" end local old = o.getGUID() local n = o.setState(2)
     ${how === "event" ? "onObjectStateChange(n, old)" : "onObjectSpawn(n) onObjectDestroy(o)"}
     return n.getGUID()`, `turn ${id} by ${how}`, 10);
@@ -434,9 +435,18 @@ return "ok"`;
     menuOf("dfc1", "menu state 2"),
     { msg: { t: "table", json: tbl() }, frames: 30, mark: "board again" }, debug("dfc1", "after the next board"),
     dropOn("dfc1", "drop state 2"),
-    turn("dfc2", "spawn"), debug("dfc2", "after turning by spawn"), { msg: { t: "table", json: tbl() }, frames: 30, mark: "board again 2" }, debug("dfc2", "after the next board 2"),
+    turn("dfc4", "spawn"), debug("dfc4", "after turning by spawn"), { msg: { t: "table", json: tbl() }, frames: 30, mark: "board again 2" }, debug("dfc4", "after the next board 2"),
     dropOn("dfc3", "drop command state 1"),
     lua(`engineFlipped["dfc3"] = true return "flipped"`, "flip dfc3"), dropOn("dfc3", "drop command flipped"),
+    // (Valki, turned to state 2 in the hand, cast: on the battlefield it has no second state)
+    { msg: { t: "table", json: tbl("dfc4") }, frames: 60, mark: "dfc4 played" }, statesOf("dfc4"),
+    // (a battlefield card an older table spawned with two states, same pictures: the next board replaces it by one)
+    lua(`${objOf("dfc2")} local d = o.getData() local own = {} for k, v in pairs(d) do own[k] = v end own.States = nil
+      local cd = {} for k, e in pairs(d.CustomDeck) do cd[k + 50] = { FaceURL = e.BackURL, BackURL = e.FaceURL, NumWidth = 1, NumHeight = 1, BackIsHidden = true, UniqueBack = false, Type = 0 } end
+      local k2 = next(cd) d.States = { ["2"] = { Name = "Card", Nickname = d.Nickname, GMNotes = d.GMNotes, CardID = k2 * 100, CustomDeck = cd } }
+      d.GUID = nil local n = spawnObjectData({ data = d, position = o.getPosition() }) engineCardEntry("dfc2", n, nil) o.destruct()
+      return tostring(n.getStateId())`, "old dfc2", 2),
+    { msg: { t: "table", json: tbl("dfc4") }, frames: 60, mark: "board after old" }, statesOf("dfc2", "states old dfc2"),
   ];
   const r = simulate({ save, steps });
   const step = (mark) => r.steps.find((s) => s.step === mark) || {};
@@ -452,10 +462,12 @@ return "ok"`;
   ok("table: the name line names both faces, in both states", String(h1.name).split("\n")[0] === `${VALKI} // ${TIBALT}` && String(s2.name).split("\n")[0] === `${VALKI} // ${TIBALT}`, JSON.stringify([h1.name, s2.name]));
   const b1 = json("states dfc2");
   const nb = (b1.others || {})["2"] || {};
-  ok("table: on the battlefield, state 1 is the engine's face (its back the other face, flipping as before), state 2 the other face over the engine's", b1.state === 1
-    && b1.own?.face === cards.dfc2.f && b1.own?.back === cards.dfc2.o2 && nb.face === cards.dfc2.o2 && nb.back === cards.dfc2.f, JSON.stringify(b1));
+  // (no second state off a hand: real TTS drew nothing for a card turned to state 2 on the playmat or the commander
+  // slots, and every card with its pictures vanished with it, Exdeath live 2026-12-08; flipping shows the other face)
+  ok("table: on the battlefield, one state: the engine's face, its back the other face (flipped to read it)", b1.state === -1
+    && b1.own?.face === cards.dfc2.f && b1.own?.back === cards.dfc2.o2 && nb.face === undefined, JSON.stringify(b1));
   const c1 = json("states dfc3");
-  ok("table: in the command zone too", c1.state === 1 && ((c1.others || {})["2"] || {}).face === cards.dfc3.o2, JSON.stringify(c1));
+  ok("table: in the command zone too", c1.state === -1 && c1.own?.back === cards.dfc3.o2 && Object.keys(c1.others || {}).length === 0, JSON.stringify(c1));
   const p1 = json("states p1");
   ok("table: a one-faced card has no states", p1.state === -1 && Object.keys(p1.others || {}).length === 0 && !String(p1.name).includes("//"), JSON.stringify(p1));
   const BACK_TEXT = `[b]${TIBALT}[/b]\n${textOf(TIBALT).replace(/"/g, "'")}`;
@@ -471,11 +483,17 @@ return "ok"`;
   same("table: the right-click list follows the new object, the side shown first (state 2: the back)", val("menu state 2"), `Cast ${TIBALT} | Cast ${VALKI}`);
   ok("table: the next board keeps the card in state 2 (looking is not a change of the card)", (val("after the next board") || "").includes(`obj=${newGuid}@`) && (val("after the next board") || "").includes("state=2"), val("after the next board"));
   same("table: a drop of the hand card in state 2 casts the back", val("drop state 2"), "play dfc1 side=2");
-  const g2 = val("turn dfc2 by spawn");
+  const g2 = val("turn dfc4 by spawn");
   ok("table: turned to state 2 seen only as a spawn and a destroy: kept too", (val("after the next board 2") || "").includes(`obj=${g2}@`) && (val("after the next board 2") || "").includes("state=2")
     && (val("after the next board 2") || "").includes("copies=1"), `${g2} ${val("after turning by spawn")} / ${val("after the next board 2")}`);
   same("table: a drop of the command-zone card in state 1 casts the front", val("drop command state 1"), "play dfc3 side=1");
   same("table: flipped over in the command zone (its back is its other face) casts the other side", val("drop command flipped"), "play dfc3 side=2");
+  const old2 = json("states old dfc2");
+  ok("table: a battlefield card from an older table with two states is replaced by one with one state", val("old dfc2") === "1" && old2.state === -1
+    && old2.own?.back === cards.dfc2.o2 && Object.keys(old2.others || {}).length === 0, `${val("old dfc2")} ${JSON.stringify(old2)}`);
+  const v4 = json("states dfc4");
+  ok("table: a hand card turned to state 2, then on the battlefield: one object with one state, its back the other face", v4.state === -1
+    && v4.own?.face === VF && v4.own?.back === VB && Object.keys(v4.others || {}).length === 0, JSON.stringify(v4));
 
   console.log(failed ? `\n${failed} failed, ${passed} passed` : `PASSED: ${passed} passed, 0 failed`);
   process.exit(failed ? 1 : 0);

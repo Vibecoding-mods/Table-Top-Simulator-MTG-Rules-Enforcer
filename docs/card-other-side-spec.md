@@ -38,6 +38,13 @@ hovering). Each state is a full object of its own, with its own picture and back
   Because both states use the plain back, a hand card shows only the Magic back to other players in either state.
   Outside a hand, the plain back is never seen face up, so nothing is lost.
 - Flipping (F) on the battlefield keeps today's behaviour and also works by state: the "looks only" rule stays.
+- **Changed 2026-12-08: states only in a hand.** Real TTS drew nothing for a card turned to state 2 lying on the
+  playmat or the commander slots, and every other card with the same pictures vanished with it until a card with those
+  pictures was turned somewhere else (Exdeath in the command zone, live; with the table's state, spawn and destroy hooks
+  all off too, so TTS's own doing). Turning cards in the open or in the hand area drew fine. So a card whose back is
+  already its other face (battlefield, command zone) gets one state and is flipped to read it; `engineShownSide` reads
+  a turned-over one-state card as its other side. Left open: deleting a hand card's state-2 object also hid the cards
+  with its pictures once in testing.
 - The shown state drives the click: `engineMeta`/`engineFace` record which face is up; a cast click on a card in
   state 2 picks the back-face play option ("(back face)", `backFaceLand`, the MDFC's back), in state 1 the front's.
   If the shown side can't be cast right now, the table says so ("Tibalt, Cosmic Impostor can't be cast right now")
@@ -81,8 +88,10 @@ hovering). Each state is a full object of its own, with its own picture and back
   side's ways (with any of no side, cycling); none: "Tibalt, Cosmic Impostor can't be cast right now. Valki, God of Lies
   can: show that side and drag it again." A drag without `side` (an older table) asks among them all as before. A drag
   kept for the next priority keeps its side and never casts the other one.
-- **Table** (tools/engine-renderer.lua): a card on its own with `o2` is spawned with `States["2"]` (`engineCardData`):
-  the other face, the plain back behind it where state 1 has it (a hand), else state 1's face. Both states carry the
+- **Table** (tools/engine-renderer.lua): a card on its own with `o2` whose back is the plain back (a hand,
+  `engineWantsStates`) is spawned with `States["2"]` (`engineCardData`): the other face, the plain back behind it.
+  Elsewhere it has one state, its back the other face; an object whose states don't match is replaced
+  (`engineSameCard`). Both states carry the
   same GM notes, tag, lock and name line ("Valki, God of Lies // Tibalt, Cosmic Impostor"). A player's state change is
   adopted (`engineAdoptState`, from `onObjectStateChange` and, should TTS fire only a spawn, from the spawn watcher):
   the new object becomes the card's, nothing is respawned, badges, glow and the right-click list are drawn again.

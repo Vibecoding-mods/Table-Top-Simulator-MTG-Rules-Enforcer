@@ -62,10 +62,18 @@ slide at all. The test is `tests/test_table_draw_slide.js`.
 
 ## Looking at a card's other side turns back by itself (2026-12-05)
 
-You can flip a two-faced permanent, or pick State 2, to read its other face. After 5 seconds it goes back to the face
+You can flip a two-faced permanent to read its other face. After 5 seconds it goes back to the face
 the engine says it has, with its real power and toughness badge. In a real game Neo Exdeath, 9/3, stayed on its 3/3
 front face and its owner read it as a 3/3. Cards in your hand and in the command zone stay the way you left them,
 because there the side you show is the side you cast.
+
+## No State button on the battlefield or in the command zone (2026-12-08)
+
+Picking State 2 on a two-faced card on the battlefield or in the command zone made it vanish in real TTS, and every
+other card with the same pictures vanished with it. That is TTS's own bug: it happened with all of the table's own
+handling switched off. Those cards already show their other face on their back, so now they have one state and you
+flip them (F) to read the other side; a flipped commander still casts the side it shows. Cards in your hand keep the
+State button, because their back has to stay the plain Magic back for the other players.
 
 ## Cards stuck together into a deck of their own (2026-12-05)
 

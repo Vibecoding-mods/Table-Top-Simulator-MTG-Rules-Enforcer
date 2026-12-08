@@ -577,6 +577,13 @@ function M.getStateId(o)
   while ids[i] do i = i + 1 end
   return o.__d.stateId or i
 end
+-- A custom card's pictures as real TTS gives them (face, back: read live 2026-12-08); {} for an object with none
+function M.getCustomObject(o)
+  for _, e in pairs(o.__d.data.CustomDeck or {}) do
+    return { face = e.FaceURL, back = e.BackURL, width = e.NumWidth, height = e.NumHeight, unique_back = e.UniqueBack, type = e.Type }
+  end
+  return {}
+end
 function M.getStates(o)
   local out = {}
   for k, s in pairs(o.__d.data.States or {}) do out[#out + 1] = { id = tonumber(k), guid = s.GUID, name = s.Nickname or "", description = s.Description or "" } end
@@ -624,7 +631,6 @@ end
 function M.getJSON(o) return jencode(M.getData(o)) end
 function M.reload(o) fx("reload", o) return o end
 function M.setCustomObject(o, t) fx("setCustomObject", o, t) end
-function M.getCustomObject(o) return {} end
 function M.use_hands() return true end
 -- containers
 function M.getQuantity(o) if o.type == "Deck" then return #o.__d.contained end return -1 end

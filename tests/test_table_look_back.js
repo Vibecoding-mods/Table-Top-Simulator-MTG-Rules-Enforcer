@@ -1,8 +1,8 @@
 // Two table fixes from a real game, 2026-12-05 (tools/engine-renderer.lua), on the fake TTS:
-// 1. A permanent turned over to read (Flip), or turned to its other state, shows its real face again by itself after
+// 1. A permanent turned over to read (Flip) shows its real face again by itself after
 //    ENGINE_LOOK_TIME seconds: Neo Exdeath (9/3) lay on its 3/3 front face with its badge on the side down, and the
 //    player read it as a 3/3. Only that flip's timer turns it back; cards in a hand (where looking picks the side to
-//    cast) and the command zone stay as the player left them.
+//    cast) and the command zone stay as the player left them. A permanent has no other state since 2026-12-08.
 // 2. Engine cards merged into a deck nobody named (Malevolent Rumble and Bojuka Bog on White's graveyard after Bojuka
 //    Bog exiled the rest): the deck goes and the pile that should hold them is drawn again; a deck holding anything else
 //    (a player's own deck) is left alone (engineStrayDeckCheck).
@@ -70,10 +70,10 @@ const steps = [lua(PRELUDE, "prelude"), { msg: { t: "started", json: STARTED } }
   { frames: 2.5 * SEC }, flipped("dfc2", "bf 5.5 s after the first flip"), { frames: 3 * SEC }, flipped("dfc2", "bf 5.5 s after the last flip"),
   // 1c. a hand card and a command-zone card stay flipped
   flip("dfc1", "flip hand"), flip("dfc3", "flip command"), { frames: 7 * SEC }, flipped("dfc1", "hand at 7 s"), flipped("dfc3", "command at 7 s"),
-  // 1d. the other state: back to state 1 on the battlefield, kept in a hand
-  turn("dfc2", "turn bf"), stateOf("dfc2", "bf state just turned"), { frames: 6 * SEC }, stateOf("dfc2", "bf state at 6 s"),
+  // 1d. the other state: a permanent has none (flipped to read, engineWantsStates, 2026-12-08); kept in a hand
+  stateOf("dfc2", "bf states"),
   turn("dfc1", "turn hand"), { frames: 6 * SEC }, stateOf("dfc1", "hand state at 6 s"),
-  { msg: { t: "table", json: tbl() }, frames: 30, mark: "board again" }, stateOf("dfc2", "bf state after a board"),
+  { msg: { t: "table", json: tbl() }, frames: 30, mark: "board again" },
   // 2. stray decks
   pileNow("pile before"),
   // (g1 and g2 out of the pile, as the merged real cards were: taken as the table takes, and the taken objects gone)
@@ -94,10 +94,8 @@ ok("look back: an earlier flip's timer doesn't turn back a later flip", /^true/.
 ok("look back: the last flip's timer turns it back", /^nil/.test(val("bf 5.5 s after the last flip") || ""), val("bf 5.5 s after the last flip"));
 ok("look back: a hand card stays flipped (looking there picks the side to cast)", /^true/.test(val("hand at 7 s") || ""), val("hand at 7 s"));
 ok("look back: a command-zone card stays flipped", /^true/.test(val("command at 7 s") || ""), val("command at 7 s"));
-ok("look back: a permanent turned to state 2 is in state 2", /copies=1 state=2/.test(val("bf state just turned") || ""), val("bf state just turned"));
-ok("look back: a permanent on its other state goes back to state 1, one object", /copies=1 state=1/.test(val("bf state at 6 s") || ""), val("bf state at 6 s"));
+ok("look back: a two-faced permanent has one state, no State 2 to turn to", /copies=1 state=-1/.test(val("bf states") || ""), val("bf states"));
 ok("look back: a hand card stays on its other state", /copies=1 state=2/.test(val("hand state at 6 s") || ""), val("hand state at 6 s"));
-ok("look back: the permanent back in state 1 is the card's object (the next board keeps it)", /copies=1 state=1/.test(val("bf state after a board") || ""), val("bf state after a board"));
 ok("stray deck: the graveyard pile holds its three cards", val("pile before") === "engine:g1,engine:g2,engine:g3", val("pile before"));
 ok("stray deck: (setup) two cards are out of the pile", val("pile short") === "engine:g3" || val("pile short") === "no pile", val("pile short"));
 ok("stray deck: an unnamed deck of engine cards goes", /^(destroyed|gm=enginetrash)$/.test(val("stray engine after") || ""), val("stray engine after"));

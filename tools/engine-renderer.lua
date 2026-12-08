@@ -227,7 +227,11 @@ local function engineCardData(c, how)
   -- (docs/card-other-side-spec.md): behind it the plain back where state 1 has it (a hand: other players see only the
   -- Magic back, either state), else state 1's face (its back is the other face, so flipping either shows the other).
   -- Changing state is looking: the engine's card stays as it is. A member of a pile or the library has one state.
-  if own and not hidden and c.o2 ~= nil and c.o2 ~= face then
+  -- Only where its back is the plain back (a hand): a card whose back already is its other face (the battlefield, the
+  -- command zone) is flipped to read it. Real TTS drew nothing for a card turned to state 2 lying on the playmat or the
+  -- commander slots, and every other card with those pictures vanished with it until a card was turned elsewhere
+  -- (Exdeath in the command zone, live 2026-12-08; see engineWantsStates).
+  if own and engineWantsStates(c) then
     local back2 = back == c.o2 and face or back
     local key2 = engineDeckKey(c.o2, back2)
     d.States = { ["2"] = { Name = "Card", Nickname = d.Nickname, Description = d.Description, GMNotes = d.GMNotes, Transform = FLAT,
@@ -236,6 +240,13 @@ local function engineCardData(c, how)
   return d
 end
 
+-- Does board card c get a second TTS state (its other face)? A two-faced card known face up whose back is the plain
+-- back, i.e. in a hand: elsewhere its back is its other face, read by flipping it (engineCardData)
+function engineWantsStates(c)
+  if c.n == nil or c.o2 == nil then return false end
+  local face, back = c.f or ENGINE_BACK, c.b or ENGINE_BACK
+  return c.o2 ~= face and c.o2 ~= back
+end
 local function firstLine(s) return (tostring(s or ""):match("^[^\n]*") or "") end
 -- Is object o still the picture of board card c? Its name line as c's, or c's own name: the other face's name (n2)
 -- arriving after the card was drawn renames it, it doesn't replace it. A two-faced card drawn before its other side was
@@ -243,7 +254,8 @@ local function firstLine(s) return (tostring(s or ""):match("^[^\n]*") or "") en
 function engineSameCard(o, c)
   local line = firstLine(o.getName())
   if line ~= firstLine(nickname(c)) and line ~= tostring(c.n) then return false end
-  if c.o2 ~= nil and c.o2 ~= c.f and c.n ~= nil and o.getStateId() == -1 then return false end
+  -- (and one with states it shouldn't have, from a hand or an older table: replaced by one without)
+  if engineWantsStates(c) ~= (o.getStateId() ~= -1) then return false end
   return true
 end
 
@@ -589,7 +601,7 @@ end
 
 engineFlipped = {} -- engine card id -> true while its owner has flipped it over on the table (looks only)
 engineFlipAt = {}  -- engine card id -> os.clock() of its last flip (only that flip's timer turns it back)
-ENGINE_LOOK_TIME = 5 -- seconds a permanent stays turned over, or on its other state, before it shows its real face again
+ENGINE_LOOK_TIME = 5 -- seconds a permanent stays turned over before it shows its real face again (it has no other state)
 
 local ATTACH_SCALE = 0.5
 -- The one way an object becomes engine card <id>'s object on the table (docs/core-moves-cleanup-plan.md §3): spawned
@@ -7827,11 +7839,17 @@ local function request(color, kind, id, obj, side)
   engineSend("intent", { color = color, kind = kind, id = id, side = side })
 end
 -- The side of a two-faced card its object shows (docs/card-other-side-spec.md): 1 the engine's face, 2 its other face,
--- in state 2 or turned over (a card on its own shows its other face on its back, but in a hand); nil for a card with one
--- face (no states). The bridge plays that side's way.
+-- in state 2 (a hand card) or turned over (a card on its own shows its other face on its back, but in a hand); nil for a
+-- card with one face. The bridge plays that side's way.
 function engineShownSide(obj, id)
-  if obj == nil or obj.isDestroyed() or obj.getStateId() == -1 then return nil end
-  local side = obj.getStateId() == 2 and 2 or 1
+  if obj == nil or obj.isDestroyed() then return nil end
+  local side
+  if obj.getStateId() == -1 then
+    -- (one state: a two-faced card whose back is its other face, engineWantsStates; turned over it shows that face)
+    local st = engineStatic[id]
+    if st == nil or st.o2 == nil or (obj.getCustomObject() or {}).back ~= st.o2 then return nil end
+    side = 1
+  else side = obj.getStateId() == 2 and 2 or 1 end
   if engineFlipped[id] then side = 3 - side end
   return side
 end
@@ -8812,16 +8830,6 @@ function engineAdoptState(obj, oldGuid)
   local face = engineFace[id]
   engineCardEntry(id, obj, nil)
   engineFace[id] = face
-  -- (a permanent on its other state goes back to the engine's face a moment later, as a flipped one does)
-  if obj.getStateId() == 2 and meta.zone == "battlefield" then
-    Wait.time(function()
-      if obj ~= nil and not obj.isDestroyed() and engineObjs[id] == obj and obj.getStateId() == 2 and (engineMeta[id] or {}).zone == "battlefield" then
-        local guid = obj.getGUID()
-        local back = obj.setState(1)
-        if back ~= nil then engineAdoptState(back, guid) end -- (should TTS not report a script's state change itself)
-      end
-    end, ENGINE_LOOK_TIME)
-  end
   Wait.frames(function()
     if lastTable ~= nil then engineRender(lastTable) end
     if meta.color ~= nil and enginePlayableGlow ~= nil then enginePlayableGlow(meta.color) end
