@@ -497,30 +497,12 @@ function update() {
   const homeSec = updateSection({ status: "up-to-date", available: "v2" }, false, false), obsSec = updateSection({ status: "available", available: "v2" }, true, true);
   check("strip: home mode: muted, the one line, no buttons", homeSec.muted && homeSec.mode === "home" && homeSec.line === HomeUpdateLine && homeSec.line === "Home mode: this PC updates with git, not here." && homeSec.actions.length === 0 && homeSec.available === null, homeSec);
   check("strip: observe: muted, the one line, no buttons", obsSec.muted && obsSec.mode === "observe" && obsSec.line === ObserveUpdateLine && obsSec.line === "Observe mode: no updates." && obsSec.actions.length === 0, obsSec);
+  check("strip: the muted strip has exactly the friend strip's fields", JSON.stringify(Object.keys(homeSec).sort()) === JSON.stringify(Object.keys(sec).sort()) && JSON.stringify(Object.keys(obsSec).sort()) === JSON.stringify(Object.keys(homeSec).sort()),
+    [Object.keys(sec).filter((k) => !(k in homeSec)), Object.keys(homeSec).filter((k) => !(k in sec))]);
+  check("strip: the page's own check on opening waits 10 minutes (openEveryMin)", sec.openEveryMin === 10 && homeSec.openEveryMin === 10, sec.openEveryMin);
+  check("check due: exactly an hour ago yes, exactly 10 minutes ago yes on opening (the boundary is due)", L.checkDue(new Date(now - 3600e3).toISOString(), now) && !L.checkDue(new Date(now - 3599e3).toISOString(), now)
+    && L.openCheckDue(new Date(now - 600e3).toISOString(), now) && !L.openCheckDue(new Date(now - 599e3).toISOString(), now));
   check("strip: an offer here says to download it by hand (no install)", updateSection({ status: "available", available: "v2", text: "Update available: v2." }, true, false).note === ManualNote);
-  // the controller tells the bridge (posts recorded, never sent): a new tag, not Later or a download, a clear, a bridge that comes up
-  {
-    const posts = [];
-    const { c, tmp } = fakeController(false);
-    c.bridgePost = async (url, body) => { posts.push([url, JSON.parse(body)]); return { kind: "ok", status: 404 }; };
-    c.update = { ...c.update, status: "available", available: "v9", current: "v1", whatsNew: ["Loops run themselves."] }; c.fire();
-    c.update = { ...c.update, later: true }; c.fire();
-    c.update = { ...c.update, status: "checking" }; c.fire();
-    const n1 = posts.length;
-    c.update = { ...c.update, status: "up-to-date", available: null, whatsNew: null }; c.fire();
-    const n2 = posts.length;
-    c.bridgeSeen(true); c.bridgeSeen(true);
-    const n3 = posts.length;
-    c.bridgeSeen(false); c.bridgeSeen(true);
-    const o = fakeController(true);
-    const oposts = [];
-    o.c.bridgePost = async (url, body) => { oposts.push(body); return { kind: "ok", status: 200 }; };
-    o.c.update = { ...o.c.update, available: "v9" }; o.c.fire(); o.c.bridgeSeen(true);
-    check("bridge: a release found: one POST to /companion-update with its tag and what's new; Later and a check: none", n1 === 1 && posts.length >= 1 && posts[0][0] === "http://127.0.0.1:9/companion-update" && posts[0][1].available === "v9" && posts[0][1].whatsNew[0] === "Loops run themselves.", posts);
-    check("bridge: gone after a check: one POST clearing it; a bridge that comes up is told again, once per coming up", n2 === 2 && posts[1][1].available === null && n3 === 3 && posts.length === 4, posts.length);
-    check("bridge: observe never tells the bridge", oposts.length === 0, oposts);
-    fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(o.tmp, { recursive: true, force: true });
-  }
   const notes = "## MTG Table v1\r\n\r\n**New here?** Download it.\r\n\r\n### What’s new\r\n- **Loops** run themselves; type `mtg stop`\r\n  to stop one.\r\n* Decks move again.\r\n\r\n### How to install\r\n- Install Docker.";
   const wn = L.parseRelease(JSON.stringify({ tag_name: "v1", assets: [], body: notes })).whatsNew;
   check("what's new: the section's items, plain, continuation joined, the next section left out (as the Windows app)",
@@ -614,6 +596,63 @@ function fakeWorkshop(c, text, at) {
     return { ok: true, stamp: null };
   };
   return ws;
+}
+
+// the controller tells the bridge (posts recorded, never sent): a new tag, not Later or a download, a clear, a bridge
+// that comes up; one post at a time, the newest waiting note last; a refusal (HTTP 200, ok false) counts as not taken
+async function bridgeNote() {
+  const settle = () => new Promise((r) => setImmediate(r));
+  const posts = [];
+  const { c, tmp } = fakeController(false);
+  c.bridgePost = async (url, body) => { posts.push([url, JSON.parse(body)]); return { kind: "ok", status: 404 }; };
+  c.update = { ...c.update, status: "available", available: "v9", current: "v1", whatsNew: ["Loops run themselves."] }; c.fire(); await settle();
+  c.update = { ...c.update, later: true }; c.fire(); await settle();
+  c.update = { ...c.update, status: "checking" }; c.fire(); await settle();
+  const n1 = posts.length;
+  c.update = { ...c.update, status: "up-to-date", available: null, whatsNew: null }; c.fire(); await settle();
+  const n2 = posts.length;
+  c.bridgeSeen(true); await settle(); c.bridgeSeen(true); await settle();
+  const n3 = posts.length;
+  c.bridgeSeen(false); c.bridgeSeen(true); await settle();
+  const o = fakeController(true);
+  const oposts = [];
+  o.c.bridgePost = async (url, body) => { oposts.push(body); return { kind: "ok", status: 200 }; };
+  o.c.update = { ...o.c.update, available: "v9" }; o.c.fire(); o.c.bridgeSeen(true); await settle();
+  check("bridge: a release found: one POST to /companion-update with its tag and what's new; Later and a check: none", n1 === 1 && posts.length >= 1 && posts[0][0] === "http://127.0.0.1:9/companion-update" && posts[0][1].available === "v9" && posts[0][1].whatsNew[0] === "Loops run themselves.", posts);
+  check("bridge: gone after a check: one POST clearing it; a bridge that comes up is told again, once per coming up", n2 === 2 && posts[1][1].available === null && n3 === 3 && posts.length === 4, posts.length);
+  check("bridge: observe never tells the bridge", oposts.length === 0, oposts);
+  // one at a time: v9 is on its way (the bridge slow), then cleared, then v10: after v9 only v10 goes, never the clear after it
+  const slow = [], held = [];
+  const s = fakeController(false);
+  s.c.bridgePost = (url, body) => new Promise((done) => { slow.push(JSON.parse(body).available); held.push(done); });
+  s.c.update = { ...s.c.update, available: "v9" }; s.c.fire();
+  s.c.update = { ...s.c.update, available: null }; s.c.fire();
+  s.c.update = { ...s.c.update, available: "v10" }; s.c.fire();
+  const whileHeld = slow.slice();
+  held[0]({ kind: "ok", status: 200, body: "{\"ok\":true}" }); await settle(); await settle();
+  if (held[1]) held[1]({ kind: "ok", status: 200, body: "{\"ok\":true}" });
+  await settle(); await settle();
+  check("bridge: one post at a time, and the newest note last (a note superseded while one was on its way isn't sent)", JSON.stringify(whileHeld) === "[\"v9\"]" && JSON.stringify(slow) === "[\"v9\",\"v10\"]", slow);
+  // the bridge refuses with HTTP 200 and ok false: that is not taken (logged), like a 404
+  check("bridge: a refusal (200 with ok false) or a 404 isn't taken; ok true is", L.bridgeNoteProblem({ kind: "ok", status: 200, body: "{\"ok\":false,\"message\":\"available must be a release tag\"}" }) === "refused: available must be a release tag"
+    && L.bridgeNoteProblem({ kind: "ok", status: 404, body: "" }) === "HTTP 404" && L.bridgeNoteProblem({ kind: "refused", error: "nothing listens" }) === "nothing listens" && L.bridgeNoteProblem(null) === "no answer"
+    && L.bridgeNoteProblem({ kind: "ok", status: 200, body: "{\"ok\":true}" }) === null && L.bridgeNoteProblem({ kind: "ok", status: 200, body: "not json" }) === null);
+  // the page's own check as it opens (opened: true): only when the last one is over 10 minutes old; Check now always
+  const { WebUi } = require("./web");
+  let checks = 0;
+  const pw = new WebUi(c, { page: "<html>{{TOKEN}}{{NONCE}}</html>", updater: { checkInBackground: () => { checks++; } } });
+  c.updateBusy = false;
+  c.update = { ...c.update, lastCheck: new Date(Date.now() - 5 * 60e3).toISOString() };
+  const r1 = await pw.route("update-check", false, true);
+  const n0 = checks;
+  c.update = { ...c.update, lastCheck: new Date(Date.now() - 11 * 60e3).toISOString() };
+  const r2 = await pw.route("update-check", false, true);
+  pw.lastAccepted = null;
+  c.update = { ...c.update, lastCheck: new Date(Date.now() - 5 * 60e3).toISOString() };
+  const r3 = await pw.route("update-check", false, false);
+  check("page: update-check opened: the 10 minutes apply (a check 5 minutes ago not repeated; 11 minutes: checked); Check now always checks",
+    !r1.ok && r1.message === "Checked less than 10 minutes ago." && n0 === 0 && r2.ok && r3.ok && checks === 2, [r1, r2, r3, checks]);
+  for (const t of [tmp, o.tmp, s.tmp]) fs.rmSync(t, { recursive: true, force: true });
 }
 
 async function wiring() {
@@ -1289,7 +1328,7 @@ async function main(outFile) {
   out = []; fails = 0; passes = 0;
   modes(); sequence(); docker(); images(); stack(); ports(); bridge(); gameLock(); saves(); tts(); misc(); update();
   startEngineRules(); ownServer();
-  await parser(); await wiring(); await launchStartsNothing(); await watcherBeforeStart(); await saveFiles(); await workshopTable(); await server(); await notStartedStatus(); await deployedReread();
+  await parser(); await bridgeNote(); await wiring(); await launchStartsNothing(); await watcherBeforeStart(); await saveFiles(); await workshopTable(); await server(); await notStartedStatus(); await deployedReread();
   try { await serverWiring(); } catch (e) { check("own server wiring: ran to the end", false, e.stack || e.message); }
   shim();
   out.push(`${passes} passed, ${fails} failed`);

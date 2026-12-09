@@ -63,7 +63,7 @@ class Controller {
     this.updateBusy = false;
     // the bridge's update note (POST /companion-update, logic.bridgeNote): the tag it was last told (null: none yet),
     // whether the last /versions answered (a bridge that comes up is told again), and how a note is sent (tests: a fake)
-    this.bridgeTag = null; this.bridgeAnswered = false;
+    this.bridgeTag = null; this.bridgeAnswered = false; this.notePosting = false; this.notePending = null;
     this.bridgePost = o.bridgePost || ((url, json) => probes.httpPost(url, json, 3000));
     this.reloadPackage();
     if (!this.L.friend) this.rows[Step.Save].v = verdict(Light.Grey, `Home mode: tools/deploy.js installs the save (${this.saveName}), so this app leaves it alone. Nothing is wrong.`);
@@ -206,14 +206,28 @@ class Controller {
     this.bridgeAnswered = ok;
     if (cameUp && this.L.friend && !this.observe) this.tellBridge();
   }
+  // One post at a time: a note made while one is on its way waits, and only the newest waiting one is sent after it, so
+  // the bridge never ends up holding an older note than the last one made (v9, then cleared). A refusal ({"ok": false}
+  // with HTTP 200) is logged like a failure (L.bridgeNoteProblem).
   tellBridge() {
     const u = this.update || {};
     const body = L.bridgeNote(u.available || null, u.current === undefined ? null : u.current, u.whatsNew);
+    if (this.notePosting) { this.notePending = body; return; }
+    this.postNote(body);
+  }
+  postNote(body) {
+    this.notePosting = true;
     let sent;
     try { sent = Promise.resolve(this.bridgePost(`${this.bridgeUrl}${L.Updates.BridgePath}`, body)); } catch (e) { sent = Promise.reject(e); }
     sent.then((r) => {
-      if (!r || r.kind !== "ok" || Math.floor(r.status / 100) !== 2) Log.write(`update note to the bridge: not taken (${!r ? "no answer" : r.kind === "ok" ? `HTTP ${r.status}` : r.error || r.kind})`);
-    }, (e) => Log.write(`update note to the bridge: not taken (${e.message})`));
+      const why = L.bridgeNoteProblem(r);
+      if (why) Log.write(`update note to the bridge: not taken (${why})`);
+    }, (e) => Log.write(`update note to the bridge: not taken (${e.message})`)).then(() => {
+      this.notePosting = false;
+      const next = this.notePending;
+      this.notePending = null;
+      if (next !== null) this.postNote(next);
+    });
   }
 
   set(i, v) {

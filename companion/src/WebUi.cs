@@ -25,7 +25,7 @@
 //   log      {file, lines}                   the last lines of companion.log
 //   update   the self-update (docs/companion-app-spec.md §11), the page's update strip under the header:
 //            {mode ("friend"|"home"|"observe"), muted, title, line, status, current, available, progress, deferred, error,
-//            lastCheck, lastCheckMs, nextCheckMs, everyMin, actions}; actions in the menu's shape: update-now (when a
+//            lastCheck, lastCheckMs, nextCheckMs, everyMin, openEveryMin, actions, note}; actions in the menu's shape: update-now (when a
 //            release is offered), update-later, update-check ("Check now"), update-revert (Revert to the newest backup,
 //            disabled with why when there is none). changes: what the offered release changes ("table", "app",
 //            "engine"); revert: {possible, target, from, why, self, changes, waiting}. Built from the Controller's one
@@ -765,8 +765,8 @@ namespace MtgCompanion
                     { "mode", observe ? "observe" : "home" }, { "muted", true }, { "title", observe ? "Observe mode" : "Home mode" },
                     { "line", observe ? ObserveUpdateLine : HomeUpdateLine }, { "status", "off" }, { "current", u == null ? null : u.Current },
                     { "available", null }, { "progress", -1 }, { "deferred", false }, { "error", null }, { "lastCheck", null },
-                    { "lastCheckMs", null }, { "nextCheckMs", null }, { "everyMin", (int)Updates.CheckEvery.TotalMinutes },
-                    { "actions", new List<object>() }, { "changes", null }, { "whatsNew", null }, { "releaseUrl", null }, { "revert", null },
+                    { "lastCheckMs", null }, { "nextCheckMs", null }, { "everyMin", (int)Updates.CheckEvery.TotalMinutes }, { "openEveryMin", (int)Updates.OpenCheckEvery.TotalMinutes },
+                    { "actions", new List<object>() }, { "note", null }, { "changes", null }, { "whatsNew", null }, { "releaseUrl", null }, { "revert", null },
                 };
             if (u == null) return null;
             bool working = UpdateWorking(u.Status);
@@ -798,9 +798,10 @@ namespace MtgCompanion
                 { "mode", "friend" }, { "muted", false },
                 { "title", UpdateTitle(u) }, { "line", line }, { "status", u.Status }, { "current", u.Current }, { "available", u.Available },
                 { "progress", u.Progress }, { "deferred", u.DeferredUntilGameEnds }, { "error", u.Error }, { "lastCheck", u.LastCheck }, { "actions", actions },
+                { "note", null }, // (the line under an offer's list; null: the page says it never installs during a game. The Linux/macOS companion says to download it by hand)
                 // (the page says "checked 3 min ago, next check in 57 min" from these, ticking without a reload)
                 { "lastCheckMs", lastMs }, { "nextCheckMs", lastMs == null ? null : (object)((long)lastMs + (long)Updates.CheckEvery.TotalMilliseconds) },
-                { "everyMin", (int)Updates.CheckEvery.TotalMinutes },
+                { "everyMin", (int)Updates.CheckEvery.TotalMinutes }, { "openEveryMin", (int)Updates.OpenCheckEvery.TotalMinutes }, // (the page's own check as it opens)
                 { "changes", u.Changes != null ? u.Changes.ToArray() : null },
                 { "whatsNew", offered && u.WhatsNew != null ? u.WhatsNew.ToArray() : null },
                 { "releaseUrl", offered ? Updates.ReleasePage(u.Available) : null },

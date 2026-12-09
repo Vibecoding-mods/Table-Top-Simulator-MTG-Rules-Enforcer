@@ -493,6 +493,17 @@ namespace MtgCompanion
             if (current != null && current.StartsWith("Version ")) current = current.Substring(8);
             return J.Write(new Dictionary<string, object> { { "available", available }, { "current", current }, { "whatsNew", news } });
         }
+        // why the bridge didn't take a note, for the log, or null when it did. The bridge answers a refusal with HTTP 200
+        // and {"ok": false, "message"} (a tag it doesn't accept, a body it can't read), so the status alone isn't enough.
+        public static string BridgeNoteProblem(HttpResult r)
+        {
+            if (r == null) return "no answer";
+            if (r.Kind != HttpKind.Ok) return r.Error ?? r.Kind.ToString().ToLowerInvariant();
+            if (r.Status / 100 != 2) return "HTTP " + r.Status;
+            var b = J.Parse(r.Body);
+            if (J.Has(b, "ok") && !J.Bool(b, "ok")) return "refused: " + (J.Str(b, "message") ?? "no reason given");
+            return null;
+        }
 
         // Whether to install now. A deferred update (it waited for a game) waits for 2 minutes with no game, so the
         // moment after a game (a rematch being set up) isn't when the bridge stops.

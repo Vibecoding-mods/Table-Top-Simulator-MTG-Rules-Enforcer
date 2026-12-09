@@ -620,7 +620,9 @@ var MtgPage = (function () {
   // plan and POST /api/action, so a new kind of update needs no new click code. What's new is the page's own button
   // (kind 'local'): it shows or hides the list, which is open by default. kind: the strip's look.
   var UPDATE_KINDS = { available: 'avail', ready: 'avail', 'revert-ready': 'avail', checking: 'busy', downloading: 'busy', installing: 'busy', restarting: 'busy', reverting: 'busy', interrupted: 'bad' };
-  var OPEN_CHECK_MS = 10 * 60000; // (the page's own check as it opens: only when the last one is older; Updates.OpenCheckEvery)
+  // (the page's own check as it opens: only when the last one is older than the section's openEveryMin, the server's
+  // Updates.OpenCheckEvery; 10 minutes from a companion too old to send it. The server checks it again either way.)
+  var OPEN_CHECK_MIN = 10;
   function updateKind(u) {
     if (u.muted) return 'muted';
     if (u.status === 'failed') return u.available ? 'avail' : 'bad';
@@ -691,13 +693,14 @@ var MtgPage = (function () {
       newsOpen: open, more: open || (status === 'available' && (!!url || !!note)), progress: pct, actions: list
     };
   }
-  // the page's own update check as it opens: friend mode, Check now usable, the last check older than 10 minutes
+  // the page's own update check as it opens: friend mode, Check now usable, the last check older than openEveryMin
   function openCheckDue(u, now) {
     if (!u || typeof u !== 'object' || u.muted) return false;
     var can = (u.actions || []).some(function (a) { return a && a.id === 'update-check' && a.enabled; });
     if (!can) return false;
     var last = u.lastCheckMs;
-    return typeof last !== 'number' || now - last >= OPEN_CHECK_MS || now < last;
+    var every = (typeof u.openEveryMin === 'number' && u.openEveryMin > 0 ? u.openEveryMin : OPEN_CHECK_MIN) * 60000;
+    return typeof last !== 'number' || now - last >= every || now < last;
   }
 
   // status JSON (or null before the first answer) + { mode, inflight, now, newsHidden } -> everything the page shows
