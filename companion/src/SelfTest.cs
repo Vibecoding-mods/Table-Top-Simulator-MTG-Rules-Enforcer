@@ -71,6 +71,25 @@ namespace MtgCompanion
             var obs = WebUi.UpdateSection(av, true, true);
             Check("strip: home mode: muted, the one line, no buttons", (bool)home["muted"] && (string)home["mode"] == "home" && (string)home["line"] == "Home mode: this PC updates with git, not here." && ((List<object>)home["actions"]).Count == 0 && home["available"] == null, J.Write(home));
             Check("strip: observe: muted, the one line, no buttons", (bool)obs["muted"] && (string)obs["mode"] == "observe" && (string)obs["line"] == "Observe mode: no updates." && ((List<object>)obs["actions"]).Count == 0, J.Write(obs));
+            // (the muted strip is a second dictionary: it must keep the friend one's fields, or the page reads undefined)
+            Check("strip: the muted strip has exactly the friend strip's fields", sec.Keys.OrderBy(k => k).SequenceEqual(home.Keys.OrderBy(k => k)) && sec.Keys.OrderBy(k => k).SequenceEqual(obs.Keys.OrderBy(k => k)),
+                string.Join(",", sec.Keys.Except(home.Keys)) + " / " + string.Join(",", home.Keys.Except(sec.Keys)));
+            Check("strip: the page's own check on opening waits 10 minutes (openEveryMin, Updates.OpenCheckEvery)", J.Str(sec, "openEveryMin") == "10" && J.Str(home, "openEveryMin") == "10", J.Str(sec, "openEveryMin"));
+            Check("check due: exactly an hour ago yes, exactly 10 minutes ago yes on opening (the boundary is due)", Updates.CheckDue(now.AddHours(-1).ToString("o"), now) && !Updates.CheckDue(now.AddHours(-1).AddSeconds(1).ToString("o"), now)
+                && Updates.OpenCheckDue(now.AddMinutes(-10).ToString("o"), now) && !Updates.OpenCheckDue(now.AddMinutes(-10).AddSeconds(1).ToString("o"), now));
+
+            // the bridge's answer: it refuses with HTTP 200 and {"ok": false}, so a refusal is not taken like a 404
+            Check("bridge answer: a refusal (200, ok false), a 404, nothing listening and no answer aren't taken; ok true and a non-JSON 200 are",
+                Updates.BridgeNoteProblem(new HttpResult { Kind = HttpKind.Ok, Status = 200, Body = "{\"ok\":false,\"message\":\"available must be a release tag\"}" }) == "refused: available must be a release tag"
+                && Updates.BridgeNoteProblem(new HttpResult { Kind = HttpKind.Ok, Status = 404, Body = "" }) == "HTTP 404" && Updates.BridgeNoteProblem(HttpResult.Of(HttpKind.Refused)) == "refused"
+                && Updates.BridgeNoteProblem(null) == "no answer" && Updates.BridgeNoteProblem(HttpResult.Ok("{\"ok\":true}")) == null && Updates.BridgeNoteProblem(HttpResult.Ok("not json")) == null,
+                Updates.BridgeNoteProblem(new HttpResult { Kind = HttpKind.Ok, Status = 200, Body = "{\"ok\":false,\"message\":\"x\"}" }));
+
+            // the tray icon: the dot is its own cached icon per light, not the plain one
+            var plain = Icons.Tray(Light.Green, false); var dotted = Icons.Tray(Light.Green, true);
+            Check("tray icon: the gold dot is a different icon from the plain one, each made once", !ReferenceEquals(plain, dotted) && ReferenceEquals(dotted, Icons.Tray(Light.Green, true)) && !ReferenceEquals(Icons.Tray(Light.Red, true), dotted));
+            using (var bp = Icons.Draw(32, Light.Green, false)) using (var bd = Icons.Draw(32, Light.Green, true))
+                Check("tray icon: the dot is gold, top left", bd.GetPixel(4, 4).ToArgb() == Icons.Gold.ToArgb() && bp.GetPixel(4, 4).ToArgb() != Icons.Gold.ToArgb(), bd.GetPixel(4, 4).ToString());
 
             // the Controller tells the bridge (recorded by RecordBridgePosts)
             var tmp = Path.Combine(Path.GetTempPath(), "mtg-companion-selftest-" + Guid.NewGuid().ToString("N").Substring(0, 6));
@@ -107,8 +126,62 @@ namespace MtgCompanion
                 c.SetUpdate(s => { s.LastCheck = DateTime.UtcNow.AddMinutes(-5).ToString("o"); s.Status = "up-to-date"; });
                 Check("check on open: a check 5 minutes ago: not again", c.CheckOnOpen() == "Checked less than 10 minutes ago.", c.CheckOnOpen());
                 Check("background check: 5 minutes ago not due, 61 minutes ago due", !c.BackgroundCheckDue(DateTime.UtcNow) && c.BackgroundCheckDue(DateTime.UtcNow.AddMinutes(56)));
+
+                // one post at a time, the newest last: v9 is on its way (a slow bridge), then cleared, then v10. The
+                // clear was superseded while it waited, so the bridge hears v9 then v10, never v9 after the clear
+                var slow = new List<string>();
+                var gate = new System.Threading.ManualResetEvent(false);
+                Controller.BridgePost = (url, nb, ms) => { lock (slow) slow.Add(J.Str(J.Parse(nb), "available") ?? "null"); gate.WaitOne(5000); return HttpResult.Ok("{\"ok\":true}"); };
+                var d = new Controller(Layout.Make(Mode.Friend, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state-d"), "x.exe");
+                d.SetUpdate(s => { s.Available = "v9"; });
+                for (int i = 0; i < 60; i++) { lock (slow) if (slow.Count > 0) break; System.Threading.Thread.Sleep(50); }
+                d.SetUpdate(s => { s.Available = null; });
+                d.SetUpdate(s => { s.Available = "v10"; });
+                System.Threading.Thread.Sleep(200);
+                string held; lock (slow) held = string.Join(",", slow);
+                gate.Set();
+                for (int i = 0; i < 60; i++) { lock (slow) if (slow.Count >= 2) break; System.Threading.Thread.Sleep(50); }
+                System.Threading.Thread.Sleep(200);
+                string all; lock (slow) all = string.Join(",", slow);
+                Check("bridge: one post at a time, and the newest note last (a note superseded while one was on its way isn't sent)", held == "v9" && all == "v9,v10", held + " / " + all);
+                RecordBridgePosts();
+
+                // a bridge the companion stopped is told again when the next one answers (StopBridge calls BridgeStopped)
+                lock (bridgePosts) n0 = bridgePosts.Count;
+                c.BridgeSeen(true); c.BridgeStopped(); c.BridgeSeen(true);
+                Check("bridge: stopped by the companion, then up: told again", PostsAfter(n0, 1).Count == 1, PostsAfter(n0, 1).Count);
+
+                // a check's answer (AfterCheck): the offer dialog once per release in a run, never while the game is
+                // locked (a game on, or the bridge can't say); a manual check always; a check that threw is stamped
+                var offered = new List<string>();
+                var a = new Controller(Layout.Make(Mode.Friend, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state-a"), "x.exe");
+                a.UpdateOffered += r => offered.Add(r.Manifest.Version);
+                Func<string, CheckResult> found = tag => new CheckResult { Text = "Update available: " + tag + ".", Manifest = new UpdateManifest { Version = tag }, Plan = new UpdatePlan() };
+                a.Game = Game.On("Turn 3.", 3);
+                a.AfterCheck(found("v20"), false);
+                bool lockedNone = offered.Count == 0 && a.Update.Available == "v20";
+                a.Game = Game.CantTell("The bridge doesn't answer.");
+                a.AfterCheck(found("v20"), false);
+                bool cantTellNone = offered.Count == 0;
+                a.Game = Game.None("No game.");
+                a.AfterCheck(found("v20"), false);
+                a.AfterCheck(found("v20"), false);
+                bool once = offered.Count == 1;
+                a.AfterCheck(found("v20"), true);
+                a.Game = Game.On("Turn 3.", 3);
+                a.AfterCheck(found("v21"), true);
+                Check("check: an automatic check's popup: not during a game or while the game can't be told, once per release; a manual check always", lockedNone && cantTellNone && once && string.Join(",", offered) == "v20,v20,v21", string.Join(",", offered));
+                a.SetUpdate(us => { us.LastCheck = null; }); // (the checks above stamped it: start from never checked)
+                a.CheckThrew(new InvalidOperationException("boom"));
+                Check("check: a check that threw: failed, its error, and stamped (the hourly one waits an hour)", a.Update.Status == "failed" && a.Update.Error.Contains("boom") && a.Update.LastCheck != null && !a.BackgroundCheckDue(DateTime.UtcNow), J.Write(a.Update.LastCheck));
+
+                // one update job at a time (TakeBusy: a check, a download, a revert), and the check on opening waits for it
+                var b = new Controller(Layout.Make(Mode.Friend, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state-b"), "x.exe");
+                bool first = b.TakeBusy(), second = b.TakeBusy();
+                Check("busy: one update job at a time (a second one is refused while the first runs)", first && !second);
+                Check("check on open: never while an update is under way", b.CheckOnOpen() == "An update is already being checked, downloaded or installed." && !b.BackgroundCheckDue(DateTime.UtcNow.AddDays(1)), b.CheckOnOpen());
             }
-            finally { try { Directory.Delete(tmp, true); } catch { } }
+            finally { RecordBridgePosts(); try { Directory.Delete(tmp, true); } catch { } }
         }
 
         public static int Run(StringBuilder output)

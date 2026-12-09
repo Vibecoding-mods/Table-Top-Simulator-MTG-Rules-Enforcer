@@ -934,6 +934,17 @@ function bridgeNote(available, current, whatsNew) {
   if (typeof cur === "string" && cur.startsWith("Version ")) cur = cur.slice(8);
   return JSON.stringify({ available: available || null, current: cur, whatsNew: news });
 }
+// why the bridge didn't take a note, for the log, or null when it did (the Windows app's Updates.BridgeNoteProblem): the
+// bridge answers a refusal with HTTP 200 and {"ok": false, "message"}, so the status alone isn't enough
+function bridgeNoteProblem(r) {
+  if (!r) return "no answer";
+  if (r.kind !== "ok") return r.error || r.kind;
+  if (Math.floor(r.status / 100) !== 2) return `HTTP ${r.status}`;
+  let b = null;
+  try { b = JSON.parse(r.body); } catch { /* not JSON: taken as answered */ }
+  if (b && typeof b === "object" && "ok" in b && b.ok !== true) return `refused: ${typeof b.message === "string" ? b.message : "no reason given"}`;
+  return null;
+}
 
 // Whether a URL may be fetched, and whether it is the API (the only host a token goes to). { ok, api }
 const UpdateHosts = ["api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"];
@@ -981,5 +992,5 @@ module.exports = {
   DefaultSaveName, Room, ttsHowTo, decideTts, sha8, clip, relayKey, worst, overall,
   NotStartedPhase, StoppedPhase, StartHint, engineUp, beforeStart, nextHint, autoStart,
   Updates, validTag, imagesVersion, parseKeys, verifySignature, parseManifest, localVersion, builtTime, downgrade,
-  updatePlan, planAvailable, describe, changes, changesWords, parseRelease, whatsNew, releasePage, checkFailed, checkDue, openCheckDue, epochMs, bridgeNote, allowedUrl, tokenFor, updateChecked, mb,
+  updatePlan, planAvailable, describe, changes, changesWords, parseRelease, whatsNew, releasePage, checkFailed, checkDue, openCheckDue, epochMs, bridgeNote, bridgeNoteProblem, allowedUrl, tokenFor, updateChecked, mb,
 };

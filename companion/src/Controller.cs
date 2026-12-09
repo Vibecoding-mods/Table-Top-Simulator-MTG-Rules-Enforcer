@@ -216,6 +216,10 @@ namespace MtgCompanion
         public event Action ExitForUpdate; // the new companion takes over: close without stopping anything
         Updater upd;
         volatile bool updateBusy;
+        readonly object busyGate = new object();
+        // check-and-set in one step: the hourly check, the window or page opening, Check now and Update now can all
+        // start at once, and only one of them may run (two downloads of one file, or a check flipping a download's state)
+        internal bool TakeBusy() { lock (busyGate) { if (updateBusy) return false; updateBusy = true; return true; } }
         UpdateManifest pendingM; UpdatePlan pendingPlan; // (downloaded, waiting for the game to end; in updates.json as "pending")
         // Revert pressed during a game: goes back after it (in updates.json as "pendingRevert"). The update state's
         // RevertWaiting is the one place this is kept, so the page, the tray and the worker can't disagree.
@@ -344,34 +348,45 @@ namespace MtgCompanion
         // ── the update's state: one snapshot, changed only here
         public UpdateState Update { get { lock (updGate) return updState.Copy(); } }
         public string UpdateLine { get { return Update.Text; } }
+        // why there are no updates here (upd is null in home mode and observe): the page strip's own muted line
+        string NoUpdatesHere { get { return Observe ? WebUi.ObserveUpdateLine : WebUi.HomeUpdateLine; } }
         internal void SetUpdate(Action<UpdateState> change)
         {
-            string note = null;
+            string note = null; int seq = 0;
             lock (updGate)
             {
                 change(updState); updState.Current = VersionShort;
                 // the bridge hears when the offered release changes (Later keeps it; an install or a revert clears it)
-                if (updState.Available != bridgeTag && L.Friend && !Observe) { bridgeTag = updState.Available; note = BridgeNoteNow(); }
+                if (updState.Available != bridgeTag && L.Friend && !Observe) { bridgeTag = updState.Available; note = BridgeNoteNow(); seq = noteSeq; }
             }
-            if (note != null) TellBridge(note);
+            if (note != null) TellBridge(note, seq);
             Fire();
         }
 
         // ── the bridge's note for the host (POST /companion-update; Updates.BridgeNote): friend mode only (home mode never
-        // offers updates). Fire-and-forget on its own thread, 3 s; a bridge that is down or older (404) is only logged.
+        // offers updates). Fire-and-forget on its own thread, 3 s; a bridge that is down, older (404) or refuses it
+        // ({"ok": false}) is only logged. The posts go one at a time and a note already superseded by a newer one is
+        // dropped, so the bridge never ends up holding an older note than the last one made (v9, then cleared).
         string bridgeTag; // (the tag the bridge was last told; null at start: a bridge knows of no update until told)
-        volatile bool bridgeAnswered; // (the last /versions answered: a bridge that starts answering again is told again)
-        string BridgeNoteNow() { return Updates.BridgeNote(updState.Available, updState.Current, updState.WhatsNew); } // (under updGate)
+        bool bridgeAnswered; // (under updGate: the last /versions answered; a bridge that starts answering again is told again)
+        int noteSeq; // (under updGate: the newest note made; BridgeNoteNow counts it)
+        readonly object postGate = new object(); // (one post to the bridge at a time)
+        string BridgeNoteNow() { noteSeq++; return Updates.BridgeNote(updState.Available, updState.Current, updState.WhatsNew); } // (under updGate)
         public static Func<string, string, int, HttpResult> BridgePost = Probes.HttpPost; // (the self-test records the posts)
-        void TellBridge(string body)
+        void TellBridge(string body, int seq)
         {
             var url = BridgeUrl + Updates.BridgePath;
             var t = new Thread(() =>
             {
-                HttpResult r;
-                try { r = BridgePost(url, body, 3000); } catch (Exception e) { r = new HttpResult { Kind = HttpKind.Error, Error = e.Message }; }
-                if (r == null || r.Kind != HttpKind.Ok || r.Status / 100 != 2)
-                    Log.Write("update note to the bridge: not taken (" + (r == null ? "no answer" : r.Kind == HttpKind.Ok ? "HTTP " + r.Status : r.Error) + ")");
+                lock (postGate)
+                {
+                    int newest; lock (updGate) newest = noteSeq;
+                    if (seq != newest) return; // (a newer note is on its way: this one would only be overwritten, or overwrite it)
+                    HttpResult r;
+                    try { r = BridgePost(url, body, 3000); } catch (Exception e) { r = new HttpResult { Kind = HttpKind.Error, Error = e.Message }; }
+                    var why = Updates.BridgeNoteProblem(r);
+                    if (why != null) Log.Write("update note to the bridge: not taken (" + why + ")");
+                }
             });
             t.IsBackground = true;
             t.Start();
@@ -379,11 +394,14 @@ namespace MtgCompanion
         // after each /versions: a bridge that came up (started, restarted, or answering again) learns the update again
         internal void BridgeSeen(bool ok)
         {
-            bool cameUp = ok && !bridgeAnswered;
-            bridgeAnswered = ok;
-            if (!cameUp || !L.Friend || Observe) return;
-            string note; lock (updGate) note = BridgeNoteNow();
-            TellBridge(note);
+            string note = null; int seq = 0;
+            lock (updGate)
+            {
+                bool cameUp = ok && !bridgeAnswered;
+                bridgeAnswered = ok;
+                if (cameUp && L.Friend && !Observe) { note = BridgeNoteNow(); seq = noteSeq; }
+            }
+            if (note != null) TellBridge(note, seq);
         }
 
         // the tray's version line
@@ -456,7 +474,7 @@ namespace MtgCompanion
         {
             if (upd == null)
             {
-                var why = Observe ? "Observe mode: no updates." : "Home mode: the repo updates with git, not here.";
+                var why = NoUpdatesHere;
                 SetUpdate(s => { s.Text = why; }); // (the tray's line, as before)
                 return why;
             }
@@ -469,7 +487,7 @@ namespace MtgCompanion
         // dialog for a release it already offered (the page's strip and the tray's gold dot show it)
         public string CheckOnOpen()
         {
-            if (upd == null) return Observe ? WebUi.ObserveUpdateLine : WebUi.HomeUpdateLine;
+            if (upd == null) return NoUpdatesHere;
             if (UpdateBusy || pendingM != null || PendingRevert) return "An update is already being checked, downloaded or installed.";
             if (!Updates.OpenCheckDue(Update.LastCheck, DateTime.UtcNow)) return "Checked less than 10 minutes ago.";
             CheckForUpdates(false);
@@ -493,14 +511,14 @@ namespace MtgCompanion
         // Revert update: the previous version from the newest backup (on the worker; a game on: after it)
         public string RevertNow()
         {
-            if (upd == null) return Observe ? "Observe mode: no updates." : "Home mode: the repo updates with git, not here.";
+            if (upd == null) return NoUpdatesHere;
             if (UpdateBusy) return "An update is already being checked, downloaded or installed.";
             if (pendingM != null) return "Update " + pendingM.Version + " is waiting for the game to end; revert after it is installed.";
             if (PendingRevert) return "The revert is already waiting for the game to end.";
             RefreshRevert();
             var r = Update.Revert;
             if (r == null || !r.Possible) return r != null && r.Why != null ? r.Why : Updates.NoBackup;
-            updateBusy = true; // (until DoRevert ends: a second press, a check or Update now waits)
+            if (!TakeBusy()) return "An update is already being checked, downloaded or installed."; // (until DoRevert ends: a second press, a check or Update now waits)
             SetUpdate(s => { s.Status = "reverting"; s.Error = null; s.Text = "Going back to " + r.Target + "…"; });
             Enqueue(DoRevert);
             return null;
@@ -543,36 +561,43 @@ namespace MtgCompanion
         // installed unasked
         void CheckForUpdates(bool manual)
         {
-            if (upd == null) { SetUpdate(s => { s.Text = L.Friend ? "Observe mode: no updates." : "Home mode: the repo updates with git, not here."; }); return; }
-            if (updateBusy) return;
-            updateBusy = true;
+            if (upd == null) { SetUpdate(s => { s.Text = NoUpdatesHere; }); return; }
+            if (!TakeBusy()) return;
             SetUpdate(s => { s.Status = "checking"; s.Error = null; if (manual) s.Text = "Checking for updates…"; });
             var t = new Thread(() =>
             {
-                try
-                {
-                    var r = upd.Check(manual);
-                    bool again;
-                    lock (updGate) again = updState.Later && updState.Available == (r.Manifest != null ? r.Manifest.Version : null);
-                    lock (updGate) offer = Updates.OfferAfterCheck(r);
-                    SetUpdate(s => s.Checked(r, again, DateTime.UtcNow));
-                    // (an automatic check pops the offer once per release in this run, and never during a game: it
-                    // runs every hour now, and the page's strip, the tray's gold dot and the table's note show it)
-                    bool popup = manual || (!again && Updates.AutoOffer(r.Available ? r.Manifest.Version : null, autoOffered, IsLocked));
-                    if (r.Available && popup) { autoOffered = r.Manifest.Version; var h = UpdateOffered; if (h != null) h(r); }
-                }
-                catch (Exception e) { Log.Write("update check failed: " + e); SetUpdate(s => { s.Status = "failed"; s.LastCheck = DateTime.UtcNow.ToString("o"); s.Error = s.Text = "Couldn't check for updates (" + e.Message + ")."; }); }
+                try { AfterCheck(upd.Check(manual), manual); }
+                catch (Exception e) { CheckThrew(e); }
                 finally { updateBusy = false; }
             });
             t.IsBackground = true;
             t.Start();
         }
+        // a check's answer: the state, the offer Update now installs, and the offer dialog (UpdateOffered)
+        internal void AfterCheck(CheckResult r, bool manual)
+        {
+            bool again;
+            lock (updGate) again = updState.Later && updState.Available == (r.Manifest != null ? r.Manifest.Version : null);
+            lock (updGate) offer = Updates.OfferAfterCheck(r);
+            SetUpdate(s => s.Checked(r, again, DateTime.UtcNow));
+            // (an automatic check pops the offer once per release in this run, and never during a game (nor while the
+            // game can't be told, Logic.Locked): it runs every hour, and the page's strip, the tray's gold dot and the
+            // table's note show it)
+            bool popup = manual || (!again && Updates.AutoOffer(r.Available ? r.Manifest.Version : null, autoOffered, IsLocked));
+            if (r.Available && popup) { autoOffered = r.Manifest.Version; var h = UpdateOffered; if (h != null) h(r); }
+        }
+        // a check that threw: failed, and stamped like any other check, so the hourly one waits an hour (an offline PC
+        // asks once an hour, not every minute)
+        internal void CheckThrew(Exception e)
+        {
+            Log.Write("update check failed: " + e);
+            SetUpdate(s => { s.Status = "failed"; s.LastCheck = DateTime.UtcNow.ToString("o"); s.Error = s.Text = "Couldn't check for updates (" + e.Message + ")."; });
+        }
 
         // Update now: download (its own thread), then apply on the worker
         void UpdateNow(CheckResult r)
         {
-            if (upd == null || r == null || !r.Available || updateBusy) return;
-            updateBusy = true;
+            if (upd == null || r == null || !r.Available || !TakeBusy()) return;
             SetUpdate(s => { s.Status = "downloading"; s.Progress = 0; s.Later = false; s.Error = null; s.Text = "Downloading " + r.Manifest.Version + "…"; });
             var t = new Thread(() =>
             {
@@ -1476,9 +1501,11 @@ namespace MtgCompanion
             return a;
         }
 
+        // the companion stops the bridge: the one that starts next is told the update again (BridgeSeen)
+        internal void BridgeStopped() { lock (updGate) bridgeAnswered = false; }
         public void StopBridge()
         {
-            bridgeAnswered = false; // (the bridge that starts next is told the update again)
+            BridgeStopped();
             if (L.Friend)
             {
                 Log.Write("stopping the bridge loop and the bridge");

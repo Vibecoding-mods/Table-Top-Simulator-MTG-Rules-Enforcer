@@ -436,13 +436,17 @@ namespace MtgCompanion
             var st0 = J.Parse(Send(w, Get(w, "/api/status", w.Token)).Body);
             var up0 = J.Get(st0, "update");
             var acts0 = J.Arr(up0, "actions");
-            Check("update: friend mode: a section with Check for updates", up0 is Dictionary<string, object> && J.Str(up0, "title") == "Updates" && acts0.Length == 2 && J.Str(acts0[0], "id") == "update-check" && J.Bool(acts0[0], "enabled"), J.Write(up0));
+            Check("update: friend mode: a section with Check now", up0 is Dictionary<string, object> && J.Str(up0, "title") == "Updates" && acts0.Length == 2 && J.Str(acts0[0], "id") == "update-check" && J.Str(acts0[0], "label") == "Check now" && J.Bool(acts0[0], "enabled"), J.Write(up0));
             Check("update: no backup: Revert update shown greyed out, saying why", J.Str(acts0[1], "id") == "update-revert" && !J.Bool(acts0[1], "enabled") && J.Str(acts0[1], "label") == "Revert update" && J.Str(acts0[1], "title") == Updates.NoBackup && J.Str(acts0[1], "confirm") == null, J.Write(acts0[1]));
             Check("update: its line says this package's version before any check", (J.Str(up0, "line") ?? "").StartsWith("This package: "), J.Str(up0, "line"));
             var nu = Act(w, "update-now");
             Check("update-now with nothing offered: refused, says to check first", !J.Bool(nu, "ok") && J.Str(nu, "message").Contains("check for updates first"), J.Write(nu));
             nu = Act(w, "update-later");
             Check("update-later with nothing offered: refused", !J.Bool(nu, "ok") && J.Str(nu, "message").Contains("No update is offered"), J.Write(nu));
+            // the page's own check as it opens (opened: true) goes through CheckOnOpen: a check 5 minutes ago is not repeated
+            c.SetUpdate(us0 => { us0.LastCheck = DateTime.UtcNow.AddMinutes(-5).ToString("o"); });
+            var oc = J.Parse(Send(w, Post(w, "{\"id\":\"update-check\",\"opened\":true}", w.Token)).Body);
+            Check("page: update-check opened: the 10 minutes apply (Controller.CheckOnOpen), not Check now", !J.Bool(oc, "ok") && J.Str(oc, "message") == "Checked less than 10 minutes ago.", J.Write(oc));
             var oup = J.Get(J.Parse(Send(ow, Get(ow, "/api/status", ow.Token)).Body), "update");
             Check("observe: the update strip is muted, one line, no buttons", J.Bool(oup, "muted") && J.Str(oup, "line") == WebUi.ObserveUpdateLine && J.Arr(oup, "actions").Length == 0, J.Write(oup));
             Check("observe: the update actions refused", new[] { "update-check", "update-now", "update-later" }.All(id => !J.Bool(Act(ow, id), "ok")));

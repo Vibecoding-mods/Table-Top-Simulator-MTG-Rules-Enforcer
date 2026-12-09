@@ -176,8 +176,8 @@ const HomeUpdateLine = "Home mode: this PC updates with git, not here.", Observe
 function updateSection(u, friend, observe) {
   if (!friend || observe) {
     return { mode: observe ? "observe" : "home", muted: true, title: observe ? "Observe mode" : "Home mode", line: observe ? ObserveUpdateLine : HomeUpdateLine, status: "off", current: u ? u.current : null,
-      available: null, progress: -1, deferred: false, error: null, lastCheck: null, lastCheckMs: null, nextCheckMs: null, everyMin: L.Updates.CheckEveryMs / 60000,
-      actions: [], changes: null, whatsNew: null, releaseUrl: null, revert: null };
+      available: null, progress: -1, deferred: false, error: null, lastCheck: null, lastCheckMs: null, nextCheckMs: null, everyMin: L.Updates.CheckEveryMs / 60000, openEveryMin: L.Updates.OpenCheckEveryMs / 60000,
+      actions: [], note: null, changes: null, whatsNew: null, releaseUrl: null, revert: null };
   }
   if (!u) return null;
   const btn = (id, label, enabled, title, confirm) => ({ id, label, enabled, title, confirm, confirmLocked: false });
@@ -185,7 +185,7 @@ function updateSection(u, friend, observe) {
   const line = u.text || `This package: ${u.current || "?"}.`;
   const lastMs = L.epochMs(u.lastCheck);
   return { mode: "friend", muted: false, title: updateTitle(u), line, status: u.status, current: u.current, available: u.available, progress: u.progress, deferred: false, error: u.error, lastCheck: u.lastCheck, actions,
-    lastCheckMs: lastMs, nextCheckMs: lastMs === null ? null : lastMs + L.Updates.CheckEveryMs, everyMin: L.Updates.CheckEveryMs / 60000,
+    lastCheckMs: lastMs, nextCheckMs: lastMs === null ? null : lastMs + L.Updates.CheckEveryMs, everyMin: L.Updates.CheckEveryMs / 60000, openEveryMin: L.Updates.OpenCheckEveryMs / 60000,
     // (note: shown under an offer's list; the Revert line, no button: this companion keeps no earlier version)
     note: u.status === "available" ? ManualNote : null,
     changes: u.changes || null, whatsNew: u.status === "available" && u.whatsNew ? u.whatsNew : null, releaseUrl: u.status === "available" && u.available ? L.releasePage(u.available) : null, revert: { possible: false, why: RevertNote } };

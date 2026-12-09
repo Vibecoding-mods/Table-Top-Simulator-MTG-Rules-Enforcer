@@ -53,7 +53,7 @@ Also: `companion/app.manifest` (asInvoker, so it never asks for admin), `compani
 | Logs | `logs\companion.log`, `logs\bridge.log` | `tmp\companion.log`, `tmp\bridge-live.log` |
 | Starts the bridge by | `MTG Companion.exe --bridge-loop` (§5.5) | `tools\start-bridge.ps1` |
 | Table save step | installs the save into TTS's Saves folder | skipped, grey: "tools/deploy.js installs the save ..., so this app leaves it alone. Nothing is wrong." |
-| Self-update | yes (§11) | no: "the repo updates with git" (`Controller.cs:211-215`) |
+| Self-update | yes (§11) | no: "this PC updates with git" (`WebUi.HomeUpdateLine`) |
 | Compose up | `up -d` | `up -d --no-recreate` (`Controller.cs:696`) |
 | Expected versions from | `version.json` | `stack\deployed.json` (`Controller.cs:169`), read again whenever its write time changes (`RefreshDeployed`, each worker turn, since 2026-11-20: tools/deploy.js rewrites it while the app runs); a bridge that answers but isn’t the expected one after the 45 s start wait stays amber, not “didn’t start” |
 
@@ -589,7 +589,9 @@ old key whose companion carries both lines (`release-keys.txt` header).
 - At start (friend, not observe) when the last check is an hour old, then every hour while the app runs (`Updates.CheckEvery`,
   1 h since 2026-12-06, 6 h before; due from the last check of the run, failed ones too, so an offline PC asks once an hour);
   when the status window or page opens, only if the last check is older than 10 minutes (`Updates.OpenCheckEvery`,
-  `Controller.CheckOnOpen`; the page posts `update-check` with `opened: true` once as it loads); never in home mode or
+  `Controller.CheckOnOpen`; the page posts `update-check` with `opened: true` once as it loads, when the section's
+  `openEveryMin` says it is due, and the companion checks the time again); only one check, download or revert runs at a
+  time (`Controller.TakeBusy`); never in home mode or
   observe. An automatic check pops the offer dialog once per release in a run and never during a game (`Updates.AutoOffer`);
   the page's strip, the tray icon's gold dot and the bridge's note show it instead. From the tray: `GET
   https://api.github.com/repos/Vibecoding-mods/Table-Top-Simulator-MTG-Rules-Enforcer/releases/latest` with `User-Agent: MTG-Companion`
@@ -647,8 +649,10 @@ also copies the old exe into `backup\<old version>\companion\MTG Companion.exe`,
   `POST <bridge>/companion-update` with `{"available": tag or null, "current": version, "whatsNew": [at most 5 items of at
   most 120 characters]}` whenever the offered tag changes (Later keeps it; an install, a revert or a check that finds
   nothing clears it), and again each time the bridge comes up (its `/versions` answers after not answering, or after the
-  companion stopped it). Friend mode only, fire and forget on its own thread with a 3 s timeout; a bridge that is down or
-  older (404) is only logged.
+  companion stopped it). Friend mode only, fire and forget with a 3 s timeout; a bridge that is down, older (404) or
+  refuses the note (HTTP 200 with `{"ok": false}`, e.g. a tag it doesn't accept: `Updates.BridgeNoteProblem`) is only
+  logged. One post at a time, and a note superseded while another is on its way is dropped, so the bridge always ends
+  with the newest one.
 
 ### 11.6 Revert update (`Updater.Revert`, `RevertFiles`; `Updates.PlanRevert`, `RevertPaths`, `SkipReverted`; 2026-11-17)
 - **What it goes back to**: the newest `backup\<old version>\` (by creation time, as the prune keeps them), that is the
@@ -712,7 +716,9 @@ also copies the old exe into `backup\<old version>\companion\MTG Companion.exe`,
   §3, covering kill points during install, tampered signatures, resumed downloads, off-host URLs, token leaks and the
   self-update swap; and Revert (§11.6): `--selftest --section revert`, back from a backup exactly as before the update, during a
   game, killed at each journal step and recovered, no backup, a skipped release, a failing save step, the app's own exe.
-  `COMPANION_UPDATE_ONLY=revert` runs only those. `tools/mutate-companion-revert.js` breaks Revert's rules one at a time.
+  `COMPANION_UPDATE_ONLY=revert` runs only those. `tools/mutate-companion-revert.js` breaks Revert's rules one at a time;
+  `tools/mutate-companion-update-strip.js` breaks the update strip's, the hourly and on-open checks', the tray dot's and
+  the bridge note's rules (C#, the page and the Linux/macOS companion) one at a time.
 - `tests/test_friend_package.js`: the packager's release rules. `tests/test_bridge_ai_tools.js`: the bridge side of §10.
   `tests/test_bridge_hand.js`: the Starting hand (§10.3) on the bridge; `tests/test_table_hand_chat.js`: `mtg hand` in the
   table's chat; `tests/live_hand_check.js` (`tools/live-check.sh exile tests/live_hand_check.js`): the first-priority fix and

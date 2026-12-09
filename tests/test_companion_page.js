@@ -352,6 +352,7 @@ ok("vm: the script defines MtgPage without a document (and starts nothing)", P &
     // the page's own check as it opens: only when the last check is older than 10 minutes, never muted, never busy
     same("open check: 9 min no, 11 min yes, never checked yes, a clock set back yes", [P.openCheckDue(upToDate, T0 + 9 * MIN), P.openCheckDue(upToDate, T0 + 11 * MIN), P.openCheckDue(Object.assign({}, upToDate, { lastCheckMs: null }), T0), P.openCheckDue(upToDate, T0 - MIN)], [false, true, true, true]);
     same("open check: never in home mode, observe, without a usable Check now, or with no strip", [P.openCheckDue(home, T0 + 99 * MIN), P.openCheckDue(obs, T0 + 99 * MIN), P.openCheckDue(Object.assign({}, upToDate, { actions: [chk(false)] }), T0 + 99 * MIN), P.openCheckDue(null, T0)], [false, false, false, false]);
+    same("open check: the server's openEveryMin (30 here: 11 min no, 31 yes); 10 minutes without one, exactly 10 is due", [P.openCheckDue(Object.assign({}, upToDate, { openEveryMin: 30 }), T0 + 11 * MIN), P.openCheckDue(Object.assign({}, upToDate, { openEveryMin: 30 }), T0 + 31 * MIN), P.openCheckDue(upToDate, T0 + 10 * MIN), P.openCheckDue(upToDate, T0 + 10 * MIN - 1)], [false, true, true, false]);
   }
 }
 
