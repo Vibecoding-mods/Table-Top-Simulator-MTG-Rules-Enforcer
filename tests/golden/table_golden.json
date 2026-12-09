@@ -13053,6 +13053,7 @@
     "step": "click: onMtgAutoResolve(Player.Blue, nil, \"eng_autores_Blue\") local on = tostring(engineAutoListOpen.Blue) onMtgAutoResolve(Player.Red, nil, \"eng_autores_Blue\") onMtgAutoResolve(Player.Blue, nil, \"eng_autores_Blue\") return on .. \" then \" .. tostring(engineAutoListOpen.Blue)",
     "value": "true then nil",
     "fx": [
+     "f5875 \"UI.setAttribute\" \"eng_autolist\" \"offsetXY\" \"404 -200\"",
      "f5875 \"UI.setAttribute\" \"eng_autolist\" \"visibility\" \"Blue\"",
      "f5875 \"UI.setAttribute\" \"eng_autolist\" \"active\" \"true\"",
      "f5875 \"UI.setAttribute\" \"eng_autolist\" \"active\" \"false\"",

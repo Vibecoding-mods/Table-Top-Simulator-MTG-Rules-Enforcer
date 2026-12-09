@@ -120,7 +120,12 @@ bar (82 px wide), now that nothing covers it.
   Log come Auto-resolve (150 wide), Fix... (64, or 96 as "Cancel fix") and Taxes (132, or 160 once set) in the same
   row (2026-12-08: they used to sit at fixed spots, so a hidden Undo or More time left gaps); a hidden button drops
   out and the row closes up. They act at once or open their own list; they are not tabs. Auto-resolve's list (one
-  panel for every seat) opens at x 404, y -200: under its button while Undo is hidden, 60 px left of it once Undo shows.
+  panel for every seat, `eng_autolist`) opens at y -200 under its button wherever the row puts it: `engineDockX` adds
+  up the row's start (96), then each showing button before Auto-resolve at the width last set on it plus the 4 px gap
+  (`ENGINE_DOCK`, which `panelXml` also builds the row from), read from `uiCache`. So x 404 while Undo is hidden, 464
+  once it shows. An open list follows the button when Undo comes or goes (`engineRewindUpdate`); the tabs before it
+  show for the whole game, so they never move an open list. (Until 2026-12-09 it stayed at x 404, 60 px left of the button for most of a game.) Every
+  seat's row hides and shows the same buttons before it, so one spot fits all seats; the first opener's row is used.
   More time, one button for every seat, sits past the row at x 884.
 - Clicking a tab opens the window on that tab. Clicking the open Choices tab shuts the window; clicking the open side
   tab (Graveyards, Undo, Settings) goes back to what was open before it: the answers if they were open, else the window

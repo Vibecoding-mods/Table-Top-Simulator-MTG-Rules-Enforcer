@@ -165,8 +165,23 @@ it, and the Taxes button now sits right beside Fix instead of a gap further righ
 
 Since 2026-12-08 Auto-resolve, Fix... and Taxes are part of the same row as the tabs, right after Log, so when Undo is
 hidden (no restore points yet) they all slide left with no gap. More time, being one button shared by every player,
-can't sit inside each player's own row, so it now appears just past the end of the row, after Taxes. The Auto-resolve
-list still opens at one fixed spot: under the button while Undo is hidden, about 60 pixels left of it once Undo shows.
+can't sit inside each player's own row, so it now appears just past the end of the row, after Taxes.
+
+Since 2026-12-09 the Auto-resolve list opens right under the Auto-resolve button whether Undo is showing or not. Before,
+it always opened at the same spot, which was only right while Undo was hidden; for most of a game (once Undo shows) it
+opened about 60 pixels to the left of the button. The table now works out where the button really is, from which
+buttons before it are showing and how wide each is, and moves the list there, even while the list is open and Undo
+appears or disappears.
+
+## Scryfall pictures on the table (2026-12-09 check)
+
+Scryfall now turns away picture requests that come from Tabletop Simulator itself, so any card whose picture points
+straight at Scryfall would show up blank. A check on 2026-12-09 looked through every object of the tables the deploy
+builds (4-player and 6-player), including what is inside bags and saved inside scripts: none of them points straight
+at Scryfall any more. The dungeon and plane cards of the original table already take their token pictures from the
+same picture site the rest of the table uses, and the engine table removes those cards anyway. The engine's own
+pop-up pictures go through a picture proxy that fetches from Scryfall on its own, which still works. A test now fails
+by name if a straight Scryfall picture link ever appears in a built table.
 
 ## Companion update note (2026-12-06)
 

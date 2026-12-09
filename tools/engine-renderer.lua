@@ -5006,6 +5006,25 @@ local POPUP_XML = '<Panel id="eng_pop" width="300" height="500" rectAlignment="M
   .. '<Button id="eng_pop_x" onClick="onMtgPopClose" width="34" height="34" rectAlignment="UpperRight" offsetXY="-4 -4" color="#333333" textColor="#ffffff" fontSize="20" fontStyle="Bold" tooltip="Close (only for you)">X</Button>'
   .. '</Panel>'
 
+-- The dock's buttons left to right with the width each has in the XML (panelXml builds the row from this, and
+-- engineDockX finds a button's real x from it), the row's x on the screen and the gap between buttons.
+ENGINE_DOCK = { { "eng_toggle_", 76 }, { "eng_browse_", 92 }, { "eng_undo_", 56 }, { "eng_set_", 76 }, { "eng_logbtn_", 48 },
+  { "eng_autores_", 150 }, { "eng_fixcall_", 64 }, { "eng_tax_", 132 } }
+ENGINE_DOCK_X, ENGINE_DOCK_GAP = 96, 4
+-- The x of a dock button (prefix, e.g. "eng_autores_") on seat c's screen as the row now stands: the row's start plus
+-- every button before it that is showing, at the width it was last given (Fix and Taxes change theirs). Read from
+-- uiCache, which holds the last "active" and "preferredWidth" set on each button (after a rebuild it is empty and every
+-- button is hidden, as the XML has them).
+function engineDockX(c, prefix)
+  local x = ENGINE_DOCK_X
+  for _, b in ipairs(ENGINE_DOCK) do
+    if b[1] == prefix then return x end
+    local id = b[1] .. c
+    if uiCache[id .. "|active"] == "true" then x = x + (tonumber(uiCache[id .. "|preferredWidth"]) or b[2]) + ENGINE_DOCK_GAP end
+  end
+  return x
+end
+
 local function panelXml(color)
   local slots = {}
   for k = 1, POOL do
@@ -5018,18 +5037,22 @@ local function panelXml(color)
   -- the first items of the cards' right-click menus, playtest 2026-10-26; at the bottom left they sat on the hand and
   -- the chat, playtest 2026-10-31.) A hidden button drops out and the row closes up (Undo shows only with restore
   -- points); 782 px fits every button at its widest (Fix 96, Taxes 160). More time is one button for every seat
-  -- (engineMoreTimeXml), so it sits past that, at x 884. The Auto-resolve list, also one panel for every seat, opens at
-  -- x 404: under its button while Undo is hidden, 60 px left of it once Undo shows. The whole row at y -166, the window under it at -202 (the
-  -- owner, 2026-12-06: at -140 it ran into the turn bar and the name plate and Scoop button, which end at 158 px).
-  local function tab(id, fn, w, label)
-    return '<Button id="' .. id .. c .. '" onClick="' .. fn .. '" preferredWidth="' .. w .. '" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">' .. label .. '</Button>'
+  -- (engineMoreTimeXml), so it sits past that, at x 884. The Auto-resolve list, also one panel for every seat, opens
+  -- under its button wherever the row puts it (engineAutoListDraw, engineDockX: x 404 while Undo is hidden, 464 once it
+  -- shows; until 2026-12-09 it stayed at 404, 60 px left of the button for most of a game). The whole row at y -166, the
+  -- window under it at -202 (the owner, 2026-12-06: at -140 it ran into the turn bar and the name plate and Scoop
+  -- button, which end at 158 px).
+  local w = {}
+  for _, b in ipairs(ENGINE_DOCK) do w[b[1]] = b[2] end
+  local function tab(id, fn, label)
+    return '<Button id="' .. id .. c .. '" onClick="' .. fn .. '" preferredWidth="' .. w[id] .. '" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">' .. label .. '</Button>'
   end
-  return '<HorizontalLayout id="eng_dock_' .. c .. '" visibility="' .. c .. '" width="782" height="30" rectAlignment="UpperLeft" offsetXY="96 -166" spacing="4" childAlignment="MiddleLeft" childForceExpandWidth="false" childForceExpandHeight="true">'
-    .. tab("eng_toggle_", "onMtgToggle", 76, "Choices") .. tab("eng_browse_", "onMtgBrowse", 92, "Graveyards")
-    .. tab("eng_undo_", "onMtgUndo", 56, "Undo") .. tab("eng_set_", "onMtgSettings", 76, "Settings")
-    .. tab("eng_logbtn_", "onMtgLog", 48, "Log")
-    .. '<Button id="eng_autores_' .. c .. '" onClick="onMtgAutoResolve" preferredWidth="150" color="#1A1A1A" textColor="#ffffff" fontSize="14" tooltip="Pass priority by itself: on other players\' turns, or until a phase you pick" active="false">Auto-resolve: off...</Button>'
-    .. tab("eng_fixcall_", "onMtgFix", 64, "Fix...") .. tab("eng_tax_", "onMtgTax", 132, " ") .. '</HorizontalLayout>\n'
+  return '<HorizontalLayout id="eng_dock_' .. c .. '" visibility="' .. c .. '" width="782" height="30" rectAlignment="UpperLeft" offsetXY="' .. ENGINE_DOCK_X .. ' -166" spacing="' .. ENGINE_DOCK_GAP .. '" childAlignment="MiddleLeft" childForceExpandWidth="false" childForceExpandHeight="true">'
+    .. tab("eng_toggle_", "onMtgToggle", "Choices") .. tab("eng_browse_", "onMtgBrowse", "Graveyards")
+    .. tab("eng_undo_", "onMtgUndo", "Undo") .. tab("eng_set_", "onMtgSettings", "Settings")
+    .. tab("eng_logbtn_", "onMtgLog", "Log")
+    .. '<Button id="eng_autores_' .. c .. '" onClick="onMtgAutoResolve" preferredWidth="' .. w["eng_autores_"] .. '" color="#1A1A1A" textColor="#ffffff" fontSize="14" tooltip="Pass priority by itself: on other players\' turns, or until a phase you pick" active="false">Auto-resolve: off...</Button>'
+    .. tab("eng_fixcall_", "onMtgFix", "Fix...") .. tab("eng_tax_", "onMtgTax", " ") .. '</HorizontalLayout>\n'
     .. '<Panel id="eng_log_' .. c .. '" visibility="' .. c .. '" width="430" height="290" rectAlignment="UpperRight" offsetXY="-10 -150" color="#161616D0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">'
     .. '<Text id="eng_logtext_' .. c .. '" width="414" height="280" fontSize="13" color="#FFFFFF" alignment="LowerLeft"> </Text></Panel>\n'
     .. '<Panel id="eng_panel_' .. c .. '" visibility="' .. c .. '" width="430" height="600" rectAlignment="UpperLeft" offsetXY="96 -202" color="#161616F0" allowDragging="true" returnToOriginalPositionWhenReleased="false" active="false">\n'
@@ -7023,6 +7046,9 @@ function engineRewindUpdate(r, gameOver)
       if not pending and engineClockVoteDraw ~= nil then engineClockVoteDraw(c) end -- (an extra-minute vote has it now)
     end
   end
+  -- (Undo coming or going moves the Auto-resolve button: an open list follows it. The draws above ran before this
+  -- seat's Undo was set)
+  if engineAutoListOpen ~= nil and next(engineAutoListOpen) ~= nil then engineAutoListDraw() end
 end
 -- ───────── turn timer (docs/turn-timer-spec.md): the bridge's "clock" message, drawn on the phase bar ─────────
 -- The bridge counts every clock (bridge.js clockSend) and sends what to show when it changes: the turn player's time
@@ -7186,12 +7212,20 @@ function engineAutoListXml()
   return '<Panel id="eng_autolist" width="176" height="' .. (#o * 28 + 10) .. '" rectAlignment="UpperLeft" offsetXY="404 -200" color="#161616F0" active="false">'
     .. '<VerticalLayout padding="4 4 4 4" spacing="2" childForceExpandHeight="false">' .. table.concat(o) .. '</VerticalLayout></Panel>'
 end
+-- (Undo coming or going moves the button: engineRewindUpdate calls this again while the list is open. The tabs before
+-- it show for the whole game, so they never move an open list; after a rebuild they are drawn before the rewind UI.)
 function engineAutoListDraw()
   local v = {}
   for c in pairs(engineAutoListOpen) do v[#v + 1] = c end
   table.sort(v)
   -- (an empty list would show it to everyone)
-  if #v > 0 then setAttr("eng_autolist", "visibility", table.concat(v, "|")) end
+  if #v > 0 then
+    -- under the Auto-resolve button as the first opener's row stands (moved before it shows, so it never flashes at the
+    -- old spot). Every seat's row hides and shows the same buttons before it (Undo follows the shared restore points,
+    -- the tabs the game), so one spot is right for all of them.
+    setAttr("eng_autolist", "offsetXY", string.format("%d -200", engineDockX(v[1], "eng_autores_")))
+    setAttr("eng_autolist", "visibility", table.concat(v, "|"))
+  end
   setAttr("eng_autolist", "active", #v > 0 and "true" or "false")
 end
 -- (over: the caller knows the game is over, engineRewindUpdate at a reset)

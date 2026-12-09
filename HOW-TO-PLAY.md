@@ -305,7 +305,7 @@ One row, left to right (a button that isn't shown drops out and the rest close u
 - **Auto-resolve...**, **Fix...** and **Taxes**, below.
 - **More time**, at the end of the row, only when your own clock runs with 0:20 or less (see `mtg time`).
 
-**Auto-resolve...** opens a list. Pick one:
+**Auto-resolve...** opens a list right under it (wherever the row has put the button). Pick one:
 
 - **Off** — you are asked as usual.
 - **Other players' turns** — you pass by yourself on their turns; your own turn asks as usual.
