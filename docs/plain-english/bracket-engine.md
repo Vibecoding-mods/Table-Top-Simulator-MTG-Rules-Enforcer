@@ -14,7 +14,11 @@ It checks the things Wizards' rules name:
 - **Game Changers**, Wizards' list of the 53 strongest cards: none allows bracket 1 or 2, one to three means at least
   3, four or more means 4.
 - **Mass land denial**, cards like Armageddon: bracket 4.
-- **Extra turns**: one extra-turn card keeps a deck out of bracket 1; two or more (they can chain) mean 4.
+- **Extra turns** (the table's own rules): any number of one-off extra-turn cards keeps a deck out of bracket 1, but
+  never pushes it higher on their own. Cards whose extra turn goes to someone else, like a gift to an opponent or a
+  vote the opponents decide, don't count as the deck's at all; they are listed for information. If the deck also has
+  a card that replays spells every turn (Arcane Bombardment, for example), the extra turns could chain: that makes it
+  at least 3 and shows a warning naming both cards. Only a true never-ending extra-turn combo makes it 4.
 - **Two-card combos**, two cards that together win or go infinite: at least 3, and 4 when they cost little mana.
   Combos that need a particular commander only count when that card really is the commander.
 - **Banned cards**: the deck isn't Commander-legal; it also says what bracket it would be without them.

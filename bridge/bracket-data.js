@@ -38,7 +38,9 @@ const SOURCES = {
 const PUBLIC_STATUSES = new Set(["OK", "E"]); // Spellbook's Variant.public_statuses()
 
 // card flag bits (index.cards values)
-const F = { GC: 1, MLD: 2, ET: 4, BANNED: 8, NOT_LEGAL: 16, COMMANDER: 32, TUTOR: 64 };
+// ET is Tagger's extra-turn tag as Spellbook reads it; ET_OTHER marks one whose extra turn goes to someone else (a gift,
+// a vote, an opponent): never the deck's own; SPELL: an instant or sorcery (what a recast/copy engine can repeat)
+const F = { GC: 1, MLD: 2, ET: 4, BANNED: 8, NOT_LEGAL: 16, COMMANDER: 32, TUTOR: 64, ET_OTHER: 128, SPELL: 256 };
 // combo flag bits (combo[3])
 const C = { RELEVANT: 1, BORDERLINE: 2, NOTABLE: 4, INACCURATE: 8, MLD: 16, ET: 32, LOCK: 64, SKIP: 128, CTRL_ALL: 256, CTRL_SOME: 512 };
 // piece flag bits (combo[4] entries: [cardIdx, quantity, bits])
@@ -149,6 +151,25 @@ function isCommanderCard(card) {
   return text.includes("can be your commander");
 }
 
+// Whether an extra-turn card's turn goes to someone else (house rule, docs/bracket-engine-spec.md §1.2): a gift (the
+// opponent takes it), a vote (the opponents decide), or text where only an opponent takes one. "Take an extra turn",
+// "you take" and "target player takes" (Time Warp) are the deck's own.
+function extraTurnGoesToOthers(text) {
+  const t = String(text || "").toLowerCase();
+  if (/\bgift an extra turn\b/.test(t) || /\bvotes?\b/.test(t)) return true;
+  // each "take(s) ... extra turn": "take" is the deck's unless "they"/"opponents"/"players" take it ("you take", "take
+  // an extra turn", "If you do, take ..."); "takes" is the deck's only after "target player" (Time Warp)
+  for (const m of t.matchAll(/\b(takes?) (?:an|one|two|three|that many|[a-z]+) extra turns?/g)) {
+    const verb = m[1];
+    // the words right before it, only when joined by plain spaces (after ", " or ". " it is an order: the deck's)
+    const prev = /(?:([a-z']+) )?([a-z']+) $/.exec(t.slice(Math.max(0, m.index - 40), m.index));
+    const w1 = prev ? prev[2] : undefined, w2 = prev ? prev[1] : undefined;
+    if (verb === "take" && !["they", "opponents", "players", "opponent", "player"].includes(w1)) return false;
+    if (verb === "takes" && w1 === "player" && w2 === "target") return false;
+  }
+  return /extra turn/.test(t);
+}
+
 // ───── the index ─────
 // cards: async iterable of Scryfall oracle card objects; tags: of oracle tag objects; variants: of Spellbook variants.
 async function buildIndex({ cards, tags, variants, meta = {} }) {
@@ -172,7 +193,9 @@ async function buildIndex({ cards, tags, variants, meta = {} }) {
       cmc: Number(card.cmc) || 0, released: card.released_at || "", never, single: !(card.card_faces && card.card_faces.length > 1),
       flags: (card.game_changer ? F.GC : 0) | (legal === "banned" || legal === "restricted" ? F.BANNED : 0)
         | (legal !== "legal" && legal !== "banned" && legal !== "restricted" && !unreleased ? F.NOT_LEGAL : 0)
-        | (isCommanderCard(card) ? F.COMMANDER : 0),
+        | (isCommanderCard(card) ? F.COMMANDER : 0)
+        | (/\b(Instant|Sorcery)\b/.test(card.type_line || "") ? F.SPELL : 0),
+      text: [card.oracle_text, ...(card.card_faces || []).map((x) => x.oracle_text)].filter(Boolean).join("\n"),
     };
     if (rec.oracleId) byOracle.set(rec.oracleId, rec);
     const names = [card.name, ...((card.card_faces && card.card_faces.length > 1) ? card.card_faces.map((f) => f.name) : [])];
@@ -212,7 +235,7 @@ async function buildIndex({ cards, tags, variants, meta = {} }) {
   const tagged = (slug) => bySlug.get(slug) || new Set();
   const tutorLand = tagged("tutor-land"), tutorSeek = tagged("tutor-seek");
   for (const o of tagged("mass-land-denial")) { const r = byOracle.get(o); if (r) r.flags |= F.MLD; }
-  for (const o of tagged("extra-turn")) { const r = byOracle.get(o); if (r) r.flags |= F.ET; }
+  for (const o of tagged("extra-turn")) { const r = byOracle.get(o); if (r) r.flags |= F.ET | (extraTurnGoesToOthers(r.text) ? F.ET_OTHER : 0); }
   for (const o of tagged("tutor")) { const r = byOracle.get(o); if (r && !tutorLand.has(o) && !tutorSeek.has(o) && Math.floor(r.cmc) <= 3) r.flags |= F.TUTOR; }
 
   // 3. combos
@@ -268,7 +291,7 @@ async function buildIndex({ cards, tags, variants, meta = {} }) {
 
   // 4. the card table: every name a deck can use, with its flags (0 for most)
   const cardsOut = {}, faces = {};
-  const flagged = { gameChangers: 0, massLandDenial: 0, extraTurn: 0, banned: 0, notLegal: 0, tutor: 0 };
+  const flagged = { gameChangers: 0, massLandDenial: 0, extraTurn: 0, extraTurnForOthers: 0, banned: 0, notLegal: 0, tutor: 0 };
   const seen = new Set();
   for (const [k, rec] of byName) {
     if (!seen.has(rec)) {
@@ -277,6 +300,7 @@ async function buildIndex({ cards, tags, variants, meta = {} }) {
       if (rec.flags & F.GC) flagged.gameChangers++;
       if (rec.flags & F.MLD) flagged.massLandDenial++;
       if (rec.flags & F.ET) flagged.extraTurn++;
+      if (rec.flags & F.ET_OTHER) flagged.extraTurnForOthers++;
       if (rec.flags & F.BANNED) flagged.banned++;
       if (rec.flags & F.NOT_LEGAL) flagged.notLegal++;
       if (rec.flags & F.TUTOR) flagged.tutor++;
@@ -409,4 +433,4 @@ function loadIndex(dir) {
 }
 
 module.exports = { F, C, P, SOURCES, HEADERS, INDEX_FILE, INDEX_FORMAT, INDEX_VERSION, DAY_MS, RETRY_MS, SCRYFALL_GAP_MS, defaultDir,
-  streamJsonArray, streamJsonLines, maybeGunzip, buildIndex, refresh, loadIndex, isCommanderCard, neverLegal };
+  streamJsonArray, streamJsonLines, maybeGunzip, buildIndex, extraTurnGoesToOthers, refresh, loadIndex, isCommanderCard, neverLegal };

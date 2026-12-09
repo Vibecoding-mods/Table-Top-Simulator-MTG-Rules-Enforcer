@@ -1,20 +1,29 @@
 // Bracket engine (docs/bracket-engine-spec.md): the Commander bracket a deck's cards put it in, with the reasons.
 // Pure: estimate(deck, index) reads only its arguments (the index comes from bridge/bracket-data.js).
 //   estimate({ cards: ["Sol Ring", { name: "Island", count: 30 }], commanders: ["Kykar, Wind's Fury"] }, index)
-//     -> { bracket: 2|3|4|null, orLower, cedhByIntent, label, floor, spellbookTag, spellbookBracket, officialFloor,
-//          reasons: [{ kind, cards, detail, bracket, info?, comboId? }], comboCount, dataDate, unknownCards }
+//     -> { bracket: 2|3|4|null, orLower, cedhByIntent, label, floor, tag, spellbookTag, spellbookBracket, officialFloor,
+//          reasons: [{ kind, cards, detail, bracket, info?, warning?, comboId? }], comboCount, dataDate, unknownCards }
 // commanders: an array (empty = no commander) or null/undefined (unknown: Spellbook's unknownCommanders mode).
 //
 // The ladder is a port of Commander Spellbook's estimate_bracket (backend/spellbook/models/variant.py and
 // views/estimate_bracket.py, SpaceCowMedia/commander-spellbook-backend, MIT, Copyright (c) 2023 Commander-Spellbook):
 // first match of B (banned), R (Ruthless), S (Spicy), P (Powerful), O (Oddball), C (Core), E (Exhibition). Its letter
 // maps to WotC's brackets (R 4, S/P 3, O/C 2, E 1), then WotC's card rules can only raise it: Game Changers 1-3 -> 3,
-// 4+ -> 4; mass land denial -> 4; chained extra turns -> 4; a two-card combo -> 3 (none in brackets 1-2), an early one
-// -> 4. Bracket 5 is never given (cEDH is intent); 1 vs 2 is intent too, so a deck the cards allow in 1 reads
+// 4+ -> 4; mass land denial -> 4; a two-card combo -> 3 (none in brackets 1-2), an early one -> 4.
+// House rules on extra turns (the table's, 2026-12-09; they replace Spellbook's "2+ extra-turn cards -> R" for the
+// bracket, while spellbookTag still reports Spellbook's own letter): a card whose extra turn goes to someone else (a
+// gift, a vote) is not the deck's; one-shot extra-turn cards, any number, give 2 (not bracket 1) and never more; one
+// that a repeat engine can chain (Arcane Bombardment copying Time Warp) gives 3 with a warning; only an infinite-turns
+// combo gives 4. Bracket 5 is never given (cEDH is intent); 1 vs 2 is intent too, so a deck the cards allow in 1 reads
 // "2 or lower" (bracket 2, orLower).
 const { normName, slashes, frontFace } = require("./legality.js");
 
-const F = { GC: 1, MLD: 2, ET: 4, BANNED: 8, NOT_LEGAL: 16, COMMANDER: 32, TUTOR: 64 };
+const F = { GC: 1, MLD: 2, ET: 4, BANNED: 8, NOT_LEGAL: 16, COMMANDER: 32, TUTOR: 64, ET_OTHER: 128, SPELL: 256 };
+// Permanents that recast or copy instants and sorceries turn after turn, so an extra-turn spell can come back every
+// turn. Hand-picked (docs/bracket-engine-spec.md §1.2): one-shot recasters (Mizzix's Mastery, Snapcaster Mage) are not.
+const CHAIN_ENGINES = new Set(["Arcane Bombardment", "Narset, Enlightened Exile", "Kess, Dissident Mage", "Lier, Disciple of the Drowned",
+  "Lithoform Engine", "Primal Amulet // Primal Wellspring", "Swarm Intelligence", "Riku of Two Reflections", "Thousand-Year Storm",
+  "Dreadhorde Arcanist"]);
 const C = { RELEVANT: 1, BORDERLINE: 2, NOTABLE: 4, INACCURATE: 8, MLD: 16, ET: 32, LOCK: 64, SKIP: 128, CTRL_ALL: 256, CTRL_SOME: 512 };
 const P = { LIBRARY: 1, COMMAND_ZONE: 2, MUST_BE_COMMANDER: 4 };
 const TAG_BRACKET = { R: 4, S: 3, P: 3, O: 2, C: 2, E: 1, B: null };
@@ -62,17 +71,19 @@ function comboRung(k) {
   return "E";
 }
 
-// Spellbook's ladder. cards: [{ flags, qty }]; ks: classified combos.
-function ladder(cards, ks) {
+// Spellbook's ladder. cards: [{ flags, qty }]; ks: classified combos. house: the table's extra-turn rules (an extra
+// turn for someone else isn't the deck's; no "2+ extra-turn cards -> R" rung); false: Spellbook's own, as ported.
+function ladder(cards, ks, house = false) {
   const sum = (bit) => cards.reduce((s, c) => s + (c.flags & bit ? c.qty : 0), 0);
+  const ownEt = (c) => (c.flags & F.ET) && !(house && (c.flags & F.ET_OTHER));
   if (cards.some((c) => c.flags & (F.BANNED | F.NOT_LEGAL))) return "B";
-  if (sum(F.GC) > 3 || sum(F.ET) >= 2 || ks.some((k) => k.et) || cards.some((c) => c.flags & F.MLD) || ks.some((k) => k.mld)
+  if (sum(F.GC) > 3 || (!house && sum(F.ET) >= 2) || ks.some((k) => k.et) || cards.some((c) => c.flags & F.MLD) || ks.some((k) => k.mld)
     || ks.some((k) => k.ctrlAll) || ks.some((k) => k.speed >= 4 && k.relevant && k.definitely)) return "R";
   if (ks.some((k) => k.speed >= 4 && ((k.relevant && k.arguably) || (k.borderline && k.definitely)))
     || ks.some((k) => k.lock) || ks.some((k) => k.skip) || ks.some((k) => k.ctrlSome)) return "S";
   if (ks.some((k) => k.speed >= 3 && k.relevant && k.definitely) || cards.some((c) => c.flags & F.GC)) return "P";
   if (ks.some((k) => k.speed >= 3 && k.borderline && k.arguably)) return "O";
-  if (cards.some((c) => c.flags & F.ET) || ks.some((k) => k.speed >= 2 && k.relevant && k.definitely)) return "C";
+  if (cards.some(ownEt) || ks.some((k) => k.speed >= 2 && k.relevant && k.definitely)) return "C";
   return "E";
 }
 
@@ -151,16 +162,21 @@ function estimate(deck, index) {
   }
   const isCommander = (idx) => !!((index.cards[index.comboCards[idx]] || 0) & F.COMMANDER);
   const ks = found.map((c) => classify(c, commanderIdx, isCommander));
-  const tag = ladder(cards, ks);
+  const spellbookTag = ladder(cards, ks); // Spellbook's own letter, for comparison
+  const tag = ladder(cards, ks, true); // the bracket's: Spellbook's ladder under the house extra-turn rules
 
-  // WotC's card rules, as a floor under Spellbook's letter
-  const gc = named(F.GC), mld = named(F.MLD), et = named(F.ET), banned = named(F.BANNED), notLegal = named(F.NOT_LEGAL), tutors = named(F.TUTOR);
+  // WotC's card rules, as a floor under the letter
+  const gc = named(F.GC), mld = named(F.MLD), banned = named(F.BANNED), notLegal = named(F.NOT_LEGAL), tutors = named(F.TUTOR);
+  const et = cards.filter((c) => (c.flags & F.ET) && !(c.flags & F.ET_OTHER)), etOthers = cards.filter((c) => (c.flags & F.ET) && (c.flags & F.ET_OTHER));
   const nGc = qtyOf(gc), nEt = qtyOf(et);
+  // an extra-turn spell a repeat engine in the deck can bring back every turn
+  const engines = cards.filter((c) => CHAIN_ENGINES.has(c.name));
+  const chainable = engines.length ? et.filter((c) => c.flags & F.SPELL) : [];
   let official = 1;
   const raise = (b) => { if (b > official) official = b; };
   if (nGc >= 4) raise(4); else if (nGc >= 1) raise(3);
   if (mld.length) raise(4);
-  if (nEt >= 2) raise(4);
+  if (chainable.length) raise(3);
   ks.forEach((k) => {
     if (k.mld || k.et) raise(4);
     if (k.relevant && k.definitely) raise(k.speed >= 4 ? 4 : 3);
@@ -173,7 +189,10 @@ function estimate(deck, index) {
   if (notLegal.length) reasons.push({ kind: "notLegal", cards: names(notLegal), detail: `${plural(notLegal.length, "card")} not legal in Commander`, bracket: null });
   if (nGc) reasons.push({ kind: "gameChanger", cards: names(gc), detail: `${plural(nGc, "Game Changer")} (bracket 3 allows up to 3)`, bracket: nGc > 3 ? 4 : 3 });
   if (mld.length) reasons.push({ kind: "massLandDenial", cards: names(mld), detail: "mass land denial (bracket 4 and up)", bracket: 4 });
-  if (nEt) reasons.push({ kind: "extraTurns", cards: names(et), detail: nEt >= 2 ? `${nEt} extra-turn cards can chain (bracket 4 and up)` : "one extra-turn card (not bracket 1)", bracket: nEt >= 2 ? 4 : 2 });
+  if (nEt) reasons.push({ kind: "extraTurns", cards: names(et), detail: `${plural(nEt, "one-shot extra-turn card")} (not bracket 1; one-shots alone never raise it further)`, bracket: 2 });
+  if (chainable.length) reasons.push({ kind: "extraTurnChain", warning: true, cards: [...names(chainable), ...names(engines)],
+    detail: `warning: ${list(names(chainable))} can chain with ${list(names(engines))} (bracket 3; only an infinite-turns combo is 4)`, bracket: 3 });
+  if (etOthers.length) reasons.push({ kind: "extraTurnsForOthers", cards: names(etOthers), detail: `extra turns that go to someone else (a gift or a vote): not this deck's`, bracket: null, info: true });
   const comboReasons = [];
   found.forEach((combo, i) => {
     const k = ks[i];
@@ -202,17 +221,17 @@ function estimate(deck, index) {
     detail: `${plural(excluded.length, "combo")} left out: they need a card as the commander that isn't`, bracket: null, info: true });
   if (unknown.length) reasons.push({ kind: "unknownCards", cards: unknown.slice(0, 20), detail: `${plural(unknown.length, "name")} not found in the card data`, bracket: null, info: true });
 
-  const spellbookBracket = TAG_BRACKET[tag];
-  const floor = tag === "B" ? null : Math.max(spellbookBracket, official);
+  const spellbookBracket = TAG_BRACKET[spellbookTag];
+  const floor = tag === "B" ? null : Math.max(TAG_BRACKET[tag], official);
   const bracket = floor === null ? null : Math.max(floor, 2);
   const orLower = floor === 1;
   const cedhByIntent = bracket === 4;
   const label = bracket === null ? "not Commander-legal" : orLower ? "2 or lower" : cedhByIntent ? "4 (5 is intent)" : String(bracket);
   return {
     bracket, orLower, cedhByIntent, label, floor,
-    spellbookTag: tag, spellbookBracket, officialFloor: official,
+    tag, spellbookTag, spellbookBracket, officialFloor: official,
     // what the cards alone would give without the banned ones (so a banned deck still reads something)
-    ...(tag === "B" ? { bracketIfLegal: Math.max(2, Math.max(TAG_BRACKET[ladder(cards.filter((c) => !(c.flags & (F.BANNED | F.NOT_LEGAL))), ks)] || 1, official)) } : {}),
+    ...(tag === "B" ? { bracketIfLegal: Math.max(2, Math.max(TAG_BRACKET[ladder(cards.filter((c) => !(c.flags & (F.BANNED | F.NOT_LEGAL))), ks, true)] || 1, official)) } : {}),
     reasons, comboCount: found.length, dataDate: index.dataDate || null, unknownCards: unknown.length,
   };
 }
@@ -252,4 +271,4 @@ function parseDeckText(text) {
   return { cards, commanders: sawCommander ? commanders : null };
 }
 
-module.exports = { estimate, estimateVariantTag, classify, ladder, comboRung, speedOf, parseDeckText, prepare, resolveName, F, C, P, TAG_BRACKET, TAG_NAME };
+module.exports = { CHAIN_ENGINES, estimate, estimateVariantTag, classify, ladder, comboRung, speedOf, parseDeckText, prepare, resolveName, F, C, P, TAG_BRACKET, TAG_NAME };

@@ -12,15 +12,15 @@ not built): the bridge calls it at "mtg ready" and the table shows it beside the
 | `bridge/bracket-engine.js` | `estimate(deck, index)`: pure; the Commander Spellbook ladder plus WotC's card rules; `parseDeckText` |
 | `tools/bracket-check.js` | CLI: `node tools/bracket-check.js <deck file or list>` and `--refresh [--force]` |
 | `tests/test_bracket_engine.js` | Hand-made index and bulk files; every rule on both sides; relations; refresh rules; optional live part |
-| `tools/mutate-bracket-engine.js` | Break-it run: 35 mutations on copies, caught/escaped table, sha256 restore check |
+| `tools/mutate-bracket-engine.js` | Break-it run: 45 mutations on copies, caught/escaped table, sha256 restore check |
 
 ## 1. What it checks
 
 `estimate({ cards, commanders }, index)` returns
 
 ```
-{ bracket: 2|3|4|null, orLower, cedhByIntent, label, floor, spellbookTag, spellbookBracket, officialFloor,
-  bracketIfLegal?, reasons: [{ kind, cards, detail, bracket, info?, comboId? }], comboCount, dataDate, unknownCards }
+{ bracket: 2|3|4|null, orLower, cedhByIntent, label, floor, tag, spellbookTag, spellbookBracket, officialFloor,
+  bracketIfLegal?, reasons: [{ kind, cards, detail, bracket, info?, warning?, comboId? }], comboCount, dataDate, unknownCards }
 ```
 
 - `cards`: names, or `{ name, count }`. Front faces, back faces, split halves, `Fire/Ice`, `Fire /// Ice`, accents,
@@ -68,10 +68,34 @@ revision, 2026-02-09 Game Changers update; tutors no longer limit a bracket) can
 |---|---|
 | 1-3 Game Changers / 4+ | 3 / 4 |
 | a mass-land-denial card or combo | 4 |
-| 2+ extra-turn cards (can chain) or an extra-turn combo | 4 |
+| an infinite extra-turn combo (a Spellbook combo whose result is infinite turns) | 4 |
+| an extra-turn instant or sorcery of the deck's own plus a repeat engine (§1.2.1) | 3, with a warning |
 | a relevant definitely-two-card combo: fast (speed 4+) / any other speed | 4 / 3 (WotC: no two-card combos in brackets 1-2) |
 
-The only place this differs from Spellbook's number: a slow two-card combo (Spellbook C, 2) reads 3; the reason says so.
+#### 1.2.1 House rules on extra turns (the table's decision, 2026-12-09)
+
+WotC allows extra-turn cards in low numbers as long as they aren't chained or looped. Spellbook reads "2+ extra-turn
+cards" as chaining (R, 4). For the bracket, the engine runs Spellbook's ladder without that rung (`tag`; Spellbook's
+own letter is still reported as `spellbookTag`):
+
+- **Someone else's extra turn isn't the deck's.** A Tagger `extra-turn` card whose turn goes to another player is
+  flagged `ET_OTHER` at build time from its oracle text: a gift ("Gift an extra turn"), a vote (Expropriate, Plea for
+  Power: the opponents decide), or only "that player / target opponent / they take(s)". "Take an extra turn" (an order,
+  also after a comma), "you take" and "target player takes" (Time Warp) are the deck's. On 2026-12-09 this marks 6 of 62
+  cards: Perch Protection, Emrakul the Promised End, Plea for Power, Timesifter, Expropriate, Eon Frolicker. Listed as
+  the info reason `extraTurnsForOthers`; they raise nothing.
+- **One-shot extra-turn cards, any number, give 2** (not bracket 1, Spellbook's Core) and never more on their own.
+- **Chaining through a repeat engine gives 3 with a warning** (`extraTurnChain`, `warning: true`): an extra-turn
+  instant or sorcery of the deck's own, with a permanent that recasts or copies instants and sorceries every turn. The
+  engines are a hand-picked list in `bridge/bracket-engine.js` (`CHAIN_ENGINES`): Arcane Bombardment, Narset
+  Enlightened Exile, Kess Dissident Mage, Lier Disciple of the Drowned, Lithoform Engine, Primal Amulet, Swarm
+  Intelligence, Riku of Two Reflections, Thousand-Year Storm, Dreadhorde Arcanist. One-shot recasters (Mizzix's
+  Mastery, Snapcaster Mage) and extra turns on permanents (Ral Zarek, which a spell copier can't repeat) are not.
+- **Only a true infinite extra-turn loop gives 4**: a Spellbook combo whose result is infinite turns (`extraTurnCombo`).
+
+Where the bracket differs from Spellbook's number: a slow two-card combo (Spellbook C, 2) reads 3; 2+ one-shot
+extra-turn cards (Spellbook R) read 2 unless something else raises them; an extra-turn chain reads at least 3. The
+reasons say so.
 
 ### 1.3 Output rules
 
@@ -80,9 +104,10 @@ The only place this differs from Spellbook's number: a slow two-card combo (Spel
   label `2 or lower`. A deck with a Core trigger (one extra-turn card, an Oddball combo) reads plain `2`.
 - **Banned**: `bracket: null`, label `not Commander-legal`, plus `bracketIfLegal` (what the rest of the cards give).
 - **Reasons**: one per trigger kind, with the cards: `banned`, `notLegal`, `gameChanger`, `massLandDenial`,
-  `extraTurns`, `twoCardCombo`, `massLandDenialCombo`, `extraTurnCombo`, `controlOpponentsCombo`, `lockCombo`,
-  `skipTurnsCombo`, `combo`; combos list their results ("Infinite colored mana") and mana value needed, at most 12 then
-  `moreCombos`. Info lines that never raise: `tutors`, `needsCommander`, `unknownCards`.
+  `extraTurns`, `extraTurnChain` (a warning), `twoCardCombo`, `massLandDenialCombo`, `extraTurnCombo`,
+  `controlOpponentsCombo`, `lockCombo`, `skipTurnsCombo`, `combo`; combos list their results ("Infinite colored mana")
+  and mana value needed, at most 12 then `moreCombos`. Info lines that never raise: `extraTurnsForOthers`, `tutors`,
+  `needsCommander`, `unknownCards`.
 
 ## 2. Data sources, terms, refresh
 
@@ -128,7 +153,7 @@ The only place this differs from Spellbook's number: a slow two-card combo (Spel
 - Refresh (download + build, three files, one after another): 18-19 s (two runs); peak RSS 344-355 MB; index
   10.2 MB on disk.
 - 131,364 variants read; 124,222 kept; 7,142 skipped (templates); 35,749 card names; 53 Game Changers, 112
-  mass-land-denial, 62 extra-turn, 83 banned/restricted, 2,998 not legal (Un-cards, digital-only and the like).
+  mass-land-denial, 62 extra-turn (6 of them for someone else), 83 banned/restricted, 2,998 not legal (Un-cards, digital-only and the like).
 - Port check: the ported ladder reproduces the dump's own `bracketTag` for 124,193 of 124,222 combos (99.98%); 1,513
   of them needed the recovered inaccurate-mana flag. The 29 others (28 E -> S, 1 O -> S) involve cards Spellbook's card
   table rates differently from today's Scryfall data (mostly new cards now commander-eligible, so "arguable").

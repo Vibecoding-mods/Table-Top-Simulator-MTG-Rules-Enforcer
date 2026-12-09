@@ -33,7 +33,8 @@ const cards = {
   "Sol Ring": 0, "Island": 0, "Forest": 0, "Plains": 0, "Swamp": 0, "Mountain": 0, "Arcane Signet": 0, "Counterspell": 0,
   "Rhystic Study": F.GC, "Smothering Tithe": F.GC, "Cyclonic Rift": F.GC, "The One Ring": F.GC, "Demonic Tutor": F.GC | F.TUTOR,
   "Mystical Tutor": F.GC | F.TUTOR, "Diabolic Tutor": F.TUTOR,
-  "Armageddon": F.MLD, "Time Warp": F.ET, "Temporal Manipulation": F.ET,
+  "Armageddon": F.MLD, "Time Warp": F.ET | F.SPELL, "Temporal Manipulation": F.ET | F.SPELL, "Temporal Mastery": F.ET | F.SPELL,
+  "Perch Protection": F.ET | F.ET_OTHER | F.SPELL, "Expropriate": F.ET | F.ET_OTHER | F.SPELL, "Ral Zarek": F.ET, "Arcane Bombardment": 0, "Narset, Enlightened Exile": F.COMMANDER,
   "Mana Crypt": F.BANNED, "Blacker Lotus": F.NOT_LEGAL,
   "Kykar, Wind's Fury": F.COMMANDER, "Niv-Mizzet, Parun": F.COMMANDER, "Kinnan, Bonder Prodigy": F.COMMANDER,
   "Dramatic Reversal": 0, "Isochron Scepter": 0, "Exquisite Blood": 0, "Sanguine Bond": 0, "Curiosity": 0,
@@ -92,8 +93,21 @@ check("MLD combo: bracket 4", () => { const r = est(["Strip Mine", "Crucible of 
 
 // ───────── extra turns ─────────
 check("one extra-turn card: 2 (Core), not 1", () => { const r = est(["Time Warp"]); return eq([r.bracket, r.orLower, r.spellbookTag], [2, false, "C"]); });
-check("two extra-turn cards: 4 (chaining)", () => { const r = est(["Time Warp", "Temporal Manipulation"]); return eq([r.bracket, r.spellbookTag, reason(r, "extraTurns").bracket], [4, "R", 4]); });
-check("an infinite-turns combo: 4", () => { const r = est(["Time Sieve", "Thopter Assembly"]); return eq([r.bracket, kinds(r)], [4, ["extraTurnCombo"]]); });
+// house rules (2026-12-09): one-shots never raise past 2 on their own; others' extra turns aren't the deck's; a repeat
+// engine makes it 3 with a warning; only an infinite-turns combo makes it 4
+check("two one-shot extra-turn cards: 2 (Spellbook's own letter still R)", () => { const r = est(["Time Warp", "Temporal Manipulation"]); return eq([r.bracket, r.orLower, r.tag, r.spellbookTag, reason(r, "extraTurns").bracket], [2, false, "C", "R", 2]); });
+check("four one-shot extra-turn cards: still 2", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Ral Zarek"]).bracket, 2));
+check("one-shots with 1-3 Game Changers: 3, never 4", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Rhystic Study"]).bracket, 3));
+check("gift and vote cards alone: not the deck's, 2 or lower, listed as info", () => { const r = est(["Perch Protection", "Expropriate"]); const x = reason(r, "extraTurnsForOthers"); return eq([r.bracket, r.orLower, kinds(r), x && x.info, x && x.cards], [2, true, [], true, ["Perch Protection", "Expropriate"]]); });
+check("gift and vote cards don't count: Time Warp + Perch + Expropriate is one extra-turn card", () => { const r = est(["Time Warp", "Perch Protection", "Expropriate"]); return eq([r.bracket, reason(r, "extraTurns").cards], [2, ["Time Warp"]]); });
+check("chain: Time Warp + Arcane Bombardment -> 3 with a warning naming both", () => { const r = est(["Time Warp", "Arcane Bombardment"]); const w = reason(r, "extraTurnChain"); return eq([r.bracket, w && w.warning, w && w.bracket, w && /Time Warp can chain with Arcane Bombardment/.test(w.detail)], [3, true, 3, true]); });
+check("chain: no engine, no warning", () => eq([est(["Time Warp"]).bracket, !!reason(est(["Time Warp"]), "extraTurnChain")], [2, false]));
+check("chain: the engine alone, no warning", () => eq([est(["Arcane Bombardment"]).bracket, !!reason(est(["Arcane Bombardment"]), "extraTurnChain")], [2, false]));
+check("chain: a non-spell extra turn (a planeswalker) isn't copied", () => eq(!!reason(est(["Ral Zarek", "Arcane Bombardment"]), "extraTurnChain"), false));
+check("chain: a gift extra turn isn't the deck's to chain", () => eq(!!reason(est(["Perch Protection", "Arcane Bombardment"]), "extraTurnChain"), false));
+check("chain: an engine commander counts", () => eq(est(["Temporal Mastery"], ["Narset, Enlightened Exile"]).bracket, 3));
+check("chain: many extra turns plus an engine stay 3", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Arcane Bombardment"]).bracket, 3));
+check("an infinite-turns combo: 4", () => { const r = est(["Time Sieve", "Thopter Assembly"]); return eq([r.bracket, r.tag, r.officialFloor, kinds(r)], [4, "R", 4, ["extraTurnCombo"]]); });
 
 // ───────── two-card combos: early vs late ─────────
 check("early two-card combo (mana 4): 4", () => { const r = est(["Dramatic Reversal", "Isochron Scepter"]); return eq([r.bracket, r.spellbookTag, r.comboCount, reason(r, "twoCardCombo").bracket], [4, "R", 1, 4]); });
@@ -204,7 +218,9 @@ const SC_CARDS = [
   sc("Rhystic Study", { game_changer: true, type_line: "Enchantment" }),
   sc("Armageddon", { type_line: "Sorcery", cmc: 4 }),
   sc("Ravages of War", { type_line: "Sorcery", cmc: 4 }),
-  sc("Time Warp", { type_line: "Sorcery", cmc: 5 }),
+  sc("Time Warp", { type_line: "Sorcery", cmc: 5, oracle_text: "Target player takes an extra turn after this one." }),
+  sc("Perch Protection", { type_line: "Instant", oracle_text: "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)\nCreate four 1/1 white Bird creature tokens with flying." }),
+  sc("Ral Zarek", { type_line: "Legendary Planeswalker — Ral", oracle_text: "−7: Flip five coins. Take an extra turn after this one for each coin that comes up heads." }),
   sc("Demonic Tutor", { cmc: 2, game_changer: true, type_line: "Sorcery" }),
   sc("Diabolic Intent", { cmc: 2, type_line: "Sorcery" }),
   sc("Rampant Growth", { cmc: 2, type_line: "Sorcery" }),
@@ -222,7 +238,7 @@ const SC_CARDS = [
 const tag = (id, slug, ids, parents = [], aliases = []) => ({ object: "tag", id, slug, parent_ids: parents, aliases, taggings: ids.map((n) => ({ oracle_id: "o-" + n })) });
 const SC_TAGS = [
   tag("t-mld", "mass-land-denial", ["Armageddon"]), tag("t-mld-child", "mass-land-destruction-sorcery", ["Ravages of War"], ["t-mld"]),
-  tag("t-et", "extra-turn", ["Time Warp"]),
+  tag("t-et", "extra-turn", ["Time Warp", "Perch Protection", "Ral Zarek"]),
   tag("t-tutor", "tutor", []), tag("t-tutor-any", "tutor-any", ["Demonic Tutor", "Diabolic Intent", "Rune-Scarred Demon"], ["t-tutor"]),
   tag("t-tutor-land", "tutor-land", ["Rampant Growth"], ["t-tutor"]), tag("t-seek", "seek", ["Diabolic Intent"], ["t-tutor"], ["tutor-seek"]),
 ];
@@ -239,8 +255,22 @@ const SB_VARIANTS = [
 const iter = (a) => (async function* () { yield* a; })();
 const built = BD.buildIndex({ cards: iter(SC_CARDS), tags: iter(SC_TAGS), variants: iter(SB_VARIANTS), meta: { oracleCardsDate: "2026-12-08T22:02:03+00:00", oracleTagsDate: "2026-12-08T22:00:31+00:00", spellbookDate: "2026-12-09T02:14:53+00:00", builtAt: "2026-12-09T03:00:00Z" } });
 const withBuilt = (fn) => built.then(fn);
-check("build: flags from Scryfall (GC, banned, restricted, not legal, unreleased, commander)", () => withBuilt((ix) => eq(["Rhystic Study", "Mana Crypt", "Restricted Thing", "Blacker Lotus", "Previewed Card", "Kykar, Wind's Fury"].map((n) => ix.cards[n]), [F.GC, F.BANNED, F.BANNED, F.NOT_LEGAL, 0, F.COMMANDER])));
-check("build: tags roll up over child tags (MLD child, tutor family)", () => withBuilt((ix) => eq(["Armageddon", "Ravages of War", "Time Warp"].map((n) => ix.cards[n]), [F.MLD, F.MLD, F.ET])));
+check("build: flags from Scryfall (GC, banned, restricted, not legal, unreleased, commander)", () => withBuilt((ix) => eq(["Rhystic Study", "Mana Crypt", "Restricted Thing", "Blacker Lotus", "Previewed Card", "Kykar, Wind's Fury"].map((n) => ix.cards[n] & ~F.SPELL), [F.GC, F.BANNED, F.BANNED, F.NOT_LEGAL, 0, F.COMMANDER])));
+check("build: extra turns: Time Warp is the deck's spell; a gift goes to others; a planeswalker's isn't a spell", () => withBuilt((ix) => eq(["Time Warp", "Perch Protection", "Ral Zarek"].map((n) => ix.cards[n]), [F.ET | F.SPELL, F.ET | F.ET_OTHER | F.SPELL, F.ET])));
+check("build: whose extra turn, by the text", () => eq([
+  "Target player takes an extra turn after this one.", "Take an extra turn after this one.\nMiracle {1}{U}", "−7: You take an extra turn after this one.",
+  "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)",
+  "Will of the council — Starting with you, each player votes for time or money. For each time vote, take an extra turn after this one.",
+  "Each opponent takes an extra turn after this one.",
+  // a vote decides it even when the text says "you take" (the opponents choose)
+  "Will of the council — Starting with you, each player votes for time or money. If time gets more votes, you take an extra turn after this one.",
+  "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)\nIf the gift wasn't promised, you take an extra turn after this one.",
+  // an order after a comma is the deck's (Emrakul, Sage of Hours); "that player takes" / "target opponent takes" isn't
+  "When you cast this spell, take an extra turn after this one.",
+  "You gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.",
+  "When this creature dies, target opponent takes an extra turn after this one.",
+].map(BD.extraTurnGoesToOthers), [false, false, false, true, true, true, true, true, false, true, true]));
+check("build: tags roll up over child tags (MLD child, tutor family)", () => withBuilt((ix) => eq(["Armageddon", "Ravages of War", "Time Warp"].map((n) => ix.cards[n] & ~F.SPELL), [F.MLD, F.MLD, F.ET])));
 check("build: tutor = tutor family - tutor-land - seek, mana value 3 or less", () => withBuilt((ix) => eq(["Demonic Tutor", "Diabolic Intent", "Rampant Growth", "Rune-Scarred Demon"].map((n) => !!(ix.cards[n] & F.TUTOR)), [true, false, false, false])));
 check("build: tokens, vanguard and digital-only left out; faces map to the card", () => withBuilt((ix) => eq([ix.cards["Some Token"], ix.cards["Vanguard Card"], ix.cards["Astral Only"], ix.faces.fire, ix.faces.ice], [undefined, undefined, undefined, "Fire // Ice", "Fire // Ice"])));
 check("build: two cards with one name, the first printed keeps it", () => withBuilt((ix) => eq(Object.keys(ix.cards).filter((n) => n === "Twin Name").length, 1)));
@@ -330,6 +360,13 @@ async function live() {
     console.log(`live: ${f}: bracket ${r.label} (${r.spellbookTag}), ${r.comboCount} combos, ${r.unknownCards} unknown, ${ms.toFixed(1)} ms; ${r.reasons.filter((x) => !x.info).map((x) => x.kind).join(", ") || "no triggers"}`);
   }
   check("live: the GC set is Scryfall's (53 on 2026-12-08, 40-80 accepted)", () => ix.counts.gameChangers >= 40 && ix.counts.gameChangers <= 80 ? true : `${ix.counts.gameChangers}`);
+  // the user's current Kykar build's flagged cards (2026-12-09; decks/kykar_winds_fury.json is an older list)
+  const kykar = { commanders: ["Kykar, Wind's Fury"], cards: ["Enlightened Tutor", "Gamble", "Rhystic Study", "Time Warp", "Temporal Mastery",
+    "Perch Protection", "Expropriate", "Arcane Bombardment", "Sol Ring", { name: "Island", count: 20 }, { name: "Plains", count: 10 }, { name: "Mountain", count: 10 }] };
+  const kr = BE.estimate(kykar, ix);
+  console.log(`live: Kykar (current build's flagged cards): bracket ${kr.label}, Spellbook ${kr.spellbookTag}\n${kr.reasons.map((x) => `    ${x.warning ? "!" : x.info ? "i" : "-"} ${x.kind}: ${x.detail} — ${x.cards.join(", ")}`).join("\n")}`);
+  check("live: Kykar build reads 3 with the chain warning, gift/vote cards not its own", () => eq([kr.bracket, !!reason(kr, "extraTurnChain"), (reason(kr, "extraTurns") || {}).cards, ((reason(kr, "extraTurnsForOthers") || {}).cards || []).sort()],
+    [3, true, ["Time Warp", "Temporal Mastery"], ["Expropriate", "Perch Protection"]]));
   check("live: Thassa's Oracle + Demonic Consultation reads 4", () => eq(BE.estimate({ cards: ["Thassa's Oracle", "Demonic Consultation", "Island"], commanders: [] }, ix).bracket, 4));
 }
 
