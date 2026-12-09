@@ -172,6 +172,55 @@ const gameOver = async (h, seat) => { h.B.onPrompt(seat, { promptId: promptId++,
     ok("null: nothing told after a game end, a hello or a repeat", notes(h, mark).length === 0, JSON.stringify(notes(h, mark)));
     harness.restore();
   }
+  // 6b. "A game being set up counts as on" (noGameOn): a game not started yet holds the note back; once its setup was
+  // aborted (abortSaid) the next moment tells it (jr-programmer-suite 2026-12-08)
+  {
+    const h = harness.load();
+    await send(h, "hello", {});
+    playing(h);
+    const G = h.B._getGame();
+    G.started = false;
+    const mark = h.effects.length;
+    await post(h, { available: TAG, whatsNew: [] });
+    ok("a game being set up: not told", notes(h, mark).length === 0, JSON.stringify(notes(h, mark)));
+    G.abortSaid = true;
+    await send(h, "hello", {});
+    ok("its setup aborted: told at the next moment (a hello)", notes(h, mark).length === 1, JSON.stringify(notes(h, mark)));
+    harness.restore();
+  }
+  // 6c. "null clears it": a game end's owed note goes too, so the same tag offered again later is not told again on this
+  // connection (once per tag per connection)
+  {
+    const h = harness.load();
+    await send(h, "hello", {});
+    await post(h, { available: TAG, whatsNew: [] });
+    const seat = playing(h);
+    await wait(h, 4 * MIN);
+    await gameOver(h, seat); // (held back by the 10-minute floor: owed)
+    h.B._setGame(null);
+    await post(h, { available: null });
+    await wait(h, 11 * MIN);
+    const mark = h.effects.length;
+    await post(h, { available: TAG, whatsNew: [] });
+    ok("null clears a game end's owed note: the same tag again is not told on this connection", notes(h, mark).length === 0, JSON.stringify(notes(h, mark)));
+    harness.restore();
+  }
+  // 6d. the 10-minute floor's edge: held back 1 ms short of it, told at it (Date.now() - lastAt < COMPANION_NOTE_GAP_MS)
+  {
+    const h = harness.load();
+    await send(h, "hello", {});
+    const t0 = Date.now();
+    await post(h, { available: TAG, whatsNew: [] });
+    await wait(h, h.B.COMPANION_NOTE_GAP_MS - 1 - (Date.now() - t0));
+    const m1 = h.effects.length, at1 = Date.now() - t0;
+    await send(h, "hello", {});
+    ok("the floor: a new connection 1 ms short of 10 minutes is held back", at1 === h.B.COMPANION_NOTE_GAP_MS - 1 && notes(h, m1).length === 0, `${at1} ${JSON.stringify(notes(h, m1))}`);
+    await wait(h, h.B.COMPANION_NOTE_GAP_MS - (Date.now() - t0));
+    const m2 = h.effects.length, at2 = Date.now() - t0;
+    await send(h, "hello", {});
+    ok("the floor: at exactly 10 minutes a new connection is told", at2 === h.B.COMPANION_NOTE_GAP_MS && notes(h, m2).length === 1, `${at2} ${JSON.stringify(notes(h, m2))}`);
+    harness.restore();
+  }
   // 7. the route over a real socket: answers, bad JSON, a browser's request refused
   {
     process.env.MTG_DEBUG_PORT = "48993";
