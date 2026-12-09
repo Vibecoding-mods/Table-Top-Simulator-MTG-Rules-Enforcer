@@ -192,7 +192,8 @@ node bridge/bridge.js
 | `mtg vote yes` / `mtg vote no` | answer a rewind vote |
 | `mtg skip <phase>` / `mtg skip off` | pass priority until that phase: upkeep, draw, main, combat, blockers, damage, main2, end, mine (also the **Auto-resolve** list) |
 | `mtg hold` / `mtg hold off` | keep priority once this turn after something goes on the stack, to respond to your own spell (also the **Hold** button) |
-| `mtg timer [seconds]` / `mtg timer off` | turn timers for everyone (host); default 60 seconds a decision plus a time bank |
+| `mtg timer [seconds]` / `mtg timer off` / `mtg timer pause` / `mtg timer resume` | the turn timer for everyone (host); on by default: 5:00 a turn, 30 s for an OK or a Resolve, 2:00 for a choice (HOW-TO-PLAY.md) |
+| `mtg time 1` / `mtg time 2` / `mtg time 3` | ask for more minutes when your clock shows 0:20 or less; everyone else must say yes |
 | `mtg concede` | leave the game (asks once more) |
 | `mtg winner <colour>` | declare the winner, e.g. for Treachery (host) |
 | `mtg glow` | playable-card glow on/off |

@@ -200,12 +200,21 @@ What changed (bridge.js clockKindOf, armTimer; engine-renderer.lua engineClockTa
   own 30 s each question. Golden case "turn timer: the turn player's Resolve holds the turn clock ...".
 - So from casting a spell or activating an ability (its costs and targets are choices) until it resolves (Resolve is
   quick), the turn clock is stopped. Triggers too: they go on the stack.
-- **The 10 s warning** goes to every timed question over 10 s (it went to the turn clock and a held response only).
+- **The 10 s warning** goes to every timed question over 10 s (it went to the turn clock and a held response only), but not to a stack hold: the turn clock runs after it, and that clock warns.
 - **The phase bar**: the turn clock in its last minute flickers red and white, one swap per second (odd seconds white),
   while it runs, and is red while it waits; a quick clock shows yellow, red from 0:10 (was 0:03).
 - **Stalling:** the choice clock caps a choice at 2:00 (plus any More time the table votes), so nobody can sit on one
   for ever; it was untimed for a few hours on 2026-12-08.
-- **Tests:** golden case "turn timer: a choice has no clock ..." (the kinds for own turn, own turn with a stack, someone
+- **Tests:** golden case "turn timer: a choice runs 2:00 and a Resolve or an OK 30 s, the turn clock waiting for both" (the kinds for own turn, own turn with a stack, someone
   else's turn; a choice open 2:00 costs the turn clock nothing and then takes its default answer; an OK on the player's own turn runs 30 s and leaves
   the turn clock alone); the response cases now ask an OK (a yes/no is a choice); test_table_turn_timer.js checks the
   flicker's edges (1:01 white, 1:00 red, 0:59 white, 0:58 red), a waiting last minute red, a quick clock red from 0:10.
+- **Review (jr-programmer-suite, 2026-12-08, bridge side):** `armTimer` arms the stack hold through the same path as
+  every other clock (it had its own copy of the timer arming); a hold that runs out while a manual fix or a rewind vote
+  holds the game is given back like every other run (it was used up: `timerExpired` checked the grace before the hold);
+  `mtg timer`'s words take the hold's steps from `STACK_GRACE`. Claims now checked in tests/test_bridge_claims.js: two
+  new stack ids in one look are one placement; 30, 45, 52, 55, 55, 55 s over six placements; a stack of only unseen ids
+  is a new chain at 30 s; after an empty stack, ids seen before start a new chain too (a rewind brings old ids back);
+  the turn player's OK over a stack runs its own 30 s, not the hold; an OK with Back is quick, an OK beside another
+  answer is a choice. Known gap: the table shows More time on a hold at 0:20 or less (it is in the clock's `resp`
+  list), and the bridge refuses it in chat.

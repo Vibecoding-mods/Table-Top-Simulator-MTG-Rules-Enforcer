@@ -6177,6 +6177,127 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       ok("tloop action: a death trigger is none", !re.test("Whenever another creature you control dies, each opponent loses 1 life."));
       harness.restore();
     }
+    // ───── jr-programmer-suite 2026-12-08: the stack hold (stackChainOf, armTimer) and another room's GameAborted ─────
+    // Blue's Resolve with stack ids ids, as the bridge sees it: the hold's run (kind, ms) or the clock it ran instead
+    const tAns = (h, color, promptId, choice) => h.B.onTTS({ t: "answer", json: JSON.stringify({ color, promptId, choice }) });
+    const resolveAsk = async (h, blue, id, ids) => {
+      blue.board.state.gameView.stack = ids.map((s) => ({ id: s, sourceId: "engine-card-43", controllerId: "player-1", identity: { name: "Lightning Bolt" }, sourceAbilityText: "x" }));
+      h.B.onPrompt(blue, ask(id, "player-0")); await h.settle();
+      return blue.clockRun ? { kind: blue.clockRun.kind, ms: blue.clockRun.ms } : null;
+    };
+    // "Each look that finds new ids is one placement, whatever their number (a spell and its triggers seen together are one)"
+    {
+      const h = harness.load();
+      const { blue } = timed2(h, 200000);
+      const first = await resolveAsk(h, blue, 970, ["s1", "s2"]);
+      ok("stack hold: precondition, Blue's Resolve runs the hold", first?.kind === "grace", JSON.stringify(first));
+      ok("stack hold: two items first seen together are one placement (30 s, not 45)", first?.ms === 30000, JSON.stringify(first));
+      tAns(h, "Blue", 970, ["__pass"]); await h.settle();
+      const next = await resolveAsk(h, blue, 971, ["s1", "s2", "s3", "s4"]);
+      ok("stack hold: two new items in one look add one step (+15 s, not +22)", next?.ms === 45000, JSON.stringify(next));
+      h.B._stopTimer(blue, true);
+      harness.restore();
+    }
+    // "at most 55 s a chain" (STACK_GRACE 30, 15, 7, 3, 0): six placements with no time used
+    {
+      const h = harness.load();
+      const { blue } = timed2(h, 200000);
+      const ms = [];
+      for (let i = 1; i <= 6; i++) {
+        const r = await resolveAsk(h, blue, 980 + i, Array.from({ length: i }, (_, k) => `c${k + 1}`));
+        ms.push(r?.ms ?? null);
+        tAns(h, "Blue", 980 + i, ["__pass"]); await h.settle();
+      }
+      ok("stack hold: 30, +15, +7, +3, then nothing: 55 s at most a chain", JSON.stringify(ms) === JSON.stringify([30000, 45000, 52000, 55000, 55000, 55000]), JSON.stringify(ms));
+      harness.restore();
+    }
+    // "A stack holding none of the ids seen is a new chain (the last one emptied between two looks)": no empty look between
+    {
+      const h = harness.load();
+      const { blue } = timed2(h, 200000);
+      await resolveAsk(h, blue, 990, ["a1"]);
+      await tenSeconds(h);
+      tAns(h, "Blue", 990, ["__pass"]); await h.settle();
+      const same = await resolveAsk(h, blue, 991, ["a1"]);
+      ok("stack hold: precondition, the same stack keeps what was left (about 20 s)", same?.kind === "grace" && same.ms <= 20000 && same.ms > 15000, JSON.stringify(same));
+      tAns(h, "Blue", 991, ["__pass"]); await h.settle();
+      const fresh = await resolveAsk(h, blue, 992, ["b1"]);
+      ok("stack hold: a stack of only unseen items is a new chain at 30 s (not what was left + 15)", fresh?.kind === "grace" && fresh.ms === 30000, JSON.stringify(fresh));
+      h.B._stopTimer(blue, true);
+      harness.restore();
+    }
+    // "an empty stack ... starts a new chain at 30" even when the next stack shows an id seen before it emptied (a rewind
+    // brings the engine's old stack ids back)
+    {
+      const h = harness.load();
+      const { blue } = timed2(h, 200000);
+      await resolveAsk(h, blue, 1000, ["e1"]);
+      await tenSeconds(h); await tenSeconds(h); await tenSeconds(h); await tenSeconds(h); // (the hold used up: the turn clock runs)
+      tAns(h, "Blue", 1000, ["__pass"]); await h.settle();
+      const empty = await resolveAsk(h, blue, 1001, []);
+      ok("stack hold: precondition, an empty stack runs the turn clock", empty?.kind === "turn", JSON.stringify(empty));
+      tAns(h, "Blue", 1001, ["__pass"]); await h.settle();
+      const back = await resolveAsk(h, blue, 1002, ["e1"]);
+      ok("stack hold: after an empty stack, a stack of ids seen before is a new chain at 30 s", back?.kind === "grace" && back.ms === 30000, JSON.stringify(back));
+      h.B._stopTimer(blue, true);
+      harness.restore();
+    }
+    // clockKindOf: "a question whose only answer is OK" is quick (Back aside); an OK beside another answer is a choice
+    {
+      const h = harness.load();
+      const k = (options, mode = "single") => h.B._clockKindOf({ type: "revealCards", ui: { mode, options } }, { stack: [] }, false);
+      ok("clock kind: only OK is quick", k([{ id: "ok" }]) === "quick", k([{ id: "ok" }]));
+      ok("clock kind: OK with Back is still quick (Back is no answer)", k([{ id: "ok" }, { id: "__back" }]) === "quick", k([{ id: "ok" }, { id: "__back" }]));
+      ok("clock kind: OK beside another answer is a choice", k([{ id: "ok" }, { id: "x" }]) === "choice", k([{ id: "ok" }, { id: "x" }]));
+      ok("clock kind: a multi pick of OK is a choice", k([{ id: "ok" }], "multi") === "choice", k([{ id: "ok" }], "multi"));
+      ok("clock kind: no options at all is a choice", k([]) === "choice", k([]));
+      harness.restore();
+    }
+    // the hold is a Resolve (a priority) only: Blue's own OK while something is on the stack runs its own 30 s
+    {
+      const h = harness.load();
+      const { blue } = timed2(h, 200000);
+      blue.board.state.gameView.stack = [{ id: "k1", sourceId: "engine-card-43", controllerId: "player-1", identity: { name: "Lightning Bolt" }, sourceAbilityText: "x" }];
+      h.B.onPrompt(blue, { promptId: 1010, decidingPlayerId: "player-0", input: { type: "revealCards", presentation: { title: "Look" }, cards: [{ id: "engine-card-957", identity: { name: "Elvish Visionary" }, types: ["Creature"] }] } }); await h.settle();
+      ok("stack hold: the turn player's OK over a stack runs its own 30 s, not the hold", blue.clockRun?.kind === "resp" && blue.clockRun.ms === 30000, JSON.stringify(blue.clockRun));
+      h.B._stopTimer(blue, true);
+      harness.restore();
+    }
+    // the hold is the turn player's own Resolve only: a responder's Resolve on Blue's turn keeps its own 30 s
+    {
+      const h = harness.load();
+      const { white } = timed2(h, 200000);
+      white.board.state.gameView.stack = [{ id: "r1", sourceId: "engine-card-43", controllerId: "player-0", identity: { name: "Lightning Bolt" }, sourceAbilityText: "x" }];
+      h.B.onPrompt(white, { promptId: 995, decidingPlayerId: "player-1", input: { type: "chooseAction", actions: [{ id: "a1", type: "cast", cardId: "engine-card-43", label: "Cast it" }] } }); await h.settle();
+      ok("stack hold: a responder's Resolve runs its own 30 s, not a hold", white.clockRun?.kind === "resp" && white.clockRun.ms === 30000, JSON.stringify(white.clockRun));
+      h.B._stopTimer(white, true);
+      harness.restore();
+    }
+    // a hold that runs out while a manual fix or rewind vote holds the game is given back, as every other run is
+    // (timerExpired: the hold check comes first)
+    {
+      const h = harness.load();
+      const { blue, G } = timed2(h, 200000);
+      await resolveAsk(h, blue, 996, ["h1"]);
+      const run = blue.clockRun;
+      ok("stack hold: precondition, the hold runs", run?.kind === "grace", JSON.stringify(run));
+      G.fix = { state: "voting" }; // (seen by clockHeld before the table's board noted it)
+      h.B._timerExpired(blue, 996, run);
+      ok("stack hold: run out during a hold, it is given back (the hold's 30 s kept)", G.stackChain?.left === 30000, JSON.stringify(G.stackChain && { left: G.stackChain.left }));
+      G.fix = null;
+      h.B._stopTimer(blue, true);
+      harness.restore();
+    }
+    // GameAborted: "another room's abort is not this game's" (Seat.onRelay), and this room's still ends it
+    for (const [label, roomId, ends] of [["this room's", "room-1", true], ["another room's", "room-2", false], ["one naming no room", undefined, true]]) {
+      const h = harness.load();
+      const b = clone(F.board);
+      const seat = setup(h, b);
+      seat.roomId = "room-1";
+      seat.onRelay({ type: "GameAborted", ...(roomId ? { room_id: roomId } : {}) }); await h.settle();
+      ok(`GameAborted: ${label} ${ends ? "ends" : "doesn't end"} the game`, !!h.B._getGame()?.stopped === ends, JSON.stringify({ stopped: h.B._getGame()?.stopped }));
+      harness.restore();
+    }
   }
   console.log(failed ? `\n${failed} claim checks failed (${passed} passed)` : `all ${passed} claim checks pass`);
   process.exit(failed ? 1 : 0);

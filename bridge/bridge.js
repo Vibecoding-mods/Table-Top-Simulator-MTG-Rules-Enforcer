@@ -13277,8 +13277,9 @@ function onPrompt(seat, prompt) {
 // manual fix and a rewind vote (clockHeld). Nobody is conceded for running out. The table only draws what the "clock"
 // message says (clockSend): the clocks are counted here, so every screen agrees. A player whose own clock runs and shows
 // MORE_TIME_AT seconds or less may ask for 1, 2 or 3 more minutes (onMoreTime): the same vote, their clock held meanwhile.
-// A seat's running clock is seat.clockRun = { from, kind: "turn" | "resp", key, ms: its length when armed, hold: a
-// response clock given more time (seat.respHold) } (null: none), the turn's is game.clock.
+// A seat's running clock is seat.clockRun = { from, kind: "turn" | "resp" (a quick or choice clock) | "grace" (the stack's
+// grace), key, ms: its length when armed, hold: a quick or choice clock given more time (seat.respHold), chain: a grace's
+// game.stackChain } (null: none), the turn's is game.clock.
 // (the owner, 2026-12-06: "make the timer 3 mins 30 seconds", and the More time button at 20 seconds; 2026-12-08, after
 // Arena's turn timer: "Make turn timers 5 min ... for 'ok'/'resolves' pause the main timer ... 30 seconds long, for
 // choices pause the main timer until a choice was made"; then "Do that": a choice gets 2 minutes, not for ever)
@@ -13306,7 +13307,8 @@ function stopTimer(seat, keep) {
   if (run?.kind === "turn" && !keep && game?.clock && game.clock.key === run.key) {
     game.clock.left = Math.max(0, game.clock.left - (Date.now() - run.from));
   }
-  // (a response clock given more time goes on from what it showed; a plain one starts its 10 s afresh, as before)
+  // (a quick or choice clock given more time goes on from what it showed; a plain one starts afresh; a grace keeps what
+  // it has left for the chain's next Resolve)
   // (keep too: keep only spares the turn clock; a held response's time used before a new timer setting is still used)
   if (run?.hold && seat.respHold) seat.respHold.left = runLeft(run);
   if (run?.kind === "grace" && game?.stackChain === run.chain) run.chain.left = runLeft(run);
@@ -13351,35 +13353,31 @@ function armTimer(seat) {
   if (!(Number(gv.turn) >= 1) || seat.prompt.type === "mulligan") return;
   const promptId = seat.prompt.promptId;
   const own = turnOf(gv, seat.slot);
+  // kind: "turn", "quick" or "choice" (clockKindOf), or "grace": the turn player's Resolve while the stack's grace lasts
   let kind = clockKindOf(seat.prompt, gv, own);
-  let ms = (kind === "choice" ? CHOICE_SECONDS : QUICK_SECONDS) * 1000, hold = false;
+  let ms = (kind === "choice" ? CHOICE_SECONDS : QUICK_SECONDS) * 1000, hold = false, chain = null;
   if (own) {
     const c = turnClock(gv);
     // (this turn ran out: every question of it takes the passive answer, unseen)
     if (c.out) { setTimeout(() => guarded("turn played out", () => playOut(seat, promptId)), 0); return; }
     if (c.vote) return clockSend(); // (a vote on time is open: this player's clock waits for it)
-    if (kind === "turn") ms = c.left;
     // (the turn player's Resolve: the turn clock held for the stack's grace, then it runs)
     const ch = stackChainOf(gv);
     if (ch && kind === "quick" && seat.prompt.type === "chooseAction") {
-      if (ch.left > 0) {
-        const run = seat.clockRun = { from: Date.now(), kind: "grace", key: null, ms: ch.left, chain: ch };
-        seat.timerEnd = setTimeout(() => guarded("stack grace", () => timerExpired(seat, promptId, run)), ch.left);
-        seat.timerEnd.unref?.();
-        return clockSend();
-      }
-      kind = "turn"; ms = c.left;
+      if (ch.left > 0) { kind = "grace"; ms = ch.left; chain = ch; } else kind = "turn";
     }
+    if (kind === "turn") ms = c.left;
   } else if (game.clock?.vote?.color === seat.color && game.clock.key === clockKey(gv.turn, gv.activePlayerId)) {
     return clockSend(); // (the others are voting on this responder's more time: their clock waits for them, onMoreTime)
   }
   // (this question's own clock, quick or choice, was given more time: it goes on from what it had)
-  if (kind !== "turn") { if (seat.respHold?.promptId === promptId) { ms = seat.respHold.left; hold = true; } else seat.respHold = null; }
+  if (kind === "quick" || kind === "choice") { if (seat.respHold?.promptId === promptId) { ms = seat.respHold.left; hold = true; } else seat.respHold = null; }
   const turn = kind === "turn";
-  const run = seat.clockRun = { from: Date.now(), kind: turn ? "turn" : "resp", key: turn ? game.clock.key : null, ms, ...(hold ? { hold } : {}) };
+  const run = seat.clockRun = { from: Date.now(), kind: turn ? "turn" : chain ? "grace" : "resp", key: turn ? game.clock.key : null, ms, ...(hold ? { hold } : {}), ...(chain ? { chain } : {}) };
   // (each timer is this run's: one of a run since stopped does nothing, whether or not clearTimeout reached it)
-  // (the warning goes to the player asked only: it went to everyone, live check 1)
-  if (ms > TIMER_WARN * 1000) seat.timerWarn = setTimeout(() => guarded("timer warning", () => { if (seat.clockRun === run) chat(`[MTG] ${TIMER_WARN} seconds left ${turn ? "in your turn" : "to answer"}.`, seat.color); }), ms - TIMER_WARN * 1000);
+  // (the warning goes to the player asked only: it went to everyone, live check 1; none for a grace: the turn clock
+  // runs after it and warns itself)
+  if (!chain && ms > TIMER_WARN * 1000) seat.timerWarn = setTimeout(() => guarded("timer warning", () => { if (seat.clockRun === run) chat(`[MTG] ${TIMER_WARN} seconds left ${turn ? "in your turn" : "to answer"}.`, seat.color); }), ms - TIMER_WARN * 1000);
   seat.timerEnd = setTimeout(() => guarded("timer", () => timerExpired(seat, promptId, run)), ms);
   seat.timerWarn?.unref?.(); seat.timerEnd.unref?.();
   clockSend();
@@ -13415,16 +13413,16 @@ function timerExpired(seat, promptId, timedRun) {
   if (timedRun !== undefined && seat.clockRun !== timedRun) return;
   const run = seat.clockRun;
   seat.clockRun = null; // (stopped uncharged: the cases below charge it themselves, or give it back)
-  // (the stack's grace is over: the turn clock runs from here, the question still open)
-  if (run?.kind === "grace") { if (run.chain) run.chain.left = 0; armTimer(seat); return; }
-  // (a manual fix or a rewind vote holds the game: this run is given back. The table's board stops the clocks when the
-  // hold starts, noteClockBoard; this catches the moments before it, and a game with no table.)
+  // (a manual fix or a rewind vote holds the game: this run is given back, a stack grace's too. The table's board stops
+  // the clocks when the hold starts, noteClockBoard; this catches the moments before it, and a game with no table.)
   // (and a turn clock replaced while it ran, a rewind's or mtg timer's: the fresh one)
   if (clockHeld(seat.board?.state?.gameView) || (run?.kind === "turn" && game.clock?.key !== run.key)) { armTimer(seat); return; }
+  // (the stack's grace is over: the turn clock runs from here, the question still open)
+  if (run?.kind === "grace") { run.chain.left = 0; armTimer(seat); return; }
   const turn = run?.kind === "turn";
   if (turn) game.clock.left = 0;
-  // (a response clock given more time is used up: a question of several steps that keeps its id gets a fresh 10 s for
-  // its next step, not the minutes again, verifier 2026-12-06)
+  // (a quick or choice clock given more time is used up: a question of several steps that keeps its id gets its plain
+  // clock afresh for its next step, not the minutes again, verifier 2026-12-06)
   else seat.respHold = null;
   // (the engine's runaway question keeps its own clock: no answer counts as Keep going, two in a row this turn a draw,
   // so the table's timer leaves it unanswered rather than pick End in a draw)
@@ -13576,7 +13574,7 @@ function runawayExpired(seat, promptId) {
 const clockWords = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 function timerWords() {
   const t = game?.timer || timerSetting;
-  return t.on ? `Turn timer on: ${clockWords(t.seconds)} a turn, ${QUICK_SECONDS} s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), ${clockWords(CHOICE_SECONDS)} for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:${MORE_TIME_AT} or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes${t.paused ? " (paused)" : ""}.` : "Turn timer off.";
+  return t.on ? `Turn timer on: ${clockWords(t.seconds)} a turn, ${QUICK_SECONDS} s for each OK or Resolve (your own Resolve holds your turn clock ${STACK_GRACE[0]} s, plus ${STACK_GRACE.slice(1).join(", ").replace(/, (?=[^,]*$)/, ", then ")} s as new things go on the stack), ${clockWords(CHOICE_SECONDS)} for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:${MORE_TIME_AT} or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes${t.paused ? " (paused)" : ""}.` : "Turn timer off.";
 }
 // mtg timer: { status } anyone; { pause: true|false } or { on, seconds } the host (checked on the table)
 function setTimer(m) {
