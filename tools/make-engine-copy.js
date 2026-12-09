@@ -836,7 +836,7 @@ function engineChat(message, pl)
       " mtg stop - stop a long run of triggers resolving by itself: your next priority with something on the stack is asked; it also stops a Repeat ×N",
       " mtg repeat <n> - after one pass of a loop by hand, back to the same board, repeat it n more times (up to 1000; also the Repeat ×N button); anyone may respond, and that stops it",
       " mtg refresh - your hand, your question and your panels drawn again (after a lag-out, or a question that never showed)",
-      " mtg timer [seconds|off|pause|resume] (host) - the turn timer (3:30 a turn, on by default); mtg timer - its settings; mtg time 1|2|3 - at 0:20 or less on your clock, ask the others for that many more minutes (also the More time button)",
+      " mtg timer [seconds|off|pause|resume] (host) - the turn timer (5:00 a turn, on by default); mtg timer - its settings; mtg time 1|2|3 - at 0:20 or less on your clock, ask the others for that many more minutes (also the More time button)",
       " mtg concede - leave the game; mtg winner <colour> (host, Treachery)",
       " mtg engine on/off",
       " mtg effects on/off - your own; mtg sounds on/off (host: shared), mtg sounds test <knockout|wipe|bighit|death|exile|countered|playerhit|damage|lifegain|treasure|treasurespend|sorcery|instant|counter> [N] (N at once); mtg animations on/off (host) - also under Settings",
