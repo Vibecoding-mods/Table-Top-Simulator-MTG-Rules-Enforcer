@@ -138,9 +138,9 @@ function bracketLinkTooltip(source)
     return "This deck's bracket and Threat Index from DeckCheck (deckcheck.co), with the score range of that bracket. A rule of the bracket can raise it, so the score may sit outside the range."
   end
   if source == "moxfield" then
-    return "This deck's bracket from Moxfield (moxfield.com): the one its owner set, with Moxfield's own estimate when it differs or when the owner set none. Nothing is estimated on this table."
+    return "This deck's bracket from Moxfield (moxfield.com): the one its owner set, with Moxfield's own estimate when it differs or when the owner set none."
   end
-  return "This deck's bracket as its owner set it on Archidekt (archidekt.com). Nothing is estimated on this table."
+  return "This deck's bracket as its owner set it on Archidekt (archidekt.com)."
 end
 
 -- a deck's GM notes -> the label beside its commander and the tag's source, or nil: a DeckCheck tag first
@@ -153,6 +153,51 @@ function deckLinkLabel(notes)
   local label = bracketLinkLabel(info)
   if label == nil then return nil end
   return label, info.source
+end
+
+-- a deck's GM notes -> the site's bracket for the bridge to compare with the host PC's: { source = "DeckCheck" |
+-- "Moxfield" | "Archidekt", bracket = 1-5 }, or nil. The same tag deckLinkLabel shows (DeckCheck's first); Moxfield's
+-- owner's bracket, else its estimate; nil when the tag has no bracket or the owner turned brackets off
+function deckLinkSite(notes)
+  if type(notes) ~= "string" or notes == "" then return nil end
+  local dc = deckcheckReadTag(notes)
+  if deckcheckLabel(dc) ~= nil then
+    local b = bracketLinkNum(dc.bracket)
+    if b == nil then return nil end
+    return { source = "DeckCheck", bracket = b }
+  end
+  local info = bracketLinkReadTag(notes)
+  if bracketLinkLabel(info) == nil then return nil end
+  local b = bracketLinkNum(info.bracket) or bracketLinkNum(info.auto)
+  if b == nil then return nil end
+  return { source = BRACKET_SOURCES[info.source], bracket = b }
+end
+
+-- text for the table: bytes 32-126 and line breaks kept, any other byte a "?" (the bridge sends ASCII already; this is
+-- the table's own guard, real TTS reading a Lua string a byte to a letter)
+function bracketAscii(s)
+  if type(s) ~= "string" then return "" end
+  local out = {}
+  for i = 1, string.len(s) do
+    local b = string.byte(s, i)
+    if b == 10 or (b >= 32 and b <= 126) then out[#out + 1] = string.sub(s, i, i) else out[#out + 1] = "?" end
+  end
+  return table.concat(out)
+end
+
+-- the label beside the commander with the host PC's bracket (pc: the bridge's short text, "PC 3", "PC 4 !"):
+-- "Bracket 3 (Moxfield) | PC 3", "PC 3" alone for a deck with no site label; the site label alone without one
+function bracketPcLabel(site, pc)
+  if type(pc) ~= "string" or pc == "" then return site end
+  if type(site) ~= "string" or site == "" then return pc end
+  return site .. " | " .. pc
+end
+
+-- the label's hover text: the site's, then the PC bracket's reasons (either alone when the other is missing)
+function bracketPcTip(siteTip, pcTip)
+  if type(pcTip) ~= "string" or pcTip == "" then return siteTip end
+  if type(siteTip) ~= "string" or siteTip == "" then return pcTip end
+  return siteTip .. "\n\n" .. pcTip
 end
 
 -- the board entries of a decoded Moxfield v3 deck (boards.commanders, .companions, .mainboard, each { cards = {...} }),

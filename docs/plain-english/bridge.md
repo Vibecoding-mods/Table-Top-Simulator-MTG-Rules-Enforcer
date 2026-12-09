@@ -227,3 +227,23 @@ game. It says it when the news arrives with no game on, when the table connects,
 who missed it sees it again), but only once per release for each table connection plus once after each game, and never
 twice within ten minutes. When the companion says nothing is waiting any more (installed or gone back), it stops. The
 table finds its host itself, so a host who is only watching (not seated) is told too.
+
+## The PC bracket of a READY deck (2026-12-09)
+
+When a Commander deck passes READY, the bridge also works out the deck's Commander bracket from its card list, on the
+host's PC, in a few thousandths of a second at most (bridge/bracket-local.js, using the calculator described in
+[bracket-engine.md](bracket-engine.md)). The ready message in chat gets one more line, for example "PC bracket 3: 2
+Game Changers (bracket 3 allows up to 3): Rhystic Study, Cyclonic Rift.", and the table gets the short form ("PC 3")
+and the full list of reasons for the label beside the commander. The table also tells the bridge the bracket the deck's
+website gave it. If that number is lower than the cards allow, or 2 or more away from the PC's, the label gets a "!"
+and the bridge says so once in chat to everyone. Only casual Commander and the Commander format get a PC bracket.
+
+The calculator needs data files from Scryfall and Commander Spellbook. The bridge fetches them when it starts and then
+once a day, in the background so the bridge never freezes, and never while a game is being played: a download a game
+starts during is stopped and tried again later. Until the data is there, there is simply no PC bracket.
+
+## The More time button and the stack hold (2026-12-09)
+
+After your own Resolve, the turn clock is held for a while as the stack resolves. The bridge doesn't give more time on
+that hold, but the table used to show the More time button on it anyway, and pressing it only got a "no". The clock the
+bridge sends now marks that hold, and the table leaves the button out there.

@@ -147,6 +147,25 @@ check("v3 entries: no name, 'Card'", () => { const d = JSON.parse(JSON.stringify
 check("v3 entries: more than 250 cards: nil (refused, not spawned)", () => { const d = JSON.parse(JSON.stringify(V3)); d.boards.mainboard.cards.k2.quantity = 100000; return eq(entries(d), null); });
 check("v3 entries: 250 cards exactly: kept", () => { const d = JSON.parse(JSON.stringify(V3)); d.boards.mainboard.cards.k2.quantity = 248; return eq(entries(d).length, 250); });
 
+// ───────── the site's bracket for the bridge, and the host PC's beside it (docs/bracket-engine-spec.md §5) ─────────
+const site = (s) => { dc.str("__notes", s); return dc.enc("deckLinkSite(__notes)"); };
+check("site: Moxfield's owner's bracket", () => eq(site(`[bracket] src=moxfield id=${ID} bracket=3 auto=4`), { source: "Moxfield", bracket: 3 }));
+check("site: Moxfield with no owner's: its estimate", () => eq(site(`[bracket] src=moxfield id=${ID} auto=4`), { source: "Moxfield", bracket: 4 }));
+check("site: Archidekt's", () => eq(site("[bracket] src=archidekt id=77 bracket=2"), { source: "Archidekt", bracket: 2 }));
+check("site: DeckCheck's wins over a bracket tag (the label's order)", () => eq(site("[bracket] src=archidekt id=77 bracket=2\n[deckcheck] id=bDeck3 bracket=3 threat=40/96"), { source: "DeckCheck", bracket: 3 }));
+check("site: DeckCheck with a threat but no bracket: none (its label still wins)", () => eq(site("[bracket] src=archidekt id=77 bracket=2\n[deckcheck] id=bDeck3 threat=40/96"), null));
+check("site: none set, brackets off, no tag, junk: none", () => eq([site("[bracket] src=archidekt id=77"), site(`[bracket] src=moxfield id=${ID} bracket=3 ignore=1`), site("just notes"), site("")], [null, null, null, null]));
+const pcLabel = (a, b) => dc.enc(`bracketPcLabel(${a === null ? "nil" : JSON.stringify(a)}, ${b === null ? "nil" : JSON.stringify(b)})`);
+check("PC label: after the site's", () => eq(pcLabel("Bracket 3 (Moxfield)", "PC 3"), "Bracket 3 (Moxfield) | PC 3"));
+check("PC label: after DeckCheck's, flagged", () => eq(pcLabel("Bracket 3 | Threat 54 (32-51)", "PC 4 !"), "Bracket 3 | Threat 54 (32-51) | PC 4 !"));
+check("PC label: alone with no site label", () => eq([pcLabel(null, "PC 3"), pcLabel("", "PC 3")], ["PC 3", "PC 3"]));
+check("PC label: none: the site's alone (or nothing)", () => eq([pcLabel("Bracket 3 (Archidekt)", null), pcLabel("Bracket 3 (Archidekt)", ""), pcLabel(null, null)], ["Bracket 3 (Archidekt)", "Bracket 3 (Archidekt)", null]));
+const pcTip = (a, b) => dc.enc(`bracketPcTip(${a === null ? "nil" : JSON.stringify(a)}, ${b === null ? "nil" : JSON.stringify(b)})`);
+check("PC hover: the site's, a blank line, the PC's; either alone", () => eq([pcTip("site", "pc"), pcTip(null, "pc"), pcTip("site", null), pcTip("site", "")], ["site\n\npc", "pc", "site", "site"]));
+check("ASCII: printable bytes and line breaks kept, any other byte a '?'", () => { dc.str("__s", "PC 3\n- Æther\tx"); return eq(dc.enc("bracketAscii(__s)"), "PC 3\n- ??ther?x"); });
+check("ASCII: not a string: empty", () => eq(dc.enc("bracketAscii(nil)"), ""));
+check("hover: no claim that nothing is estimated (the host's PC now adds its bracket)", () => eq(["moxfield", "archidekt"].map((s) => /Nothing is estimated/.test(dc.enc(`bracketLinkTooltip("${s}")`))), [false, false]));
+
 // ───────── MoonSharp traps (static) ─────────
 const src = fs.readFileSync(LUA_FILE, "utf8");
 check("no goto", () => !/\bgoto\b/.test(src.replace(/--[^\n]*/g, "")) || "goto found");

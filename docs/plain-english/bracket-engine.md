@@ -7,7 +7,7 @@ Technical notes: [docs/bracket-engine-spec.md](../bracket-engine-spec.md), and t
 
 Commander decks are sorted into five "brackets", Wizards' power scale: 1 Exhibition, 2 Core, 3 Upgraded, 4 Optimized,
 5 cEDH. This calculator reads a deck's card list on the host's PC and says which bracket the cards put it in, and why,
-in about a thousandth of a second. It doesn't need DeckCheck or any website while it runs.
+in a millisecond or two. It doesn't need DeckCheck or any website while it runs.
 
 It checks the things Wizards' rules name:
 
@@ -43,7 +43,24 @@ Commander legality), Scryfall's community card tags (land denial, extra turns, t
 list. It squeezes them into one 10 MB file in the host's own app-data folder, never in this project's files. If a
 download fails, the last good file is kept. A refresh takes about 20 seconds.
 
-## How to use it today
+## On the table
+
+When a player presses READY and their Commander deck passes the check, the host's bridge works out the deck's bracket
+(a few thousandths of a second at most) and the table shows it beside the commander until the game starts, after the bracket the deck's site gave
+it: "Bracket 3 (Moxfield) | PC 3", or "PC 3" alone for a deck imported some other way. "PC" means the host's PC worked
+it out. The ready message in chat says it too, with the main reason, and pointing at the label (or typing
+`mtg bracket`) lists every reason; warnings start with "!".
+
+If the site's number is lower than the cards allow (say Moxfield says 2 but the deck has four Game Changers), or the
+two are 2 or more apart, the label gets a "!" and the chat says so once, to everyone. A site number one above the PC's
+is normal: the site may judge power or intent that these rules don't, so that isn't flagged.
+
+The bridge downloads the data when it starts and then once a day, never while a game is being played (a download a
+game starts during is stopped and tried again later). Until the first download has finished there is simply no PC
+bracket. Duel Commander, Pauper Commander, PreDH and the 60-card formats get none: brackets are about multiplayer
+Commander.
+
+## By hand
 
 `node tools/bracket-check.js --refresh` downloads the data. `node tools/bracket-check.js decks/kykar_winds_fury.json`
-(or a pasted list) prints the bracket and the reasons. The table doesn't show it yet: that is the next step.
+(or a pasted list) prints the bracket and the reasons.

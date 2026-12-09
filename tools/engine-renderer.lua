@@ -7096,8 +7096,10 @@ function engineMoreTimeWho()
   end
   local tu = k.turn
   if tu ~= nil and tu.running and not tu.out and low(tu.left) then who[tu.color] = true end
+  -- (a stack hold, the turn player's grace, is sent with hold = true: shown as a clock, but the bridge refuses More
+  -- time on it, so no button)
   for _, r in ipairs(k.resp or {}) do
-    if low(r.left) then who[r.color] = true end
+    if low(r.left) and not r.hold then who[r.color] = true end
   end
   return who
 end
@@ -10492,29 +10494,41 @@ end
 -- ───────── DeckCheck bracket and threat label (docs/deckcheck-spec.md) ─────────
 -- In engine mode with no game running, each seated player whose deck on their library spot came from a DeckCheck link
 -- (the tag the Card Importer writes in the deck's GM notes, tools/deckcheck-import.lua) gets one label beside their
--- commander zones: "Bracket 3 | Threat 54 (32-51)" (deckcheckLabel, tools/deckcheck.lua). No tag, no label: brackets
--- are never estimated here. The label goes with the setup buttons: hidden while a game runs; after it, back once the
--- decks are back on their spots (NEW GAME / mtg reset: while the game-over board shows they are still put away).
+-- commander zones: "Bracket 3 | Threat 54 (32-51)" (deckcheckLabel, tools/deckcheck.lua). Nothing is estimated on the
+-- table: a READY deck also gets the host PC's bracket from the bridge's deck report ("... | PC 3", or "PC 3" alone for
+-- a deck with no tag; docs/bracket-engine-spec.md §5), else no tag, no label. The label goes with the setup buttons:
+-- hidden while a game runs; after it, back once the decks are back on their spots (NEW GAME / mtg reset: while the game-over board shows they are still put away).
 -- It lies on the strip between the two commander zones and the exile pile (empty before a game), readable from the
 -- seat; each seat reads its own deck, so in 2HG and the team modes every player has their own.
 -- A deck from a Moxfield or Archidekt link carries a bracket tag instead (tools/bracket-links-import.lua,
 -- docs/bracket-links-spec.md) and gets the same label spot: "Bracket 3 (Moxfield)", "Bracket 3, Moxfield estimates 4",
 -- "No bracket set (Archidekt)" (deckLinkLabel, tools/bracket-links.lua; a DeckCheck tag wins over it).
 SETUP.dc = { w = 5.4, h = 0.75, half = 1.55, gap = 0.2, perWorld = 480, lift = 1.05, color = { 0.1, 0.12, 0.17, 0.92 } }
+-- colour -> { short = "PC 3" | "PC 4 !", tip, flag }: the host PC's bracket for that READY deck (engineDeckReport)
+SETUP.pc = {}
 function engineDeckCheckNoop() end
 -- seated colours -> { [colour] = label }, a key of them all (for the redraw signature) and { [colour] = hover text }
 function engineDeckCheckLabels(seated)
   local out, key, tips = {}, {}, {}
   -- (deckLinkLabel reads both kinds of tag, DeckCheck's first: tools/bracket-links.lua, appended to Global after
   -- tools/deckcheck.lua by make-engine-copy.js; a script built without them draws no labels)
-  if deckLinkLabel == nil or bracketLinkTooltip == nil then return out, "", tips end
+  if deckLinkLabel == nil or bracketLinkTooltip == nil or bracketPcLabel == nil then return out, "", tips end
   for _, c in ipairs(seated) do
     local zone = data[c] and data[c].libraryZone
     local deck = zone and getDeckFromZone(zone) or nil
     local label, source = nil, nil
     if deck then label, source = deckLinkLabel(tostring(deck.getGMNotes())) end
+    local tip = nil
+    if label ~= nil then tip = bracketLinkTooltip(source) end
+    -- (the host PC's bracket from the bridge's deck report, while this seat's deck is READY: "| PC 3" after the site's,
+    -- or "PC 3" alone; engineDeckReport keeps it in SETUP.pc)
+    local pc = SETUP.pc[c]
+    if pc ~= nil and engineReadyState[c] == "ready" then
+      label = bracketPcLabel(label, pc.short)
+      tip = bracketPcTip(tip, pc.tip)
+    end
     out[c] = label
-    if label ~= nil then tips[c] = bracketLinkTooltip(source) end
+    if label ~= nil then tips[c] = tip end
     key[#key + 1] = c .. "=" .. tostring(label)
   end
   return out, table.concat(key, ";"), tips
@@ -10603,8 +10617,34 @@ end
 function engineDeckReport(m)
   local ok = {}
   for _, c in ipairs(m.ready or {}) do ok[c] = true end
-  for _, c in ipairs(m.checked or m.ready or {}) do engineReadyState[c] = ok[c] and "ready" or "problem" end
+  for _, c in ipairs(m.checked or m.ready or {}) do
+    engineReadyState[c] = ok[c] and "ready" or "problem"
+    -- (the host PC's bracket for each checked deck, none without the bridge's bracket data: docs/bracket-engine-spec.md §5)
+    local b = type(m.brackets) == "table" and ok[c] and m.brackets[c] or nil
+    if bracketAscii ~= nil and type(b) == "table" and type(b.short) == "string" and b.short ~= "" then
+      SETUP.pc[c] = { short = bracketAscii(b.short), tip = bracketAscii(type(b.tip) == "string" and b.tip or ""), flag = b.flag == true }
+    else
+      SETUP.pc[c] = nil
+    end
+  end
   engineSetupButtons()
+end
+
+-- "mtg bracket": every READY deck's host-PC bracket and its reasons, to the one who asked (the label's hover text)
+function engineBracketChat(cmd, pl)
+  if cmd ~= "bracket" and cmd ~= "brackets" then return false end
+  local said = 0
+  for _, c in ipairs(SETUP.seats) do
+    local pc = SETUP.pc[c]
+    if pc ~= nil and engineReadyState[c] == "ready" then
+      pl.broadcast("[MTG] " .. c .. ": " .. pc.short .. "\n" .. pc.tip, { 0.85, 0.85, 0.95 })
+      said = said + 1
+    end
+  end
+  if said == 0 then
+    pl.broadcast("[MTG] No PC bracket yet: press READY. The host's bridge works it out from the card list once it has the bracket data (downloaded when the bridge starts).", { 1, 0.85, 0.4 })
+  end
+  return true
 end
 
 function engineSetupButtons()

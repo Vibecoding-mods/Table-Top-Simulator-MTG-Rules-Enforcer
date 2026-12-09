@@ -272,6 +272,11 @@ How each test works and what it can't see: [TESTING.md](TESTING.md).
 - Moxfield and Archidekt deck links (the deck and its bracket): [Moxfield](https://moxfield.com) and
   [Archidekt](https://archidekt.com) through their unofficial public deck endpoints, read-only, one request per import
   to Moxfield (a second, to its older endpoint, only when that one fails), two to Archidekt (its deck summary and its card list), nothing stored. Not affiliated with either.
+- The PC bracket beside the commander (docs/bracket-engine-spec.md): its combo rules are a port of
+  [Commander Spellbook](https://commanderspellbook.com)'s bracket estimate
+  ([commander-spellbook-backend](https://github.com/SpaceCowMedia/commander-spellbook-backend), MIT). Its data,
+  Commander Spellbook's combo list and Scryfall's Oracle Cards and Oracle Tags bulk files, is downloaded by the host's
+  bridge at most once a day and kept on that PC only, never in this repo or a package. Not affiliated with either.
 - Sound effects (played from Steam Cloud links; no audio files are in this repo):
   - Wipe, instant and exile: "Spell Sounds Starter Pack" by p0ss
     ([OpenGameArt](https://opengameart.org/content/spell-sounds-starter-pack)),

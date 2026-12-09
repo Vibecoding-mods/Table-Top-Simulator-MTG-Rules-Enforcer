@@ -76,7 +76,10 @@ One line, the first `[bracket]` line in the notes wins, other lines are ignored:
 tools/engine-renderer.lua `engineDeckCheckLabels` reads each seated player's library-spot deck with `deckLinkLabel`
 (tools/bracket-links.lua): a DeckCheck tag first, with DeckCheck's label unchanged, else a bracket tag. Same spot,
 same show/hide rules as DeckCheck's. Its hover text names the site (`bracketLinkTooltip`). Nothing is estimated on the
-table: no tag, no label. tools/bracket-links.lua is appended to Global after tools/deckcheck.lua; it adds functions
+table: no tag, no label. Since 2026-12-09 a READY deck also gets the host PC's bracket after it (`Bracket 3 (Moxfield)
+| PC 3`, or `PC 3` alone with no tag), worked out by the bridge and sent in its deck report
+([bracket-engine-spec.md](bracket-engine-spec.md) §5); `deckLinkSite` sends the site's number with the deck for the
+comparison. tools/bracket-links.lua is appended to Global after tools/deckcheck.lua; it adds functions
 and global constants only, no main-chunk locals (Global is near Lua's 200-local limit).
 
 ## rikrassen's importer: not done

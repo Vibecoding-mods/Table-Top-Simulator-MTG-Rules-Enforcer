@@ -23,3 +23,7 @@ anything into the request or the note.
 
 Neither website is connected with this project; their deck addresses are used read-only, and nothing from them is kept
 but the one bracket line in the deck's notes.
+
+Since 2026-12-09 the same file also reads the website's bracket out of a deck's note so the table can send it to the
+bridge with the deck, and puts the bridge's own "PC" bracket after the website's label ("Bracket 3 (Moxfield) | PC 3").
+Anything that isn't plain English letters, digits or punctuation is shown as "?", because the real table can't draw it.

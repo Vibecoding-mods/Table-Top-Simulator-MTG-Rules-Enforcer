@@ -79,7 +79,11 @@
    "legality.js",
    "legality-worker.js",
    "format-rules.js",
-   "custom-bans.js"
+   "custom-bans.js",
+   "bracket-local.js",
+   "bracket-engine.js",
+   "bracket-data.js",
+   "bracket-worker.js"
   ]
  },
  {
@@ -92,7 +96,9 @@
    "tools/engine-renderer.lua",
    "tools/deckcheck.lua",
    "tools/deckcheck-import.lua",
-   "tools/deckcheck-rik.lua"
+   "tools/deckcheck-rik.lua",
+   "tools/bracket-links.lua",
+   "tools/bracket-links-import.lua"
   ]
  },
  {

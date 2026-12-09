@@ -6281,6 +6281,10 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       await resolveAsk(h, blue, 996, ["h1"]);
       const run = blue.clockRun;
       ok("stack hold: precondition, the hold runs", run?.kind === "grace", JSON.stringify(run));
+      // (the table shows More time from the clock's resp list; onMoreTime refuses a hold, so the hold is marked there and
+      // the table's engineMoreTimeWho skips it)
+      const shown = (h.B._clockState()?.resp || []).find((x) => x.color === "Blue");
+      ok("stack hold: the clock sent to the table marks the hold (no More time button for it)", shown?.hold === true, JSON.stringify(h.B._clockState()));
       G.fix = { state: "voting" }; // (seen by clockHeld before the table's board noted it)
       h.B._timerExpired(blue, 996, run);
       ok("stack hold: run out during a hold, it is given back (the hold's 30 s kept)", G.stackChain?.left === 30000, JSON.stringify(G.stackChain && { left: G.stackChain.left }));

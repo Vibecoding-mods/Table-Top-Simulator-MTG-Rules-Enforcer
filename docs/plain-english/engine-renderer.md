@@ -158,7 +158,7 @@ Since 2026-12-06 a More time button appears in the row of buttons at the top lef
 player whose own clock is running and shows 0:20 or less (their turn, or the 30 seconds of an OK or a
 Resolve). It opens a small list of +1, +2 and +3 minutes; a pick asks the bridge, which runs the vote and says the result
 in chat. The vote uses the same pop-up ("Blue asks for 2 more minutes", with "Give 2 min" and "No"), and the phase bar
-says +2 MIN? meanwhile. The button hides again when the clock is stopped, above 0:20, paused, out of time, or while a
+says +2 MIN? meanwhile. The button hides again when the clock is stopped, above 0:20, paused, out of time, while the turn clock is held for the stack (after your own Resolve, 30 seconds and a little more for each new thing on the stack; the bridge gives no more time there, so since 2026-12-09 the button stays hidden), or while a
 vote on time is open. On the same day the whole row (Choices, Graveyards, Undo, Settings, Log, Auto-resolve, More time,
 Fix and Taxes) moved 26 pixels lower, so it no longer runs into the turn bar or the name plate and Scoop button above
 it, and the Taxes button now sits right beside Fix instead of a gap further right.
@@ -182,4 +182,14 @@ site, for example "Bracket 3 (Archidekt)". Moxfield also works out its own estim
 Moxfield estimates 4" when the two differ, or "Bracket 4 (Moxfield estimate)" when the owner set none. An Archidekt
 deck with no bracket says "No bracket set (Archidekt)". If the owner told Moxfield to ignore brackets, nothing shows.
 A deck carrying both kinds of note shows DeckCheck's label, worded as before. Hovering the label says which site the
-bracket came from. The table still never guesses a bracket on its own.
+bracket came from. The table itself never guesses a bracket; since 2026-12-09 the host's bridge adds its own from the card list of a READY deck, "| PC 3" after the site's label or "PC 3" alone (see "PC bracket" below).
+
+## PC bracket beside the commander (2026-12-09)
+
+Once a player's Commander deck is READY, the label beside their commander zones gains the bracket the host's PC worked
+out from the card list, after the website's: "Bracket 3 (Moxfield) | PC 3", "Bracket 3 | Threat 54 (32-51) | PC 4 !",
+or "PC 3" alone for a deck with no website note. The table doesn't work anything out itself: the bridge sends the short
+text and the reasons with its answer to READY. A "!" means the website's number is below what the cards allow, or 2 or
+more away. Hovering the label shows the website's words, then the reasons, warnings starting with "!".
+`mtg bracket` in chat tells the player who typed it the same, for every READY deck. When a deck stops being READY, or
+the bridge has no bracket data, only the website's label is left (and nothing at all for a deck with no note).

@@ -544,6 +544,8 @@ function engineChat(message, pl)
   if engineFormatChat ~= nil and engineFormatChat(cmd, rest, pl, isHost) then return false end
   -- (the custom bans: "mtg ban <text>" with the text as typed, capitals kept, and "mtg bans": engineCustomBansChat)
   if engineCustomBansChat ~= nil and engineCustomBansChat(cmd, message:sub(restAt), pl, isHost) then return false end
+  -- (the host PC's bracket of every READY deck and its reasons: "mtg bracket", engineBracketChat)
+  if engineBracketChat ~= nil and engineBracketChat(cmd, pl) then return false end
   -- engine mode, starting a game, friendly mulligans and clearing a finished one: anyone, seated or not (playtest
   -- 2026-10-25: "allow non host to turn the engine on and off and to start games"; 2026-11-10: "allow anyone to
   -- click engine on/off and start too"); ending a running game stays the host's
@@ -812,6 +814,7 @@ function engineChat(message, pl)
       " mtg ban <card, link, colour: blue, keyword: flying or text> (host) - a custom ban (house rules, every format; the same as the Ban search box); mtg bans - how many (the list: the Notebook's Custom bans tab)",
       " mtg mode 2hg / 2v2 / juggernaut / 3hg / ffa (host) - Two-Headed Giant or Juggernaut (one against three) in Commander, 2v2 (White + Red vs Yellow + Blue) in Standard, Three-Headed Giant (the six-seat table's sides, three a team) in either, or free-for-all; mtg 2hg turns shared / own (host; mtg 3hg turns ... the same) - one turn for each team, attacking and blocking together, or each player's own turn (also the Team turns button); mtg team <colour> 1|2 (host) - move a seat;mtg juggernaut <colour> / life|hand|draw|land <n> / cmd 21|42 / order first|after (host) - the Juggernaut",
       " mtg commander - hover your commander first",
+      " mtg bracket - every READY deck's Commander bracket worked out on the host's PC, with the reasons (also the hover text of the label beside the commander)",
       " mtg clear deck - remove your own deck and commander from your seat (not during a game)",
       " mtg start [ai N] - start the engine game, optionally with N Forge AI players",
       " mtg ai <colour> harmless|forge [deck] / mtg ai <colour> off (host) - who plays an empty seat, every game",
@@ -924,6 +927,8 @@ function engineSendDecks(colors, requester)
     local deck = zone and getDeckFromZone(zone)
     if deck ~= nil then
       entry.deckName = deck.getName()
+      -- (the site's bracket in the deck's tag, for the bridge to set beside the host PC's: tools/bracket-links.lua)
+      if deckLinkSite ~= nil then entry.site = deckLinkSite(tostring(deck.getGMNotes())) end
       local dd = deck.getData()
       -- (the table's own library stand-ins: when a game ends they can fall onto the deck as it comes back and merge into
       -- it. Counted, they made "the engine doesn't know 9 cards: Library card" and a FIX DECK nobody could fix,

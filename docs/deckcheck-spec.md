@@ -63,7 +63,10 @@ commanders first). DeckCheck goes the same way:
 - The label is hidden when the game starts, and shown again after the game ends and before the next one.
 - No tag (any other source): no label. We don't estimate brackets ourselves. (Since 2026-12-08 Moxfield and Archidekt
   links carry their own bracket tag and label in the same spot: [bracket-links-spec.md](bracket-links-spec.md). A
-  DeckCheck tag wins over one, and DeckCheck's label is unchanged.)
+  DeckCheck tag wins over one, and DeckCheck's label is unchanged. Since 2026-12-09 the host's bridge does work out a
+  bracket from the card list of a READY deck and adds it after the label, `Bracket 3 | Threat 54 (32-51) | PC 3`, or
+  `PC 3` alone with no tag: [bracket-engine-spec.md](bracket-engine-spec.md) §5. The table itself still estimates
+  nothing.)
 - In 2HG and team modes, each player's own deck shows its own label.
 
 ### Headless parts (now)

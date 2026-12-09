@@ -22,8 +22,11 @@ async function main() {
     if (a === "--refresh") o.refresh = true;
     else if (a === "--force") { o.force = true; o.refresh = true; }
     else if (a === "--json") o.json = true;
-    else if (a === "--dir") o.dir = args[++i];
-    else if (a === "--commander") o.commanders.push(args[++i]);
+    else if (a === "--dir" || a === "--commander") {
+      const v = args[++i];
+      if (v === undefined || v.startsWith("--")) usage(); // (an option with no value: not a folder named undefined)
+      if (a === "--dir") o.dir = v; else o.commanders.push(v);
+    }
     else if (a === "-h" || a === "--help") usage();
     else o.decks.push(a);
   }

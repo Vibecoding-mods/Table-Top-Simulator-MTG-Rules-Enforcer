@@ -5,7 +5,9 @@
 // vote borrows the rewind vote's pop-up: buttons for the players asked, a line for the one who ran out; none: all gone.
 //   node tests/test_table_turn_timer.js
 const { simulate } = require("./lua/run-sim");
-const { buildSave, scenarios } = require("./golden/table-run");
+const { buildSave: buildFresh, scenarios } = require("./golden/table-run");
+// (TABLE_SAVE=<save.json>: a given save instead of a fresh build, e.g. a mutated copy: tools/mutate-bracket-local.js)
+const buildSave = () => (process.env.TABLE_SAVE ? JSON.parse(require("fs").readFileSync(process.env.TABLE_SAVE, "utf8")) : buildFresh());
 
 let failed = 0, passed = 0;
 const ok = (name, cond, why) => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${why !== undefined ? `: ${String(why).slice(0, 500)}` : ""}`); } };
@@ -102,6 +104,9 @@ ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).jo
     clock({ turn: { color: A, left: 20, running: false } }), mt("mt stopped"),
     clock({ turn: { color: O, left: 90, running: false }, resp: [{ color: A, left: 7 }] }), mt("mt resp"),
     clock({ turn: { color: O, left: 90, running: false }, resp: [{ color: A, left: 25 }] }), mt("mt resp 25"),
+    // (the turn player's stack hold, sent in resp with hold: the bridge refuses More time on it, so no button)
+    clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: A, left: 8, hold: true }] }), mt("mt hold"),
+    clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: A, left: 8, hold: true }, { color: O, left: 8 }] }), mt("mt hold and responder"),
     clock({ turn: { color: A, left: 12, running: true }, paused: true }), mt("mt paused"),
     clock({ turn: { color: A, left: 0, running: false, out: true } }), mt("mt out"),
     clock({ turn: { color: A, left: 12, running: true } }), mt("mt again"),
@@ -128,6 +133,8 @@ ok("timer: no script errors", (r.errors || []).length === 0, (r.errors || []).jo
   ok("more time: hidden while the turn clock is stopped", btn("mt stopped")[0] === "false", val3("mt stopped"));
   ok("more time: shown to a responder on their 10 s, for them only", btn("mt resp")[0] === "true" && btn("mt resp")[1] === A, val3("mt resp"));
   ok("more time: a response clock over 0:20 (given more time) hides it", btn("mt resp 25")[0] === "false", val3("mt resp 25"));
+  ok("more time: hidden on a stack hold (the bridge refuses it there)", btn("mt hold")[0] === "false", val3("mt hold"));
+  ok("more time: a stack hold hides only the holder's: a low responder beside it still gets it", btn("mt hold and responder")[0] === "true" && btn("mt hold and responder")[1] === O, val3("mt hold and responder"));
   ok("more time: hidden when paused and when the time ran out", btn("mt paused")[0] === "false" && btn("mt out")[0] === "false", `${val3("mt paused")} / ${val3("mt out")}`);
   ok("more time: a player whose clock doesn't show it can't open the list", btn("mt other")[2] !== "true", val3("mt other"));
   ok("more time: a press opens the 1 / 2 / 3 minutes list for that player", btn("mt open")[2] === "true" && btn("mt open")[3] === A, val3("mt open"));

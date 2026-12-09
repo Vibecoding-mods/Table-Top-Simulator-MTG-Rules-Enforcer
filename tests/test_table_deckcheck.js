@@ -11,7 +11,10 @@
 //     running, each seated player whose deck on their library spot carries the tag gets the label beside their
 //     commander zones; none without a tag; gone while a game runs and back after it; each seat its own. A Moxfield or
 //     Archidekt bracket tag gets its own words and hover text in the same spot; DeckCheck's wins over it.
-//   node tests/test_table_deckcheck.js
+//  3. The PC bracket (docs/bracket-engine-spec.md §5): the decks sent carry the site's bracket (deckLinkSite); the
+//     deck report's brackets put "| PC 3" after the site's label (or "PC 3" alone) while the deck is READY, gone when
+//     it isn't (a report or the READY button pressed again); the hover text ASCII only; "mtg bracket" to the asker only.
+//   node tests/test_table_deckcheck.js   (TABLE_SAVE=<save.json>: a given built table, tools/mutate-bracket-local.js)
 const fs = require("fs");
 const path = require("path");
 const { simulate } = require("./lua/run-sim");
@@ -312,6 +315,56 @@ ok("label: gone with engine mode off", valueOf(r, "engine off again") === "none"
   ok("bracket label: hover text names its site", /Moxfield/.test(tips.White || "") && /Archidekt/.test(tips.Red || "") && /DeckCheck/.test(tips.Blue || "") && !/DeckCheck/.test(tips.White || ""), valueOf(r3, "tips"));
   const l2 = parse(valueOf(r3, "red changed"));
   ok("bracket label: a changed tag redraws", l2.Red && l2.Red.label === "Bracket 4 (Archidekt)", valueOf(r3, "red changed"));
+}
+
+// The host PC's bracket beside the site's (docs/bracket-engine-spec.md §5): the deck report's brackets, on a READY deck
+{
+  const TIPS = 'local out = {} for _, c in ipairs({ "White", "Red", "Yellow", "Blue" }) do local mat = data[c].playmat ' +
+    'for _, b in ipairs(mat.getButtons() or {}) do if b.click_function == "engineDeckCheckNoop" then out[#out + 1] = c .. ": " .. tostring(b.tooltip) end end end return table.concat(out, " ;; ")';
+  const TIP_W = "PC bracket 4 (5 is intent): worked out on the host's PC from the card list.\n- 4 Game Changers (bracket 3 allows up to 3): Rhystic Study";
+  const report = (o) => ({ msg: { t: "deckReport", json: JSON.stringify({ t: "deckReport", request: -1, ...o }) }, frames: 30 });
+  const r4 = simulate({ save, seated: ["White", "Red", "Yellow", "Blue"], host: "Blue", steps: [
+    q(`${deckOn("White", "Imported\n[bracket] src=moxfield id=abc123 bracket=2")} ${deckOn("Red", R_TAG)} ${deckOn("Yellow", "no tag")} return "decks"`, "decks", 30),
+    q('local was = engineSend engineSend = function(t, p) if t == "decks" then __decks = JSON.encode(p.seats) end return was(t, p) end ' +
+      'engineSendDecks({ "White", "Red", "Yellow" }, "Blue") engineSend = was return __decks', "sent", 30),
+    q('engineChat("mtg engine on", Player.Blue) return "on"', "on", 150),
+    q('engineChat("mtg bracket", Player.Red) return "asked"', "asked before", 10),
+    report({ ready: ["White", "Red", "Yellow"], checked: ["White", "Red", "Yellow", "Blue"],
+      brackets: { White: { short: "PC 4 !", tip: TIP_W, flag: true }, Red: { short: "PC 4", tip: "PC bracket 4: why" }, Yellow: { short: "PC 2 or lower", tip: "PC bracket 2 or lower: Æ" }, Blue: { short: "PC 3", tip: "not ready" } } }),
+    q(LABELS, "labels"), q(TIPS, "tips"),
+    q('engineChat("mtg bracket", Player.Red) return "asked"', "asked", 10),
+    // (Red un-READIED by its READY button pressed again: no deck report, only the ready state cleared)
+    q('engineReadyState.Red = nil engineSetupButtons() return "ok"', "red unready set"), q(LABELS, "red unready"),
+    report({ ready: [], checked: ["Yellow"] }),
+    q(LABELS, "yellow not ready"),
+    report({ ready: ["Yellow"], checked: ["Yellow"] }),
+    q(LABELS, "yellow ready, no data"),
+  ] });
+  ok("PC bracket: the script ran", !r4.errors.length, r4.errors.slice(0, 3).join(" | "));
+  const fxOf = (mark) => (r4.steps.find((s) => s.step === mark) || {}).fx || [];
+  let seats = {};
+  try { seats = JSON.parse(valueOf(r4, "sent") || "{}"); } catch (_) { /* shown below */ }
+  ok("PC bracket: the decks sent carry the site's bracket (Moxfield's owner's 2, DeckCheck's 4, none untagged)",
+    JSON.stringify([seats.White?.site, seats.Red?.site, seats.Yellow?.site]) === JSON.stringify([{ bracket: 2, source: "Moxfield" }, { bracket: 4, source: "DeckCheck" }, undefined]),
+    JSON.stringify([seats.White?.site, seats.Red?.site, seats.Yellow?.site]));
+  const l = parse(valueOf(r4, "labels"));
+  ok("PC bracket: after the site's label, flagged", l.White && l.White.label === "Bracket 2 (Moxfield) | PC 4 !", valueOf(r4, "labels"));
+  ok("PC bracket: after DeckCheck's", l.Red && l.Red.label === `Bracket 4 ${DOT} Threat 60 (52-67) | PC 4`, valueOf(r4, "labels"));
+  ok("PC bracket: alone for a deck with no tag", l.Yellow && l.Yellow.label === "PC 2 or lower", valueOf(r4, "labels"));
+  ok("PC bracket: none for a deck that isn't READY (Blue's, even when sent one)", !l.Blue, valueOf(r4, "labels"));
+  ok("PC bracket: the same spot as the site's label", l.White && on.White && Math.hypot(l.White.at[0] - on.White.at[0], l.White.at[1] - on.White.at[1]) < 0.01, valueOf(r4, "labels"));
+  const tips = Object.fromEntries(String(valueOf(r4, "tips")).split(" ;; ").map((x) => { const at = x.indexOf(": "); return [x.slice(0, at), x.slice(at + 2)]; }));
+  ok("PC bracket: hover: the site's words, then the reasons", /^This deck's bracket from Moxfield/.test(tips.White || "") && (tips.White || "").endsWith(`\n\n${TIP_W}`), valueOf(r4, "tips"));
+  ok("PC bracket: hover: ASCII only on the table", /^[\n\x20-\x7e]*$/.test(String(valueOf(r4, "tips"))) && /\?\?$/.test(tips.Yellow || ""), JSON.stringify(tips.Yellow));
+  // (each fx line: `f<frame> "Player.broadcast" "<colour>" "<text>"`, the text %q-quoted: a line break is a backslash
+  // and a line break)
+  const said = (mark) => fxOf(mark).filter((e) => e.includes('"Player.broadcast" "Red"')).join("\n").replace(/\\\n/g, "\n");
+  ok("mtg bracket: before any READY, says how to get one", /No PC bracket yet: press READY/.test(said("asked before")), said("asked before"));
+  ok("mtg bracket: every READY deck's, with its reasons, to the one who asked", /White: PC 4 !\nPC bracket 4 \(5 is intent\)/.test(said("asked")) && /Red: PC 4\n/.test(said("asked")) && /Yellow: PC 2 or lower/.test(said("asked")) && !/Blue:/.test(said("asked")), said("asked"));
+  ok("mtg bracket: only to the one who asked", fxOf("asked").every((e) => !/broadcastToAll|"Player.broadcast" "(White|Yellow|Blue)"/.test(e)), fxOf("asked").join(" | ").slice(0, 400));
+  ok("PC bracket: gone when the READY button is pressed again (no deck report; the site's label stays)", (() => { const x = parse(valueOf(r4, "red unready")).Red; return x && x.label === `Bracket 4 ${DOT} Threat 60 (52-67)`; })(), valueOf(r4, "red unready"));
+  ok("PC bracket: gone when the deck is no longer READY",!parse(valueOf(r4, "yellow not ready")).Yellow, valueOf(r4, "yellow not ready"));
+  ok("PC bracket: a READY with no bracket data: no PC part, no label for an untagged deck", !parse(valueOf(r4, "yellow ready, no data")).Yellow && parse(valueOf(r4, "yellow ready, no data")).White, valueOf(r4, "yellow ready, no data"));
 }
 
 console.log(`${failed ? failed + " failed, " : "all "}${passed} passed`);

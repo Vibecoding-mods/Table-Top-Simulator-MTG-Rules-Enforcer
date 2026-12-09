@@ -112,8 +112,14 @@ anyone into your server's games.
    A Moxfield or Archidekt link (`Importer deck https://moxfield.com/decks/...`, `.../archidekt.com/decks/...`) shows
    the bracket its owner set on that site in the same place: `Bracket 3 (Moxfield)`, `Bracket 3, Moxfield estimates 4`
    when Moxfield's own estimate differs, `Bracket 4 (Moxfield estimate)` when the owner set none, `Bracket 3
-   (Archidekt)` or `No bracket set (Archidekt)`. A Moxfield deck whose owner turned brackets off shows nothing. The
-   table never guesses a bracket itself. Not affiliated with Moxfield or Archidekt.
+   (Archidekt)` or `No bracket set (Archidekt)`. A Moxfield deck whose owner turned brackets off shows nothing. Not
+   affiliated with Moxfield or Archidekt.
+   Once your deck is **READY** (step 4), the host's PC adds its own bracket, worked out from the card list (Game
+   Changers, mass land denial, extra turns, two-card combos): `Bracket 3 (Moxfield) | PC 3`, or `PC 3` alone for a deck
+   from anywhere else. It never says 5 (that is about intent), and `PC 2 or lower` when nothing raises it. `!` after it
+   (`PC 4 !`) means the site's bracket is below what the cards allow, or 2 or more away from it; the chat says so once.
+   Hover the label, or type `mtg bracket`, for the reasons. It needs the bracket data the bridge downloads when it
+   starts (about 70 MB from Scryfall and Commander Spellbook, then once a day between games); without it there is no PC bracket.
 3. Anyone seated turns the engine on with the middle tile (**Engine: on**), or types `mtg engine on`.
 4. Press **READY?** on your playmat. It checks every card against the engine:
    - **READY** (green): good to go;
@@ -435,6 +441,7 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
 |---|---|
 | `mtg help` | the list of commands |
 | `mtg ready` | the same as the READY? button |
+| `mtg bracket` | every READY deck's Commander bracket as the host's PC works it out from the card list, with the reasons (warnings start with `!`); the same text as the hover of the label beside the commander |
 | `mtg commander` | point at your commander first: marks that card as your commander (when READY? didn't find one on your command zone) |
 | `mtg clear deck` | removes your own deck and commander from your seat (when your Delete key does nothing on them); not during a game |
 | `mtg friendly 0\|1\|2` | free mulligans each, for everyone, the same as the Free mulligans button |

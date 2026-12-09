@@ -3,8 +3,8 @@
 Plain English: [docs/plain-english/bracket-engine.md](plain-english/bracket-engine.md).
 
 A Commander bracket calculated on the host's PC from the deck's card names, with the reasons, in about a millisecond per
-deck. Phase 1 (this document): the data, the engine, a CLI and tests, as new files only. Phase 2 (proposed at the end,
-not built): the bridge calls it at "mtg ready" and the table shows it beside the DeckCheck/site bracket.
+deck. Phase 1: the data, the engine, a CLI and tests. Phase 2 (§5, built 2026-12-09, tested on the fake TTS only): the
+bridge calls it at "mtg ready" and the table shows it beside the DeckCheck/site bracket.
 
 | File | What |
 |---|---|
@@ -12,7 +12,11 @@ not built): the bridge calls it at "mtg ready" and the table shows it beside the
 | `bridge/bracket-engine.js` | `estimate(deck, index)`: pure; the Commander Spellbook ladder plus WotC's card rules; `parseDeckText` |
 | `tools/bracket-check.js` | CLI: `node tools/bracket-check.js <deck file or list>` and `--refresh [--force]` |
 | `tests/test_bracket_engine.js` | Hand-made index and bulk files; every rule on both sides; relations; refresh rules; optional live part |
-| `tools/mutate-bracket-engine.js` | Break-it run: 45 mutations on copies, caught/escaped table, sha256 restore check |
+| `tools/mutate-bracket-engine.js` | Break-it run: mutations on copies, caught/escaped table, sha256 restore check |
+| `tools/mutate-bracket-local.js` | Phase 2 break-it run: bracket-local/worker/bridge wiring, bracket-links.lua and the built table's Global, on copies |
+| `bridge/bracket-local.js` | Phase 2: the PC bracket of a readied deck (label part, hover text, ready line, the site comparison), the refresh schedule |
+| `bridge/bracket-worker.js` | Phase 2: `refresh()` in a `worker_threads` worker |
+| `tests/test_bracket_local.js` | Phase 2: the label/flag rules, the refresh schedule and worker, the bridge's "mtg ready" wiring |
 
 ## 1. What it checks
 
@@ -160,24 +164,66 @@ reasons say so.
 - Index load 250-310 ms; lookup tables built once per index 160 ms; then 1.6 ms per deck (1,000 repo decks);
   RSS 277 MB with the index loaded (heap 104 MB).
 
-## 5. Phase 2 (proposed, not built)
+## 5. Phase 2: the PC bracket on the table (built 2026-12-09)
 
-1. **When**: the bridge calls `estimate` where a deck is checked for "mtg ready" (`checkDeck` in `bridge/bridge.js`,
-   right after `readyDecks[color] = {...}`), with the checked `cards` and `commanders` (names, as already resolved).
-   Also for the DeckCheck/Moxfield import paths, which end in the same check. The index is loaded once
-   (`loadIndex()` caches it by file time). Cost: one call, ~1 ms.
-2. **Refresh**: at bridge start and then daily, `refresh()` in a `worker_threads` worker like
-   `bridge/legality-worker.js` (the build is ~18 s of CPU), never while a game is running; the bridge keeps answering
-   with the last good index meanwhile. A missing index just means no local bracket.
-3. **To the table**: `readyDecks[color].bracket = { bracket, label, orLower, floor, top: [first three reasons' short
-   text] }`, sent in the existing `deckReport` message (`brackets: { [color]: {...} }`) and appended to the ready chat
-   line: `ready. 99 cards + commander X; ... Bracket 3 (local: 2 Game Changers: Rhystic Study, Cyclonic Rift)`.
-4. **The label**: the commander-zone label that `tools/deckcheck.lua` `deckcheckLabel` draws today
-   (`Bracket 3 | Threat 54 (32-51)`, docs/deckcheck-spec.md) gains the local floor: `Bracket 3 | Threat 54 (32-51) | Local 3`.
-   A deck with no site bracket shows `Local 3` alone (replacing "No tag: no label. We don't estimate brackets ourselves").
-   Hovering (or "mtg bracket" in chat) lists the reasons.
-5. **Disagreement**: the local number is a floor, so flag `!` when the site or owner bracket is **below** the local
-   floor (a claim the cards contradict, e.g. site 2 with 4 Game Changers), or when the two differ by 2 or more either
-   way. The flag is shown in the label (`Local 4 !`) and said once in chat with the reason that sets the floor. A site
-   number above the local floor by 1 is normal (power and intent the rules don't see) and is not flagged.
-6. **Not touched**: the engine stays pure; bridge.js only calls it. No TTS-side calculation.
+Plain English: [docs/plain-english/bracket-engine.md](plain-english/bracket-engine.md), "On the table". Tested on the
+fake TTS only (tests/test_table_deckcheck.js "PC bracket"); not yet seen on the real table.
+
+1. **When**: `checkDeck` in `bridge/bridge.js`, once a deck passes "mtg ready" (`readyDecks[color]` set), calls
+   `noteBracket` -> `bracket-local.js` `deckBracket({ cards, commanders }, site, color)` with the checked names. Only
+   multiplayer Commander: no Format button, Casual Commander or the Commander format (`BRACKET_FORMATS`); Standard,
+   Duel/Pauper Commander, PreDH and the 60-card formats get none. The index is the host's file (`loadIndex()` caches it
+   by file time); a bridge loaded by a test never reads it (only `start()` enables it; tests pass `configure({ index })`).
+   Cost: one `estimate`, ~1-3 ms per deck; the index's first read and lookup tables ~0.4 s, done after each refresh
+   look (`warm()`), so the first READY doesn't wait.
+2. **Refresh**: `bracketLocal.start({ log, busy })` at bridge start (`require.main` only): a look now and then every
+   hour; `refresh()` itself runs at most once a day after a success (an hour after a failure). Each look runs
+   `bridge/bracket-worker.js` in a `worker_threads` worker, never while a game runs (`busy`: `game.started` and not `game.over`, as `/state`); a refresh
+   still running when a game starts is stopped (checked each second): the worker is terminated and its own lock and
+   `.tmp` file removed (a lock with another process id, e.g. `tools/bracket-check.js --refresh`, is left), so the next
+   look tries again. A refresh over 15 minutes is stopped the same way. The bridge keeps answering from the last good
+   index meanwhile. No index: no PC bracket, silently.
+3. **Stored and sent**: `readyDecks[color].bracket = { bracket, label, orLower, floor, top (the first three raising
+   reasons, highest first), short, flag, tip }`; the `deckReport` message gains `brackets: { [color]: { short, tip,
+   flag } }` for the READY decks that have one (no key at all without the data, so the message is as before). The
+   ready chat line (to the player) gains a line: `PC bracket 3: 2 Game Changers (bracket 3 allows up to 3): Rhystic
+   Study, Cyclonic Rift. (mtg bracket: every reason)`; `PC bracket 2 or lower (nothing in the list raises it).`; a
+   banned card: `PC bracket: not Commander-legal: 1 card banned in Commander: Mana Crypt; without it: bracket 3.`
+   A bracket that throws is logged and gives no PC bracket; it never stops the READY (`noteBracket`).
+4. **The site's bracket**: the table sends it with the deck (`engineSendDecks`, make-engine-copy.js: `entry.site =
+   deckLinkSite(notes)`, tools/bracket-links.lua): `{ source: "DeckCheck" | "Moxfield" | "Archidekt", bracket }`, the
+   same tag the label shows (DeckCheck's first); Moxfield's owner's bracket, else its estimate; none when the tag has
+   no bracket or the owner turned brackets off. The bridge accepts only a whole 1-5 from those three (`siteOf`).
+5. **The label** (`engineDeckCheckLabels`, tools/engine-renderer.lua; `bracketPcLabel`, tools/bracket-links.lua): the
+   site's label, then ` | ` and the PC part, while the seat's deck is READY (`engineReadyState`), kept from the deck
+   report in `SETUP.pc` (no main-chunk local). The PC part (`short`, from the bridge): `PC 2 or lower`, `PC 2`,
+   `PC 3`, `PC 4` (never 5), `PC not legal`; ` !` added when flagged:
+
+   | Deck | Label |
+   |---|---|
+   | Moxfield owner's 3, PC 3 | `Bracket 3 (Moxfield) \| PC 3` |
+   | DeckCheck 3, PC 4 (the site below the PC floor) | `Bracket 3 \| Threat 54 (32-51) \| PC 4 !` |
+   | Moxfield owner's 3, estimate 4, PC 3 | `Bracket 3, Moxfield estimates 4 \| PC 3` |
+   | No bracket set (Archidekt), PC 3 | `No bracket set (Archidekt) \| PC 3` |
+   | no tag, PC 3 | `PC 3` |
+   | no tag, nothing raises it | `PC 2 or lower` |
+   | no bracket data, or not READY | the site's label alone (none without a tag) |
+
+   Hover text: the site's, a blank line, then `PC bracket <label>: worked out on the host's PC ...`, the flag's words
+   (`! Moxfield says 2, below what the cards allow.`), up to 8 reason lines (`- ...`; a warning `- ! warning: ...`;
+   then `- and N more (mtg bracket)`) and the data date. `mtg bracket` (engineBracketChat) says every READY deck's
+   `<colour>: <short>` and that text to the player who asked. ASCII only (the label, the hover, the ready line and the alarm): the bridge folds accents and spells `Æ`, the
+   table turns any other byte into `?` (`bracketAscii`).
+6. **Disagreement** (`disagreement`): flagged when the site's number is **below** the PC floor (`floor`, 1-4: site 1
+   against an extra-turn deck's 2 is flagged), or 2 or more from the PC's bracket (2-4) either way (site 4 against
+   "2 or lower"; site 5 against 3). One above is normal and not flagged (site 3 against "2 or lower", site 5 against
+   4). A banned deck is never flagged (it reads "not legal"). The flag is in the label and said once to everyone, after
+   the ready line: `[MTG] Bracket check, Blue (Deck): Moxfield says 2, but the cards make it at least 3 on the host's
+   PC: 2 Game Changers ...`; far above: `Archidekt says 4, the cards make it 2 or lower on the host's PC (the site may
+   see power or intent the card rules don't).` The same disagreement for the same colour isn't said again at the next
+   READY (it is again once it changes, or after an agreeing READY).
+7. **Not touched**: the engine stays pure; bridge.js only calls bracket-local.js. No calculation on the table.
+8. **Shipped**: the four bracket files are in `bridge/versions.js` `BRIDGE_FILES`, so the friend packages
+   (tools/make-friend-package.js, make-friend-package-unix.js) carry them and the bridge's version hash covers them.
+   The index stays in `%APPDATA%\MTG-TTS\bracket-data` (`~/.config/MTG-TTS/bracket-data` without `APPDATA`, the Linux
+   and macOS bridge), never in the repo or a package.

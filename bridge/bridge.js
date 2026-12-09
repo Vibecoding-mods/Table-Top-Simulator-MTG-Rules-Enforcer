@@ -25,6 +25,7 @@ const teammateOf = (gv, a, b) => a != null && b != null
 const home = require("./home"); // where the data and logs are (MTG_HOME, MTG_LOG_DIR; unset: the repo)
 const legality = require("./legality"); // the ban lists: Scryfall's, cached under tmp/, else Forge's (docs/format-banlist-spec.md §4)
 const { createCustomBans } = require("./custom-bans"); // the host's house ban list (docs/custom-bans-spec.md)
+const bracketLocal = require("./bracket-local"); // the host PC's own Commander bracket for a readied deck (docs/bracket-engine-spec.md §5)
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -1455,6 +1456,20 @@ function addOtherFace(images, other, front) {
   if (other.custom) list.unshift(e); else list.push(e);
 }
 
+// The formats a Commander bracket is about (multiplayer Commander): no Format button, Casual Commander or Commander
+const BRACKET_FORMATS = new Set(["casualcommander", "commander"]);
+// the host PC's bracket for colour's readied deck, kept on readyDecks[color].bracket (bracket-local.js); null without
+// the bracket data. site: the deck's site tag as the table read it ({ bracket, source }), or none. A failure here is
+// logged and gives no PC bracket: it never stops a READY
+function noteBracket(color, cards, commanders, site) {
+  let b = null;
+  try { b = bracketLocal.deckBracket({ cards, commanders }, site, color); } catch (e) { log(`bracket: ${color}: ${e && e.message || e}`); }
+  if (!b) return null;
+  const { bracket, label, orLower, floor, top, short, flag, tip } = b;
+  readyDecks[color].bracket = { bracket, label, orLower, floor, top, short, flag, tip };
+  return b;
+}
+
 function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
   const std = mode === "standard"; // (Standard: no commander, every card in Forge's Standard list, standardProblems)
   // (a format from the table's Format button: its own check, deckFormatCheck; none: today's Commander or Standard)
@@ -1537,12 +1552,18 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
   readyDecks[color] = { deckName: entry.deckName || `${color}'s deck`, cards, commanders, images, mode, ...(std ? { sideboard } : {}),
     ...(fr ? { rules: `${fr.format}|${fr.banned}|${fr.restricted}|${fc.hash}` } : {}), ...(customBans.hash() ? { bans: customBans.hash() } : {}) };
   checkDeckImages(images);
+  // (the host PC's bracket: multiplayer Commander only, casual or the Commander format; none without the bracket data.
+  // A disagreement with the deck's site bracket is said once to everyone, after the ready line)
+  const pc = !std && (!fr || BRACKET_FORMATS.has(fr.format)) ? noteBracket(color, cards, commanders, entry.site) : null;
+  const pcLine = pc ? `\n${pc.readyLine}` : "";
+  const pcAlarm = () => { if (pc?.alarm) chat(`[MTG] Bracket check, ${label}: ${pc.alarm} (mtg bracket: every reason)`); };
   if (fr) {
     const allowed = fc.allowedBanned.length ? ` (banned cards allowed by the host: ${formatRules.few(fc.allowedBanned)})` : "";
     const legal = F.list && !fc.warnings.length ? ` and legal in ${F.name}` : "";
     const sb = std && sideboard.length ? ` Sideboard: ${sideboard.length} cards (from your graveyard spot), for sideboarding between the games of a best of three.` : "";
     const what = std ? `${cards.length} cards` : `${cards.length} cards + commander ${commanders.join(" & ")}`;
-    chat(`[MTG] ${label}: ready for ${F.name}${allowed}. ${what}; every card is known to the engine${legal}.${sb}${warnings.length ? `\nCheck: ${warnings.join("; ")}` : ""}${foreign}${artSaid}`, color);
+    chat(`[MTG] ${label}: ready for ${F.name}${allowed}. ${what}; every card is known to the engine${legal}.${sb}${warnings.length ? `\nCheck: ${warnings.join("; ")}` : ""}${pcLine}${foreign}${artSaid}`, color);
+    pcAlarm();
     log(`${color} deck ready for ${rulesWords(readyDecks[color].rules)}: ${total} cards${std ? "" : `, commander ${commanders.join(" & ")}`}${sideboard.length ? `, sideboard ${sideboard.length}` : ""}`);
     return true;
   }
@@ -1553,7 +1574,8 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
     log(`${color} deck ready for Standard: ${cards.length} cards${sideboard.length ? `, sideboard ${sideboard.length}` : ""}`);
     return true;
   }
-  chat(`[MTG] ${label}: ready. ${cards.length} cards + commander ${commanders.join(" & ")}; every card is known to the engine.${warnings.length ? `\nCheck: ${warnings.join("; ")}` : ""}${foreign}${artSaid}`, color);
+  chat(`[MTG] ${label}: ready. ${cards.length} cards + commander ${commanders.join(" & ")}; every card is known to the engine.${warnings.length ? `\nCheck: ${warnings.join("; ")}` : ""}${pcLine}${foreign}${artSaid}`, color);
+  pcAlarm();
   log(`${color} deck ready: ${total} cards, commander ${commanders.join(" & ")}`);
   return true;
 }
@@ -1582,7 +1604,9 @@ function onDecks(m, looked = false) {
   const mode = noteMode(m); // (the table's mode, sent with the decks)
   const ok = colors.filter((c) => checkDeck(c, seats[c], mode));
   if (colors.length > 1) chat(`[MTG] Decks ready: ${ok.length}/${colors.length}${ok.length ? ` (${ok.join(", ")})` : ""}.`);
-  toTTS({ t: "deckReport", request: m.request, ready: ok, checked: colors });
+  // (the host PC's brackets, for the table's label beside the commander: only when there are any, docs/bracket-engine-spec.md §5)
+  const pcs = ok.filter((c) => readyDecks[c]?.bracket).map((c) => [c, { short: readyDecks[c].bracket.short, tip: readyDecks[c].bracket.tip, flag: readyDecks[c].bracket.flag }]);
+  toTTS({ t: "deckReport", request: m.request, ready: ok, checked: colors, ...(pcs.length ? { brackets: Object.fromEntries(pcs) } : {}) });
 }
 
 // The engine's deck format, built from a deck checked by "mtg ready". Names only: Forge picks the printing,
@@ -13624,8 +13648,9 @@ function clockState() {
   // responder's on an AI's turn too)
   const cv = game.clock?.key === clockKey(turn, active) && !game.clockTurn.over ? game.clock.vote : null;
   if (cv) out.vote = { color: cv.color, waiting: [...cv.waiting], yes: cv.yes.length, ...(cv.ask ? { ask: cv.ask } : {}) };
+  // (hold: the turn player's stack hold, the grace, shown as a clock but no More time on it: onMoreTime refuses it)
   const resp = [...game.seats.values()].filter((s) => s.clockRun?.kind === "resp" || s.clockRun?.kind === "grace")
-    .map((s) => ({ color: s.color, left: Math.max(0, Math.ceil((s.clockRun.ms - (now - s.clockRun.from)) / 1000)) }));
+    .map((s) => ({ color: s.color, left: Math.max(0, Math.ceil((s.clockRun.ms - (now - s.clockRun.from)) / 1000)), ...(s.clockRun.kind === "grace" ? { hold: true } : {}) }));
   if (resp.length) out.resp = resp;
   if (t.paused) out.paused = true;
   return out.turn || out.resp || out.vote ? out : null;
@@ -16196,6 +16221,8 @@ if (require.main === module) {
   resumeGame();
   setInterval(() => { guarded("save game", saveResume); guarded("fix watchdog", fixWatchdog); }, 5000);
   startBanlists();
+  // (the bracket data: now, then daily, never mid-game; a finished game left on the table isn't one, as in /state)
+  bracketLocal.start({ log, busy: () => !!game?.started && !game.over });
 } else {
   // Loaded by a test (tests/bridge-harness.js): the logic without servers. `game` is set through _setGame.
   module.exports = {
@@ -16211,6 +16238,7 @@ if (require.main === module) {
     standardProblems, modeWords, loadPreset, STANDARD_DECKS, _gameMode: gameMode,
     _onBanlist: onBanlist, _onBanlistChanged: onBanlistChanged, _legality: legality, // the ban lists (docs/format-banlist-spec.md §6.3)
     _customBans: customBans, _onCustomBans: onCustomBans, _readyFor: readyFor, // the custom bans (docs/custom-bans-spec.md)
+    _bracketLocal: bracketLocal, // the host PC's bracket (docs/bracket-engine-spec.md §5): tests configure({ index })
     rulesKey, rulesWords, presetsFor, gameOverLine, _readyForGame: readyForGame, _onLegalityChanged: (l) => onLegalityChanged(l), _setLegality: (l) => { legalData = l; legalStandard.clear(); },
     onGifMessage, onGifKey, _gifs: gifs, _gifFavs: gifFavs, // GIF frames
     onCompanionUpdate, _companionUpdate: companionUpdate, COMPANION_NOTE_GAP_MS, _stopGame: stopGame, // the companion's update note

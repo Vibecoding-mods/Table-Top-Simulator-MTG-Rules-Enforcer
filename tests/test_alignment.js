@@ -177,6 +177,9 @@ const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringif
   const local = new Set(versions.BRIDGE_FILES.map((f) => path.basename(f)));
   for (const f of versions.BRIDGE_FILES) for (const m of fs.readFileSync(f, "utf8").matchAll(/require\("\.\/([\w-]+)"\)/g)) ok(`version: ${path.basename(f)} loads ${m[1]}, which it covers`, local.has(`${m[1]}.js`));
   ok("version: a change in any file moves it", versions.BRIDGE_FILES.length >= 4 && !!versions.bridgeHash());
+  // (the table's source hash covers every file make-table.js builds the table from: a changed bracket-links.lua
+  // that wasn't counted left the bridge's "out of step" warning quiet)
+  same("version: the table's source is make-table.js's PATCHER_FILES", versions.TABLE_SOURCE.map((f) => path.basename(f)).sort(), [...require("../tools/make-table.js").PATCHER_FILES].sort());
 }
 
 // the version the table says reaches the compare, by whichever message comes first

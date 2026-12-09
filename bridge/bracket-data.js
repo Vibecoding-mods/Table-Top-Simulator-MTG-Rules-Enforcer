@@ -432,5 +432,5 @@ function loadIndex(dir) {
   return index;
 }
 
-module.exports = { F, C, P, SOURCES, HEADERS, INDEX_FILE, INDEX_FORMAT, INDEX_VERSION, DAY_MS, RETRY_MS, SCRYFALL_GAP_MS, defaultDir,
+module.exports = { F, C, P, SOURCES, HEADERS, INDEX_FILE, LOCK_FILE, INDEX_FORMAT, INDEX_VERSION, DAY_MS, RETRY_MS, SCRYFALL_GAP_MS, defaultDir,
   streamJsonArray, streamJsonLines, maybeGunzip, buildIndex, extraTurnGoesToOthers, refresh, loadIndex, isCommanderCard, neverLegal };
