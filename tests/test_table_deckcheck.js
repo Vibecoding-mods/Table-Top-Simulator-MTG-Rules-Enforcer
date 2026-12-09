@@ -2,11 +2,15 @@
 // the fake TTS:
 //  1. the Card Importer (its engine-copy script, tools/make-engine-copy.js step 7 + tools/deckcheck-import.lua) takes a
 //     deckcheck.co link: ONE request to the /deck endpoint, the deck spawned commanders first under DeckCheck's name,
-//     the tag in its GM notes; every error in plain words; Moxfield and Archidekt as before. The web answers come
-//     from the hand-made fixture tests/golden/fixtures/deckcheck-deck.json, never a recorded DeckCheck response.
+//     the tag in its GM notes; every error in plain words. The web answers come from the hand-made fixture
+//     tests/golden/fixtures/deckcheck-deck.json, never a recorded DeckCheck response.
+//  1b. Moxfield and Archidekt links (docs/bracket-links-spec.md, tools/bracket-links-import.lua): Moxfield read from
+//     its v3 endpoint, one request, the bracket tag in the GM notes, the importer's own v2 reader when v3 fails;
+//     Archidekt's bracket from the /small/ answer it already asked for. Hand-made answers.
 //  2. Global (tools/engine-renderer.lua engineDeckCheckLabels / engineDeckCheckDraw): in engine mode with no game
 //     running, each seated player whose deck on their library spot carries the tag gets the label beside their
-//     commander zones; none without a tag; gone while a game runs and back after it; each seat its own.
+//     commander zones; none without a tag; gone while a game runs and back after it; each seat its own. A Moxfield or
+//     Archidekt bracket tag gets its own words and hover text in the same spot; DeckCheck's wins over it.
 //   node tests/test_table_deckcheck.js
 const fs = require("fs");
 const path = require("path");
@@ -79,13 +83,85 @@ ok("importer: the engine copy's Card Importer has the DeckCheck code", importer 
   const r5 = runImporter(importer.LuaScript, "Importer deck https://deckcheck.co/app/deckview/Err5", { [dcUrl("Err5")]: answer(200, huge) });
   ok("import error: an answer with too many cards is refused", /importer takes at most 250/.test(saidAll(r5)) && r5.decks.length === 0, saidAll(r5));
 }
+// ───────── 1b. Moxfield and Archidekt brackets (docs/bracket-links-spec.md), hand-made answers ─────────
+const MOX_V3 = "https://api2.moxfield.com/v3/decks/all/";
+const MOX_V2 = (id) => `https://api2.moxfield.com/v2/decks/all/${id}/`;
+const mcard = (id, name, quantity) => ({ quantity, card: { scryfall_id: `00000000-0000-4000-8000-0000000000${id}`, name } });
+const moxV3 = (extra = {}) => ({ name: "Mox Pile", boards: {
+  commanders: { count: 1, cards: { a: mcard("c1", "Thrasios, Triton Hero", 1) } },
+  companions: { count: 0, cards: {} },
+  mainboard: { count: 3, cards: { b: mcard("a5", "Plains", 3) } },
+  sideboard: { count: 1, cards: { s: mcard("a6", "Sideboard Card", 1) } } }, ...extra });
+// (the deck-site requests only: the importer then asks its own card index for the spawn)
+const deckAsks = (r) => (r.requests || []).filter((u) => /moxfield\.com|archidekt\.com|deckcheck\.co/.test(u));
+const moxV2 = { name: "Mox Pile v2", commanders: { a: mcard("c1", "Thrasios, Triton Hero", 1) }, mainboard: { b: mcard("a5", "Plains", 3) } };
 {
-  // Moxfield as before: its own endpoint, and its deck carries no GM notes
-  const mox = { name: "Mox Pile", commanders: { a: { quantity: 1, card: { scryfall_id: "00000000-0000-4000-8000-0000000000c1", name: "Thrasios, Triton Hero" } } },
-    mainboard: { b: { quantity: 3, card: { scryfall_id: "00000000-0000-4000-8000-0000000000a5", name: "Plains" } } } };
-  const r = runImporter(importer.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", { "https://api2.moxfield.com/v2/decks/all/abc123/": answer(200, mox) });
-  ok("moxfield: still its own endpoint, no DeckCheck request", r.requests && r.requests.includes("https://api2.moxfield.com/v2/decks/all/abc123/") && !r.requests.some((u) => u.includes("deckcheck")), JSON.stringify(r.requests));
-  ok("moxfield: the deck spawns with no GM notes", r.decks && r.decks.length === 1 && r.decks[0].n === 4 && r.decks[0].gm === "" && r.decks[0].desc === "Mox Pile", JSON.stringify(r.decks));
+  const r = runImporter(importer.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", { [MOX_V3 + "abc123"]: answer(200, moxV3({ userBracket: 3, bracket: 3, autoBracket: 4, ignoreBrackets: false })) });
+  ok("moxfield: runs", !r.error, r.error);
+  ok("moxfield: ONE request, to the v3 deck endpoint by id, no DeckCheck request", r.requests && deckAsks(r).join() === MOX_V3 + "abc123", JSON.stringify(r.requests));
+  const h = (r.headers || {})[MOX_V3 + "abc123"] || {};
+  ok("moxfield: asked with the importer's own User-Agent and Moxfield's Referer, as v2 was", /^TTS-MTG-Card-Importer\//.test(h["User-Agent"] || "") && h.Referer === "https://www.moxfield.com/" && h.Accept === "application/json", JSON.stringify(h));
+  const d = (r.decks || [])[0];
+  ok("moxfield: the deck spawns from v3, commanders first, no sideboard", r.decks && r.decks.length === 1 && d.n === 4 && d.names[0] === "Thrasios, Triton Hero" && !d.names.includes("Sideboard Card") && d.desc === "Mox Pile", JSON.stringify(r.decks));
+  ok("moxfield: the bracket tag in its GM notes", d && d.gm === "[bracket] src=moxfield id=abc123 bracket=3 auto=4", d && d.gm);
+}
+{
+  const r = runImporter(importer.LuaScript, "Importer deck https://moxfield.com/decks/abc123/", { [MOX_V3 + "abc123"]: answer(200, moxV3({ bracket: 4, autoBracket: 4, ignoreBrackets: false })) });
+  ok("moxfield: no owner's bracket: Moxfield's estimate only", r.decks && r.decks[0] && r.decks[0].gm === "[bracket] src=moxfield id=abc123 auto=4", JSON.stringify(r.decks && r.decks.map((x) => x.gm)));
+  const r2 = runImporter(importer.LuaScript, "Importer deck https://moxfield.com/decks/abc123", { [MOX_V3 + "abc123"]: answer(200, moxV3({ userBracket: 3, bracket: 3, autoBracket: 4, ignoreBrackets: true })) });
+  ok("moxfield: brackets turned off by the owner: the tag says so (no label)", r2.decks && r2.decks[0] && r2.decks[0].gm === "[bracket] src=moxfield id=abc123 ignore=1", JSON.stringify(r2.decks && r2.decks.map((x) => x.gm)));
+}
+{
+  // v3 fails, or answers with no boards: the importer's own v2 reader, as before (no tag); the import never fails for it
+  for (const [why, v3] of [["v3 404", answer(404, { title: "Not Found", status: 404 })], ["v3 no answer", undefined], ["v3 has no boards", answer(200, { name: "x", userBracket: 3 })], ["v3 not JSON", answer(200, "<html></html>")], ["v3 503 with a deck-shaped body", answer(503, moxV3({ userBracket: 3 }))]]) {
+    const answers = { [MOX_V2("abc123")]: answer(200, moxV2) };
+    if (v3) answers[MOX_V3 + "abc123"] = v3;
+    const r = runImporter(importer.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", answers);
+    ok(`moxfield fallback (${why}): v3 then v2, the deck spawns from v2 with no GM notes`, !r.error && deckAsks(r).join() === `${MOX_V3}abc123,${MOX_V2("abc123")}` && r.decks.length === 1 && r.decks[0].n === 4 && r.decks[0].gm === "" && r.decks[0].desc === "Mox Pile v2", (r.error || "") + JSON.stringify(r.requests) + JSON.stringify(r.decks && r.decks.map((x) => [x.n, x.gm, x.desc])));
+  }
+  const r = runImporter(importer.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", {});
+  ok("moxfield fallback: both fail: the importer's own words, nothing spawned", r.decks.length === 0 && /Moxfield failed/.test(saidAll(r)), saidAll(r));
+  const big = moxV3({ userBracket: 3 });
+  big.boards.mainboard.cards.b.quantity = 100000;
+  const r2 = runImporter(importer.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", { [MOX_V3 + "abc123"]: answer(200, big) });
+  ok("moxfield: a v3 answer of more than 250 cards is not spawned from v3", !r2.decks.some((x) => x.n > 250) && r2.requests.includes(MOX_V2("abc123")), JSON.stringify(r2.requests));
+}
+{
+  const ARCH = (id, what) => `https://archidekt.com/api/decks/${id}/${what}/`;
+  const rows = { cards: [
+    { quantity: 1, card: { uid: "00000000-0000-4000-8000-0000000000c1", oracleCard: { name: "Thrasios, Triton Hero", text: "", types: ["Creature"], cmc: 2 } } },
+    { quantity: 2, card: { uid: "00000000-0000-4000-8000-0000000000a5", oracleCard: { name: "Plains", text: "", types: ["Land"], cmc: 0 } } }] };
+  const run = (small) => runImporter(importer.LuaScript, "Importer deck https://archidekt.com/decks/1585124/test_deck", { [ARCH(1585124, "cards")]: answer(200, rows), ...(small ? { [ARCH(1585124, "small")]: small } : {}) });
+  const r = run(answer(200, { id: 1585124, name: "Arch Pile", edhBracket: 3 }));
+  ok("archidekt: runs, the same two requests as before (no new one)", !r.error && deckAsks(r).length === 2 && r.requests.includes(ARCH(1585124, "small")) && r.requests.includes(ARCH(1585124, "cards")), (r.error || "") + JSON.stringify(r.requests));
+  ok("archidekt: the owner's bracket in the deck's GM notes", r.decks && r.decks.length === 1 && r.decks[0].n === 3 && r.decks[0].desc === "Arch Pile" && r.decks[0].gm === "[bracket] src=archidekt id=1585124 bracket=3", JSON.stringify(r.decks && r.decks.map((x) => [x.n, x.desc, x.gm])));
+  const r2 = run(answer(200, { id: 1585124, name: "Arch Pile", edhBracket: null }));
+  ok("archidekt: no bracket set: a tag without one", r2.decks && r2.decks[0] && r2.decks[0].gm === "[bracket] src=archidekt id=1585124", JSON.stringify(r2.decks && r2.decks.map((x) => x.gm)));
+  const r3 = run(null);
+  ok("archidekt: the /small/ request fails: the deck still spawns, no tag", r3.decks && r3.decks.length === 1 && r3.decks[0].n === 3 && r3.decks[0].gm === "", JSON.stringify(r3.decks && r3.decks.map((x) => [x.n, x.gm])) + saidAll(r3));
+
+  // The 6-player table's Card Importer (6.4) never asked /small/: it is asked first there, then /cards/ as before.
+  // (built from the host's own 6-player Workshop file, as tests/test_table_six.js does; skipped, and said, without it)
+  const SIX = process.env.MTG_TABLE6_JSON || path.join(process.env.USERPROFILE || process.env.HOME || "", "Documents", "My Games", "Tabletop Simulator", "Mods", "Workshop", "2293586471.json");
+  if (!fs.existsSync(SIX)) console.log(`SKIP 6-player Card Importer checks: no ${SIX}`);
+  else {
+    const out = path.join(require("os").tmpdir(), `mtg-bracket-six-${process.pid}.json`);
+    const built = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "..", "tools", "make-engine-copy.js"), SIX, out, "--profile", path.join(__dirname, "..", "tools", "profiles", "2293586471.json")], { encoding: "utf8", maxBuffer: 1 << 26 });
+    ok("6-player: the engine copy builds", built.status === 0, (built.stdout || "").split("\n").filter((l) => /FAIL|Not written/.test(l)).join(" | "));
+    const six = built.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
+    try { fs.unlinkSync(out); } catch (e) { /* (not written) */ }
+    const imp6 = six && [...allObjects(six.ObjectStates)].find((o) => typeof o.LuaScript === "string" && o.LuaScript.includes("function parseImporterChatArgs"));
+    const run6 = (small) => runImporter(imp6.LuaScript, "Importer deck https://archidekt.com/decks/1585124/test_deck", { [ARCH(1585124, "cards")]: answer(200, rows), ...(small ? { [ARCH(1585124, "small")]: small } : {}) });
+    const s1 = imp6 ? run6(answer(200, { id: 1585124, name: "Arch Pile", edhBracket: 4 })) : { error: "no importer" };
+    ok("6-player archidekt: /small/ first, then /cards/", !s1.error && deckAsks(s1).join() === `${ARCH(1585124, "small")},${ARCH(1585124, "cards")}`, (s1.error || "") + JSON.stringify(s1.requests));
+    ok("6-player archidekt: the bracket in the deck's GM notes", s1.decks && s1.decks.length === 1 && s1.decks[0].n === 3 && s1.decks[0].gm === "[bracket] src=archidekt id=1585124 bracket=4", JSON.stringify(s1.decks && s1.decks.map((x) => [x.n, x.gm])));
+    const s2 = imp6 ? run6(null) : { error: "no importer" };
+    ok("6-player archidekt: /small/ fails: /cards/ still asked, the deck spawns, no tag", !s2.error && s2.decks.length === 1 && s2.decks[0].n === 3 && s2.decks[0].gm === "" && deckAsks(s2).length === 2, (s2.error || "") + JSON.stringify(s2.decks) + JSON.stringify(s2.requests));
+    const s3 = imp6 ? runImporter(imp6.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", { [MOX_V3 + "abc123"]: answer(200, moxV3({ userBracket: 2, bracket: 2, autoBracket: 2 })) }) : { error: "no importer" };
+    ok("6-player moxfield: one v3 request, the bracket tag", !s3.error && deckAsks(s3).join() === MOX_V3 + "abc123" && s3.decks.length === 1 && s3.decks[0].gm === "[bracket] src=moxfield id=abc123 bracket=2 auto=2", (s3.error || "") + JSON.stringify(s3.requests) + JSON.stringify(s3.decks && s3.decks.map((x) => x.gm)));
+    const s4 = imp6 ? runImporter(imp6.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", { [MOX_V2("abc123")]: answer(200, moxV2) }) : { error: "no importer" };
+    ok("6-player moxfield: v3 fails, its own v2 reader", !s4.error && deckAsks(s4).join() === `${MOX_V3}abc123,${MOX_V2("abc123")}` && s4.decks.length === 1 && s4.decks[0].n === 4 && s4.decks[0].gm === "", (s4.error || "") + JSON.stringify(s4.requests));
+  }
 }
 
 // ───────── 2. the label beside the commander zones ─────────
@@ -195,6 +271,31 @@ ok("label: gone with engine mode off", valueOf(r, "engine off again") === "none"
   ] });
   const l = parse(valueOf(r2, "labels"));
   ok("label: an empty seat's tagged deck gets none; the seated player's does", !r2.errors.length && l.White && !l.Red, valueOf(r2, "labels") + " " + r2.errors.join(" | "));
+}
+
+// Moxfield and Archidekt bracket tags (docs/bracket-links-spec.md): the same spot, their own words and hover text
+{
+  const TIPS = 'local out = {} for _, c in ipairs({ "White", "Red", "Yellow", "Blue" }) do local mat = data[c].playmat ' +
+    'for _, b in ipairs(mat.getButtons() or {}) do if b.click_function == "engineDeckCheckNoop" then out[#out + 1] = c .. ": " .. tostring(b.tooltip) end end end return table.concat(out, " ;; ")';
+  const r3 = simulate({ save, seated: ["White", "Red", "Yellow", "Blue"], host: "Blue", steps: [
+    q(`${deckOn("White", "Imported\n[bracket] src=moxfield id=abc123 bracket=3 auto=4")} ${deckOn("Red", "[bracket] src=archidekt id=1585124")} ${deckOn("Yellow", "[bracket] src=moxfield id=abc123 ignore=1")} return "decks"`, "decks", 30),
+    q('getDeckFromZone(data.Blue.libraryZone).setGMNotes("[bracket] src=archidekt id=77 bracket=2\\n[deckcheck] id=bDeck3 bracket=3 threat=40/96") return "blue"', "blue", 30),
+    q('engineChat("mtg engine on", Player.Blue) return "on"', "on", 150),
+    q(LABELS, "labels"), q(TIPS, "tips"),
+    q('getDeckFromZone(data.Red.libraryZone).setGMNotes("[bracket] src=archidekt id=1585124 bracket=4") return "red"', "red", 150),
+    q(LABELS, "red changed"),
+  ] });
+  ok("bracket label: the script ran", !r3.errors.length, r3.errors.slice(0, 3).join(" | "));
+  const l = parse(valueOf(r3, "labels"));
+  ok("bracket label: Moxfield, owner's and estimate differ", l.White && l.White.label === "Bracket 3, Moxfield estimates 4", valueOf(r3, "labels"));
+  ok("bracket label: Archidekt with none set", l.Red && l.Red.label === "No bracket set (Archidekt)", valueOf(r3, "labels"));
+  ok("bracket label: brackets turned off on Moxfield: no label", !l.Yellow, valueOf(r3, "labels"));
+  ok("bracket label: a DeckCheck tag wins, its label unchanged", l.Blue && l.Blue.label === `Bracket 3 ${DOT} Threat 40 (32-51)`, valueOf(r3, "labels"));
+  ok("bracket label: the same spot as DeckCheck's (White's matches the DeckCheck run's)", l.White && on.White && Math.hypot(l.White.at[0] - on.White.at[0], l.White.at[1] - on.White.at[1]) < 0.01, valueOf(r3, "labels") + " / " + valueOf(r, "engine on"));
+  const tips = Object.fromEntries(String(valueOf(r3, "tips")).split(" ;; ").map((x) => { const at = x.indexOf(": "); return [x.slice(0, at), x.slice(at + 2)]; }));
+  ok("bracket label: hover text names its site", /Moxfield/.test(tips.White || "") && /Archidekt/.test(tips.Red || "") && /DeckCheck/.test(tips.Blue || "") && !/DeckCheck/.test(tips.White || ""), valueOf(r3, "tips"));
+  const l2 = parse(valueOf(r3, "red changed"));
+  ok("bracket label: a changed tag redraws", l2.Red && l2.Red.label === "Bracket 4 (Archidekt)", valueOf(r3, "red changed"));
 }
 
 console.log(`${failed ? failed + " failed, " : "all "}${passed} passed`);

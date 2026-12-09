@@ -8,7 +8,7 @@ const { lua, lauxlib, lualib, to_luastring } = require("fengari");
 
 // The importer's script alone on the fake TTS (as its own object's script in TTS). `answers`: url -> a web answer
 // { response_code, text, is_error, error }; any other url fails as no answer. 30 s of frames after the message (the
-// importer spawns a card every 0.2 s: a 100-card deck takes 20). -> { requests, said, decks, error }
+// importer spawns a card every 0.2 s: a 100-card deck takes 20). -> { requests, headers (url -> the headers sent), said, decks, error }
 function runImporter(script, message, answers = {}) {
   const L = lauxlib.luaL_newstate();
   lualib.luaL_openlibs(L);
@@ -29,9 +29,10 @@ function runImporter(script, message, answers = {}) {
     __ud = setmetatable({}, { __mode = "k" })
     local __rawtype = type
     type = function(v) if __ud[v] then return "userdata" end return __rawtype(v) end
-    __answers = JSON.decode(__answers) __requests = {}
+    __answers = JSON.decode(__answers) __requests = {} __headers = {}
     WebRequest.custom = function(url, method, download, body, headers, cb)
       __requests[#__requests + 1] = url
+      __headers[url] = headers or {}
       local a = __answers[url]
       local w = a or { is_error = true, error = "Cannot connect to destination host", text = "" }
       __ud[w] = true
@@ -41,7 +42,7 @@ function runImporter(script, message, answers = {}) {
   const loaded = run(script, "=importer");
   if (loaded.error) return { error: `importer script: ${loaded.error}` };
   run("if onLoad then onLoad('') end __sim.frames(5) __fx = {}", "=onLoad");
-  run("__requests = {}", "=reset");
+  run("__requests = {} __headers = {}", "=reset");
   setString("__msg", message);
   const r = run("onChat(__msg, Player.White) __sim.frames(1800) return 'ok'", "=chat");
   if (r.error) return { error: r.error };
@@ -56,7 +57,7 @@ function runImporter(script, message, answers = {}) {
     end
     local said = {}
     for _, l in ipairs(__fx) do if l:find("Player.broadcast", 1, true) then said[#said + 1] = l end end
-    return JSON.encode({ requests = __requests, said = said, decks = decks })`, "=out");
+    return JSON.encode({ requests = __requests, headers = __headers, said = said, decks = decks })`, "=out");
   if (out.error) return { error: out.error };
   return JSON.parse(out.value);
 }

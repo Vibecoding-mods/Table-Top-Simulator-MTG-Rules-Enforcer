@@ -251,7 +251,26 @@ patchScripts("Card Importer: DeckCheck links",
       if qTbl.url:find('archidekt%.com') then\n`);
 patchScripts("Card Importer: a spawned deck keeps the import's GM notes",
   `            Description=qTbl.full or "Deck",\n`,
-  `            Description=qTbl.full or "Deck",\n            GMNotes=qTbl.gmNotes, ${TAG} (the DeckCheck tag; nil for every other import)\n`);
+  `            Description=qTbl.full or "Deck",\n            GMNotes=qTbl.gmNotes, ${TAG} (the DeckCheck or bracket tag; nil for every other import)\n`);
+// 7a. Card Importer: Moxfield and Archidekt brackets (docs/bracket-links-spec.md, "Import"). The importer's Moxfield
+// reader (v2, no brackets) is renamed fetchMoxfieldDeckV2, and a new fetchMoxfieldDeck (tools/bracket-links-import.lua,
+// appended below) reads Moxfield's v3 deck instead, which has the cards and the brackets, falling back to V2 when v3
+// fails. Archidekt's edhBracket comes from its /small/ answer: the 4-player table's importer (6.6) already asks it for
+// the deck's name; the 6-player table's (6.4) doesn't, so there it is asked first (bracketLinkArchidektFirst), then the
+// importer's own /cards/ request runs as before. Each Card Importer must get one of the two (checked below).
+// (6.4 first: its patch includes the line that the rename below changes)
+patchScripts("Card Importer 6.4: Archidekt asks /small/ first, for the bracket",
+  "  WebGetSSL('https://archidekt.com/api/decks/'..deckId..'/cards/', function(wr)\n    if webRequestFailed(wr, qTbl, 'Archidekt') then return end\n    local data = safeJSON(wr.text)\n    if not data then endLoop() return end\n    local rows = ",
+  `  bracketLinkArchidektFirst(deckId, qTbl, function() WebGetSSL('https://archidekt.com/api/decks/'..deckId..'/cards/', function(wr) ${TAG} the bracket tag first (tools/bracket-links-import.lua)\n    if webRequestFailed(wr, qTbl, 'Archidekt') then return end\n    local data = safeJSON(wr.text)\n    if not data then endLoop() return end\n    local rows = `, 0);
+patchScripts("Card Importer 6.4: Archidekt asks /small/ first (its end)",
+  "    spawnDeckEntries(entries, qTbl)\n  end)\nend\n\nfunction fetchMoxfieldDeck(deckUrl, qTbl)\n",
+  `    spawnDeckEntries(entries, qTbl)\n  end) end) ${TAG} (bracketLinkArchidektFirst's go)\nend\n\nfunction fetchMoxfieldDeck(deckUrl, qTbl)\n`, 0);
+patchScripts("Card Importer 6.6: Archidekt's bracket from the /small/ answer",
+  "    deckName = (small and type(small.name) == 'string') and small.name or ''\n",
+  `    deckName = (small and type(small.name) == 'string') and small.name or ''\n    qTbl.gmNotes = bracketLinkArchidektNotes(deckId, small) ${TAG} the bracket tag (tools/bracket-links-import.lua)\n`, 0);
+patchScripts("Card Importer: Moxfield's own v2 reader kept as the fallback",
+  "function fetchMoxfieldDeck(deckUrl, qTbl)\n",
+  `function fetchMoxfieldDeckV2(deckUrl, qTbl) ${TAG} the fallback when v3 fails (tools/bracket-links-import.lua)\n`);
 patchScripts("Card Importer: help names DeckCheck",
   "Scryfall deck <url>           Import deck (Archidekt, Moxfield, legacy sites)",
   "Scryfall deck <url>           Import deck (Archidekt, Moxfield, DeckCheck, legacy sites)");
@@ -286,16 +305,28 @@ function scryfallGet(url, cb) return WebRequest.custom(url, "GET", true, nil, SC
   if (n < 2) process.exitCode = 1;
 }
 {
-  const lua = ["deckcheck.lua", "deckcheck-import.lua"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n\n");
-  let n = 0;
+  const read = (files) => files.map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n\n");
+  const lua = read(["deckcheck.lua", "deckcheck-import.lua"]);
+  const brackets = read(["bracket-links.lua", "bracket-links-import.lua"]);
+  let n = 0, nb = 0;
   for (const o of allObjects(save.ObjectStates)) {
     if (typeof o.LuaScript === "string" && o.LuaScript.includes("fetchDeckCheckDeck(qTbl.url, qTbl)")) {
       o.LuaScript += `\n\n${lua}`;
       n++;
+      // (the new fetchMoxfieldDeck goes after the renamed v2 one, so it is the one the importer calls; never without
+      // the v2 one it falls back to, nor with an Archidekt reader patched by half: 6.6's line, or both ends of 6.4's)
+      const s = o.LuaScript;
+      const a66 = s.includes("bracketLinkArchidektNotes(deckId, small)");
+      const a64 = [s.includes("bracketLinkArchidektFirst(deckId, qTbl, function()"), s.includes("(bracketLinkArchidektFirst's go)")];
+      if (s.includes("function fetchMoxfieldDeckV2(") && (a66 ? !a64[0] && !a64[1] : a64[0] && a64[1])) {
+        o.LuaScript += `\n\n${brackets}`;
+        nb++;
+      }
     }
   }
   report.push(`${n >= 1 ? "OK  " : "FAIL"} Card Importer: DeckCheck functions added (${n} script${n === 1 ? "" : "s"})`);
-  if (n < 1) process.exitCode = 1;
+  report.push(`${nb >= 1 ? "OK  " : "FAIL"} Card Importer: Moxfield/Archidekt bracket functions added (${nb} script${nb === 1 ? "" : "s"})`);
+  if (n < 1 || nb < 1) process.exitCode = 1;
 }
 
 save.SaveName = PROFILE.saveName;
@@ -1056,6 +1087,8 @@ save.LuaScript += "\n\n" + fs.readFileSync(path.join(__dirname, "engine-json.lua
 // (the DeckCheck tag reader and label words, for the bracket and threat label beside each commander zone: the same
 // file the Card Importer gets, step 7)
 save.LuaScript += "\n\n" + fs.readFileSync(path.join(__dirname, "deckcheck.lua"), "utf8");
+// (and the Moxfield / Archidekt bracket tag reader and label words: the same file the Card Importer gets, step 7a)
+save.LuaScript += "\n\n" + fs.readFileSync(path.join(__dirname, "bracket-links.lua"), "utf8");
 save.LuaScript += "\n\n" + fs.readFileSync(path.join(__dirname, "engine-renderer.lua"), "utf8");
 
 // Global: table buttons, hotkeys, typed numbers, zone context menus, rules context tools

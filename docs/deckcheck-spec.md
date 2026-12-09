@@ -61,7 +61,9 @@ commanders first). DeckCheck goes the same way:
 - Engine mode is on and no game is running: for each seat whose deck carries a DeckCheck tag, a small label sits
   next to the commander zone: `Bracket 3 | Threat 54 (32-51)`, the score and its bracket's range (DeckCheck, updated 2026-10: 1 = 0-15, 2 = 16-31, 3 = 32-51, 4 = 52-67, 5 = 68-96). A gate can raise a bracket, so the score may sit outside the range shown.
 - The label is hidden when the game starts, and shown again after the game ends and before the next one.
-- No tag (any other source): no label. We don't estimate brackets ourselves.
+- No tag (any other source): no label. We don't estimate brackets ourselves. (Since 2026-12-08 Moxfield and Archidekt
+  links carry their own bracket tag and label in the same spot: [bracket-links-spec.md](bracket-links-spec.md). A
+  DeckCheck tag wins over one, and DeckCheck's label is unchanged.)
 - In 2HG and team modes, each player's own deck shows its own label.
 
 ### Headless parts (now)

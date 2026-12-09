@@ -168,3 +168,13 @@ it, and the Taxes button now sits right beside Fix instead of a gap further righ
 When the bridge says the MTG Companion has an update waiting (only ever between games), the table shows that one line
 to its host alone, in the table's usual gold, with the release's short "what's new" lines under it in the host's chat.
 The table looks up who the host is itself, so a host who is only watching is told too; other players never see it.
+
+## Bracket labels for Moxfield and Archidekt decks (2026-12-08, tools/bracket-links.lua)
+
+The label beside the commander zones used to come only from DeckCheck. A deck imported from a Moxfield or Archidekt
+link now gets one too, in the same place and at the same times. It shows the bracket the deck's owner set on that
+site, for example "Bracket 3 (Archidekt)". Moxfield also works out its own estimate, so its label can say "Bracket 3,
+Moxfield estimates 4" when the two differ, or "Bracket 4 (Moxfield estimate)" when the owner set none. An Archidekt
+deck with no bracket says "No bracket set (Archidekt)". If the owner told Moxfield to ignore brackets, nothing shows.
+A deck carrying both kinds of note shows DeckCheck's label, worded as before. Hovering the label says which site the
+bracket came from. The table still never guesses a bracket on its own.

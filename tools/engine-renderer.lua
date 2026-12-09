@@ -10498,20 +10498,26 @@ end
 -- decks are back on their spots (NEW GAME / mtg reset: while the game-over board shows they are still put away).
 -- It lies on the strip between the two commander zones and the exile pile (empty before a game), readable from the
 -- seat; each seat reads its own deck, so in 2HG and the team modes every player has their own.
+-- A deck from a Moxfield or Archidekt link carries a bracket tag instead (tools/bracket-links-import.lua,
+-- docs/bracket-links-spec.md) and gets the same label spot: "Bracket 3 (Moxfield)", "Bracket 3, Moxfield estimates 4",
+-- "No bracket set (Archidekt)" (deckLinkLabel, tools/bracket-links.lua; a DeckCheck tag wins over it).
 SETUP.dc = { w = 5.4, h = 0.75, half = 1.55, gap = 0.2, perWorld = 480, lift = 1.05, color = { 0.1, 0.12, 0.17, 0.92 } }
 function engineDeckCheckNoop() end
--- seated colours -> { [colour] = label } and a key of them all (for the redraw signature)
+-- seated colours -> { [colour] = label }, a key of them all (for the redraw signature) and { [colour] = hover text }
 function engineDeckCheckLabels(seated)
-  local out, key = {}, {}
-  if deckcheckReadTag == nil or deckcheckLabel == nil then return out, "" end
+  local out, key, tips = {}, {}, {}
+  if deckcheckReadTag == nil or deckcheckLabel == nil then return out, "", tips end
   for _, c in ipairs(seated) do
     local zone = data[c] and data[c].libraryZone
     local deck = zone and getDeckFromZone(zone) or nil
-    local label = deck and deckcheckLabel(deckcheckReadTag(tostring(deck.getGMNotes()))) or nil
+    local label, source = nil, "deckcheck"
+    if deck and deckLinkLabel ~= nil then label, source = deckLinkLabel(tostring(deck.getGMNotes()))
+    elseif deck then label = deckcheckLabel(deckcheckReadTag(tostring(deck.getGMNotes()))) end
     out[c] = label
+    if label ~= nil and bracketLinkTooltip ~= nil then tips[c] = bracketLinkTooltip(source) end
     key[#key + 1] = c .. "=" .. tostring(label)
   end
-  return out, table.concat(key, ";")
+  return out, table.concat(key, ";"), tips
 end
 -- the label's world spot for colour c: the commander zones' middle, moved toward the library spot past the zones' near
 -- edge (half a card) and a gap, or nil
@@ -10528,8 +10534,8 @@ function engineDeckCheckSpot(c)
   local k = (SETUP.dc.half + SETUP.dc.gap + SETUP.dc.h / 2) / len
   return Vector(mid.x + v.x * k, SETUP.dc.lift, mid.z + v.z * k)
 end
--- one label button on colour c's playmat
-function engineDeckCheckDraw(c, label)
+-- one label button on colour c's playmat (tip: its hover text, DeckCheck's when nil)
+function engineDeckCheckDraw(c, label, tip)
   local mat = data[c] and data[c].playmat
   local at = engineDeckCheckSpot(c)
   if mat == nil or at == nil then return end
@@ -10545,7 +10551,7 @@ function engineDeckCheckDraw(c, label)
   -- (the largest font that fits, a letter about 0.58 of the font wide, as TL.font)
   local font = math.max(60, math.floor(math.min(200, (SETUP.dc.w * u - 60) / (0.58 * math.max(1, #label)), SETUP.dc.h * u * 0.78)))
   mat.createButton({ click_function = "engineDeckCheckNoop", function_owner = Global, label = label,
-    tooltip = "This deck's bracket and Threat Index from DeckCheck (deckcheck.co), with the score range of that bracket. A rule of the bracket can raise it, so the score may sit outside the range.",
+    tooltip = tip or "This deck's bracket and Threat Index from DeckCheck (deckcheck.co), with the score range of that bracket. A rule of the bracket can raise it, so the score may sit outside the range.",
     position = pos, rotation = { 0, rot, 0 }, scale = { 1 / sx, 1 / s.y, 1 / sz },
     width = math.floor(SETUP.dc.w * u), height = math.floor(SETUP.dc.h * u), font_size = font,
     color = SETUP.dc.color, font_color = { 0.95, 0.9, 0.75 } })
@@ -10609,9 +10615,9 @@ function engineSetupButtons()
   local ready = 0
   for _, c in ipairs(seated) do if engineReadyState[c] == "ready" then ready = ready + 1 end end
   local over = game ~= nil and game.gameOver
-  -- (the DeckCheck labels: read only between games in engine mode)
-  local dcLabels, dcKey = {}, ""
-  if ENGINE_MODE and not running then dcLabels, dcKey = engineDeckCheckLabels(seated) end
+  -- (the DeckCheck and Moxfield/Archidekt bracket labels: read only between games in engine mode)
+  local dcLabels, dcKey, dcTips = {}, "", {}
+  if ENGINE_MODE and not running then dcLabels, dcKey, dcTips = engineDeckCheckLabels(seated) end
   -- only when something changed (buttons on objects are synced to every player)
   local alive = {}
   for _, pl in ipairs((game and game.players) or {}) do if pl.status == "playing" then alive[#alive + 1] = tostring(pl.color) end end
@@ -10679,7 +10685,7 @@ function engineSetupButtons()
     end
   end
   for _, c in ipairs(seated) do
-    if dcLabels[c] ~= nil then engineDeckCheckDraw(c, dcLabels[c]) end
+    if dcLabels[c] ~= nil then engineDeckCheckDraw(c, dcLabels[c], dcTips[c]) end
   end
   if tile ~= nil then
     local label, color, click = nil, nil, "onMtgSetupStart"

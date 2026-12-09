@@ -109,6 +109,11 @@ anyone into your server's games.
    https://deckcheck.co/app/deckview/...`, a public or unlisted deck): once the engine is on and before the game
    starts, the deck's bracket and threat level show beside your command zone, e.g. `Bracket 3 | Threat 45 (32-51)`
    (the score and that bracket's usual range). Not affiliated with DeckCheck.
+   A Moxfield or Archidekt link (`Importer deck https://moxfield.com/decks/...`, `.../archidekt.com/decks/...`) shows
+   the bracket its owner set on that site in the same place: `Bracket 3 (Moxfield)`, `Bracket 3, Moxfield estimates 4`
+   when Moxfield's own estimate differs, `Bracket 4 (Moxfield estimate)` when the owner set none, `Bracket 3
+   (Archidekt)` or `No bracket set (Archidekt)`. A Moxfield deck whose owner turned brackets off shows nothing. The
+   table never guesses a bracket itself. Not affiliated with Moxfield or Archidekt.
 3. Anyone seated turns the engine on with the middle tile (**Engine: on**), or types `mtg engine on`.
 4. Press **READY?** on your playmat. It checks every card against the engine:
    - **READY** (green): good to go;
