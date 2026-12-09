@@ -22,7 +22,7 @@ const sentOf = (r, mark) => fxOf(r, mark).filter((l) => l.includes("WebRequest")
 const path = require("path");
 const s1 = JSON.parse(fs.readFileSync(path.join(__dirname, "golden", "fixtures", "table-stream-1v1.json"), "utf8"));
 const STARTED = JSON.stringify({ t: "started", colors: { "player-0": "Blue", "player-1": "White" }, names: { "player-0": "Blue", "player-1": "AI 1" }, ai: ["White"] });
-const button = (mark) => q('local g = function(a) return tostring(UI.getAttribute("eng_tax_Blue", a)) end return g("active") .. "|" .. g("text") .. "|" .. g("color")', mark);
+const button = (mark) => q('local g = function(a) return tostring(UI.getAttribute("eng_tax_Blue", a)) end return g("active") .. "|" .. g("text") .. "|" .. g("color") .. "|" .. g("preferredWidth")', mark);
 const click = (mark) => q('onMtgTax(Player.Blue, nil, "eng_tax_Blue") return "clicked"', mark);
 
 {
@@ -47,6 +47,8 @@ const click = (mark) => q('onMtgTax(Player.Blue, nil, "eng_tax_Blue") return "cl
   ok("in a game: shown, reading Taxes: ask", v("in game")[0] === "true" && v("in game")[1] === "Taxes: ask", String(valueOf(r, "in game")));
   ok("first click: always pay, sent to the bridge", v("after 1")[1] === "Taxes: always pay" && /"t":"taxauto"/.test(sentOf(r, "click 1")) && /"mode":"pay"/.test(sentOf(r, "click 1")), sentOf(r, "click 1").slice(0, 300));
   ok("always pay: green", v("after 1")[2] === "#2e7d32", String(valueOf(r, "after 1")));
+  // (the button is in the dock's row since 2026-12-08: its layout width, so the row makes room for the longer words)
+  ok("ask 132 wide in the row, always pay 160, back to 132", v("in game")[3] === "132" && v("after 1")[3] === "160" && v("after 3")[3] === "132", [v("in game")[3], v("after 1")[3], v("after 3")[3]].join(","));
   ok("hello carries the setting", /"tax":\{"Blue":"pay"\}/.test(sentOf(r, "hello pay")), sentOf(r, "hello pay").slice(0, 400));
   ok("second click: never pay, sent", v("after 2")[1] === "Taxes: never pay" && /"mode":"no"/.test(sentOf(r, "click 2")), sentOf(r, "click 2").slice(0, 300));
   ok("never pay: red", v("after 2")[2] === "#8e2a2a", String(valueOf(r, "after 2")));

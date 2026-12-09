@@ -40,6 +40,7 @@ const steps = base.concat([
   clock({ turn: { color: A, left: 8, running: true } }), look("red"),
   // (both sides of the last minute's edge: 1:01 white, 1:00 red, 0:59 white, 0:58 red, flickering a swap a second; a
   // responder red from 0:10)
+  clock({ turn: { color: A, left: 62, running: true } }), look("62"), clock({ turn: { color: A, left: 61, running: false } }), look("61 waiting"),
   clock({ turn: { color: A, left: 61, running: true } }), look("31"), clock({ turn: { color: A, left: 60, running: true } }), look("30"),
   clock({ turn: { color: A, left: 59, running: true } }), look("11"), clock({ turn: { color: A, left: 58, running: true } }), look("10"),
   clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 11 }] }), look("resp4"), clock({ turn: { color: A, left: 90, running: false }, resp: [{ color: O, left: 10 }] }), look("resp3"),
@@ -65,6 +66,7 @@ ok("timer: 0:25 running is white (the flicker's odd second)", /<b><color=#FFFFFF
 ok("timer: the last minute waiting (a choice open) is red, not flickering", /<b><color=#FF6B6B>0:45<\/color><\/b>/.test(bar("waitlast")), bar("waitlast"));
 ok("timer: 0:08 is red", /<b><color=#FF6B6B>0:08<\/color><\/b>/.test(bar("red")), bar("red"));
 ok("timer: the last minute flickers: 1:01 white, 1:00 red, 0:59 white, 0:58 red", /<color=#FFFFFF>1:01</.test(bar("31")) && /<color=#FF6B6B>1:00</.test(bar("30")) && /<color=#FFFFFF>0:59</.test(bar("11")) && /<color=#FF6B6B>0:58</.test(bar("10")), ["31", "30", "11", "10"].map(bar).join(" / "));
+ok("timer: above the last minute no flicker: 1:02 running white, 1:01 waiting grey", /<color=#FFFFFF>1:02</.test(bar("62")) && /<color=#B8C0CC>1:01</.test(bar("61 waiting")), bar("62") + " / " + bar("61 waiting"));
 ok("timer: a responder is red from 0:10", /<color=#FFD27A>0:11</.test(bar("resp4")) && /<color=#FF6B6B>0:10</.test(bar("resp3")), bar("resp4") + " / " + bar("resp3"));
 // (and before the phases: "RED'S TURN 1:42 ... Upkeep > Draw", not at the end of the bar)
 ok("timer: the clock comes after whose turn it is, before the phases", bar("running").indexOf("TURN") < bar("running").indexOf("1:42") && bar("running").indexOf("1:42") < bar("running").indexOf("›")

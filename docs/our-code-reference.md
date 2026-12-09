@@ -785,7 +785,7 @@ Object ids: card id; `stack:<id>`; `library:<Color>`, `graveyard:<Color>`, `exil
 - Empty without `lastTable`. "<active>'s Nth turn (game turn T) - step - priority: X" with the right ordinal suffix; stack names top first; "GAME OVER - winner" line first when the game is over.
 
 #### `panelXml(color)` — er:4957
-- XML for the dock `eng_dock_<color>` (batch B: the tabs Choices `eng_toggle_`, Graveyards `eng_browse_`, Undo `eng_undo_`, Settings `eng_set_` and the Log switch `eng_logbtn_`, UpperLeft x 96 y -140), the log panel, and the window `eng_panel_<color>` (UpperLeft x 96 y -176, 430×600): status, title, text, search input, scroll view with `POOL` option buttons, Confirm/Cancel, the stops row `eng_stops_<color>`. Every element is visible only to that colour, starts inactive, and is named `eng_*_<color>`.
+- XML for the dock `eng_dock_<color>` (batch B: the tabs Choices `eng_toggle_`, Graveyards `eng_browse_`, Undo `eng_undo_`, Settings `eng_set_` and the Log switch `eng_logbtn_`, then Auto-resolve `eng_autores_`, Fix `eng_fixcall_` and Taxes `eng_tax_` since 2026-12-08; UpperLeft x 96 y -166, 782 wide), the log panel, and the window `eng_panel_<color>` (UpperLeft x 96 y -202, 430×600): status, title, text, search input, scroll view with `POOL` option buttons, Confirm/Cancel, the stops row `eng_stops_<color>`. Every element is visible only to that colour, starts inactive, and is named `eng_*_<color>`.
 
 #### `optionList(p)` — er:5007
 - Number mode: `min..min(max, min+59)` as `{index = n, label}`. Else `{index = i, label}` per option.

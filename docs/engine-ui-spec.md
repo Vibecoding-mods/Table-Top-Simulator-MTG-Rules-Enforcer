@@ -109,7 +109,7 @@ answer panel, the Settings drop-down and the Undo drop-down. The dock moves righ
 bar (82 px wide), now that nothing covers it.
 
 ```
- [ Choices ][ Graveyards ][ Undo ][ Settings ][ Log ]   [ Auto-resolve: off ▾ ][ Fix... ]
+ [ Choices ][ Graveyards ][ Undo ][ Settings ][ Log ][ Auto-resolve: off... ][ Fix... ][ Taxes: ask ]  [ More time ]
  ┌──────────────────────────────────────────────┐
  │ (the open tab's content)                      │
  │                                               │
@@ -119,13 +119,14 @@ bar (82 px wide), now that nothing covers it.
 - The dock (`eng_dock_<C>`, a HorizontalLayout) is one row at x 96, y -166, height 30, 782 wide. After the tabs and
   Log come Auto-resolve (150 wide), Fix... (64, or 96 as "Cancel fix") and Taxes (132, or 160 once set) in the same
   row (2026-12-08: they used to sit at fixed spots, so a hidden Undo or More time left gaps); a hidden button drops
-  out and the row closes up. They act at once or open their own list; they are not tabs. Auto-resolve's list opens at
-  x 404, y -200. More time, one button for every seat, sits past the row at x 884.
+  out and the row closes up. They act at once or open their own list; they are not tabs. Auto-resolve's list (one
+  panel for every seat) opens at x 404, y -200: under its button while Undo is hidden, 60 px left of it once Undo shows.
+  More time, one button for every seat, sits past the row at x 884.
 - Clicking a tab opens the window on that tab. Clicking the open Choices tab shuts the window; clicking the open side
   tab (Graveyards, Undo, Settings) goes back to what was open before it: the answers if they were open, else the window
   shuts. A question that isn't priority closes a side tab (as Graveyards did). The open tab is drawn gold on warm
   brown, the others white on near-black (`engineOpenTab`, styled in `updatePanel`).
-- The window (`eng_panel_<C>`) hangs under the dock (x 96, y -176), 430 x 600, draggable as before.
+- The window (`eng_panel_<C>`) hangs under the dock (x 96, y -202), 430 x 600, draggable as before.
 - The side tabs reuse the window's 30 answer buttons: `engineSidePrompt` builds a look-only list (mode "browse") for
   each, and `pick` answers it (`engineBrowse[C]` is the open side tab: "browse", "undo" or "settings").
 

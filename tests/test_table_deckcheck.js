@@ -113,7 +113,7 @@ const moxV2 = { name: "Mox Pile v2", commanders: { a: mcard("c1", "Thrasios, Tri
 }
 {
   // v3 fails, or answers with no boards: the importer's own v2 reader, as before (no tag); the import never fails for it
-  for (const [why, v3] of [["v3 404", answer(404, { title: "Not Found", status: 404 })], ["v3 no answer", undefined], ["v3 has no boards", answer(200, { name: "x", userBracket: 3 })], ["v3 not JSON", answer(200, "<html></html>")], ["v3 503 with a deck-shaped body", answer(503, moxV3({ userBracket: 3 }))]]) {
+  for (const [why, v3] of [["v3 404", answer(404, { title: "Not Found", status: 404 })], ["v3 no answer", undefined], ["v3 has no boards", answer(200, { name: "x", userBracket: 3 })], ["v3 not JSON", answer(200, "<html></html>")], ["v3 boards with no cards", answer(200, { name: "x", userBracket: 3, boards: { commanders: { cards: {} }, mainboard: { cards: {} } } })], ["v3 503 with a deck-shaped body", answer(503, moxV3({ userBracket: 3 }))]]) {
     const answers = { [MOX_V2("abc123")]: answer(200, moxV2) };
     if (v3) answers[MOX_V3 + "abc123"] = v3;
     const r = runImporter(importer.LuaScript, "Importer deck https://www.moxfield.com/decks/abc123", answers);
@@ -150,6 +150,22 @@ const moxV2 = { name: "Mox Pile v2", commanders: { a: mcard("c1", "Thrasios, Tri
     ok("6-player: the engine copy builds", built.status === 0, (built.stdout || "").split("\n").filter((l) => /FAIL|Not written/.test(l)).join(" | "));
     const six = built.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
     try { fs.unlinkSync(out); } catch (e) { /* (not written) */ }
+    // (a 6.4 importer whose /cards/ request patches only at its start, its end's text changed: the bracket code is
+    // refused there and the build fails, rather than an importer with a half-wrapped request)
+    {
+      const doctored = JSON.parse(fs.readFileSync(SIX, "utf8"));
+      const imp = [...allObjects(doctored.ObjectStates)].find((o) => typeof o.LuaScript === "string" && o.LuaScript.includes("function parseImporterChatArgs"));
+      const END = /    spawnDeckEntries\(entries, qTbl\)(\r?\n)  end\)\r?\nend\r?\n\r?\nfunction fetchMoxfieldDeck\(deckUrl, qTbl\)/;
+      const had = imp && END.test(imp.LuaScript);
+      if (had) imp.LuaScript = imp.LuaScript.replace(END, (m, nl) => m.replace(`  end)${nl}end`, `  end) -- changed${nl}end`));
+      const src2 = path.join(require("os").tmpdir(), `mtg-bracket-six-doctored-${process.pid}.json`);
+      fs.writeFileSync(src2, JSON.stringify(doctored));
+      const b2 = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "..", "tools", "make-engine-copy.js"), src2, out, "--profile", path.join(__dirname, "..", "tools", "profiles", "2293586471.json")], { encoding: "utf8", maxBuffer: 1 << 26 });
+      for (const f of [src2, out]) { try { fs.unlinkSync(f); } catch (e) { /* (not written) */ } }
+      ok("6-player: an importer patched at one end of its Archidekt request only gets no bracket code, and the build says FAIL",
+        had && b2.status !== 0 && /FAIL Card Importer: Moxfield\/Archidekt bracket functions added \(0 scripts\)/.test(b2.stdout || ""),
+        `${had ? "" : "(the 6.4 end not found in the Workshop importer) "}${b2.status} ${(b2.stdout || "").split("\n").filter((l) => /bracket|Archidekt/.test(l)).join(" | ")}`);
+    }
     const imp6 = six && [...allObjects(six.ObjectStates)].find((o) => typeof o.LuaScript === "string" && o.LuaScript.includes("function parseImporterChatArgs"));
     const run6 = (small) => runImporter(imp6.LuaScript, "Importer deck https://archidekt.com/decks/1585124/test_deck", { [ARCH(1585124, "cards")]: answer(200, rows), ...(small ? { [ARCH(1585124, "small")]: small } : {}) });
     const s1 = imp6 ? run6(answer(200, { id: 1585124, name: "Arch Pile", edhBracket: 4 })) : { error: "no importer" };

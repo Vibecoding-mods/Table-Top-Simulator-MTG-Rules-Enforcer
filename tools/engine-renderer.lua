@@ -223,19 +223,17 @@ local function engineCardData(c, how)
     Transform = FLAT, CardID = key * 100, Locked = own or nil, Tags = own and { "engine" } or nil,
     CustomDeck = { [key] = deckEntry(face, back) },
   }
-  -- A two-faced card on its own has a second TTS state, its other face (c.o2), to read and cast by
-  -- (docs/card-other-side-spec.md): behind it the plain back where state 1 has it (a hand: other players see only the
-  -- Magic back, either state), else state 1's face (its back is the other face, so flipping either shows the other).
-  -- Changing state is looking: the engine's card stays as it is. A member of a pile or the library has one state.
-  -- Only where its back is the plain back (a hand): a card whose back already is its other face (the battlefield, the
-  -- command zone) is flipped to read it. Real TTS drew nothing for a card turned to state 2 lying on the playmat or the
-  -- commander slots, and every other card with those pictures vanished with it until a card was turned elsewhere
-  -- (Exdeath in the command zone, live 2026-12-08; see engineWantsStates).
+  -- A two-faced card on its own whose back is the plain back (a hand, engineWantsStates) has a second TTS state, its
+  -- other face (c.o2) over the same plain back, to read and cast by (docs/card-other-side-spec.md): other players see
+  -- only the Magic back, either state. Changing state is looking: the engine's card stays as it is. A card whose back
+  -- already is its other face (the battlefield, the command zone) has one state and is flipped to read it: real TTS
+  -- drew nothing for a card turned to state 2 lying on the playmat or the commander slots, and every other card with
+  -- those pictures vanished with it until a card was turned elsewhere (Exdeath in the command zone, live 2026-12-08).
+  -- A member of a pile or the library has one state.
   if own and engineWantsStates(c) then
-    local back2 = back == c.o2 and face or back
-    local key2 = engineDeckKey(c.o2, back2)
+    local key2 = engineDeckKey(c.o2, back)
     d.States = { ["2"] = { Name = "Card", Nickname = d.Nickname, Description = d.Description, GMNotes = d.GMNotes, Transform = FLAT,
-      CardID = key2 * 100, Locked = d.Locked, Tags = { "engine" }, CustomDeck = { [key2] = deckEntry(c.o2, back2) } } }
+      CardID = key2 * 100, Locked = d.Locked, Tags = { "engine" }, CustomDeck = { [key2] = deckEntry(c.o2, back) } } }
   end
   return d
 end
@@ -5020,7 +5018,8 @@ local function panelXml(color)
   -- the first items of the cards' right-click menus, playtest 2026-10-26; at the bottom left they sat on the hand and
   -- the chat, playtest 2026-10-31.) A hidden button drops out and the row closes up (Undo shows only with restore
   -- points); 782 px fits every button at its widest (Fix 96, Taxes 160). More time is one button for every seat
-  -- (engineMoreTimeXml), so it sits past that, at x 884; the Auto-resolve list opens at x 404, under its button. The whole row at y -166, the window under it at -202 (the
+  -- (engineMoreTimeXml), so it sits past that, at x 884. The Auto-resolve list, also one panel for every seat, opens at
+  -- x 404: under its button while Undo is hidden, 60 px left of it once Undo shows. The whole row at y -166, the window under it at -202 (the
   -- owner, 2026-12-06: at -140 it ran into the turn bar and the name plate and Scoop button, which end at 158 px).
   local function tab(id, fn, w, label)
     return '<Button id="' .. id .. c .. '" onClick="' .. fn .. '" preferredWidth="' .. w .. '" color="#1A1A1A" textColor="#ffffff" fontSize="14" active="false">' .. label .. '</Button>'
@@ -10506,15 +10505,16 @@ function engineDeckCheckNoop() end
 -- seated colours -> { [colour] = label }, a key of them all (for the redraw signature) and { [colour] = hover text }
 function engineDeckCheckLabels(seated)
   local out, key, tips = {}, {}, {}
-  if deckcheckReadTag == nil or deckcheckLabel == nil then return out, "", tips end
+  -- (deckLinkLabel reads both kinds of tag, DeckCheck's first: tools/bracket-links.lua, appended to Global after
+  -- tools/deckcheck.lua by make-engine-copy.js; a script built without them draws no labels)
+  if deckLinkLabel == nil or bracketLinkTooltip == nil then return out, "", tips end
   for _, c in ipairs(seated) do
     local zone = data[c] and data[c].libraryZone
     local deck = zone and getDeckFromZone(zone) or nil
-    local label, source = nil, "deckcheck"
-    if deck and deckLinkLabel ~= nil then label, source = deckLinkLabel(tostring(deck.getGMNotes()))
-    elseif deck then label = deckcheckLabel(deckcheckReadTag(tostring(deck.getGMNotes()))) end
+    local label, source = nil, nil
+    if deck then label, source = deckLinkLabel(tostring(deck.getGMNotes())) end
     out[c] = label
-    if label ~= nil and bracketLinkTooltip ~= nil then tips[c] = bracketLinkTooltip(source) end
+    if label ~= nil then tips[c] = bracketLinkTooltip(source) end
     key[#key + 1] = c .. "=" .. tostring(label)
   end
   return out, table.concat(key, ";"), tips
@@ -10534,7 +10534,7 @@ function engineDeckCheckSpot(c)
   local k = (SETUP.dc.half + SETUP.dc.gap + SETUP.dc.h / 2) / len
   return Vector(mid.x + v.x * k, SETUP.dc.lift, mid.z + v.z * k)
 end
--- one label button on colour c's playmat (tip: its hover text, DeckCheck's when nil)
+-- one label button on colour c's playmat (tip: its hover text, bracketLinkTooltip's for the tag's site)
 function engineDeckCheckDraw(c, label, tip)
   local mat = data[c] and data[c].playmat
   local at = engineDeckCheckSpot(c)
@@ -10551,7 +10551,7 @@ function engineDeckCheckDraw(c, label, tip)
   -- (the largest font that fits, a letter about 0.58 of the font wide, as TL.font)
   local font = math.max(60, math.floor(math.min(200, (SETUP.dc.w * u - 60) / (0.58 * math.max(1, #label)), SETUP.dc.h * u * 0.78)))
   mat.createButton({ click_function = "engineDeckCheckNoop", function_owner = Global, label = label,
-    tooltip = tip or "This deck's bracket and Threat Index from DeckCheck (deckcheck.co), with the score range of that bracket. A rule of the bracket can raise it, so the score may sit outside the range.",
+    tooltip = tip or "",
     position = pos, rotation = { 0, rot, 0 }, scale = { 1 / sx, 1 / s.y, 1 / sz },
     width = math.floor(SETUP.dc.w * u), height = math.floor(SETUP.dc.h * u), font_size = font,
     color = SETUP.dc.color, font_color = { 0.95, 0.9, 0.75 } })

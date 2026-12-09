@@ -21,4 +21,5 @@ Moxfield deck's owner chose to ignore brackets, it shows nothing. A deck that al
 DeckCheck's label instead. Ids are checked letter by letter before they are used, so a strange link can't sneak
 anything into the request or the note.
 
-Neither website is connected with this project; their deck addresses are used read-only and nothing from them is kept.
+Neither website is connected with this project; their deck addresses are used read-only, and nothing from them is kept
+but the one bracket line in the deck's notes.

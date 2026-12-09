@@ -182,6 +182,10 @@ anyone into your server's games.
   tapped or not, power and toughness, damage, counters and keywords, with nothing attached. **Treasure** (and Clues,
   Food...) stack the same way; paying a cost spends your lands and other mana sources before any Treasure. A stack
   of infinitely many tokens reads **x∞** (the engine keeps 500 real ones).
+- **Two-faced cards:** in your hand, switch the card to State 2 (right-click → State) to see its other face; dragging
+  it out plays the side it shows. On the battlefield and in the command zone there is no State 2: flip the card (F) to
+  read its other face (a permanent turns back by itself after 5 seconds); a commander flipped over casts the side it
+  shows.
 - **Targets:** click the glowing card or player.
 - **Exact picks** ("which one stays?", "discard 1"): click the glowing card(s); the last one you need answers. The
   orange button counts them ("1 of 1 chosen") instead of offering Done.
@@ -284,15 +288,18 @@ anyone into your server's games.
 
 ## The buttons at the top left (yours only)
 
-A row above Auto-resolve / Fix... / Undo...:
+One row, left to right (a button that isn't shown drops out and the rest close up):
 
-- **Engine: show** — the full question panel (it also opens by itself when a question needs it).
-- **Graveyards / exile** — look through everyone's piles.
-- **Log** — the game log.
-- **Auto** — how fast held draws and untaps happen by themselves.
-- **Settings** — your effects and sounds; the host also switches the table's animations.
+- **Choices** — the full question panel (it also opens by itself when a question needs it).
+- **Graveyards** — look through everyone's graveyards and exile.
+- **Undo** — only once the game has restore points: rewind by vote (see "When something goes wrong").
+- **Settings** — your effects and sounds, and how fast held draws, mills and untaps happen by themselves; the host
+  also switches the table's animations.
+- **Log** — shows or hides the game log (top right).
+- **Auto-resolve...**, **Fix...** and **Taxes**, below.
+- **More time**, at the end of the row, only when your own clock runs with 0:20 or less (see `mtg time`).
 
-Under it, **Auto-resolve...** opens a list. Pick one:
+**Auto-resolve...** opens a list. Pick one:
 
 - **Off** — you are asked as usual.
 - **Other players' turns** — you pass by yourself on their turns; your own turn asks as usual.
@@ -316,7 +323,7 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
 
 ## When something goes wrong
 
-- **Undo...** (bottom right): **Rewind to...** lists the newest 12 points (upkeep, main phase, attacks and second
+- **Undo** (the top-left row, once there are restore points): **Rewind to...** lists the newest 12 points (upkeep, main phase, attacks and second
   main phase of each turn, such as "turn 4, Blue's attacks"). Pick one; the others vote in a pop-up (**Rewind** /
   **Keep playing**, or `mtg vote yes` / `mtg vote no`), and you can take it back with Keep playing. Once everyone
   agrees it happens at once; if someone still has a question open, a **Rewind to ...** button appears for everyone, and
@@ -331,7 +338,7 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
   tie, with a warning each round. A forced tie gives everyone the **Stalemate** accomplishment (`mtg accomplishments`
   lists yours).
 - A **phased-out** permanent stays where it was, dimmed, with PHASED OUT in its status box. It counts as not there until it phases in at its controller's next untap step, with its counters and attachments.
-- **Fix...** (bottom right): pause the game and put the board right by hand (the engine got a rule wrong, or the
+- **Fix...** (the top-left row): pause the game and put the board right by hand (the engine got a rule wrong, or the
   mistake is too old to rewind). The others vote first, then:
   - move cards where they belong (battlefield, graveyard, exile, library, hand, command zone), turn them to tap or
     untap, flip them face down;
@@ -458,7 +465,7 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
 | `mtg hold` / `mtg hold off` | keep priority once after something goes on the stack, to respond to your own trigger or with an ability (or press Hold); over your own spell you are asked anyway when you hold a spell to cast |
 | `mtg skip <phase>` / `mtg skip off` | the Auto-resolve list's "Until" choices, typed: upkeep, draw, main, combat, blockers, damage, main2, end, mine |
 | `mtg timer [seconds]` / `mtg timer off` / `mtg timer pause` / `mtg timer resume` | the turn timer for everyone (host; on by default at 5:00 a turn; an OK or a Resolve gets 30 s and a choice 2:00, the turn clock waiting for both; your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s more as new things go on the stack); bare `mtg timer` shows it and the time left |
-| `mtg time 1` / `mtg time 2` / `mtg time 3` | ask for 1, 2 or 3 more minutes when your clock shows 0:20 or less (or press More time beside Auto-resolve); everyone else must say yes |
+| `mtg time 1` / `mtg time 2` / `mtg time 3` | ask for 1, 2 or 3 more minutes when your clock shows 0:20 or less (or press More time at the end of the top-left row); everyone else must say yes |
 | `mtg art token <token name> <link>`, `mtg art back <card> <link>`, `mtg art token clear` / `mtg art back clear` | your own picture for your tokens of that name, or for your two-faced card's back |
 | `mtg art off` / `mtg art on` | host: everyone sees the normal card pictures / the pictures players linked in their deck lists (`1 Sol Ring #https://...`) |
 | `mtg fix` (`yes` / `no` / `done` / `cancel`) | the manual fix, as the Fix... button |

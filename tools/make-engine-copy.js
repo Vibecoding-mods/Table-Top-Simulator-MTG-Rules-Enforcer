@@ -281,7 +281,9 @@ patchScripts("Card Importer: 'not supported' names DeckCheck",
 // API and on cards.scryfall.io, and a card's picture can't be given headers, so such a card draws blank. The Card
 // Importer already sends its own User-Agent and spawns klrmngr pictures; Global's Search, Import and fixDeck and the
 // "get deck data" tool did neither. Their Scryfall asks now go through scryfallGet (WebRequest.custom with a named
-// User-Agent) and Global's pictures come from the same paths on img.klrmngr.com, as the Card Importer's do.
+// User-Agent) and Global's pictures come from the same paths on img.klrmngr.com, as the Card Importer's do. (The "get
+// deck data" tool lies in the Pie's MTG Enablers bag, which the profile's remove list takes off the engine table further
+// down: it is patched anyway, should the bag ever stay. tests/test_table_scryfall_agent.js checks both.)
 {
   const shim = `
 

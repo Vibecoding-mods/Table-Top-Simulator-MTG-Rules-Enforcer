@@ -447,6 +447,16 @@ return "ok"`;
       d.GUID = nil local n = spawnObjectData({ data = d, position = o.getPosition() }) engineCardEntry("dfc2", n, nil) o.destruct()
       return tostring(n.getStateId())`, "old dfc2", 2),
     { msg: { t: "table", json: tbl("dfc4") }, frames: 60, mark: "board after old" }, statesOf("dfc2", "states old dfc2"),
+    // (engineWantsStates on a card other players see face down: c.n nil, even with an o2, never a second state, which
+    // would show them its other face)
+    lua(`return tostring(engineWantsStates({ o2 = "https://img.example/o2.webp", f = "https://img.example/f.webp" })) .. "," .. tostring(engineWantsStates({ n = "X", o2 = "https://img.example/o2.webp", f = "https://img.example/f.webp" }))`, "wants hidden"),
+    // (engineShownSide on a one-state object of a two-faced card: its back the other face, side 1 / flipped 2; its back
+    // the plain back (drawn before the other side was known): no side, even flipped, since it shows the Magic back)
+    lua(`local function fake(back) return { isDestroyed = function() return false end, getStateId = function() return -1 end, getCustomObject = function() return { back = back } end } end
+      local o2 = engineStatic["dfc1"].o2 local out = {}
+      out[1] = tostring(engineShownSide(fake(o2), "dfc1")) out[2] = tostring(engineShownSide(fake("https://img.example/plain-back.webp"), "dfc1"))
+      engineFlipped["dfc1"] = true out[3] = tostring(engineShownSide(fake(o2), "dfc1")) out[4] = tostring(engineShownSide(fake("https://img.example/plain-back.webp"), "dfc1")) engineFlipped["dfc1"] = nil
+      return table.concat(out, ",")`, "shown one state"),
   ];
   const r = simulate({ save, steps });
   const step = (mark) => r.steps.find((s) => s.step === mark) || {};
@@ -494,6 +504,8 @@ return "ok"`;
   const v4 = json("states dfc4");
   ok("table: a hand card turned to state 2, then on the battlefield: one object with one state, its back the other face", v4.state === -1
     && v4.own?.face === VF && v4.own?.back === VB && Object.keys(v4.others || {}).length === 0, JSON.stringify(v4));
+  same("table: a card others see face down gets no second state, even with an other face (a named one does)", val("wants hidden"), "false,true");
+  same("table: a one-state two-faced object: side 1, flipped 2, when its back is the other face; no side when its back is the plain back", val("shown one state"), "1,nil,2,nil");
 
   console.log(failed ? `\n${failed} failed, ${passed} passed` : `PASSED: ${passed} passed, 0 failed`);
   process.exit(failed ? 1 : 0);

@@ -3,7 +3,8 @@
 -- Importer's script (with tools/bracket-links-import.lua) and into Global (the label beside the commander) by
 -- tools/make-engine-copy.js; tested headless by tests/test_bracket_links.js.
 -- MoonSharp-safe: plain string.find + sub (no captures over long text), no goto, `local x = nil` in for-in bodies.
--- Moxfield and Archidekt are not affiliated with this project; their public deck endpoints are read once per import.
+-- Moxfield and Archidekt are not affiliated with this project; their public deck endpoints are read only at import time
+-- (tools/bracket-links-import.lua), never by this file.
 
 BRACKET_TAG = "[bracket]"
 BRACKET_SOURCES = { moxfield = "Moxfield", archidekt = "Archidekt" }
@@ -104,7 +105,10 @@ function bracketLinkReadTag(notes)
     local nl = string.find(notes, "\n", at, true) or (len + 1)
     local line = string.sub(notes, at, nl - 1)
     if string.sub(line, -1) == "\r" then line = string.sub(line, 1, -2) end
-    while string.sub(line, 1, 1) == " " or string.sub(line, 1, 1) == "\t" do line = string.sub(line, 2) end
+    -- (leading spaces and tabs: counted, then cut once, not a copy of the line per character)
+    local lead = 1
+    while string.sub(line, lead, lead) == " " or string.sub(line, lead, lead) == "\t" do lead = lead + 1 end
+    if lead > 1 then line = string.sub(line, lead) end
     local info = bracketLinkParseTag(line)
     if info then return info end
     at = nl + 1

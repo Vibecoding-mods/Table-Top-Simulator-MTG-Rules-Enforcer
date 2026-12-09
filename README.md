@@ -270,7 +270,7 @@ How each test works and what it can't see: [TESTING.md](TESTING.md).
   Not affiliated with DeckCheck.
 - Moxfield and Archidekt deck links (the deck and its bracket): [Moxfield](https://moxfield.com) and
   [Archidekt](https://archidekt.com) through their unofficial public deck endpoints, read-only, one request per import
-  to Moxfield, two to Archidekt (its deck summary and its card list), nothing stored. Not affiliated with either.
+  to Moxfield (a second, to its older endpoint, only when that one fails), two to Archidekt (its deck summary and its card list), nothing stored. Not affiliated with either.
 - Sound effects (played from Steam Cloud links; no audio files are in this repo):
   - Wipe, instant and exile: "Spell Sounds Starter Pack" by p0ss
     ([OpenGameArt](https://opengameart.org/content/spell-sounds-starter-pack)),

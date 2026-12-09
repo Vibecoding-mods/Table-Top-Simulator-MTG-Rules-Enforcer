@@ -36,7 +36,7 @@ Neither site is affiliated with this project. Both endpoints are unofficial (no 
   (its User-Agent, `Accept: application/json`, Moxfield's Referer), spawns the commanders, companions and mainboard
   (`bracketLinkMoxfieldEntries`; side and maybe boards left out, as v2) through the importer's `spawnDeckEntries`,
   and puts the tag in the deck's GM notes. **A bracket can never cost the import**: a link it can't read, a v3
-  answer that fails, isn't JSON, has no boards or holds more than 250 cards goes to `fetchMoxfieldDeckV2`, the
+  answer that fails, isn't JSON, has no boards, no cards in them or more than 250 cards goes to `fetchMoxfieldDeckV2`, the
   importer's own reader, unchanged (its own error words; no tag, so no label).
 - **Archidekt**, Card Importer 6.6 (the 4-player table's): one line patched into the importer's `/small/` callback:
   `qTbl.gmNotes = bracketLinkArchidektNotes(deckId, small)`. No new request.
@@ -92,7 +92,7 @@ Workshop file when it is there and runs both importers).
 
 ## Tests
 
-- tests/test_bracket_links.js (headless, 79 checks): link ids, both answers to info, tag, read-back, label, tooltip,
+- tests/test_bracket_links.js (headless, 83 checks): link ids, both answers to info, tag, read-back, label, tooltip,
   `deckLinkLabel` precedence, v3 entries, MoonSharp rules (no goto, no main-chunk locals, plain finds, no bare local
   in a for-in body).
 - tests/test_table_deckcheck.js section 1b (the importer on the fake TTS) and the "bracket label" run (Global).

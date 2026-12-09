@@ -154,7 +154,7 @@ voting. A rewind vote that's already open keeps the pop-up until it's over. The 
 only redraws that one line when a shown second changes. A reset forgets the clock, so the next game's first board
 doesn't show the last game's time.
 
-Since 2026-12-06 a More time button appears in the row of buttons at the top left, right of Auto-resolve, for the
+Since 2026-12-06 a More time button appears in the row of buttons at the top left (at its end since 2026-12-08), for the
 player whose own clock is running and shows 0:20 or less (their turn, or the 30 seconds of an OK or a
 Resolve). It opens a small list of +1, +2 and +3 minutes; a pick asks the bridge, which runs the vote and says the result
 in chat. The vote uses the same pop-up ("Blue asks for 2 more minutes", with "Give 2 min" and "No"), and the phase bar
@@ -162,6 +162,11 @@ says +2 MIN? meanwhile. The button hides again when the clock is stopped, above 
 vote on time is open. On the same day the whole row (Choices, Graveyards, Undo, Settings, Log, Auto-resolve, More time,
 Fix and Taxes) moved 26 pixels lower, so it no longer runs into the turn bar or the name plate and Scoop button above
 it, and the Taxes button now sits right beside Fix instead of a gap further right.
+
+Since 2026-12-08 Auto-resolve, Fix... and Taxes are part of the same row as the tabs, right after Log, so when Undo is
+hidden (no restore points yet) they all slide left with no gap. More time, being one button shared by every player,
+can't sit inside each player's own row, so it now appears just past the end of the row, after Taxes. The Auto-resolve
+list still opens at one fixed spot: under the button while Undo is hidden, about 60 pixels left of it once Undo shows.
 
 ## Companion update note (2026-12-06)
 

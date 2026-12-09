@@ -52,6 +52,7 @@ check("moxfield: no userBracket field but bracket differs from the estimate: the
 check("moxfield: userBracket null and bracket differs: not the owner's (null is a missing field in TTS too)", () => eq(mox({ userBracket: null, bracket: 2, autoBracket: 4 }), { source: "moxfield", id: ID, bracket: 2, auto: 4 }));
 check("moxfield: ignoreBrackets: nothing but ignore", () => eq(mox({ userBracket: 3, bracket: 3, autoBracket: 4, ignoreBrackets: true }), { source: "moxfield", id: ID, ignore: true }));
 check("moxfield: no bracket fields at all (a v2 answer)", () => eq(mox({ name: "x" }), { source: "moxfield", id: ID }));
+check("moxfield: a userBracket that is there but not 1-5 is not replaced by bracket (only a missing one is)", () => eq(mox({ userBracket: 6, bracket: 2, autoBracket: 4 }), { source: "moxfield", id: ID, auto: 4 }));
 check("moxfield: out-of-range and non-whole brackets read as missing", () => eq(mox({ userBracket: 6, autoBracket: 2.5, bracket: 0 }), { source: "moxfield", id: ID }));
 check("moxfield: whole-number floats (TTS JSON gives 3.0)", () => eq(dc.enc('bracketLinkFromMoxfield("x1", { userBracket = 3.0, autoBracket = 4.0 })'), { source: "moxfield", id: "x1", bracket: 3, auto: 4 }));
 check("moxfield: a bad id or no answer: nil", () => eq([mox({ userBracket: 3 }, "a b"), dc.enc('bracketLinkFromMoxfield("x1", nil)'), dc.enc('bracketLinkFromMoxfield("x1", "text")')], [null, null, null]));
@@ -78,6 +79,9 @@ check("read: round trip", () => eq(dc.enc(`bracketLinkReadTag(bracketLinkTag({ s
 check("read: among other lines, CRLF, leading spaces", () => eq(read(`notes\r\n  [bracket] src=archidekt id=12 bracket=4\r\nmore`), { source: "archidekt", id: "12", bracket: 4 }));
 check("read: ignore", () => eq(read(`[bracket] src=moxfield id=${ID} ignore=1`), { source: "moxfield", id: ID, ignore: true }));
 check("read: no source, unknown source or no id: no tag", () => eq([read(`[bracket] id=${ID} bracket=3`), read(`[bracket] src=evil id=${ID} bracket=3`), read("[bracket] src=moxfield bracket=3")], [null, null, null]));
+check("read: CRLF after the id and after ignore=1 (not only after a number, which tonumber forgives)", () => eq([read("[bracket] src=archidekt id=12\r\nx"), read(`[bracket] src=moxfield id=${ID} ignore=1\r\n`)], [{ source: "archidekt", id: "12" }, { source: "moxfield", id: ID, ignore: true }]));
+check("read: leading tabs and spaces mixed", () => eq(read("x\n\t \t[bracket] src=archidekt id=3 bracket=2"), { source: "archidekt", id: "3", bracket: 2 }));
+check("read: a line of only spaces, then the tag", () => eq(read(" ".repeat(5000) + "\n[bracket] src=archidekt id=4"), { source: "archidekt", id: "4" }));
 check("read: the tag must start its line", () => eq(read(`x [bracket] src=moxfield id=${ID} bracket=3`), null));
 check("read: junk values ignored", () => eq(read(`[bracket] src=moxfield id=${ID} bracket=9 auto=x ignore=yes foo=bar`), { source: "moxfield", id: ID }));
 check("read: the first tag wins", () => eq(read("[bracket] src=archidekt id=1 bracket=1\n[bracket] src=archidekt id=2 bracket=5").id, "1"));
