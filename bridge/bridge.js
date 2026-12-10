@@ -4,6 +4,7 @@
 // Node 22+ (built-in WebSocket). No dependencies.
 // What it does, in plain English: docs/plain-english/bridge.md; technical reference: docs/our-code-reference.md §3.
 const net = require("net");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { execFile } = require("child_process");
@@ -10052,7 +10053,7 @@ function resolvingStops(seat, gv) {
   }
   if (rs.passes >= RESOLVE_ALL_CAP) return `${rs.label} stopped after passing ${RESOLVE_ALL_CAP} times by itself. Press it again to go on.`;
   // (a digest of the stack's run keys, not the keys: up to RESOLVE_ALL_CAP signatures are kept, each of thousands of items)
-  const sig = `${stack.length}:${require("crypto").createHash("md5").update(stack.map(stackRunKey).join("\u0002")).digest("hex")}`;
+  const sig = `${stack.length}:${crypto.createHash("md5").update(stack.map(stackRunKey).join("\u0002")).digest("hex")}`;
   const seen = (rs.seen.get(sig) || 0) + 1;
   rs.seen.set(sig, seen);
   if (seen >= RESOLVE_LOOP_REPEATS) return `${rs.label} stopped: the same stack came back ${seen} times (a loop?). Press it again to go on.`;
@@ -16247,7 +16248,7 @@ if (require.main === module) {
   module.exports = {
     alignment, tableCard, costNow, versionsNow, warnOutOfStep, Seat, onTTS, onTTSDebug, onPrompt, onRoomUpdate, onGameStarted, toTTS, fixWatchdog, debugServer, answerProblem, onIntent, onAnswer, whyNot, refuse, cardLabel, imgOf, displayText, shortUrl, ttsImage, payManaText, manaRank, otherwiseText, distinctLabels, saveResume, resumeGame,
     summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
-    _setGame: (g) => { game = g; }, _getGame: () => game, _describesCard: describesCard, _attackCostSum: attackCostSum, _gameIsOn: gameIsOn, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _clockKindOf: clockKindOf, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
+    _setGame: (g) => { game = g; }, _getGame: () => game, _describesCard: describesCard, _skipStopsHere: skipStopsHere, _attackCostSum: attackCostSum, _gameIsOn: gameIsOn, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _clockKindOf: clockKindOf, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
     _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
     _archenemy: archenemy, _onArchenemy: onArchenemy, _onSchemes: onSchemes, _withArchenemy: withArchenemy, _forgeSchemes: forgeSchemes, ARCH_NO_UNDO, ARCH_SWITCH_OFF,
     _engineSetting: () => ({ RELAY, KEY, REMOTE_ENGINE }), _readBody: readBody, _execInTTS: execInTTS, _editorForward: editorForward, _ttsServer: server,

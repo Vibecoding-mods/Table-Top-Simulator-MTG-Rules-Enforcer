@@ -79,6 +79,22 @@ function started(h, extra = {}) {
     h.B.onGameStarted({ player_order: ["blue-user", "bot-77"], starting_life: 40, game_id: "g1" }); await h.flush();
     ok("first not named: the dice-roll sentence", chats(h).some((t) => /dice roll/.test(t)), JSON.stringify(chats(h)));
   });
+  // c03-3: four copies of one card with the same custom link are one picture, not four entries
+  await run(async (h) => {
+    const SOL = "https://i.imgur.com/MySolRing.png";
+    const lib = [1, 2, 3, 4].map(() => ({ n: "Sol Ring", f: SOL }));
+    h.B.onTTS({ t: "decks", json: JSON.stringify({ seats: { Blue: { deckName: "Art", commander: [{ n: "Neheb, the Eternal", f: "https://img.klrmngr.com/display/front/4/4/44444444-0000-0000-0000-000000000004.webp" }], library: lib } } }) }); await h.flush();
+    const imgs = h.B._readyDecks.Blue?.images?.["Sol Ring"] || [];
+    same("custom art: four copies, one entry", imgs.filter((i) => i.face === SOL).length, 1);
+  });
+  // 'Until my turn' stops only in a LATER turn than the one it was set in, and only in the player's own
+  await run(async (h) => {
+    const gv = (turn, active) => ({ turn, step: 'upkeep', activePlayerId: active });
+    const skip = { phase: 'mine', turn: 3, step: 'main1' };
+    same('skip mine: same turn, own', h.B._skipStopsHere(skip, gv(3, 'player-0'), 'player-0'), false);
+    same('skip mine: later turn, other player', h.B._skipStopsHere(skip, gv(4, 'player-1'), 'player-0'), false);
+    same('skip mine: later turn, own', h.B._skipStopsHere(skip, gv(5, 'player-0'), 'player-0'), true);
+  });
   // c08-3: a custom-bans request that throws still gets the tab an answer
   await run(async (h) => {
     h.B._customBans.handle = async () => { throw new Error("disk full"); };
