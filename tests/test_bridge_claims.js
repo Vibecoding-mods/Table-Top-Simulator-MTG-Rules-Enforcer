@@ -3,6 +3,9 @@
 //   node tests/test_bridge_claims.js
 const path = require("path");
 const harness = require("./bridge-harness");
+// (a free port for this run: the bridge fixes its Host check to the port it loads with, so listen(0) can't be used; two
+// runs side by side each ask the OS for one)
+const freePort = () => new Promise((resolve) => { const s = require("net").createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 
 const F = require("./golden/fixtures/dump2.json");
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -465,25 +468,26 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
   harness.restore();
   // "Refuses browser requests (Origin) and foreign Host headers" (debug channel) — the real HTTP server
   {
-    process.env.MTG_DEBUG_PORT = "48991";
+    const dport = await freePort();
+    process.env.MTG_DEBUG_PORT = String(dport);
     const h = harness.load();
     harness.restore(); // real network for the requests below
-    await new Promise((r) => h.B.debugServer.listen(48991, "127.0.0.1", r));
+    await new Promise((r) => h.B.debugServer.listen(dport, "127.0.0.1", r));
     const req = (headers) => new Promise((resolve) => {
-      const r = require("http").request({ host: "127.0.0.1", port: 48991, path: "/stats", method: "GET", headers }, (res) => { res.resume(); resolve(res.statusCode); });
+      const r = require("http").request({ host: "127.0.0.1", port: dport, path: "/stats", method: "GET", headers }, (res) => { res.resume(); resolve(res.statusCode); });
       r.on("error", () => resolve(0)); r.end();
     });
     ok("debug port: TTS/curl request (no Origin, local Host) works", (await req({})) === 200);
     ok("debug port: a browser request (Origin header) is refused", (await req({ Origin: "https://evil.example" })) === 403);
-    ok("debug port: a foreign Host (DNS rebinding) is refused", (await req({ Host: "evil.example:48991" })) === 403);
+    ok("debug port: a foreign Host (DNS rebinding) is refused", (await req({ Host: `evil.example:${dport}` })) === 403);
     // "a game is running" stops a deploy: a game that has ended isn't one
-    const started = () => new Promise((resolve) => require("http").get({ host: "127.0.0.1", port: 48991, path: "/state" }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => resolve(JSON.parse(t).started)); }));
+    const started = () => new Promise((resolve) => require("http").get({ host: "127.0.0.1", port: dport, path: "/state" }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => resolve(JSON.parse(t).started)); }));
     h.B._setGame({ seats: new Map(), started: true });
     ok("/state: a game in play is running", (await started()) === true);
     h.B._setGame({ seats: new Map(), started: true, over: true });
     ok("/state: a finished game isn't", (await started()) === false);
     // (the companion's banner counts everyone and the AI seats: one person and two AI read "1 seats.", live check 2026-11-11)
-    const state = () => new Promise((resolve) => require("http").get({ host: "127.0.0.1", port: 48991, path: "/state" }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => resolve(JSON.parse(t))); }));
+    const state = () => new Promise((resolve) => require("http").get({ host: "127.0.0.1", port: dport, path: "/state" }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => resolve(JSON.parse(t))); }));
     h.B._setGame({ seats: new Map([["Blue", {}]]), started: true, bots: 2, total: 3 });
     const st = await state();
     ok("/state: everyone in the game and the AI seats among them", st.players === 3 && st.ai === 2 && st.seats.length === 1, JSON.stringify(st));
@@ -3608,6 +3612,8 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
     {
       // (10 s at most)
       const { h, b, step, L } = await phyrexian();
+      // (the payment is recorded, so the aging below is what drops it: the twin above shows the name when it is young)
+      ok("verify: precondition, the payment was recorded before it is aged", h.B._getGame().lifePays.length === 1, JSON.stringify(h.B._getGame().lifePays));
       for (const x of h.B._getGame().lifePays) x.at -= 11000;
       const before = clone(b.gameView), after = step(before, (x) => { P(x, "player-0").life -= 2; });
       const lines = lifeLines(h, before, after);
@@ -5020,10 +5026,18 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       harness.restore();
       const mine = new Set(fields.flatMap(([, , cards]) => cards.map((c) => c.id)));
       const all = t.players.flatMap((p) => [...(p.battlefield || []), ...(p.exile || [])]).filter((c) => mine.has(c.id));
-      return { badged: all.filter((c) => (c.kw || []).some((k) => /^Prepared/.test(k))).map((c) => c.id), linked: all.filter((c) => c.ew).map((c) => `${c.id}>${c.ew}`) };
+      const out = { badged: all.filter((c) => (c.kw || []).some((k) => /^Prepared/.test(k))).map((c) => c.id), linked: all.filter((c) => c.ew).map((c) => `${c.id}>${c.ew}`) };
+      // (how many of the fixture cards reached the sent table, off the compared shape: an empty answer for a card that never arrived is no proof)
+      Object.defineProperty(out, "found", { value: all.length, enumerable: false });
+      out.expected = mine.size; Object.defineProperty(out, "expected", { enumerable: false });
+      return out;
     };
     const none = { badged: [], linked: [] };
-    const nearMiss = async (name, copy, host = RESEARCHER) => same(`prepared: ${name}`, await tableWith([["battlefield", "player-0", [host]], ["exile", "player-0", [copy]]]), none);
+    const nearMiss = async (name, copy, host = RESEARCHER) => {
+      const got = await tableWith([["battlefield", "player-0", [host]], ["exile", "player-0", [copy]]]);
+      ok(`prepared: ${name} (both cards reached the table)`, got.found === got.expected, `${got.found} of ${got.expected}`);
+      same(`prepared: ${name}`, got, none);
+    };
     await nearMiss("a token with a token script and the creature's own printing is no copy",
       { ...COPY, identity: { ...COPY.identity, tokenScript: "b_2_2_zombie" } });
     await nearMiss("no collector number on either side is no match",
@@ -5550,8 +5564,10 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       ok("suspend live: precondition, the human is player-0 and a board shows their Rift Bolt in no zone under its own trigger", LIVE.human === "player-0" && !!limboBoard);
       const seat = setup(h, LIVE.record.find((e) => e.board).board);
       const lines = () => h.effects.filter((e) => e.tts && e.tts.t === "gamelog").flatMap((e) => e.tts.lines || []);
+      let limboMax = 0; // (the most the limbo ever held: its cleanup below is only a proof if it was filled first)
       for (const e of LIVE.record) {
-        if (e.board) { seat.board = { state: clone(e.board), fingerprint: null }; h.B.sendTable(); await h.flush(); continue; }
+        limboMax = Math.max(limboMax, h.B._getGame()?.suspendLimbo?.size ?? 0);
+        if (e.board) { seat.board = { state: clone(e.board), fingerprint: null }; h.B.sendTable(); await h.flush(); limboMax = Math.max(limboMax, h.B._getGame()?.suspendLimbo?.size ?? 0); continue; }
         const type = e.prompt && (e.prompt.kind === "priority" ? "chooseAction" : e.prompt.input?.type);
         if (!e.prompt || !["chooseBoolean", "chooseBoardTargets"].includes(type)) continue;
         h.B.onPrompt(seat, clone(e.prompt)); await h.flush();
@@ -5562,6 +5578,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       const log = lines();
       ok("suspend live: the AI's suspend cast says so", log.includes("AI 1 casts Rift Bolt from suspend without paying its mana cost targeting Blue"), JSON.stringify(log.filter((l) => /Rift Bolt/.test(l))));
       ok("suspend live: the human's suspend cast says so", log.includes("Blue casts Rift Bolt from suspend without paying its mana cost targeting AI 1"), JSON.stringify(log.filter((l) => /Rift Bolt/.test(l))));
+      ok("suspend live: precondition, the limbo held the card while it was in no zone", limboMax > 0, `most held ${limboMax}`);
       ok("suspend live: once the card is in the graveyard nothing is kept for it", (h.B._getGame().suspendLimbo?.size ?? 0) === 0, JSON.stringify([...(h.B._getGame().suspendLimbo || [])]));
       harness.restore();
     }

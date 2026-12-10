@@ -213,6 +213,9 @@ const fixBoard = (i) => FIX.record[i].board;
       if (i === 9) redLand = h.B.whyNot(seats.get("Red"), "engine-card-8", { anyPriority: true });
     } });
     same("level 1: the turn headers name the one player", gameLogHeaders(h), ["--- Yellow's turn 1 ---", "--- White's turn 2 ---"]);
+    // (the checks below are absences: these show the replay produced the things they say are absent)
+    ok("level 1: precondition, the attack and block questions were asked and tables sent", !!r.shown[19] && !!r.shown[20] && !!r.shown[25] && tables(h).length > 0, JSON.stringify({ q19: !!r.shown[19], q20: !!r.shown[20], q25: !!r.shown[25], tables: tables(h).length }));
+    ok("level 1: precondition, the attack question still lists the must-attack creature", /Must attack: Juggernaut/.test(r.shown[20]?.text || ""), r.shown[20]?.text);
     ok("level 1: no activeTeam on the board", tables(h).every((m) => m.activeTeam === undefined && m.teams?.turns === undefined), JSON.stringify(tables(h)[0]?.activeTeam));
     ok("level 1: 'Until my turn' does not end on the partner's turn", !chats(h, skipChat).some((c) => /Skip ended/.test(c)), chats(h, skipChat).join(" | "));
     ok("level 1: the partner's land waits for her own turn", /only be played on your turn/.test(String(redLand)), String(redLand));

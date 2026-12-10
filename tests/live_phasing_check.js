@@ -12,6 +12,7 @@ const delta = require("../bridge/state-delta");
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 // (--seats 4: four people, the most the table seats; the node's room takes 4)
 const RELAY = arg("relay", "ws://127.0.0.1:9444"), ROOM = arg("room", "tts-test"), KEY = "tts-local", SEATS = Number(arg("seats", 3));
+if (SEATS < 3) { process.stderr.write("live_phasing_check needs at least 3 seats: one asks, another presses the button\n"); process.exit(1); }
 const VERBOSE = process.argv.includes("--verbose");
 
 const card = (name) => ({ identity: { name, setCode: "", cardNumber: "" }, manaCost: "", cmc: 0, types: [], subtypes: [], supertypes: [], colorIdentity: [], text: "" });
@@ -257,7 +258,7 @@ function watchVote(c) {
       const G = by(T.A).g;
       console.log(`rewound in ${Date.now() - T.pressedAt - 500} ms: turn ${G.turn} ${G.step}`);
       check(G.turn === T.target.turn && G.step === T.target.step, `the button took the game to the restore point (turn ${G.turn} ${G.step}, wanted turn ${T.target.turn} ${T.target.step})`);
-      check(!zone(G, "battlefield", T.A).some((x) => x.isAttacking), "the abandoned attack left nothing behind");
+      // (A's attack question was never answered, so no creature was attacking before or after: nothing to check here beyond the turn and step)
       finish();
     }, 500);
   }
