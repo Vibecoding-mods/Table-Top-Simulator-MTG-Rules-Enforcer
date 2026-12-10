@@ -50,7 +50,7 @@ check("roll: once (the next board with the same roll shows nothing)", () => {
   return { pass: t === "0", why: t };
 });
 check("roll: a jump board (a rewind, a reload) only records it", () => { const t = run(`engineMatchRollBanner({ jump = true, matchRoll = { seq = 2, text = "X" } }) return #sets .. "|" .. tostring(engineMatchRollSeen)`, ROLL); return { pass: t === "0|2", why: t }; });
-check("roll: called with the board", () => ({ pass: /pcall\(engineMatchRollBanner, m\)/.test(SRC), why: "engineRender" }));
+check("roll: called with the board", () => ({ pass: /enginePcallLog\("match roll banner", engineMatchRollBanner, m\)/.test(SRC), why: "engineRender" }));
 // the chat: mtg match concede for anyone, the settings for the host
 const branch = COPY.slice(COPY.indexOf('elseif cmd == "match" then'), COPY.indexOf('elseif cmd == "treachery" then'));
 ok("chat: anyone may type mtg match concede, the settings stay the host's", /if not isHost and rest ~= "" and rest ~= "concede" then pl\.broadcast\("\[MTG\] Only the host can set best of three\."\)/.test(branch), branch.slice(0, 300));

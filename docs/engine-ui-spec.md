@@ -23,7 +23,7 @@ Per seat (`<C>` is the colour). "Top-left rows" are at x 16, y -140 (row 1) and 
 | `eng_logbtn_<C>` | "Log": shows or hides the game log | top-left row 1 |
 | `eng_pace_<C>` | "Auto: on (2 s)": draws, mills and untaps held for you are done by themselves | top-left row 1 |
 | `eng_set_<C>` | "Settings": opens `eng_setpanel_<C>` | top-left row 1 |
-| `eng_setpanel_<C>` | My effects / My sounds / Table animations | drops under row 1 |
+| `eng_setpanel_<C>` | My effects / Table sounds / Table animations | drops under row 1 |
 | `eng_autores_<C>` | "Auto-resolve: off...": opens the shared `eng_autolist` | top-left row 2 |
 | `eng_fixcall_<C>` | "Fix...": asks the others to fix the board by hand (M7) | top-left row 2 |
 | `eng_tax_<C>` | "Taxes: ask / always pay / never pay": answers other players' "unless you pay" (bridge `taxauto`) | top-left row 2, right of Fix |
@@ -140,7 +140,7 @@ bar (82 px wide), now that nothing covers it.
 | Choices | `eng_toggle_<C>` | today's answer panel: status, the question, search, answers, Done / Cancel, the four stops (`eng_stops_<C>`). Opens by itself when a question can only be answered there (as today). |
 | Graveyards | `eng_browse_<C>` | the same list, filled with every graveyard and exile (today's "Graveyards / exile"); the stops row hides |
 | Undo | `eng_undo_<C>` | shown only with restore points; lists them (the old `eng_undolist_<C>` panel and its 8 buttons are gone); a pick asks the others to vote and the tab shuts |
-| Settings | `eng_set_<C>` | My effects, My sounds, Table animations (greyed for anyone but the host), "Draw / mill / untap by itself" (the old `eng_pace_<C>` button "Auto: off"); the old `eng_setpanel_<C>` is gone |
+| Settings | `eng_set_<C>` | My effects, Table sounds and Table animations (both greyed for anyone but the host), "Draw / mill / untap by itself" (the old `eng_pace_<C>` button "Auto: off"); the old `eng_setpanel_<C>` is gone |
 | Log | `eng_logbtn_<C>` | not a tab: shows or hides the game log at the top right (it is wanted beside the other tabs) |
 
 Unchanged: the corner buttons, hint line, card row, phase bar, banners, Scoop, the vote, the fix panel and the stack

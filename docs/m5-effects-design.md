@@ -425,9 +425,9 @@ on the real table.
     the sound object, the link itself only when the object or that effect isn't there. A route B sound that goes with
     a rig effect leaves with the rig's trigger (`RIG_LEAD` after the board), not 0.1 s before it. The default stays
     the music player until real-table check 6 / the build doc's check 3 shows other players hear route B.
-- **Commands** (`engineChat` in `tools/make-engine-copy.js`, and the Settings "My sounds" button `onMtgSnd`):
-  - `mtg sounds off` / `on` from the host: sets `engineSoundsMuted` and tells everyone. From another player: keeps
-    their `engineSoundOff` flag and tells them "Table sounds are shared: ask the host, or turn down Music / Effects in
+- **Commands** (`engineChat` in `tools/make-engine-copy.js`, and the Settings "Table sounds" button `onMtgSnd`):
+  - `mtg sounds off` / `on` from the host: sets `engineSoundsMuted` and tells everyone. From another player: changes nothing
+    and tells them "Table sounds are shared: ask the host, or turn down Music / Effects in
     TTS's settings."
   - `mtg sounds test <kind> [N]` (host), any of `engineSoundKinds`: plays that pick now (with N, the burst a count
     of N picks), so the user can try sounds; an unknown kind lists them.

@@ -248,7 +248,7 @@ const banner = (m) => q("local json = ... takeBoard(json) engineSchemeBanner(las
 
   // the board's own path
   ok("board: the schemes' details filled in (mergeStatic)", /for _, c in ipairs\(m\.schemes or \{\}\) do engineFillStatic\(c\) end\n\s+if m\.schemeNow ~= nil then engineFillStatic\(m\.schemeNow\.card\) end/.test(SRC), "mergeStatic");
-  ok("board: each board draws the schemes", /pcall\(engineSchemes, m, seen\)/.test(SRC) && /pcall\(engineSchemeBanner, m\)/.test(SRC), "engineRender");
+  ok("board: each board draws the schemes", /pcall\(engineSchemes, m, seen\)/.test(SRC) && /enginePcallLog\("scheme banner", engineSchemeBanner, m\)/.test(SRC), "engineRender");
   // the scheme shape (table-polish): scheme cards are oversized, upright; every scheme zone at that size, planes as before
   same("shape: the scheme set in motion, the ongoing row and the deck at the oversized card's size; planes 1.5; others as before",
     q('local o = {} for _, z in ipairs({ "schemenow", "scheme", "schemedeck", "plane", "battlefield", "attached", "suspended" }) do o[#o + 1] = tostring(engineZoneScale(z)) end return table.concat(o, ",")'),
