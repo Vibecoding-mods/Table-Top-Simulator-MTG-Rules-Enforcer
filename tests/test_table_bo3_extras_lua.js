@@ -39,7 +39,7 @@ const check = (name, f) => { let got; try { got = f(); } catch (e) { return ok(n
 const TAG = ["engineMatchTag"];
 check("phase bar: the game number after the turn", () => { const t = run(`return engineMatchTag({ match = "GAME 2 OF 3" })`, TAG); return { pass: t === "      <b><color=#FFD27A>GAME 2 OF 3</color></b>", why: t }; });
 check("phase bar: nothing outside a match", () => { const t = run(`return engineMatchTag({}) .. "|" .. engineMatchTag(nil)`, TAG); return { pass: t === "|", why: t }; });
-check("phase bar: the tag is put on the bar", () => ({ pass: /day = day \.\. engineMatchTag\(t\)/.test(SRC.slice(SRC.indexOf("function engineUpdateCorner("), SRC.indexOf("function engineUpdateCorner(") + 6000)), why: "engineUpdateCorner" }));
+check("phase bar: the tag is put on the bar", () => ({ pass: /day = day \.\. engineMatchTag\(t\)/.test(fn("engineUpdateCorner")), why: "engineUpdateCorner" }));
 const ROLL = ["engineMatchRollBanner"];
 check("roll: on every seat's banner", () => {
   const t = run(`engineMatchRollBanner({ matchRoll = { seq = 1, text = "BLUE WINS THE ROLL (14–7)" } }) return table.concat(sets, ",")`, ROLL);
