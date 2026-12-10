@@ -39,7 +39,7 @@ ok("tableCard parsed: its keys were found", sent.includes("tap") && sent.include
 const NOT_KEYS = new Set(["kw", "label", "tip", "until", "v", "name", "text", "back"]); // (back: battleInfo's back-face name, a helper's word, not a table key)
 for (const k of sent) ok(`table key ${k} is mapped`, mapped.has(k) || TABLE_ONLY_KEYS[k] || NOT_KEYS.has(k), "add it to the fact it shows");
 for (const [f, e] of Object.entries(CARD_FACTS)) for (const k of e.to || []) {
-  if (k !== "playable") ok(`${f}: tableCard sends ${k}`, new RegExp(`\\b${k}: |\\b${k}\\b.*\\[`).test(tableCard), "the map names a key that is gone");
+  if (k !== "playable") ok(`${f}: tableCard sends ${k}`, new RegExp(k === "kw" ? `\\b${k}\\b.*\\[` : `\\b${k}: `).test(tableCard) /* (kw is built by statusLists and added as a list, the one key not written as `k: `) */, "the map names a key that is gone");
   ok(`${f}: the table reads ${k}`, new RegExp(`\\.${k}\\b`).test(lua), "sent, and nothing reads it: a gap, not a fact shown");
 }
 // a fact the map says is checked on the live table has its marked line in engineSelfCheck
@@ -51,6 +51,7 @@ const playerFields = [...struct("PlayerDto").matchAll(/pub ([a-z_0-9]+):/g)].map
 ok("the protocol parsed: PlayerDto has its fields", playerFields.length > 20 && playerFields.includes("ringLevel"), `${playerFields.length} fields`);
 for (const f of playerFields) ok(`PlayerDto.${f} is mapped`, !!PLAYER_FACTS[f], "add it to PLAYER_FACTS: shown, a gap, or why not");
 for (const f of Object.keys(PLAYER_FACTS)) ok(`${f} is still a PlayerDto field`, playerFields.includes(f));
+const FOLDED_BY_BRIDGE = new Set(["dungeon", "dungeonsDone"]);
 const send = bridge.slice(bridge.indexOf("function sendTable("), bridge.indexOf("function sendTable(") + 6000);
 const marksFn = bridge.slice(bridge.indexOf("function playerMarks("), bridge.indexOf("function cardIndex("));
 // (a key playerMarks sends beside allMarks: a PLAYER_MARKS row's value under a row key of its own, its `row`, extraTurns;
@@ -63,7 +64,10 @@ ok("playerMarks: precondition, its own row keys were found (extraTurns), and it 
 for (const [f, e] of Object.entries(PLAYER_FACTS)) for (const k of e.to || []) {
   ok(`${f}: the player row sends ${k}`, k === "allMarks" ? /\.\.\.playerMarks\(p, pub\)/.test(send) && /\{ allMarks: labels \}/.test(marksFn)
     : new RegExp(`\\b${k}\\b`).test(send) || marksKeys.has(k), "the map names a key that is gone");
-  ok(`${f}: the table reads ${k}`, new RegExp(`\\.${k}\\b|\\[k\\]`).test(lua), "sent, and nothing reads it");
+  // (the key itself: `.key` or `["key"]`. A `[k]` here once matched the loop variable's index in 72 places, so every key passed)
+  // (dungeon and dungeonsDone are row keys only the bridge reads: sendTable folds them into the dungeon card's own label, which the table draws)
+  if (FOLDED_BY_BRIDGE.has(k)) ok(`${f}: ${k} is folded into the dungeon card's label by sendTable, not read by the table`, /dungeonLabel\(row\.dungeon, row\.dungeonsDone\)/.test(bridge) && !new RegExp(`\\bpl\\.${k}\\b|\\["${k}"\\]`).test(lua), "the fold is gone, or the table reads it");
+  else ok(`${f}: the table reads ${k}`, new RegExp(`\\.${k}\\b|\\["${k}"\\]`).test(lua), "sent, and nothing reads it");
   if (k === "allMarks") ok(`${f}: PLAYER_MARKS reads it`, new RegExp(`\\bp\\.${f}\\b|"${f.replace(/s$/, "")}"|playerCounter\\(p`).test(marksFn), "no PLAYER_MARKS row reads this field");
 }
 // (verifier finding 3, 2026-11-06) the other way round: every Forge player field a PLAYER_MARKS row reads is mapped to

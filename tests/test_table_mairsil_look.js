@@ -162,7 +162,8 @@ const dist = (a, b) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : Infinity
   const r = run([probe(fake("engine:b-card"), '"Blue"'), probe(fake("life:Blue"), '"Blue"'), probe(fake("engine:b-card"), "nil")].map((st, i) => ({ ...st, mark: "p" + i })));
   ok("1 label click: a card of the engine's forwards the click", valueOf(r, "p0") === "true true", valueOf(r, "p0"));
   ok("1 label click: another object's does nothing", valueOf(r, "p1") === "true false", valueOf(r, "p1"));
-  ok("1 label click: with no colour it does nothing, and says nothing", valueOf(r, "p2") === "true false", valueOf(r, "p2"));
+  const said = ((r.steps.find((s) => s.step === "p2") || {}).fx || []).filter((l) => /broadcast|print|UI\.setValue/i.test(l));
+  ok("1 label click: with no colour it does nothing, and says nothing", valueOf(r, "p2") === "true false" && said.length === 0, valueOf(r, "p2") + " " + said.join(" | "));
 }
 // 26: a label a few characters past one line's worth is the long kind too: the smaller font, the whole label in its tooltip
 {

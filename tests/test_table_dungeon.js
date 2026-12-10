@@ -58,7 +58,7 @@ const CARD_W = 2.2; // (a card on the table is about 2.2 wide and 3 long: closer
   ok("two commanders: the partner lies on the second tax label", dist(pos.cmd2, pos.__tax?.[1]) < 0.5, `${dist(pos.cmd2, pos.__tax?.[1])}`);
   ok("two commanders: the dungeon is clear of the first", dist(pos.cmd1, pos.dun1) > CARD_W, `${dist(pos.cmd1, pos.dun1)}`);
   ok("two commanders: the dungeon is clear of the partner", dist(pos.cmd2, pos.dun1) > CARD_W, `${dist(pos.cmd2, pos.dun1)}`);
-  ok("two commanders: no room box without its tooltip text still shows the room", (pos.dun1?.buttons || []).some((x) => x.label === ROOM), JSON.stringify(pos.dun1?.buttons));
+  ok("two commanders: a room with no tooltip text still shows the room", (pos.dun1?.buttons || []).some((x) => x.label === ROOM), JSON.stringify(pos.dun1?.buttons));
 }
 {
   // (the dungeon listed first, before the commander: the commander still gets the first label)
@@ -76,9 +76,12 @@ const CARD_W = 2.2; // (a card on the table is about 2.2 wide and 3 long: closer
   ok("plane: larger than a card", pos.pl1 && pos.pl1.sx > 1.4, JSON.stringify(pos.pl1));
   ok("plane: clear of the commander", dist(pos.cmd1, pos.pl1) > CARD_W, `${dist(pos.cmd1, pos.pl1)}`);
   ok("corner bar: names the plane", /PLANE: AKOUM/.test(pos.__corner || ""), pos.__corner);
-  const geo = run([], PLANES, [lua('local g = seatGeometry and seatGeometry("White") return tostring(g and g.rotY)', "rot", 1)]);
+  // (seatGeometry is a local of the renderer, so a step can't call it: its rotY is White's hand's turn plus 180, read the same way here)
+  const geo = run([], PLANES, [lua('local h = Player.White.getHandTransform() return tostring(h and h.rotation.y + 180)', "rot", 1)]);
   const rotY = Number((geo.r.steps.find((x) => x.step === "rot") || {}).value);
-  ok("plane: turned a quarter from its controller's seat (landscape)", Number.isFinite(rotY) ? Math.abs((((geo.pos.pl1?.ry ?? 0) - rotY - 90) % 360 + 540) % 360 - 180) < 1 : geo.pos.pl1 && Math.abs(geo.pos.pl1.ry % 180 - 90) < 1,
+  ok("plane: precondition, White's seat has a hand to read its turn from", Number.isFinite(rotY), String((geo.r.steps.find((x) => x.step === "rot") || {}).value));
+  // (exactly the seat's turn plus a quarter, the wrong way round (minus a quarter) fails)
+  ok("plane: turned a quarter from its controller's seat (landscape)", Number.isFinite(rotY) && geo.pos.pl1 && Math.abs((((geo.pos.pl1.ry - rotY - 90) % 360) + 540) % 360 - 180) < 1,
     `${geo.pos.pl1?.ry} vs seat ${rotY}`);
   const ROLL = { msg: { t: "prompt", json: JSON.stringify({ t: "prompt", color: "Blue", promptId: 870, kind: "priority", title: "Your priority", mode: "single",
     options: [{ id: "__pass", label: "Next" }, { id: "r1", cardId: "pl1", label: "Roll the planar die (free)", ab: "Planar die: free" }] }) }, frames: 10 };

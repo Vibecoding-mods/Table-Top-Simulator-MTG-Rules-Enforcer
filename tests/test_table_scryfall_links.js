@@ -29,7 +29,9 @@ const ok = (name, cond, why) => { if (cond) { passed++; console.log(`ok   ${name
 
 // A Scryfall picture link: a picture host, or the API asked for a picture. Not after "url=" (a proxy's query: wsrv.nl
 // fetches it with its own User-Agent). Lua patterns ("cards%.scryfall%.io") are not links: the dots must be real.
-const PICTURE = /(^|[^\w.%=-])((?:https?:)?\/\/)?((?:cards|img|c\d)\.scryfall\.(?:io|com)\/[^\s"'\\)<>]*|api\.scryfall\.com\/[^\s"'\\)<>]*format=image[^\s"'\\)<>]*)/gi;
+// (the lookbehind: a proxy's ?url= with its scheme, url=https://cards.scryfall.io/..., is the same exemption: the match
+// would otherwise restart at the ':' or the second '/' of the scheme)
+const PICTURE = /(?<!url=(?:https?|https?:\/|\/))(^|[^\w.%=-])((?:https?:)?\/\/)?((?:cards|img|c\d)\.scryfall\.(?:io|com)\/[^\s"'\\)<>]*|api\.scryfall\.com\/[^\s"'\\)<>]*format=image[^\s"'\\)<>]*)/gi;
 const API = /api\.scryfall\.com\//i;
 const UNNAMED_ASK = /WebRequest\.(get|post|put)\s*\(/;
 
@@ -99,7 +101,7 @@ const four = buildSave();
   ok("search: exactly the four planted pictures (the card data's uri is not a picture)", got.pictures.length - search(four).pictures.length === 4, got.pictures.join(" | "));
   ok("search: an unnamed WebRequest.get to the API in a planted script, by name", got.asks.some((a) => /Planted dungeon \[fa11e1\] \(state 2\) > Planted plane \[fa11e2\]: function go\(\) WebRequest\.get\(/.test(a)), got.asks.join(" | "));
   // not links: a Lua pattern, a proxy's query, a page link, another host
-  const clean = search({ LuaScript: "x = u:gsub('^https://cards%.scryfall%.io/', 'https://img.klrmngr.com/')\ny = 'https://wsrv.nl/?url=cards.scryfall.io/normal/front/a/b/ab.jpg'\nz = 'https://scryfall.com/@someone/decks/abc'\nw = 'https://img.klrmngr.com/large/front/a/b/ab.jpg'", ObjectStates: [] });
+  const clean = search({ LuaScript: "x = u:gsub('^https://cards%.scryfall%.io/', 'https://img.klrmngr.com/')\ny = 'https://wsrv.nl/?url=cards.scryfall.io/normal/front/a/b/ab.jpg'\ny2 = 'https://wsrv.nl/?url=https://cards.scryfall.io/normal/front/a/b/ab.jpg'\ny3 = 'https://wsrv.nl/?url=//cards.scryfall.io/normal/front/a/b/ab.jpg'\nz = 'https://scryfall.com/@someone/decks/abc'\nw = 'https://img.klrmngr.com/large/front/a/b/ab.jpg'", ObjectStates: [] });
   ok("search: a Lua pattern, a proxy's ?url=, a scryfall.com page and klrmngr are not raw pictures", clean.pictures.length === 0, clean.pictures.join(" | "));
 }
 

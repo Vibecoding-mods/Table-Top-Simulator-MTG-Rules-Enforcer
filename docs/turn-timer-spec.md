@@ -102,7 +102,7 @@ during that ending (responses, blocks) keep their own 10 s response clock (7.5).
 Built as sections 2, 3 and 7 say, with these differences:
 
 - **Where it shows:** on the phase bar at the top ("RED'S TURN 1:42 ..."), not on the turn banner, which only flashes for
-  1.6 s when a turn starts. Grey while stopped, white while running, yellow from 0:30, red from 0:10; PAUSED, TIME UP and
+  1.6 s when a turn starts. Grey while stopped, white while running, red and white swapping each second in the last minute (red while it waits); PAUSED, TIME UP and
   "+1 MIN?" while the others vote. A responder's 10 s show after it ("BLUE 0:07"). There's no tick sound and no
   "+1 min (vote 2-1)" on the banner; the vote's result is said in chat.
 - **The vote pop-up** is the rewind vote's pop-up with its buttons relabelled "One more minute" / "No". Its buttons and
@@ -202,7 +202,7 @@ What changed (bridge.js clockKindOf, armTimer; engine-renderer.lua engineClockTa
   quick), the turn clock is stopped. Triggers too: they go on the stack.
 - **The 10 s warning** goes to every timed question over 10 s (it went to the turn clock and a held response only), but not to a stack hold: the turn clock runs after it, and that clock warns.
 - **The phase bar**: the turn clock in its last minute flickers red and white, one swap per second (odd seconds white),
-  while it runs, and is red while it waits; a quick clock shows yellow, red from 0:10 (was 0:03).
+  while it runs, and is red while it waits; a responder's clock shows yellow, red from 0:10 (was 0:03).
 - **Stalling:** the choice clock caps a choice at 2:00 (plus any More time the table votes), so nobody can sit on one
   for ever; it was untimed for a few hours on 2026-12-08.
 - **Tests:** golden case "turn timer: a choice runs 2:00 and a Resolve or an OK 30 s, the turn clock waiting for both" (the kinds for own turn, own turn with a stack, someone

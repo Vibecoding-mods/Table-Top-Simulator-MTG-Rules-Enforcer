@@ -11,7 +11,8 @@ const { buildSave } = require("./golden/table-run");
 const save = process.env.TABLE_SAVE ? JSON.parse(fs.readFileSync(process.env.TABLE_SAVE, "utf8")) : buildSave();
 const stream = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, "golden", "fixtures", `table-stream-${name}.json`), "utf8"));
 let failed = 0, passed = 0;
-const ok = (name, cond, why) => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${why ? `: ${why}` : ""}`); } };
+const seen = new Set();
+const ok = (name, cond, why) => { seen.add(name); if (cond) passed++; else { failed++; console.log(`FAIL ${name}${why ? `: ${why}` : ""}`); } };
 const start = (ai) => [{ lua: "engineAutoPace.Blue = false" }, { lua: `engineChat("mtg start ai ${ai}", Player.Blue)` }];
 const send = (m) => ({ msg: { t: m.t, json: m.json } });
 const check = (mark) => ({ lua: "return JSON.encode(engineSelfCheck())", mark });
@@ -317,7 +318,8 @@ broken("the life tracker", "getObjectFromGUID('395037').setVar('count', 12345)",
   for (const t of JSON.parse(r.steps.find((x) => x.step === "asks")?.value || "[]")) perTurn[t] = (perTurn[t] || 0) + 1;
   ok("runs: at most twice a turn", Object.values(perTurn).every((n) => n <= 2), JSON.stringify(perTurn));
   ok("runs: on every turn", Object.keys(perTurn).length === turns.size, `${said} runs over ${turns.size} turns: ${JSON.stringify(perTurn)}`);
-  ok("runs: every run is quiet on this game", sends(r).every((l) => l.includes('"problems":""')), sends(r).find((l) => !l.includes('"problems":""')));
+  // (an empty list is "every one quiet": the check must have reported at all)
+  ok("runs: every run is quiet on this game", said > 0 && sends(r).every((l) => l.includes('"problems":""')), sends(r).find((l) => !l.includes('"problems":""')));
 }
 {
   const r = simulate({ save, steps: [...prefix, { lua: helpers }, { lua: `${first} o.setName("Wrong name") engineCheckRun()` }, { frames: 200 }] });
@@ -343,12 +345,20 @@ broken("the life tracker", "getObjectFromGUID('395037').setVar('count', 12345)",
 {
   const last = JSON.parse(s1[boardAt].json);
   const over = { t: "table", json: JSON.stringify({ ...last, turn: 77, gameOver: true }) };
+  // (controls: the same flows with the game still on DO report turn 77, so the quiet below is the guard's doing)
+  const live = { t: "table", json: JSON.stringify({ ...last, turn: 77 }) };
+  const liveRun = simulate({ save, steps: [...prefix, send(live), { frames: 400 }] });
+  ok("control: a live game at turn 77 is checked", sends(liveRun).some((l) => l.includes('"turn":77')), sends(liveRun).join(" | "));
+  const liveWaiting = simulate({ save, steps: [...prefix, send(live), { frames: 120 }, { lua: "engineCheckRun()" }, { frames: 30 }] });
+  ok("control: a check due in a live game at turn 77 reports", sends(liveWaiting).some((l) => l.includes('"turn":77')), sends(liveWaiting).join(" | "));
   const r = simulate({ save, steps: [...prefix, send(over), { frames: 400 }] });
   ok("a finished game isn't checked", !sends(r).some((l) => l.includes('"turn":77')), sends(r).join(" | "));
   // (a check already waiting when the game ended: its board's lines are gone, and that isn't a fault)
   const waiting = simulate({ save, steps: [...prefix, send(over), { frames: 120 }, { lua: "engineCheckRun()" }, { frames: 30 }] });
   ok("a check due after the game ended says nothing", !sends(waiting).some((l) => l.includes('"turn":77')), sends(waiting).join(" | "));
   const secondLook = simulate({ save, steps: [...prefix, { lua: helpers }, { lua: `${first} o.setName("Wrong name") engineCheckRun()` }, { frames: 30 }, send(over), { frames: 370 }] });
+  const liveSecond = simulate({ save, steps: [...prefix, { lua: helpers }, { lua: `${first} o.setName("Wrong name") engineCheckRun()` }, { frames: 30 }, send(live), { frames: 370 }] });
+  ok("control: the second look in a live game says so", sends(liveSecond).length > 0, sends(liveSecond).join(" | "));
   ok("a second look due when the game ends says nothing", sends(secondLook).length === sends(r).length, sends(secondLook).join(" | "));
 }
 // every "map:" line in the check has its case here, and a new one fails until it does
@@ -358,6 +368,9 @@ broken("the life tracker", "getObjectFromGUID('395037').setVar('count', 12345)",
   const lua = fs.readFileSync(path.join(__dirname, "..", "tools", "engine-renderer.lua"), "utf8");
   const tags = [...lua.slice(lua.indexOf("function engineSelfCheck()"), lua.indexOf("function engineCheckRun()")).matchAll(/map:(\w+)/g)].map((m) => m[1]);
   ok("each map: line has a case", tags.length > 10 && tags.every((t) => COVERED[t]), tags.filter((t) => !COVERED[t]).join(" "));
+  // (and the case it names really ran here: a renamed or deleted case fails, not only a new tag)
+  const ran = (label) => seen.has(`${label}: the check says so`) || seen.has(label);
+  ok("each map: line names a case that ran", tags.every((t) => COVERED[t] && ran(COVERED[t])), tags.filter((t) => !COVERED[t] || !ran(COVERED[t])).join(" "));
 }
 console.log(failed ? `\n${failed} table check tests failed (${passed} passed)` : `all ${passed} table check tests pass`);
 process.exit(failed ? 1 : 0);

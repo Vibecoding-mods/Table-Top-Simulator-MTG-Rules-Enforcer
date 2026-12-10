@@ -109,6 +109,12 @@ const MAIN = `ZONE.Blue.lib = deckOf("Dimir", { cardData("Opt", 1), cardData("Is
 same("sideboard: a deck on the graveyard spot goes as the seat's sideboard, with the cards' pictures",
   q(`${MAIN} ZONE.Blue.gy = deckOf("Dimir sideboard", { cardData("Negate", 11), cardData("Duress", 12), cardData("Negate", 13) }) ${SEND}`),
   "Opt,Island|Negate,Duress,Negate|https://face/Negate|https://back");
+// (the commander: a card lying on the seat's command zone anchor goes as entry.commander, and the sideboard work leaves it be)
+same("sideboard: the commander is sent as before, beside the sideboard",
+  q(`${MAIN} ZONE.Blue.gy = deckOf("Dimir sideboard", { cardData("Negate", 11) }) REG.anch = { getPosition = function() return Vector(10, 1, -20) end } TABLE_PROFILE.tax.Blue = { "anch" } OBJECTS = { cardObj("Kenrith") }
+    engineSendDecks({ "Blue" }, "Blue") local e = SENT.p.seats.Blue local out = {} for _, x in ipairs(e.commander) do out[#out + 1] = tostring(x.n) end
+    OBJECTS = {} TABLE_PROFILE.tax.Blue = {} return table.concat(out, ",") .. "|" .. #e.sideboard .. "|" .. #e.library`),
+  "Kenrith|1|2");
 same("sideboard: one card there is a sideboard of one", q(`${MAIN} ZONE.Blue.gy = cardObj("Negate") ${SEND}`), "Opt,Island|Negate|https://face/Negate|https://back");
 same("sideboard: nothing there, no sideboard field (the deck as before)", q(`${MAIN} ZONE.Blue.gy = nil ${SEND}`), "Opt,Island|none|nil|nil");
 same("sideboard: the table's library stand-ins and engine cards in it are never sent",

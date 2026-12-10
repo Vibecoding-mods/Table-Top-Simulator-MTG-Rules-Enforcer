@@ -7,7 +7,7 @@ const { buildSave } = require("./golden/table-run");
 
 const save = process.env.TABLE_SAVE ? JSON.parse(require("fs").readFileSync(process.env.TABLE_SAVE, "utf8")) : buildSave();
 let failed = 0, passed = 0;
-const ok = (name, cond, why) => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${why ? `: ${why}` : ""}`); } };
+const ok = (name, cond, why) => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${why !== undefined ? `: ${why}` : ""}`); } };
 const CARRIER = "23e485"; // White's life counter
 
 // ───────── made-up boards ─────────
@@ -131,7 +131,7 @@ const near = (a, b) => Math.abs(a - b) < 0.01;
   const c1 = vals[1];
   ok("counter: one ring on the creature that got it", (c1.fx || []).length === 1 && c1.fx[0].kind === "counter", JSON.stringify(c1));
   ok("counter: pale blue", onCarrier(t.fx("counter")).some((l) => l.includes("#A8D8FFE6")), JSON.stringify(onCarrier(t.fx("counter"))));
-  ok("counter: no sound for a counter (none picked), the death pick is not played for it", !(c1.snd || []).some((x) => x.startsWith("counter")), JSON.stringify(c1.snd));
+  ok("counter: no sound for a counter (none picked), the death pick is not played for it", (c1.snd || []).length === 0, JSON.stringify(c1.snd));
   ok("counter: a creature entering with counters gets none", (vals[2].fx || []).length === 0, JSON.stringify(vals[2]));
   ok("counter: 7 at once give 4 rings", (vals[3].fx || []).filter((e) => e.kind === "counter").length === 4, JSON.stringify(vals[3]));
   const cd = vals[4];
@@ -206,7 +206,7 @@ const near = (a, b) => Math.abs(a - b) < 0.01;
   ok("knock-out: it gets its own slot", ten2.fx[0] && ten2.fx[0].slot === "ko", JSON.stringify(ten2.fx[0]));
   ok("knock-out: the counter glows at once", t.fx("ten events").some((l) => l.includes('"highlightOn" obj:23e485')), JSON.stringify(t.fx("ten events").filter((l) => l.includes("highlight"))));
   ok("knock-out: the ko slot is not on yet at the board", !activeOn(t.fx("ten events")).some((l) => l.includes('"eng_fx_ko"')));
-  ok("knock-out: the ko slot comes on 0.6 s later", activeOn(t.fx("last").concat(t.fx("later"))).some((l) => l.includes('"eng_fx_ko"')) || activeOn(t.all("later").flatMap((s) => s.fx)).some((l) => l.includes('"eng_fx_ko"')), JSON.stringify(onCarrier(t.fx("later")).slice(0, 4)));
+  ok("knock-out: the ko slot comes on 0.6 s later", activeOn(t.all("later").flatMap((s) => s.fx)).some((l) => l.includes('"eng_fx_ko"')), JSON.stringify(onCarrier(t.fx("later")).slice(0, 4)));
   ok("knock-out: the IS OUT banner for Blue", t.fx("ten events").some((l) => l.includes('"UI.setValue" "eng_result_Blue" "WHITE IS OUT"')), JSON.stringify(t.fx("ten events").filter((l) => l.includes("eng_result"))));
   ok("one sound per board: the knock-out's, 0.6 s in (not the deaths')", JSON.stringify(vals[2].snd) === JSON.stringify(["death music", "knockout music"]), JSON.stringify(vals[2].snd));
 }
@@ -338,7 +338,7 @@ for (const [winner, want] of [["Blue", "[MTG] GAME OVER - PlayerBlue wins!"], [n
   ok("animations off: no slot call and no highlight from step 4", objUI(t.fx("animations off")).length === 0 && !t.fx("animations off").some((l) => l.includes('"highlightOn" obj:23e485')), JSON.stringify(objUI(t.fx("animations off"))));
   ok("animations off: the sound still plays", vals[0].snd.length === 2, JSON.stringify(vals[0].snd)); // (one from the effects-off board, one here)
   ok("sounds off (host): no sound", vals[1].snd.length === 2 && !t.fx("sounds off").some((l) => l.includes("MusicPlayer.setCurrentAudioclip")), JSON.stringify(vals[1].snd));
-  ok("sounds off from White: no change, a reply", t.value("white asks") === false || t.step("white asks").value === "false", t.step("white asks").value);
+  ok("sounds off from White: no change, a reply", t.step("white asks").value === "false", t.step("white asks").value);
   ok("sounds off from White: told the sounds are shared", t.fx("white asks").some((l) => l.includes('"Player.broadcast" "White"') && l.includes("Table sounds are shared")), JSON.stringify(t.fx("white asks").filter((l) => l.includes("broadcast"))));
   ok("sounds off from White: the next death still has its sound", vals[2].snd.length === 3, JSON.stringify(vals[2].snd));
   ok("mtg sounds test death plays it now", t.fx("test sound").some((l) => l.includes('"MusicPlayer.setCurrentAudioclip"')), JSON.stringify(t.fx("test sound").filter((l) => l.includes("Music") || l.includes("broadcast"))));
