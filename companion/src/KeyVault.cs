@@ -13,7 +13,8 @@ namespace MtgCompanion
     public static class KeyVault
     {
         public const string Field = "keyProtected";
-        // (fixed extra entropy: another program running as the same account can't open the blob without it)
+        // (fixed extra entropy, public in this source: it only stops a generic DPAPI reader from opening the blob by accident; a program
+        // that runs as the same account and knows it can still open the blob. The protection is against other accounts and other PCs.)
         static readonly byte[] Entropy = Encoding.UTF8.GetBytes("MTG Companion own-server key v1");
 
         public static string Protect(string key)

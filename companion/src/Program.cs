@@ -54,6 +54,13 @@ namespace MtgCompanion
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
 
+        // the KEY after --probe-login URL, wherever --probe-login stands among the arguments; none (or another flag): the default key (c14-2)
+        internal static string ProbeKey(string[] args)
+        {
+            int i = Array.IndexOf(args, "--probe-login");
+            return i >= 0 && i + 2 < args.Length && !args[i + 2].StartsWith("--") ? args[i + 2] : "tts-local";
+        }
+
         static void Out(string text, string file)
         {
             if (file != null) try { File.WriteAllText(file, text, new UTF8Encoding(false)); } catch { }
@@ -174,7 +181,7 @@ namespace MtgCompanion
             }
             if (args.Contains("--probe-login"))
             {
-                var r = Probes.RelayLogin(Arg(args, "--probe-login"), args.Length > 2 ? args[2] : "tts-local", Logic.Room, 3000);
+                var r = Probes.RelayLogin(Arg(args, "--probe-login"), ProbeKey(args), Logic.Room, 3000);
                 Out("login: " + r.Kind + ", room " + (r.RoomFound ? r.RoomStatus : "not listed") + ", " + r.Ms + " ms" + (r.Detail != null ? " (" + r.Detail + ")" : "") + Environment.NewLine, Arg(args, "--out"));
                 return r.Kind == LoginKind.Ok ? 0 : 1;
             }

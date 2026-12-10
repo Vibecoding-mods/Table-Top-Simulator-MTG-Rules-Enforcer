@@ -320,6 +320,13 @@ namespace MtgCompanion
             bool stillShown = c.WindowVisible;
             w.IdleCheck(DateTime.UtcNow.AddSeconds(25));
             Check("a page polling counts as the window shown; 20 s without a poll: hidden (the watcher slows down)", shownByPoll && stillShown && !c.WindowVisible);
+            // c17-1: the fallback window never polls, so it must not be taken for idle while it is on screen
+            c.WindowVisible = true;
+            w.FormVisible = () => true;
+            w.IdleCheck(DateTime.UtcNow.AddSeconds(3600));
+            bool keptShown = c.WindowVisible;
+            w.FormVisible = null;
+            Check("c17-1: a fallback window that is on screen is not hidden by the idle timer", keptShown);
             w.Managing = false;
             c.WindowVisible = true;
 
@@ -381,6 +388,10 @@ namespace MtgCompanion
             c.Rows[4].V = new Verdict(Light.Red, "Code.exe (process 4242) is using port 39998.").WithFix(Fixes.ShowProgram, "Show the program");
             res = Act(w, "fix:4:show-program");
             Check("show-program opens Task Manager", J.Bool(res, "ok") && effects.Contains("run taskmgr.exe"), string.Join("|", effects));
+            Check("c17-3: a wsl-cores id outside Logic.WslCoreChoices is unknown, not a write", J.Str(Act(w, "wsl-cores-7"), "message") == "Unknown action." && J.Str(Act(w, "wsl-cores-x"), "message") == "Unknown action.", J.Write(Act(w, "wsl-cores-7")));
+            Check("c17-5: a log under the tail size keeps its first line; a cut tail drops the partial one",
+                Logic.TailLines("a\nb\nc\n", false, 10).Count == 3 && Logic.TailLines("a\nb\nc\n", false, 10)[0] == "a"
+                && Logic.TailLines("art\nb\nc\n", true, 10).Count == 2 && Logic.TailLines("art\nb\nc\n", true, 10)[0] == "b" && Logic.TailLines("a\nb\nc\n", false, 2)[0] == "b");
 
             var o = new Controller(Layout.Make(Mode.Friend, tmp), true, tmp, tmp, "x.exe");
             o.Game = Game.None("No game.");

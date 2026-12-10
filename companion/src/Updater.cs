@@ -195,14 +195,16 @@ namespace MtgCompanion
             var plan = Updates.Plan(Local(), m, Format);
             var r = new CheckResult { Release = rel, Manifest = m, Plan = plan };
             r.Text = plan.Refused ?? (plan.UpToDate ? "Up to date (" + m.Version + ")." : Updates.Describe(plan, m));
-            try
-            {
-                var dir = DownloadDir(m.Version);
-                Directory.CreateDirectory(dir);
-                File.WriteAllBytes(Path.Combine(dir, Updates.ManifestAsset), bytes);
-                File.WriteAllText(Path.Combine(dir, Updates.SignatureAsset), sig, new UTF8Encoding(false));
-            }
-            catch { }
+            // (kept only for an update that can be offered or installed later: an up-to-date or refused check left one folder per version, c16-3)
+            if (plan.Refused == null && !plan.UpToDate)
+                try
+                {
+                    var dir = DownloadDir(m.Version);
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(Path.Combine(dir, Updates.ManifestAsset), bytes);
+                    File.WriteAllText(Path.Combine(dir, Updates.SignatureAsset), sig, new UTF8Encoding(false));
+                }
+                catch { }
             return r;
         }
 
@@ -217,6 +219,11 @@ namespace MtgCompanion
         public static bool Verified(string file, UpdatePart p)
         {
             try { return File.Exists(file) && new FileInfo(file).Length == p.Size && Sha256Of(file) == p.Sha256; } catch { return false; }
+        }
+
+        static bool HereAtSize(string file, UpdatePart p)
+        {
+            try { return File.Exists(file) && new FileInfo(file).Length == p.Size; } catch { return false; }
         }
 
         // every part of the plan into updates\<tag>\, verified; null when all are there, else why not
@@ -337,7 +344,7 @@ namespace MtgCompanion
             // the package may be half put back, so it is judged only after that is finished, below)
             if (!File.Exists(JournalPath(L.Home)))
             {
-                var early = NotReady(m, Updates.Plan(Local(), m, Format));
+                var early = NotReady(m, Updates.Plan(Local(), m, Format), true);
                 if (early != null) return early;
             }
             if (fx.Locked())
@@ -400,13 +407,15 @@ namespace MtgCompanion
         }
 
         // why this plan can't be installed now (refused, nothing to do, a download missing or changed), or null
-        ApplyResult NotReady(UpdateManifest m, UpdatePlan plan)
+        // cheap: only that each part is there at its size (the early check before the game lock; the SHA-256 of a
+        // multi-GB images tar is read once, under the mutex, c16-4)
+        ApplyResult NotReady(UpdateManifest m, UpdatePlan plan, bool cheap = false)
         {
             if (plan.Refused != null) return new ApplyResult { Text = plan.Refused };
             if (plan.UpToDate) return new ApplyResult { Ok = true, Text = "Up to date (" + m.Version + ")." };
             var dir = DownloadDir(m.Version);
             foreach (var p in plan.Fetch)
-                if (!Verified(Path.Combine(dir, p.File), p)) return new ApplyResult { Text = "The update isn't fully downloaded (" + p.File + "): check for updates again." };
+                if (!(cheap ? HereAtSize(Path.Combine(dir, p.File), p) : Verified(Path.Combine(dir, p.File), p))) return new ApplyResult { Text = "The update isn't fully downloaded (" + p.File + "): check for updates again." };
             return null;
         }
 

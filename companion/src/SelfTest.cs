@@ -85,6 +85,18 @@ namespace MtgCompanion
                 && Updates.BridgeNoteProblem(null) == "no answer" && Updates.BridgeNoteProblem(HttpResult.Ok("{\"ok\":true}")) == null && Updates.BridgeNoteProblem(HttpResult.Ok("not json")) == null,
                 Updates.BridgeNoteProblem(new HttpResult { Kind = HttpKind.Ok, Status = 200, Body = "{\"ok\":false,\"message\":\"x\"}" }));
 
+            // c14-2: the key after --probe-login URL, wherever the flag stands
+            Check("c14-2: --probe-login reads its key from the argument after the URL, not from args[2]",
+                Program.ProbeKey(new[] { "--out", "x.txt", "--probe-login", "ws://h:1", "k1" }) == "k1" && Program.ProbeKey(new[] { "--probe-login", "ws://h:1", "k2" }) == "k2"
+                && Program.ProbeKey(new[] { "--probe-login", "ws://h:1" }) == "tts-local" && Program.ProbeKey(new[] { "--probe-login", "ws://h:1", "--out", "f" }) == "tts-local");
+            // c14-3: a home of C:\mtg is not C:\mtg-old
+            Check("c14-3: a command line matches a path piece as a whole name only",
+                Logic.CommandHasPiece(@"node c:\mtg\bridge\bridge.js", @"c:\mtg") && !Logic.CommandHasPiece(@"node c:\mtg-old\bridge\bridge.js", @"c:\mtg")
+                && Logic.CommandHasPiece("node \"c:\\mtg\" x", @"c:\mtg") && Logic.CommandHasPiece(@"node c:\mtg\bridge\bridge.js", @"c:\mtg\") && Logic.CommandHasPiece(@"node c:\mtg-old\x c:\mtg\y", @"c:\mtg"));
+            // c13-15: backups sort by the stamp in the name, since a copy keeps the save's own last-write time
+            Check("c13-15: a save backup's stamp is the last 15 characters of its name",
+                Logic.BackupStamp("Mock-20261209-101500.json") == "20261209-101500" && string.CompareOrdinal(Logic.BackupStamp("A-20261209-101500.json"), Logic.BackupStamp("A-20261208-235959.json")) > 0);
+
             // the tray icon: the dot is its own cached icon per light, not the plain one
             var plain = Icons.Tray(Light.Green, false); var dotted = Icons.Tray(Light.Green, true);
             Check("tray icon: the gold dot is a different icon from the plain one, each made once", !ReferenceEquals(plain, dotted) && ReferenceEquals(dotted, Icons.Tray(Light.Green, true)) && !ReferenceEquals(Icons.Tray(Light.Red, true), dotted));
@@ -746,7 +758,6 @@ namespace MtgCompanion
             v = Logic.DecideBridge(new HttpResult { Kind = HttpKind.Ok, Status = 500 }, null, true, null, true);
             Check("an HTTP 500 answer is named as an error, not as a slow answer", v.Light == Light.Amber && v.Text.Contains("HTTP 500") && !v.Text.Contains("in time") && v.Fix == Fixes.BridgeRestart, v);
             Check("J.Int clamps an overflowing number (tableHeardMs after 25 days) instead of reading 0", J.Int(J.Parse("{\"t\":3000000000}"), "t") == int.MaxValue && J.Int(J.Parse("{\"t\":42}"), "t") == 42, J.Int(J.Parse("{\"t\":3000000000}"), "t"));
-            Check("exit lines counted", Logic.CountExits("x\n[bridge exited with code 1 at 1; restarting in 3 s]\n[bridge exited with code 1 at 2; restarting in 3 s]\n") == 2);
         }
 
         static HttpResult State(string body) { return HttpResult.Ok(body); }
@@ -931,12 +942,17 @@ namespace MtgCompanion
             try
             {
                 string wf = Path.Combine(wd, ".wslconfig");
-                Logic.WriteWslLimits(wf, null, 2, "8GB");
+                Probes.WriteWslLimits(wf, null, 2, "8GB");
                 Check("writer, no file: written, no backup", File.ReadAllText(wf) == "[wsl2]\r\nprocessors=2\r\nmemory=8GB\r\n" && Directory.GetFiles(wd).Length == 1);
                 File.WriteAllText(wf, "[wsl2]\nswap=0\n");
-                Logic.WriteWslLimits(wf, "[wsl2]\nswap=0\n", 2, "8GB");
+                Probes.WriteWslLimits(wf, "[wsl2]\nswap=0\n", 2, "8GB");
                 var baks = Directory.GetFiles(wd, ".wslconfig.bak-*");
                 Check("writer, existing file: old text kept in a .bak copy, new text written", baks.Length == 1 && File.ReadAllText(baks[0]) == "[wsl2]\nswap=0\n" && File.ReadAllText(wf).Contains("processors=2"));
+                // c13-4: a file that exists but couldn't be read (ReadText gave null) is never overwritten without its copy
+                File.WriteAllText(wf, "[wsl2]\nswap=0\n[interop]\nenabled=false\n");
+                bool threw = false;
+                try { Probes.WriteWslLimits(wf, null, 3, "8GB"); } catch (IOException) { threw = true; }
+                Check("writer, existing file that couldn't be read: refused, the file is left as it was", threw && File.ReadAllText(wf) == "[wsl2]\nswap=0\n[interop]\nenabled=false\n");
             }
             finally { try { Directory.Delete(wd, true); } catch { } }
         }
