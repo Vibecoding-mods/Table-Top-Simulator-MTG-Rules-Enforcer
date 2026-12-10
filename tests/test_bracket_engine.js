@@ -286,7 +286,7 @@ check("build: results kept (standalone only), dates, data date = oldest source",
 check("build: the built index works in the engine end to end", () => withBuilt((ix) => { const r = BE.estimate({ cards: ["Dramatic Reversal", "Isochron Scepter", "Fire"], commanders: ["Kykar, Wind's Fury"] }, ix); return eq([r.bracket, r.comboCount, r.unknownCards], [4, 1, 0]); }));
 
 // ───────── data: refresh rules on a fake network ─────────
-function fakeNet({ failSpellbook = false } = {}) {
+function fakeNet({ failSpellbook = false, variants = SB_VARIANTS } = {}) {
   const calls = [];
   const gz = (s) => zlib.gzipSync(Buffer.from(s));
   const files = {
@@ -294,7 +294,7 @@ function fakeNet({ failSpellbook = false } = {}) {
     "https://api.scryfall.com/bulk-data/oracle-tags?format=json": JSON.stringify({ updated_at: "2026-12-08T22:00:31+00:00", jsonl_download_uri: "https://data.example/oracle-tags.jsonl.gz" }),
     "https://data.example/oracle-cards.jsonl.gz": gz(SC_CARDS.map((c) => JSON.stringify(c)).join("\n")),
     "https://data.example/oracle-tags.jsonl.gz": gz(SC_TAGS.map((c) => JSON.stringify(c)).join("\n")),
-    [BD.SOURCES.spellbook]: gz(JSON.stringify({ timestamp: "2026-12-09T02:14:53+00:00", version: "7.4.4", variants: SB_VARIANTS, aliases: [{ id: "x", variant: null }] })),
+    [BD.SOURCES.spellbook]: gz(JSON.stringify({ timestamp: "2026-12-09T02:14:53+00:00", version: "7.4.4", variants, aliases: [{ id: "x", variant: null }] })),
   };
   const f = async (url, opts) => {
     calls.push({ url, headers: (opts && opts.headers) || {} });
@@ -332,6 +332,22 @@ check("refresh: a failed download keeps the last good index; retried after an ho
   const soon = await BD.refresh({ dir, fetch: bad.f, now: () => t1 + 60000, sleep: async () => {}, allowSmall: true });
   const later = await BD.refresh({ dir, fetch: fakeNet().f, now: () => t1 + BD.RETRY_MS + 1, sleep: async () => {}, allowSmall: true });
   return eq([r.ok, /503/.test(r.error), before === after, fs.existsSync(path.join(dir, BD.INDEX_FILE + ".tmp")), soon.skipped, later.ok && !later.skipped], [false, true, true, false, "retry later", true]);
+});
+check("port drift: none at or under 0.5% off, or with no combos; a warning just over it", () => {
+  const at = BD.portDrift({ tagMatch: 995, tagMismatch: 5 }), over = BD.portDrift({ tagMatch: 994, tagMismatch: 6 });
+  const today = BD.portDrift({ tagMatch: 124193, tagMismatch: 29 }), none = BD.portDrift({ tagMatch: 0, tagMismatch: 0 }), allOff = BD.portDrift({ tagMismatch: 3 });
+  return eq([at, /^6 of 1000 combos \(0\.60%\)/.test(over || ""), today, none, /^3 of 3 combos \(100\.00%\)/.test(allOff || "")], [null, true, null, null, true]);
+});
+check("port drift: a refresh whose dump tags disagree with our port warns, records it, and keeps the index", async () => {
+  const dir = tmpDir(), logs = [];
+  const flipped = SB_VARIANTS.map((v) => (v.id === "v-early" ? { ...v, bracketTag: "E" } : v));
+  const r = await BD.refresh({ dir, fetch: fakeNet({ variants: flipped }).f, now: () => 1e12, sleep: async () => {}, allowSmall: true, log: (m) => logs.push(m) });
+  const st = JSON.parse(fs.readFileSync(path.join(dir, "refresh-state.json"), "utf8"));
+  const dir2 = tmpDir();
+  const clean = await BD.refresh({ dir: dir2, fetch: fakeNet().f, now: () => 1e12, sleep: async () => {}, allowSmall: true });
+  const st2 = JSON.parse(fs.readFileSync(path.join(dir2, "refresh-state.json"), "utf8"));
+  return eq([r.ok, /^1 of 4 combos/.test(r.portDrift || ""), st.portDrift === r.portDrift, logs.some((l) => /warning: 1 of 4 combos/.test(l)), !!BD.loadIndex(dir), clean.portDrift, st2.portDrift],
+    [true, true, true, true, true, null, null]);
 });
 check("refresh: a short download is refused (too few cards)", async () => {
   const dir = tmpDir();

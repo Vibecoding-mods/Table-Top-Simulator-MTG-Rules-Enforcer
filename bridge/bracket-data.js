@@ -367,6 +367,18 @@ function takeLock(dir, now) {
   try { fs.rmSync(f, { force: true }); fs.writeFileSync(f, JSON.stringify({ pid: process.pid, at: now }), { flag: "wx" }); return true; } catch (_) { return false; }
 }
 
+// The build re-runs our port of Spellbook's ladder on every combo and compares it with the dump's own bracketTag. On
+// 2026-12-09 it matched 99.98% (29 of 124,222 off, all card-data differences). A share off above PORT_DRIFT_MAX means
+// Spellbook's rules probably changed under our port: say so, so the port gets re-checked. The index is still kept.
+const PORT_DRIFT_MAX = 0.005;
+function portDrift(counts) {
+  const n = (counts && counts.tagMatch || 0) + (counts && counts.tagMismatch || 0);
+  if (!n) return null;
+  const share = counts.tagMismatch / n;
+  if (share <= PORT_DRIFT_MAX) return null;
+  return `${counts.tagMismatch} of ${n} combos (${(share * 100).toFixed(2)}%) get a different bracket tag from our port than from Commander Spellbook: its bracket rules may have changed, re-check bridge/bracket-engine.js against its estimate_bracket`;
+}
+
 // Downloads and rebuilds the index unless the last success is under a day old (or the last failure under an hour).
 async function refresh(opts = {}) {
   const o = {
@@ -410,11 +422,13 @@ async function refresh(opts = {}) {
     if (index.counts.combos < MIN_COMBOS && !opts.allowSmall) throw new Error(`spellbook: only ${index.counts.combos} combos (a download cut short?)`);
     fs.writeFileSync(tmp, JSON.stringify(index));
     fs.renameSync(tmp, file);
-    writeState(o.dir, { ...st, lastSuccess: t0, lastFailure: st.lastFailure || null, lastError: null });
+    const drift = portDrift(index.counts);
+    writeState(o.dir, { ...st, lastSuccess: t0, lastFailure: st.lastFailure || null, lastError: null, portDrift: drift });
+    if (drift) o.log(`bracket data: warning: ${drift}`);
     cache = null;
     const ms = o.now() - t0;
     o.log(`bracket data: ${index.counts.combos} combos, ${index.counts.names} cards, ${ms} ms`);
-    return { ok: true, index, ms, file };
+    return { ok: true, index, ms, file, portDrift: drift };
   } catch (e) {
     try { fs.rmSync(tmp, { force: true }); } catch (_) { /* none */ }
     writeState(o.dir, { ...st, lastFailure: t0, lastError: String(e && e.message || e) });
@@ -439,4 +453,4 @@ function loadIndex(dir) {
 }
 
 module.exports = { F, C, P, SOURCES, HEADERS, INDEX_FILE, LOCK_FILE, INDEX_FORMAT, INDEX_VERSION, DAY_MS, RETRY_MS, SCRYFALL_GAP_MS, defaultDir,
-  streamJsonArray, streamJsonLines, maybeGunzip, buildIndex, extraTurnGoesToOthers, refresh, loadIndex, isCommanderCard, neverLegal };
+  streamJsonArray, streamJsonLines, maybeGunzip, buildIndex, extraTurnGoesToOthers, portDrift, PORT_DRIFT_MAX, refresh, loadIndex, isCommanderCard, neverLegal };
