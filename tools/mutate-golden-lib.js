@@ -25,7 +25,7 @@ function runMutations(file, test, mutations, pattern) {
   process.on("SIGINT", () => { restore(); process.exit(130); });
 
   // the gate itself must be green on the pristine file, or every "caught" below means nothing
-  const base = spawnSync(process.execPath, [test], { encoding: "utf8" });
+  const base = spawnSync(process.execPath, [test], { encoding: "utf8", timeout: 600000, maxBuffer: 1 << 26 });
   if (base.status !== 0) { console.error(`the golden fails on the pristine file:\n${base.stdout.slice(0, 2000)}`); process.exit(2); }
 
   const pat = pattern ? new RegExp(pattern, "i") : null;
@@ -40,7 +40,7 @@ function runMutations(file, test, mutations, pattern) {
     const n = pristine.split(from).length - 1;
     if (n !== 1) { skipped++; console.log(`SKIP  ${label}: 'from' found ${n} times`); continue; }
     fs.writeFileSync(file, pristine.replace(from, () => to));
-    const r = spawnSync(process.execPath, [test], { encoding: "utf8" });
+    const r = spawnSync(process.execPath, [test], { encoding: "utf8", timeout: 600000, maxBuffer: 1 << 26 });
     restore();
     const fails = r.stdout.match(/^FAIL .*/gm) || [];
     if (equivalent) { equiv++; console.log(`${r.status === 0 ? "EQUIV (escaped, as argued)" : "EQUIV but caught: the argument is wrong"}  ${label}${r.status ? `: ${fails[0]}` : ""}`); continue; }
@@ -49,9 +49,9 @@ function runMutations(file, test, mutations, pattern) {
     else if (r.status !== 0) { escaped++; console.log(`ESCAPED (no named FAIL line: the test crashed, status ${r.status}, so no check caught it)  ${label}: ${(r.stderr || "").slice(0, 200)}`); }
     else { escaped++; console.log(`ESCAPED  ${label}`); }
   }
-  const graded = caught + escaped;
-  const rate = graded ? (100 * escaped) / graded : 0;
-  console.log(`\n${caught} caught, ${escaped} escaped of ${graded} (escape rate ${rate.toFixed(1)}%: ${rate === 0 ? "0%, check the mutants vary in kind" : rate < 25 ? "SOUND" : "WEAK"}); ${equiv} equivalent, ${skipped} skipped`);
+  const ranCount = caught + escaped;
+  const rate = ranCount ? (100 * escaped) / ranCount : 0;
+  console.log(`\n${caught} caught, ${escaped} escaped of ${ranCount} (escape rate ${rate.toFixed(1)}%: ${rate === 0 ? "0%, check the mutants vary in kind" : rate < 25 ? "SOUND" : "WEAK"}); ${equiv} equivalent, ${skipped} skipped`);
   process.exit(escaped || skipped ? 1 : 0);
 }
 

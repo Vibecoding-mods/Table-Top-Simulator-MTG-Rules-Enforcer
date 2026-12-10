@@ -57,21 +57,28 @@ const M = [
 ];
 
 const only = process.env.MUT_ONLY ? new RegExp(process.env.MUT_ONLY) : null;
-let named = 0, applied = 0;
+let named = 0, applied = 0, stale = 0, other = 0, escaped = 0;
+// the test must be green on the unmutated save, or every "caught" below could be a check that was red already
+{
+  fs.writeFileSync(SAVE_FILE, JSON.stringify(save));
+  try { execFileSync(process.execPath, [path.join(ROOT, "tests", "test_table_custom_bans.js")], { env: { ...process.env, TABLE_SAVE: SAVE_FILE }, stdio: "pipe", timeout: 900000, maxBuffer: 1 << 26 }); }
+  catch (e) { try { fs.unlinkSync(SAVE_FILE); } catch {} console.error("the test is red on the unmutated save (nothing below would mean anything):\n" + String(e.stdout).slice(0, 1500) + String(e.stderr).slice(0, 500)); process.exit(2); }
+}
 try {
   for (const [name, from, to, wants] of M.filter(([n]) => !only || only.test(n))) {
     const n = pristine.split(from).length - 1;
-    if (n !== 1) { console.log(`NOT APPLIED (found ${n}x)  ${name}`); continue; }
+    if (n !== 1) { console.log(`NOT APPLIED (found ${n}x)  ${name}`); stale++; continue; }
     applied++;
     fs.writeFileSync(SAVE_FILE, JSON.stringify({ ...save, LuaScript: pristine.replace(from, () => to) }));
     let fails = [];
-    try { execFileSync(process.execPath, [path.join(ROOT, "tests", "test_table_custom_bans.js")], { env: { ...process.env, TABLE_SAVE: SAVE_FILE }, stdio: "pipe" }); }
+    try { execFileSync(process.execPath, [path.join(ROOT, "tests", "test_table_custom_bans.js")], { env: { ...process.env, TABLE_SAVE: SAVE_FILE }, stdio: "pipe", timeout: 900000, maxBuffer: 1 << 26 }); }
     catch (e) { fails = String(e.stdout).split("\n").filter((l) => l.startsWith("FAIL ")); if (!fails.length) fails = [`(crashed) ${String(e.stderr).split("\n").find((l) => l.trim()) || ""}`]; }
     const missed = wants.filter((w) => !fails.some((l) => l.startsWith(`FAIL ${w}`)));
     const lua = fails.some((l) => l.startsWith("FAIL no Lua errors"));
-    if (!missed.length) named++;
+    if (!missed.length) named++; else if (fails.length) other++; else escaped++;
     console.log(`${!missed.length ? "caught " : fails.length ? "OTHER  " : "ESCAPED"}  ${name}${lua ? " (+Lua error)" : ""}${missed.length ? `   missed "${missed.join('", "')}"${fails.length ? `, got ${fails[0].slice(0, 140)}` : ""}` : ""}`);
   }
 } finally { try { fs.unlinkSync(SAVE_FILE); } catch {} }
 if (sha(buildSave().LuaScript) !== LUA_SHA) throw new Error("the table's sources changed during the run");
-console.log(`\n${applied} applied, ${named} caught by name; sources unchanged (sha256)`);
+console.log(`\n${applied} applied, ${named} caught by name, ${other} caught by another check, ${escaped} escaped, ${stale} not applied (stale); sources unchanged (sha256)`);
+process.exit(stale || other || escaped || applied === 0 ? 1 : 0);

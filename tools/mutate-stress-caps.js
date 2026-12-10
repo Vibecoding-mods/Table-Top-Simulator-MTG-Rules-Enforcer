@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
+const { graded } = require("./mutate-golden-lib"); // (a CRASH: entry is no check catching a mutant)
 
 const ROOT = path.join(__dirname, "..");
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
@@ -73,7 +74,7 @@ const runTest = (spec, mutant) => {
   const r = spawnSync(process.execPath, [path.join(ROOT, spec.test)], { encoding: "utf8", timeout: 1200000, maxBuffer: 1 << 26, env });
   const failed = [];
   for (const line of String(r.stdout).split("\n")) if (/^FAIL /.test(line)) failed.push(line.slice(5, 100));
-  if (r.status !== 0 && !failed.length) failed.push(`${spec.test} exit ${r.status} ${String(r.stderr).slice(0, 200)}`);
+  if (r.status !== 0 && !failed.length) failed.push(`CRASH: ${spec.test} exit ${r.status} ${String(r.stderr).slice(0, 200)}`);
   return failed;
 };
 // (the tests must pass on the real files first, and on an unchanged copy: a copy that fails by itself proves nothing)
@@ -96,8 +97,8 @@ for (const [label, file, from, to] of MUTATIONS) {
   let failed;
   try { fs.writeFileSync(spec.copy, src.replace(from, () => to)); failed = runTest(spec, true); }
   finally { fs.rmSync(spec.copy, { force: true }); checkPristine(); }
-  if (failed.length) { caught++; console.log(`caught   ${label}: ${failed.slice(0, 3).join(" | ")}${failed.length > 3 ? ` (+${failed.length - 3})` : ""}`); }
-  else { survived++; console.log(`SURVIVED ${label}`); }
+  if (graded(failed)) { caught++; console.log(`caught   ${label}: ${failed.slice(0, 3).join(" | ")}${failed.length > 3 ? ` (+${failed.length - 3})` : ""}`); }
+  else { survived++; console.log(`SURVIVED ${label}${failed.length ? ` (the test only crashed: ${failed[0]})` : ""}`); }
 }
 console.log(`${caught} caught, ${survived} survived; the real files unchanged (sha256), the copies removed`);
 process.exit(survived ? 1 : 0);
