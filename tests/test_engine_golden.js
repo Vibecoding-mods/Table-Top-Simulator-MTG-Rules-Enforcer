@@ -19,6 +19,10 @@ const SRC = process.env.ENGINE_HARNESS_SRC || null;
 // ENGINE_CASES=<regex>: only the cases whose name matches; ENGINE_FAIL_FAST=1: stop at the first case that differs
 const CASES = process.env.ENGINE_CASES ? new RegExp(process.env.ENGINE_CASES) : null;
 const FAST = !!process.env.ENGINE_FAIL_FAST;
+// ENGINE_RETRIES=n: re-runs of a differing case before it fails (default 2; 0 for a build expected to differ);
+// ENGINE_SAVE=<file>: every case's record as run, one JSON line each (to read a difference whole)
+const RETRIES = Number(process.env.ENGINE_RETRIES ?? 2);
+const SAVE = process.env.ENGINE_SAVE || null;
 const DIR = path.join(__dirname, "golden", "engine");
 const MAX_LINES = Number(process.env.ENGINE_DIFF_LINES || 12);
 
@@ -47,12 +51,12 @@ function explain(w, g) {
   const got = new Map();
   let failed = 0;
   let flaky = 0;
-  const check = (w, g, again) => {
+  const check = async (w, g, again) => {
     if (!g) { failed++; console.log(`FAIL ${w.name}: case not run (removed from tests/golden/engine-run.js?)`); return; }
     if (JSON.stringify(w) === JSON.stringify(g)) return;
     // (a few cases differ now and then between two runs of one build: the harness's wall-clock budgets under load.
     // A case that differs is run up to twice more; a behaviour change differs every time)
-    for (let k = 0; again && k < 2; k++) if (JSON.stringify(w) === JSON.stringify(again())) { flaky++; console.log(`  ${w.name}: matched on run ${k + 2}`); return; }
+    for (let k = 0; again && k < RETRIES; k++) if (JSON.stringify(w) === JSON.stringify(await again())) { flaky++; console.log(`  ${w.name}: matched on run ${k + 2}`); return; }
     failed++;
     console.log(`FAIL ${w.name}: ${explain(w, g).join("\n")}`);
   };
@@ -75,28 +79,32 @@ function explain(w, g) {
       got.set(c.name, r);
       if (process.env.ENGINE_VERBOSE) console.log(`  ${c.name}: ${r.steps?.length ?? 0} steps, ${r.end || r.start || r.crash}`);
       const w = want.find((x) => x.name === c.name);
-      if (w) check(w, r, () => R.javaCase(eng, c).catch((e) => ({ name: c.name, crash: String(e.message).split("\n")[0] })));
+      if (w) await check(w, r, () => R.javaCase(eng, c).catch((e) => ({ name: c.name, crash: String(e.message).split("\n")[0] })));
       if (stop()) break;
     }
     eng.quit();
   }
   if (LAYER !== "java" && !stop() && want.some((w) => w.name.startsWith("wire/"))) {
     for (const i of [img.node, img.relay]) if (!R.imageExists(i)) { console.log(`FAIL no image ${i}`); process.exit(2); }
-    const stack = await R.wireStack(img);
+    let stack = await R.wireStack(img), fresh = true;
     try {
       for (const c of R.wireCases().filter((x) => want.some((w) => w.name === x.name))) {
+        // ENGINE_WIRE_FRESH=1: a new relay + node per case (a build whose room stays "in game" after a game ends)
+        if (process.env.ENGINE_WIRE_FRESH === "1" && !fresh) { stack.down(); stack = await R.wireStack(img); }
+        fresh = false;
         let r;
         try { r = await R.wireCase(stack, c); } catch (e) { r = { name: c.name, crash: String(e.message).split("\n")[0] }; }
         got.set(c.name, r);
-        check(want.find((x) => x.name === c.name), r, () => R.wireCase(stack, c).catch((e) => ({ name: c.name, crash: String(e.message).split("\n")[0] })));
+        await check(want.find((x) => x.name === c.name), r, () => R.wireCase(stack, c).catch((e) => ({ name: c.name, crash: String(e.message).split("\n")[0] })));
         if (stop()) break;
       }
     } finally { stack.down(); }
   }
   if (!stop()) {
-    for (const w of want) if (!got.has(w.name)) check(w, null);
+    for (const w of want) if (!got.has(w.name)) await check(w, null);
     for (const name of got.keys()) if (!want.some((w) => w.name === name)) { failed++; console.log(`FAIL ${name}: new case not in the golden (re-capture)`); }
   }
+  if (SAVE) fs.writeFileSync(SAVE, [...got.values()].map((r) => JSON.stringify(r)).join("\n") + "\n");
   const s = Math.round((Date.now() - t0) / 1000);
   console.log(failed ? `\n${failed} of ${want.length} engine cases differ (${img.build}, ${s} s)` : `all ${want.length} engine cases match (${img.build}, ${s} s${flaky ? `; ${flaky} matched only on a re-run` : ""})`);
   process.exit(failed ? 1 : 0);

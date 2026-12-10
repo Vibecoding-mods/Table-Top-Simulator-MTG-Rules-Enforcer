@@ -8,7 +8,7 @@
  },
  "at": "2026-12-10",
  "files": {
-  "java-edge.json": 571276,
+  "java-edge.json": 756204,
   "java-game-2hg-shared-turns.json": 621871,
   "java-game-2p-cmddmg-vs-tax.json": 432485,
   "java-game-2p-kykar-vs-niv.json": 844763,
@@ -20,7 +20,7 @@
   "java-game-planechase.json": 716852,
   "java-game-standard-1v1.json": 553338,
   "java-game-standard-seed3.json": 785618,
-  "java-rule.json": 1431020,
+  "java-rule.json": 2050242,
   "java-scenario-kw.json": 5459647,
   "java-scenario-live.json": 5668337,
   "java-scenario-mech.json": 6332182,

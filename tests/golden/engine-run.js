@@ -169,7 +169,12 @@ function answer(p, gv, ctx) {
   const s = (ctx.seat[me] ||= { tried: {}, pays: 0 });
   const out = (output) => ({ type, output });
   switch (type) {
-    case "mulligan": return out({ type: "mulliganDecision", keep: true });
+    case "mulligan": {
+      // keep, unless the case asks this seat to mulligan first (ctx.mulligans: { seat: how many })
+      const keep = (s.mulled || 0) >= (ctx.mulligans?.[me] || 0);
+      if (!keep) s.mulled = (s.mulled || 0) + 1;
+      return out({ type: "mulliganDecision", keep });
+    }
     // (upstream Manabrew asks who starts when the start names nobody; the deployed engine never asks)
     case "chooseStartingPlayer": return out({ type: "chooseStartingPlayerDecision", playerId: (input.playerIds || [])[0] });
     case "mulliganPutBack": return out({ type: "mulliganPutBackDecision", cardIds: (input.handCardIds || []).slice(0, input.count) });
@@ -185,9 +190,12 @@ function answer(p, gv, ctx) {
       }
       return out({ type: "pass" });
     }
-    case "payManaCost": return out(++s.pays > 2 ? { type: "cancel" } : { type: "pay", auto: true });
+    // (ctx.confirmPool: once autopay has filled the pool, confirm from it; the default policy never does)
+    case "payManaCost": return out(++s.pays > 2 ? { type: "cancel" } : ctx.confirmPool && input.canConfirmFromPool ? { type: "pay", auto: false } : { type: "pay", auto: true });
     case "chooseBoardTargets": {
-      const c = input.candidates || [];
+      // (ctx.targetName: the cards of that name first)
+      const all = input.candidates || [], named = (x) => x.kind === "card" && (gv.zones || []).some((z) => (z.cards || []).some((k) => k.id === x.id && k.identity?.name === ctx.targetName));
+      const c = ctx.targetName ? [...all.filter(named), ...all.filter((x) => !named(x))] : all;
       const n = Math.min(Math.max(input.minTargets || 0, 1), input.maxTargets ?? c.length, c.length);
       if (!n && (input.minTargets || 0) > 0) return out({ type: "cancel" });
       return out({ type: "boardTargets", chosen: c.slice(0, n).map(({ kind, id }) => ({ kind, id })) });
@@ -217,14 +225,16 @@ function answer(p, gv, ctx) {
     }
     case "chooseDamageAssignmentOrder": return out({ type: "damageAssignmentOrderDecision", orderedBlockerIds: input.blockerIds || [] });
     case "chooseCombatDamageAssignment": {
-      if (ctx.damageTo === "lethal") {
+      // (under: 1 damage only, an assignment the engine must refuse; lethalPlus: one more than lethal to each blocker)
+      if (ctx.damageTo === "under") return out({ type: "combatDamageAssignmentDecision", assignments: [{ assigneeId: (input.blockerIds || [])[0] || input.defenderId, damage: 1 }] });
+      if (ctx.damageTo === "lethal" || ctx.damageTo === "lethalPlus") {
         const cards = (gv.zones || []).flatMap((z) => z.cards || []);
         let left = input.totalDamage;
         const a = [];
         for (const id of input.blockerIds || []) {
           const c = cards.find((x) => x.id === id) || {};
           const lethal = input.attackerHasDeathtouch ? 1 : c.types?.includes("Planeswalker") && !c.types?.includes("Creature") ? Number(c.loyalty || 0) : Math.max(0, Number(c.toughness || 0) - Number(c.damage || 0));
-          const d = Math.min(left, lethal);
+          const d = Math.min(left, lethal + (ctx.damageTo === "lethalPlus" ? 1 : 0));
           if (d > 0) a.push({ assigneeId: id, damage: d });
           left -= d;
         }
@@ -486,6 +496,8 @@ function scenarioCase(name, budget = 30) {
 const P = (name, d, o = {}) => ({ name, ...deckOf(d), ...o });
 const atMain = (who = "player-0") => (p, gv) => (p.input?.type === "chooseAction") && p.decidingPlayerId === who && gv.activePlayerId === who && /^main/.test(gv.step || "") && !(gv.stack || []).length;
 const fixed = (ops) => ({ at: atMain(), ops: async () => ops });
+// a player's commander, by its engine id (the commander damage op names its source card)
+const commanderOf = (gv, player) => ((gv.zones || []).find((z) => z.zone === "command" && z.ownerId === player)?.cards || [])[0]?.id;
 // cast the card named (once), else the policy
 function castFirst(names) {
   const left = [...names];
@@ -534,6 +546,11 @@ function javaEdges() {
     { name: "edge/concede-mid-game", budget: 40, start: { players: [P("Blue", "test_rules_sac"), P("White", "test_rules_tax"), P("Red", "test_rules_exile")] },
       override: once((p, gv) => (gv.turn >= 2 && atMyMain(p, gv) ? raw({ kind: "concede", player: 1 }) : null)) },
     { name: "edge/concede-self-2p", budget: 10, start: two, override: once((p, gv) => (atMyMain(p, gv) ? raw({ kind: "concede" }) : null)) },
+    { name: "edge/concede-other-3p", budget: 40, start: { players: [P("Blue", "test_rules_sac"), P("White", "test_rules_tax"), P("Red", "test_rules_exile")] },
+      override: once((p, gv) => (gv.turn >= 2 && p.decidingPlayerId === "player-1" && atMyMain(p, gv) ? raw({ kind: "concede", player: 2 }) : null)) },
+    { name: "edge/apply-state-stack-not-empty", budget: 30, start: two,
+      override: once((p, gv) => (p.input?.type === "chooseAction" && (gv.stack || []).length ? raw({ kind: "apply_state", fixId: 6, ops: [{ op: "life", player: "player-0", n: 1 }] }) : null)) },
+    { name: "edge/apply-state-no-ops", budget: 20, start: two, override: once((p, gv) => (atMyMain(p, gv) ? raw({ kind: "apply_state", fixId: 7 }) : null)) },
     { name: "edge/apply-state-unknown-card", budget: 10, start: two, setup: fixed([{ op: "createCard", name: "No Such Card Anywhere", player: "player-0", zone: "hand" }]) },
     { name: "edge/apply-state-unknown-op", budget: 10, start: two, setup: fixed([{ op: "teleport", player: "player-0" }]) },
     { name: "edge/apply-state-mixed", budget: 30, start: two, setup: fixed([
@@ -543,7 +560,7 @@ function javaEdges() {
     { name: "edge/apply-state-not-at-priority", budget: 30, start: two, override: once((p) => (p.input?.type === "mulligan" ? raw({ kind: "apply_state", fixId: 5, ops: [{ op: "life", player: "player-0", n: 1 }] }) : null)) },
     { name: "rule/extra-turns-walk-nexus", budget: 60, start: two, setup: fixed([
       { op: "createCard", name: "Time Walk", player: "player-0", zone: "hand" }, { op: "createCard", name: "Nexus of Fate", player: "player-0", zone: "hand" },
-      { op: "mana", player: "player-0", mana: "U U C C C C C C C" }]), override: castFirst(["Time Walk", "Nexus of Fate"]) },
+      ...Array.from({ length: 9 }, () => ({ op: "createCard", name: "Island", player: "player-0", zone: "battlefield" }))]), override: castFirst(["Time Walk", "Nexus of Fate"]), ctx: { confirmPool: true } },
     { name: "rule/attack-tax-ghostly-prison", budget: 40, start: two, setup: fixed([
       { op: "createCard", name: "Ghostly Prison", player: "player-1", zone: "battlefield" }, { op: "createCard", name: "Grizzly Bears", player: "player-0", zone: "battlefield" },
       { op: "createCard", name: "Hill Giant", player: "player-0", zone: "battlefield" }, { op: "mana", player: "player-0", mana: "C C" }]) },
@@ -555,7 +572,12 @@ function javaEdges() {
       { op: "createCard", name: "Colossal Dreadmaw", player: "player-0", zone: "battlefield" }, { op: "createCard", name: "Grizzly Bears", player: "player-1", zone: "battlefield" }]), ctx: { damageTo: "lethal" } },
     { name: "rule/trample-lethal-damaged-blocker", budget: 40, start: two, setup: fixed([
       { op: "createCard", name: "Colossal Dreadmaw", player: "player-0", zone: "battlefield" }, { op: "createCard", name: "Hill Giant", player: "player-1", zone: "battlefield" },
-      { op: "createCard", name: "Shock", player: "player-0", zone: "hand" }, { op: "mana", player: "player-0", mana: "R" }]), override: castFirst(["Shock"]), ctx: { damageTo: "lethal" } },
+      { op: "createCard", name: "Shock", player: "player-0", zone: "hand" }, { op: "mana", player: "player-0", mana: "R" }]), override: castFirst(["Shock"]), ctx: { damageTo: "lethal", targetName: "Hill Giant", confirmPool: true } },
+    { name: "rule/trample-damaged-blocker-split", budget: 40, start: two, setup: fixed([
+      { op: "createCard", name: "Colossal Dreadmaw", player: "player-0", zone: "battlefield" }, { op: "createCard", name: "Hill Giant", player: "player-1", zone: "battlefield" },
+      { op: "createCard", name: "Shock", player: "player-0", zone: "hand" }, { op: "mana", player: "player-0", mana: "R" }]), override: castFirst(["Shock"]), ctx: { damageTo: "lethalPlus", targetName: "Hill Giant", confirmPool: true } },
+    { name: "rule/trample-under-total", budget: 40, start: two, setup: fixed([
+      { op: "createCard", name: "Colossal Dreadmaw", player: "player-0", zone: "battlefield" }, { op: "createCard", name: "Grizzly Bears", player: "player-1", zone: "battlefield" }]), ctx: { damageTo: "under" } },
     { name: "rule/trample-over-planeswalker", budget: 40, start: two, setup: fixed([
       { op: "createCard", name: "Colossal Dreadmaw", player: "player-0", zone: "battlefield" }, { op: "createCard", name: "Jace Beleren", player: "player-1", zone: "battlefield" },
       { op: "createCard", name: "Grizzly Bears", player: "player-1", zone: "battlefield" }]) },
@@ -580,8 +602,13 @@ function javaEdges() {
     { name: "rule/tie-vote-unknown", budget: 20, start: two, override: once((p, gv) => (atMyMain(p, gv) ? raw({ kind: "tie_vote", player: 0, voteId: 77, accept: true }) : null)) },
     { name: "rule/snapshot-recording-off", budget: 30, start: two, override: once((p, gv) => (atMyMain(p, gv) ? raw({ kind: "set_snapshot_recording", player: 0, enabled: false }) : null)) },
     { name: "rule/first-player-and-opening-cards", budget: 30, start: { firstPlayer: 1, players: [P("Blue", "test_rules_sac", { openingCards: ["Sol Ring", "Mountain"] }), P("White", "test_rules_tax", { startingHand: 5, startingLife: 25 })] } },
-    { name: "rule/commander-damage-to-lose", budget: 80, start: { commanderDamageToLose: 3, poisonToLose: 2, players: [P("Blue", "test_rules_cmddmg"), P("White", "test_rules_tax")] }, setup: fixed([
-      { op: "commanderDamage", player: "player-1", from: "player-0", n: 2 }, { op: "poison", player: "player-1", n: 1 }]) },
+    { name: "rule/commander-damage-to-lose", budget: 80, start: { commanderDamageToLose: 3, poisonToLose: 2, players: [P("Blue", "test_rules_cmddmg"), P("White", "test_rules_tax")] }, setup: { at: atMain(), ops: async (p, gv) => [
+      { op: "commanderDamage", player: "player-1", from: commanderOf(gv, "player-0"), n: 2 }, { op: "poison", player: "player-1", n: 1 }] } },
+    { name: "rule/commander-damage-one", budget: 20, start: { players: [P("Blue", "test_rules_cmddmg"), P("White", "test_rules_tax")] },
+      setup: { at: atMain(), ops: async (p, gv) => [{ op: "commanderDamage", player: "player-1", from: commanderOf(gv, "player-0"), n: 1 }] } },
+    { name: "rule/archenemy-default-life", budget: 4, start: { teamRules: "teams", archenemy: true, players: tablePlayers("arch4").map(({ startingLife, ...x }) => x) } },
+    { name: "rule/planechase-pooled-planes", budget: 6, start: { seed: 5, players: [P("Blue", "kykar_winds_fury", { planes: ["Interplanar Tunnel", "Feeding Grounds", "Naya", "Llanowar", "Sokenzan"].map((x) => ({ name: x })) }), P("White", "test_rules_filter")] } },
+    { name: "rule/mulligan-once-each", budget: 20, start: two, ctx: { mulligans: { "player-0": 1, "player-1": 2 } } },
   ];
 }
 function javaCases(filter) {
