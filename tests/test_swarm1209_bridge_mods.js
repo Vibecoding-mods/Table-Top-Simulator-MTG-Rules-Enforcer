@@ -100,8 +100,10 @@ const T = require("../bridge/teams.js");
 
   // c09-1: priority-check fails the run when nothing passed (a relay that isn't there: every verdict is NOT REACHED)
   await check("priority-check: a run with no passing verdict exits non-zero", async () => {
+    fs.mkdirSync(path.join(root, "tmp"), { recursive: true }); // (its report goes to tmp/, which a fresh checkout lacks)
     const r = spawnSync(process.execPath, [path.join(root, "bridge", "priority-check.js"), "--relay", "ws://127.0.0.1:1", "--minutes", "0.02"], { encoding: "utf8", timeout: 30000, cwd: path.join(root, "bridge") });
-    ok("priority-check: a run with no passing verdict exits non-zero", r.status === 1, `status ${r.status} ${r.stderr.slice(0, 200)}`);
+    ok("priority-check: the run got as far as its verdicts", /NOT REACHED/.test(r.stdout), `${r.stdout.slice(0, 100)} ${r.stderr.slice(0, 200)}`);
+    ok("priority-check: a run with no passing verdict exits non-zero", r.status === 1, `status ${r.status}`);
   });
   // c10-2, c10-1: rules-check's exit code and the concede verdict need a live relay; their code is held by shape here
   const rc = fs.readFileSync(path.join(root, "bridge", "rules-check.js"), "utf8");
