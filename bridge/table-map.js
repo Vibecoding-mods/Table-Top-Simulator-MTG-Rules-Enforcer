@@ -2,7 +2,8 @@
 // what each table gesture asks the engine. Forge alone decides the rules; nothing here decides anything. This file says
 // what a player must be able to SEE and DO, so a fact the table doesn't show is a named gap, not a surprise in a game.
 // tests/test_table_map.js holds it to the code: a CardDto field or a table key missing from here fails, a key that no
-// longer exists fails, and a check named here has to exist in engineSelfCheck (tools/engine-renderer.lua).
+// longer exists fails, and a check named here (a card fact's, a zone's) has to exist in engineSelfCheck (tools/engine-renderer.lua).
+// (PLAYER_FACTS carry no check: the live table's player rows are not self-checked.)
 //
 // CARD_FACTS: Forge's CardDto field -> { to: keys in the bridge's tableCard, show: what a player sees, check: its line in
 // engineSelfCheck (absent: nothing compares it on the live table yet) }, or { gap: what is missing }, or { skip: why not }.

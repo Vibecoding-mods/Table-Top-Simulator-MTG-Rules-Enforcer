@@ -124,7 +124,13 @@ async function* maybeGunzip(readable) {
   if (first.done) return;
   const head = Buffer.from(first.value);
   const rest = (async function* () { yield head; for (;;) { const n = await it.next(); if (n.done) return; yield n.value; } })();
-  if (head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b) yield* Readable.from(rest).pipe(zlib.createGunzip());
+  if (head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b) {
+    // (pipe() does not pass a source error on, so a dropped download would leave gunzip waiting for ever: destroy it with the error)
+    const gz = zlib.createGunzip();
+    const src = Readable.from(rest);
+    src.on("error", (e) => gz.destroy(e));
+    yield* src.pipe(gz);
+  }
   else yield* rest;
 }
 

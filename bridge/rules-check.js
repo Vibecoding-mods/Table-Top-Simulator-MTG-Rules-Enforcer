@@ -8,7 +8,8 @@
 //       Enrage (Apex Altisaur fights), Fight (Bridgeworks Battle), Spree (Return the Favor copying our own spell).
 //   node rules-check.js --game fix  manual fix (M7, our Forge build): at turn 4, in our main phase with an empty stack,
 //       the question is held and an applyState list is sent (life, poison, a hand card onto the battlefield, a
-//       permanent into the graveyard, counters, tapped); then a list with a missing card, which must be refused and
+//       permanent into the graveyard, counters, tapped); then a refused list (an instant or sorcery from the hand put
+//       onto the battlefield when the hand holds one, else a list with a missing card), which must be refused and
 //       leave the board as it was.  --game exile also records the exile links our Forge build sends.
 //   node rules-check.js --game sac  a sacrifice that pays for mana (Ashnod's Altar, Phyrexian Tower) can be cancelled:
 //       while paying for a spell, the Altar is used; its "choose a creature to sacrifice" offers Cancel, which goes back
@@ -21,6 +22,12 @@
 //   node rules-check.js --game filter  Skycloud Expanse ({1},{T}: Add {W}{U}) with Islands: with 3 untapped lands
 //       (one of them Skycloud) Rhystic Study ({2}{U}) can be paid, so it must be offered, and auto-pay must pay it
 //       (playtest 2026-10-24: Red held Rhystic Study with Cliffs, Skycloud and Reef and was never offered it).
+//   node rules-check.js --game rewind  at turn 8 asks the engine to go back to the upkeep of turn 6, then checks the game
+//       is back there (turn, step, life, commander casts, zones).   --game concede  this player concedes: marked
+//       conceded, the other player wins.
+//   node rules-check.js --game audit  casts the cards of docs/reviews/forge-remembered-audit.md (Forge scripts fixed
+//       there) at least twice each.   --game filter2  as filter, with Swiftwater Cliffs, Skycloud Expanse and Shivan
+//       Reef played in turn.
 //   node rules-check.js --game dungeon  rewind during a dungeon (docs/planechase-dungeon-engine-spec.md §2.4, D3): Veteran
 //       Dungeoneers are made in hand by manual fix and cast to venture into Lost Mine of Phandelver; three rewinds read
 //       dungeonState (and Cloister Gargoyle's +3/+0, which shows a completed dungeon) before and after: a venture after
@@ -769,7 +776,7 @@ function verdicts() {
     const counts = obs.commanderCasts.map((c) => Object.values(c.castsBefore).reduce((a, b) => a + (b || 0), 0));
     const rising = counts.length >= 3 && counts.every((n, i) => n === i);
     pass("Commander tax: casts counted 0, 1, 2... (tax 0, {2}, {4})", counts.length >= 3 ? rising : null, `casts before each cast: ${counts.join(", ")}; pay prompts for it: ${JSON.stringify(obs.payPrompts.filter((p) => p.isCommander).map((p) => p.cost ?? p.title))}`);
-  } else if (GAME !== "dungeon") {
+  } else if (GAME === "cmddmg") {
     const elim = obs.eliminations.find((e) => e.player !== slot);
     const cd = elim ? Math.max(0, ...Object.values(elim.commanderDamage)) : 0;
     pass("21 commander damage knocks a player out (life still above 0)", elim ? cd >= 21 && elim.life > 0 : null, elim ? `out at life ${elim.life}, commander damage ${cd}` : "nobody went out");
@@ -811,7 +818,7 @@ function verdicts() {
   if (GAME === "concede") {
     const a = obs.afterConcede;
     pass("Concede: the player is marked conceded", a ? a.status === "conceded" : null, JSON.stringify(a));
-    pass("Concede: the game ends with the other player winning", a ? a.gameOver && a.winner && a.winner !== slot : null, "");
+    pass("Concede: the game ends with the other player winning", a ? !!(a.gameOver && a.winner && a.winner !== slot) : null, "");
   }
   if (GAME === "rewind") {
     const R = obs.rewind;
@@ -912,7 +919,8 @@ function finish() {
   if (obs.notes.length) console.log("  notes:", obs.notes.slice(0, 10).join("; "));
   console.log(`  details: ${OUT}`);
   try { send({ type: "LeaveRoom" }); ws.close(); } catch {}
-  setTimeout(() => process.exit(0), 300);
+  const bad = v.some((r) => r.result === "FAIL"); // (a FAIL verdict fails the run; NOT REACHED stays a reading for the human)
+  setTimeout(() => process.exit(bad ? 1 : 0), 300);
 }
 
 // stop once the checks are settled

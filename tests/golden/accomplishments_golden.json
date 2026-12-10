@@ -392,22 +392,6 @@
     "result": []
    },
    {
-    "write": {
-     "version": 1,
-     "players": {
-      "76561198000000001": {
-       "forced-tie": {
-        "name": "Stalemate",
-        "text": "Played a game to a forced tie: nobody could lose, and three full rounds went by without progress.",
-        "count": 1,
-        "first": "2026-11-24",
-        "last": "2026-11-24"
-       }
-      }
-     }
-    }
-   },
-   {
     "step": "earn works",
     "result": {
      "id": "forced-tie",
