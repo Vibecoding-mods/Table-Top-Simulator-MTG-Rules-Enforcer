@@ -8,7 +8,7 @@
 //   POST /api/action    {"id": "...", "confirmLocked": bool, "opened": bool}: the same Controller calls and game lock
 //                       as the window (opened: the page's update-check as it loads, Controller.CheckOnOpen)
 //   GET  /api/tools     the bridge's table tools (AI seats, debug tools), passed through from the bridge's GET /tools
-//   POST /api/tools     {"kind": "ai-seat"|"debug-mode"|"debug"|"gif-key", ...}: one change, passed to the bridge (Tools() below)
+//   POST /api/tools     {"kind": "ai-seat"|"debug-mode"|"debug"|"gif-key"|"hand", ...}: one change, passed to the bridge (Tools() below)
 //
 // /api/status, version 1 ("api": 1):
 //   app, at, mode ("friend"|"home"), home, observe, phase
@@ -242,6 +242,7 @@ namespace MtgCompanion
         System.Threading.Timer idle;
         volatile bool stopping;
         long lastPoll; // (UTC ticks of the last /api/status)
+        public Func<bool> FormVisible; // (the fallback window is on screen: it never polls, so it is not idle, c17-1)
 
         // the open connections, oldest first; Reading: still waiting for its request (these are the ones dropped)
         class Conn { public TcpClient Client; public volatile bool Reading = true; }
@@ -282,6 +283,7 @@ namespace MtgCompanion
             {
                 var handle = form.Handle; // (the window's handle without showing it: its tray icon, timer and balloons run as before)
                 form.OpenStatus = w.OpenBrowser;
+                w.FormVisible = () => form.Visible;
             }, () => { form.Show(); c.WindowVisible = true; }, a => { try { form.BeginInvoke(a); } catch { } }, null, 500);
         }
 
@@ -452,7 +454,7 @@ namespace MtgCompanion
         // no page has polled for IdleSec: the watcher slows down as for a hidden window
         public void IdleCheck(DateTime nowUtc)
         {
-            if (Managing && (nowUtc - new DateTime(Interlocked.Read(ref lastPoll), DateTimeKind.Utc)).TotalSeconds > IdleSec)
+            if (Managing && !(FormVisible != null && FormVisible()) && (nowUtc - new DateTime(Interlocked.Read(ref lastPoll), DateTimeKind.Utc)).TotalSeconds > IdleSec)
                 c.WindowVisible = false;
         }
 
@@ -614,9 +616,8 @@ namespace MtgCompanion
             }
         }
 
-        string WslConfirm(int cores)
+        string WslConfirm(int cores, string now)
         {
-            string now = Probes.ReadText(WslFile);
             return "Docker runs the engine in a Linux VM (WSL), and Tabletop Simulator shares the PC's CPU cores with it. More cores for Docker: the engine keeps up on a big board (dozens of tokens, many triggers). Fewer: TTS has more to itself and runs smoother. This PC has " + Environment.ProcessorCount + " logical cores.\n\n"
                 + "This writes processors=" + cores + " and memory=8GB into the [wsl2] section of " + WslFile + " (other lines are kept; a copy of the old file is saved beside it). It affects every WSL program on this PC, not only Docker, and takes effect the next time WSL restarts (restart the PC, or between games quit Docker Desktop and run wsl --shutdown). Nothing restarts now.\n\n"
                 + "Current file: " + (now == null ? "none" : Logic.Clip(now.Trim(), 400)) + "\n\nGive Docker " + cores + " cores?";
@@ -625,7 +626,8 @@ namespace MtgCompanion
         // the Docker cores buttons (2026-11-20): one per choice; the one the file has now is greyed out and marked
         List<object> WslButtons()
         {
-            var now = Logic.WslProcessors(Probes.ReadText(WslFile));
+            string fileText = Probes.ReadText(WslFile); // (read once per poll and handed to every confirm text, c17-4)
+            var now = Logic.WslProcessors(fileText);
             var list = new List<object>();
             foreach (int n in Logic.WslCoreChoices)
             {
@@ -636,7 +638,7 @@ namespace MtgCompanion
                     { "title", c.Observe ? ObserveText : current ? "Docker has " + n + " cores now (in .wslconfig; it counts from the next WSL restart)."
                         : !fits ? "This PC has only " + Environment.ProcessorCount + " logical cores."
                         : n == 2 ? "2 cores: TTS runs smoother; the engine slows down on a big board." : n + " cores: the engine keeps up better on a big board; TTS has fewer cores to itself." },
-                    { "confirm", c.Observe || current || !fits ? null : WslConfirm(n) }, { "confirmLocked", false },
+                    { "confirm", c.Observe || current || !fits ? null : WslConfirm(n, fileText) }, { "confirmLocked", false },
                 });
             }
             return list;
@@ -676,9 +678,8 @@ namespace MtgCompanion
         {
             var t = Log.File == null ? null : Probes.Tail(Log.File, 16000);
             if (t == null) return new List<string>();
-            var all = t.Replace("\r", "").Split('\n').ToList();
-            if (t.Length >= 15000 && all.Count > 1) all.RemoveAt(0); // (the first line was cut)
-            return all.Where(s => s.Length > 0).Reverse().Take(lines).Reverse().ToList();
+            long size = 0; try { size = new FileInfo(Log.File).Length; } catch { }
+            return Logic.TailLines(t, size > 16000, lines);
         }
 
         public Dictionary<string, object> Status()
@@ -875,9 +876,7 @@ namespace MtgCompanion
                     try { OpenFolder(c.L.LogsDir); return Done("Opened " + c.L.LogsDir + "."); }
                     catch (Exception e) { return No("Couldn't open the logs folder: " + e.Message); }
                 case "wsl-limits": // (the one button before 2026-11-20: 2 cores)
-                case "wsl-cores-2": return Wsl(2);
-                case "wsl-cores-3": return Wsl(3);
-                case "wsl-cores-4": return Wsl(4);
+                    return Wsl(2);
                 case "update-check":
                 {
                     if (c.Observe) return No(ObserveText);
@@ -912,6 +911,10 @@ namespace MtgCompanion
                     return why != null ? No(why) : Done("Later: no reminder for this update until you check again.");
                 }
             }
+            // (the Docker cores buttons: one id per choice in Logic.WslCoreChoices, so a new choice needs no edit here, c17-3)
+            int wslCores;
+            if (id.StartsWith("wsl-cores-", StringComparison.Ordinal) && int.TryParse(id.Substring(10), NumberStyles.None, CultureInfo.InvariantCulture, out wslCores) && Logic.WslCoreChoices.Contains(wslCores))
+                return Wsl(wslCores);
             return new ActResult { Known = false, Message = "Unknown action." };
         }
 
@@ -928,8 +931,10 @@ namespace MtgCompanion
             if (Repeat(id)) return Already();
             if (v.Fix == Fixes.ShowProgram)
             {
-                try { StartProgram("taskmgr.exe", "/0 /startup"); } catch { }
-                c.DoFix(Controller.StepBridge, Fixes.Retry);
+                try { StartProgram("taskmgr.exe", "/0 /startup"); }
+                catch (Exception e) { Log.Write("status page: Task Manager didn't start: " + e.Message); return No("Couldn't open Task Manager: " + e.Message); }
+                var again = c.DoFix(Controller.StepBridge, Fixes.Retry);
+                if (again != null) return No("Task Manager is open, but the Bridge step didn't run again: " + again);
                 lastAccepted = id;
                 return Done("Task Manager is open: close the program named on the Bridge row. The Bridge step runs again.");
             }
@@ -988,7 +993,7 @@ namespace MtgCompanion
             try
             {
                 string now = Probes.ReadText(WslFile);
-                Logic.WriteWslLimits(WslFile, now, cores, "8GB");
+                Probes.WriteWslLimits(WslFile, now, cores, "8GB");
                 Log.Write("wrote " + WslFile + " (processors=" + cores + ", memory=8GB), on a status-page click");
                 return Done("Saved. It takes effect after WSL restarts (restart the PC, or quit Docker Desktop and run \"wsl --shutdown\" yourself).");
             }

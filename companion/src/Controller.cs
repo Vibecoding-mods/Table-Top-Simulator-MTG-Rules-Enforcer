@@ -1,6 +1,8 @@
 // The start sequence (6 steps, one light each), the watcher that keeps the lights current afterwards, and the actions
-// behind the fix buttons and the tray menu. Everything runs on one worker thread, so two actions never overlap.
-// Nothing that restarts or changes the engine runs while a game is on, or while the app can't tell (Logic.Locked).
+// behind the fix buttons and the tray menu. The start steps and the fix buttons run on one worker thread, so two of them never
+// overlap; the update check and download, the hourly update loop and the bridge messages run on their own threads beside it.
+// Nothing that restarts or changes the engine runs while a game is on, or while the app can't tell (Logic.Locked): the one
+// exception is a confirmed Stop everything, which the player may press during a game.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -117,8 +119,8 @@ namespace MtgCompanion
         {
             string old = file + ".old";
             long freed = Math.Max(0, SizeOf(old));
-            if (File.Exists(old)) File.Delete(old);
-            File.Move(file, old);
+            // (replaced in one step: a move that fails leaves the earlier .old in place, c13-8)
+            Probes.ReplaceFile(file, old);
             return freed;
         }
 
@@ -201,6 +203,7 @@ namespace MtgCompanion
         DateTime deployedAt;
         string dockerCli, dockerDesktop, saveName, relayKey;
         bool dockerViaCli; DateTime lastCliInfo = DateTime.MinValue; bool lastCliOk;
+        string cliVersion, cliOs; int cliCpus; // (the CLI's answer kept between its 30 s refreshes, so the Docker light's text doesn't flip-flop: c13-3)
         HttpResult versionsCache; DateTime versionsAt = DateTime.MinValue, loginAt = DateTime.MinValue, imagesAt = DateTime.MinValue;
         LoginResult loginCache;
         readonly Dictionary<int, DateTime> notified = new Dictionary<int, DateTime>();
@@ -323,7 +326,7 @@ namespace MtgCompanion
                 catch (Exception e) { protectError = e.GetType().Name + ": " + Logic.Clip(e.Message, 160); throw; }
             };
             var opened = OwnServer.OpenKey(Probes.ReadText(L.ServerFile), KeyVault.Unprotect, protect, out resave, out problem);
-            // (encryption failing: the file stays as it is and the game still plays; said once, never with the key)
+            // (encryption failing: the file stays as it is and the game still plays; said at each read of the file, so at each start sequence, never with the key)
             if (protectError != null && !Observe) Log.Write(OwnServer.File + ": the key couldn't be encrypted for this Windows account (" + protectError + "); server.json stays as it is");
             server = problem != null ? ServerSetting.Bad(problem) : OwnServer.SettingOf(opened, ServerArg, Environment.GetEnvironmentVariable(OwnServer.KeyVariable));
             // (a plain key: saved again encrypted for this Windows account, once; never in observe mode)
@@ -333,7 +336,7 @@ namespace MtgCompanion
                 {
                     var tmp = L.ServerFile + ".tmp";
                     File.WriteAllText(tmp, resave);
-                    if (File.Exists(L.ServerFile)) File.Replace(tmp, L.ServerFile, null); else File.Move(tmp, L.ServerFile);
+                    Probes.ReplaceFile(tmp, L.ServerFile);
                     Log.Write(OwnServer.File + ": the key is now encrypted for this Windows account (DPAPI)");
                 }
                 catch (Exception e) { Log.Write(OwnServer.File + ": the key couldn't be encrypted (" + e.Message + "); it stays as it is"); }
@@ -503,6 +506,7 @@ namespace MtgCompanion
             CheckResult r; lock (updGate) r = offer;
             if (upd == null) return CheckNow();
             if (UpdateBusy) return "An update is already being checked, downloaded or installed.";
+            if (pendingM != null) return "Update " + pendingM.Version + " is already downloaded and waits for the game to end.";
             if (PendingRevert) return Updates.RevertWaitsText; // (else the update installs after the game and the revert then undoes it)
             if (r == null || !r.Available) return "No update to install: check for updates first.";
             UpdateNow(r);
@@ -648,6 +652,7 @@ namespace MtgCompanion
             public void Reload() { c.ReloadPackage(); }
             public bool LoadImages()
             {
+                if (c.OnServer) return true; // (an own server runs the engine: steps 1 and 2 have nothing to run here, c13-2)
                 if (c.L.ImagesTar == null || !c.LoadImages()) return false;
                 string e1, e2;
                 var relay = c.ImageId(Logic.RelayImage, out e1); var node = c.ImageId(Logic.NodeImage, out e2);
@@ -666,7 +671,7 @@ namespace MtgCompanion
             quit = true; cancel = true; wake.Set(); if (thread != null) thread.Join(3000);
         }
 
-        void Enqueue(Action a) { lock (q) work.Enqueue(a); cancel = true; wake.Set(); }
+        void Enqueue(Action a) { lock (q) { work.Enqueue(a); cancel = true; } wake.Set(); }
 
         // --watch-once (with --dump): one pass of the watcher on the worker, after the first pass, so a dump shows the
         // watcher's own lights (MonitorServer's, with the table's engine build) and not only the start sequence's.
@@ -737,10 +742,10 @@ namespace MtgCompanion
             var until = DateTime.UtcNow.AddMilliseconds(ms);
             while (DateTime.UtcNow < until)
             {
-                if (quit || cancel) return false;
+                if (quit || (cancel && !applying)) return false; // (an install finishes its own steps: a button pressed meanwhile waits in the queue, c13-1)
                 Thread.Sleep(200);
             }
-            return !(quit || cancel);
+            return !(quit || (cancel && !applying));
         }
 
         // step: 1-6, as the sequence counts; anything else is not green
@@ -858,14 +863,24 @@ namespace MtgCompanion
                 if (OnlySteps != null && !OnlySteps.Contains(step)) { Rows[step - 1].V = new Verdict(Light.Grey, "Skipped (--steps)."); continue; }
                 SetPhase(Observe ? "Checking (observe only)" : checking ? "Checking: step " + step + " of 6" : "Starting: step " + step + " of 6");
                 bool ok;
-                switch (step - 1)
+                try
                 {
-                    case StepDocker: ok = OnServer ? NotHere(StepDocker) : DoDocker(); break;
-                    case StepImages: ok = OnServer ? NotHere(StepImages) : DoImages(); break;
-                    case StepStack: ok = OnServer ? DoServer() : DoStack(fresh); break;
-                    case StepSave: ok = DoSave(); break;
-                    case StepBridge: ok = DoBridge(); break;
-                    default: ok = DoTts(); break;
+                    switch (step - 1)
+                    {
+                        case StepDocker: ok = OnServer ? NotHere(StepDocker) : DoDocker(); break;
+                        case StepImages: ok = OnServer ? NotHere(StepImages) : DoImages(); break;
+                        case StepStack: ok = OnServer ? DoServer() : DoStack(fresh); break;
+                        case StepSave: ok = DoSave(); break;
+                        case StepBridge: ok = DoBridge(); break;
+                        default: ok = DoTts(); break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    // a step that threw (a blocked exe, a moved folder) is a red light with Try again, not a row left Busy and a phase stuck on Starting (c13-6)
+                    Log.Write("start step " + step + " failed: " + e);
+                    Set(step - 1, new Verdict(Light.Red, Names[step - 1] + " failed: " + Logic.Clip(e.Message, 200)).WithFix(Fixes.Retry, "Try again"));
+                    ok = false;
                 }
                 // (stoppedAt too: a press for a later step must not skip this unfinished one, Logic.StartFrom)
                 // (the launch check cut short by a press: nothing to resume, the check runs again unless the press starts)
@@ -906,12 +921,13 @@ namespace MtgCompanion
                 if (lastCliOk)
                 {
                     var p = c.Output.Trim().Split('|');
-                    f.Version = p[0]; f.OsType = p.Length > 1 ? p[1] : null; int n; if (p.Length > 2 && int.TryParse(p[2], out n)) f.Cpus = n;
+                    cliVersion = p[0]; cliOs = p.Length > 1 ? p[1] : null; int n; cliCpus = p.Length > 2 && int.TryParse(p[2], out n) ? n : 0;
                     Log.Write("docker: the engine pipe didn't answer but the CLI did; using the CLI for reads");
                 }
                 dockerViaCli = lastCliOk;
             }
             f.Answers = dockerViaCli;
+            if (dockerViaCli) { f.Version = cliVersion; f.OsType = cliOs; f.Cpus = cliCpus; }
             return f.Answers;
         }
 
@@ -967,6 +983,7 @@ namespace MtgCompanion
 
         bool DoImages()
         {
+            if (OnServer) return true; // (nothing to load here, c13-2)
             if (!Rows[StepDocker].V.Light.Equals(Light.Green)) { Set(StepImages, new Verdict(Light.Grey, "Waiting for Docker.")); return DryRun; }
             bool loaded = false;
             for (int round = 0; round < 3 && !quit; round++)
@@ -1098,6 +1115,7 @@ namespace MtgCompanion
 
         bool DoStack(bool fresh)
         {
+            if (OnServer) return true; // (the server runs the engine: never compose up on this PC, c13-2)
             if (Rows[StepDocker].V.Light != Light.Green) { Set(StepStack, new Verdict(Light.Grey, "Waiting for Docker.")); return DryRun; }
             RefreshGame();
             bool locked = IsLocked;
@@ -1207,33 +1225,26 @@ namespace MtgCompanion
         // repo's file is deploy.js's and never written here)
         void RewriteDeployed(string relay, string node)
         {
-            var next = Logic.DeployedAfterLoad(deployed, relay, node);
-            if (next == null) return;
-            try
-            {
-                var tmp = L.DeployedFile + ".tmp";
-                File.WriteAllText(tmp, J.Write(next), new UTF8Encoding(false));
-                if (File.Exists(L.DeployedFile)) File.Delete(L.DeployedFile);
-                File.Move(tmp, L.DeployedFile);
-                deployed = next;
-                Log.Write("stack\\deployed.json: this Docker's image ids recorded (" + ImageDiff(relay, node) + ")");
-            }
-            catch (Exception e) { Log.Write("stack\\deployed.json not rewritten: " + e.Message); }
+            WriteDeployed(Logic.DeployedAfterLoad(deployed, relay, node), "this Docker's image ids recorded (" + ImageDiff(relay, node) + ")");
         }
 
         // The table this host made, in the package's stack\deployed.json (its Workshop copy made another than the package's)
         void RewriteDeployedTable(string stamp)
         {
-            var next = Logic.DeployedWithTable(deployed, stamp);
+            WriteDeployed(Logic.DeployedWithTable(deployed, stamp), "this host's table " + stamp + " recorded");
+        }
+
+        // one write for both (c13-7); the file is replaced, never deleted first
+        void WriteDeployed(Dictionary<string, object> next, string what)
+        {
             if (next == null) return;
             try
             {
                 var tmp = L.DeployedFile + ".tmp";
                 File.WriteAllText(tmp, J.Write(next), new UTF8Encoding(false));
-                if (File.Exists(L.DeployedFile)) File.Delete(L.DeployedFile);
-                File.Move(tmp, L.DeployedFile);
+                Probes.ReplaceFile(tmp, L.DeployedFile);
                 deployed = next;
-                Log.Write("stack\\deployed.json: this host's table " + stamp + " recorded");
+                Log.Write("stack\\deployed.json: " + what);
             }
             catch (Exception e) { Log.Write("stack\\deployed.json not rewritten: " + e.Message); }
         }
@@ -1256,8 +1267,7 @@ namespace MtgCompanion
             var tmp = Path.Combine(StateDir, "state.json.tmp");
             File.WriteAllText(tmp, J.Write(d), new UTF8Encoding(false));
             var dest = Path.Combine(StateDir, "state.json");
-            if (File.Exists(dest)) File.Delete(dest);
-            File.Move(tmp, dest);
+            Probes.ReplaceFile(tmp, dest);
         }
 
         // The Workshop table the package makes its table from: version.json "workshop" (id, url), else the 4-player one.
@@ -1344,7 +1354,7 @@ namespace MtgCompanion
                     var backup = Path.Combine(StateDir, "backup");
                     Directory.CreateDirectory(backup);
                     File.Copy(target, Path.Combine(backup, Path.GetFileNameWithoutExtension(plan.File) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json"), false);
-                    foreach (var old in new DirectoryInfo(backup).GetFiles("*.json").OrderByDescending(x => x.LastWriteTimeUtc).Skip(5)) try { old.Delete(); } catch { }
+                    foreach (var old in new DirectoryInfo(backup).GetFiles("*.json").OrderByDescending(x => Logic.BackupStamp(x.Name), StringComparer.Ordinal).Skip(5)) try { old.Delete(); } catch { }
                     File.Copy(L.TableJson, target, true);
                     if (File.Exists(L.TablePng)) File.Copy(L.TablePng, png, true);
                 }
@@ -1580,7 +1590,7 @@ namespace MtgCompanion
         void MonitorTick()
         {
             RefreshGame();
-            if (pendingM != null && !Observe && Updates.InstallNow(IsLocked, idleSince, DateTime.UtcNow, true)) { ApplyUpdate(pendingM, pendingPlan); return; } // (2 minutes after the game: install the update)
+            if (pendingM != null && !Observe && !updateBusy && Updates.InstallNow(IsLocked, idleSince, DateTime.UtcNow, true)) { ApplyUpdate(pendingM, pendingPlan); return; } // (2 minutes after the game: install the update)
             if (PendingRevert && !Observe && !updateBusy && Updates.InstallNow(IsLocked, idleSince, DateTime.UtcNow, true)) { DoRevert(); return; } // (and a revert that waited)
             if (OnServer) MonitorServer(); else MonitorDocker();
             MonitorBridgeAndTts();
