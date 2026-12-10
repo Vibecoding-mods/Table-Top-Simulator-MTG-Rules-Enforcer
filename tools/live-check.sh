@@ -18,9 +18,12 @@ node_c=mtg-test-node$sfx
 log=tmp/live-$(basename "$file" .js)-$tag$sfx.log
 relay_image=mtg-relay:${LIVE_RELAY:-$tag}
 wait_s=${LIVE_ROOM_WAIT:-60}
+# (removed on any exit, Ctrl-C and kill included: a different LIVE_STACK or tag would not remove them by name at the next start)
+trap 'docker rm -f "$relay" "$node_c" >/dev/null 2>&1' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 fail() {
   echo "live-check: $1" >&2
-  docker rm -f "$relay" "$node_c" >/dev/null 2>&1
   exit 1
 }
 docker image inspect "$relay_image" >/dev/null 2>&1 ||
@@ -49,7 +52,6 @@ for try in 1 2 3 4; do
   status=$?
   grep -qE "^stopped: room .* not found" "$log" || break
 done
-docker rm -f "$relay" "$node_c" >/dev/null 2>&1
 cut -c1-300 "$log"
 if [ "$status" != 0 ]; then
   tail -3 "$log" | cut -c1-300 >&2

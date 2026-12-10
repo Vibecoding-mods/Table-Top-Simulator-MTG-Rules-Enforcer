@@ -134,6 +134,7 @@ module.exports = { stream, pack, unpack, ARCH_START, archStart, SIX, FOUR };
 
 if (require.main === module) {
   (async () => {
+    if (![4, 6].includes(Number(arg("seats", 6)))) { console.error(`--seats ${arg("seats", 6)}: only 4 or 6 are supported`); process.exit(2); }
     const packed = pack(JSON.parse(fs.readFileSync(REC, "utf8")), TURNS);
     fs.writeFileSync(RELAY, JSON.stringify(packed));
     // (the bridge is fed the unpacked fixture, as the test feeds it: the same input both times)
