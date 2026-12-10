@@ -296,7 +296,7 @@ table, typing in the search box, the 12 s hold, the GUID fix for `onObjectDestro
 - **Page 2 thumbnails stayed white** (live, the user's recording): the bridge's page 2 and 3 answers were right (the
   same wsrv.nl `.jpg` thumb links as page 1, seen in `tmp/tts-stream.jsonl`), but the panel gave the frame's Object UI
   the same asset names `t1..t8` with new links, and TTS loads a name's picture only once per object. Page 1 worked
-  only because each pick respawns the frame. Each page now has its own names (`t<gen>_<i>`, `engineGif.thumbGen`).
+  only because each pick respawns the frame. Each link now has its own name per frame object (`t<n>`, `engineGif.thumbName`).
   The fake TTS models the rule (`uiLoaded`: a name given a second link shows BLANK). A refused More ("one GIF search
   at a time" after a double click) keeps the page shown instead of emptying it.
 - **Favourites tab** (the user asked, 2026-11-14): the panel has Search and Favourites tabs; every thumbnail has a star

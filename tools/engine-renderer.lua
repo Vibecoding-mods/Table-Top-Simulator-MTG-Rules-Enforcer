@@ -719,8 +719,9 @@ local function place(c, pos, rot, seen, handColor, meta)
   end
   -- (its type line as it is now: Vraska's -2 made Relentless Rats a Treasure artifact, and the card still read
   -- "Creature — Rat", hp-22 #4 2026-10-28)
-  if o.getName() ~= nickname(c) then op("name") o.setName(nickname(c)) end
-  if o.getDescription() ~= description(c) then op("desc") o.setDescription(description(c)) end
+  local wantName, wantDesc = nickname(c), description(c)
+  if o.getName() ~= wantName then op("name") o.setName(wantName) end
+  if o.getDescription() ~= wantDesc then op("desc") o.setDescription(wantDesc) end
   local wantScale = engineZoneScale(meta and meta.zone)
   if math.abs(o.getScale().x - wantScale) > 0.01 then op("scale") o.setScale(Vector(wantScale, 1, wantScale)) end
   if handColor ~= nil then
@@ -796,7 +797,7 @@ function engineCtlHands(m, seen)
 end
 
 -- ───── The team modes (docs/game-modes-spec.md §4.1, §5.5-5.6, §6): Two-Headed Giant, 2v2, Juggernaut ─────
--- The host's teams for the next games: nil is free-for-all. "mtg mode 2hg" (Two-Headed Giant, Level 2 unless "mtg 2hg turns own") and "mtg mode
+-- The host's teams for the next games: nil is free-for-all. "mtg mode 2hg" (Two-Headed Giant, Level 1, each player's own turn, unless "mtg 2hg turns shared" asks for Level 2) and "mtg mode
 -- 2v2" (2v2, Standard only) set the sides (White + Red against Yellow + Blue, the two seats on each long side), "mtg
 -- team <colour> <1|2>" moves a seat; "mtg mode juggernaut" puts the Juggernaut (ENGINE_JUGG.color, "mtg juggernaut
 -- <colour>") alone against the other three, with its settings ("mtg juggernaut life|hand|draw|land|cmd|order ...");
@@ -3363,7 +3364,7 @@ do
   function engineIsBundleObject(gm) return gm == "engine:fx" or gm == "engine:bolt" or gm == "engine:sounds" end
   -- one frame after the board (engineCombatLunge has stamped its hit times by then): start what fits, drop the rest
   -- kind: the board's sound (engineFxBoard picked it), played when the first event of that kind starts (a wipe's with
-  -- the first death; a hit's with its first hit, FX.ofSound; a sound-only kind, exile, lifegain, a spell resolved, at once); n: the
+  -- its wave, or with the first death when there is no wave; a hit's with its first hit, FX.ofSound; a sound-only kind, exile, lifegain, a spell resolved, at once); n: the
   -- board's count for it (its burst)
   -- bolts: FX.boltsOf's, flown first (their impacts time their targets' effects, as the swings do)
   function FX.dispatch(m, ev, visual, gen, kind, n, bolts)
@@ -3416,7 +3417,7 @@ do
     if S ~= nil then S.fx = (S.fx or 0) + (os.clock() - t0) * 1000 end
   end
   -- whether an event is one of the board's sound kind (FX.dispatch: the sound starts with the first of them): a wipe's
-  -- are its deaths; a hit of more than FX.BIG_HIT (a creature's or a player's) is a bighit, a player's of 5 or less a
+  -- are its wave and its deaths (the wave first); a hit of more than FX.BIG_HIT (a creature's or a player's) is a bighit, a player's of 5 or less a
   -- playerhit, and damage, the fallback of both (design section 6), takes every hit
   function FX.ofSound(e, kind)
     local of = FX.SOUND_OF[e.kind]
@@ -3575,7 +3576,6 @@ do
     if #ev == 0 and #bolts == 0 and kind == nil then return 0 end
     local visual = (#ev > 0 or #bolts > 0) and FX.visualsOn()
     if not visual and kind == nil then return #ev end
-    if visual and not FX.built then FX.build() end
     local gen = FX.gen
     Wait.frames(function() FX.dispatch(m, ev, visual, gen, kind, n, bolts) end, 1)
     return #ev
@@ -3971,8 +3971,9 @@ do
   local function deathFlash(color, n, ids, tries)
     if engineAnimOff then return end -- (the host turned table animations off)
     Wait.frames(function()
-      local target = nil
-      for _, o in ipairs(getObjects()) do if o.getGMNotes() == "engine:graveyard:" .. color and not o.isDestroyed() then target = o end end
+      -- (the pile engineZonePile keeps under "graveyard:<colour>", not a scan of every object on the table)
+      local target = engineObjs["graveyard:" .. color]
+      if target ~= nil and (target.isDestroyed() or target.getGMNotes() ~= "engine:graveyard:" .. color) then target = nil end
       if target == nil and (tries or 0) < 4 then return deathFlash(color, n, ids, (tries or 0) + 1) end
       if target == nil then
         for _, id in ipairs(ids) do local o = engineObjs[id] if target == nil and o ~= nil and not o.isDestroyed() then target = o end end
@@ -4105,13 +4106,16 @@ do
     -- game over: VICTORY for the winner, DEFEAT for everyone else (2.5 s after the knock-out, as Arena), for 2 s; then
     -- who won, for 4 s, to everyone (the user, 2026-11-09, item 14); no winner: DRAW, then "THE GAME IS A DRAW"
     if m.gameOver and not prev.over then
+      local overGen = FX.gen -- (a New game within the 6.5 s bumps it: the old game's banners are not shown over the new one)
       Wait.time(function()
+        if overGen ~= FX.gen then return end
         for _, viewer in ipairs(seatedColors(m)) do
           if m.winner == nil then result(viewer, "DRAW", "#E8E2D0", "#1a1a1aE0", 2)
           elseif engineWonBy(m, viewer) then result(viewer, "VICTORY", "#FFD27A", "#2a1600E0", 2)
           else result(viewer, "DEFEAT", "#C9A3FF", "#1a0730E0", 2) end
         end
         Wait.time(function()
+          if overGen ~= FX.gen then return end
           local said = engineWinsWords(m) -- (a Two-Headed Giant team's: "WHITE + RED WIN THE GAME")
           for _, viewer in ipairs(seatedColors(m)) do result(viewer, said, "#FFD27A", "#2a1600E0", 4, #said > 20 and 72 or 96) end
         end, 2)
@@ -4206,6 +4210,14 @@ function engineHandPlace(color, g, hand, pend, seen, lib)
   return folded
 end
 
+-- pcall that says what failed (a bare pcall left a broken banner or timer check without a trace in the table log); a
+-- global, not a local: the main chunk is near its local limit
+function enginePcallLog(name, f, ...)
+  local ok, err = pcall(f, ...)
+  if not ok then print("[MTG] " .. name .. ": " .. tostring(err)) end
+  return ok
+end
+
 function engineRender(m)
   if m == nil then return end
   if engineFixHolds ~= nil and engineFixHolds(m) then return end -- (a manual fix has the engine paused: the board waits)
@@ -4213,16 +4225,16 @@ function engineRender(m)
   mergeStatic(m)
   engineBoardDiff(m)
   detectPending(m)
-  if engineMarkSpecial ~= nil then pcall(engineMarkSpecial, m) end
+  if engineMarkSpecial ~= nil then enginePcallLog("special cards", engineMarkSpecial, m) end
   if enginePeekIndex ~= nil then
     local okPk, errPk = pcall(enginePeekIndex, m)
     if not okPk then print("[MTG] face-down peek: " .. tostring(errPk)) end
   end
-  if engineMillDetect ~= nil then pcall(engineMillDetect, m) end
+  if engineMillDetect ~= nil then enginePcallLog("mill detect", engineMillDetect, m) end
   -- (an answered combat question's picks are drawn until the engine's next board says what came of them)
   if m ~= lastTable then engineCombatHeld = {} end
   lastTable = m
-  if engineCheckDue ~= nil then pcall(engineCheckDue, m) end
+  if engineCheckDue ~= nil then enginePcallLog("turn check", engineCheckDue, m) end
   -- losses and the winner are announced to everyone ("you win the game" cards and "can't lose" effects are the
   -- engine's rules: a player at 0 life who can't lose stays "playing")
   engineStatusSeen = engineStatusSeen or {}
@@ -4377,12 +4389,12 @@ function engineRender(m)
     local pg = pc.ctl and seatGeometry(pc.ctl) or nil
     place(pc, Vector(4.6 * (i - (#m.planes + 1) / 2), 2.4, 0), Vector(0, ((pg and pg.rotY) or 180) + 90, 0), seen, nil, { zone = "plane", color = pc.ctl })
   end
-  pcall(enginePlanarBanner, m)
+  enginePcallLog("planar banner", enginePlanarBanner, m)
   -- (Archenemy: the scheme set in motion, the ongoing ones and the scheme deck by the archenemy's seat, engineSchemes)
   local okSch, errSch = pcall(engineSchemes, m, seen)
   if not okSch then print("[MTG] schemes: " .. tostring(errSch)) end
-  pcall(engineSchemeBanner, m)
-  pcall(engineMatchRollBanner, m) -- (best of three: game 1's roll, the bridge's matchRoll)
+  enginePcallLog("scheme banner", engineSchemeBanner, m)
+  enginePcallLog("match roll banner", engineMatchRollBanner, m) -- (best of three: game 1's roll, the bridge's matchRoll)
   local okCtl, errCtl = pcall(engineCtlHands, m, seen) -- (a controlled player's hand, see engineCtlHands)
   if not okCtl then print("[MTG] controlled hand: " .. tostring(errCtl)) end
   -- (a Two-Headed or Three-Headed Giant partner's hand: seen through the TTS team, engineTtsTeams; no copy is laid)
@@ -4525,7 +4537,7 @@ function engineRender(m)
   sect("browse")
   engineRenderPanels("none")
   sect("panels")
-  if engineSetupButtons ~= nil then pcall(engineSetupButtons) end -- (hidden while a game runs; "New game" after it)
+  if engineSetupButtons ~= nil then enginePcallLog("setup buttons", engineSetupButtons) end -- (hidden while a game runs; "New game" after it)
   if enginePlayableGlowAll ~= nil then enginePlayableGlowAll() end
   -- the open questions' ability buttons once their permanents are known: a question that came before the board (after
   -- a reload) had no card on the battlefield yet and drew none (seen 2026-10-26); unchanged lists redraw nothing
@@ -4567,6 +4579,7 @@ function engineSideboardObject(color)
 end
 
 local function stashImported(colors)
+  local allAnchors = {} -- every colour's tax-label spots: one pass over the table tests a card against all of them
   for _, color in ipairs(colors) do
     local zone = data[color] and data[color].libraryZone
     stashObject(zone and getDeckFromZone(zone))
@@ -4574,18 +4587,18 @@ local function stashImported(colors)
     for _, o in ipairs(Player[color].getHandObjects() or {}) do
       if o.type == "Card" and not tostring(o.getName()):find("Identity") and not tostring(o.getGMNotes()):find("^engine:") then stashObject(o) end
     end
-    local anchors = {}
     for _, guid in ipairs(TAX_LABELS[color] or {}) do
       local a = getObjectFromGUID(guid)
-      if a then anchors[#anchors + 1] = a.getPosition() end
+      if a then allAnchors[#allAnchors + 1] = a.getPosition() end
     end
-    for _, o in ipairs(getObjects()) do
-      if o.type == "Card" and not tostring(o.getName()):find("Identity") and not tostring(o.getGMNotes()):find("^engine:") then
-        local p = o.getPosition()
-        for _, a in ipairs(anchors) do
-          -- only cards on the table: ones already put away under it must not be pushed down again
-          if (p.x - a.x) ^ 2 + (p.z - a.z) ^ 2 < 6.25 and p.y > a.y - 3 then stashObject(o) break end
-        end
+  end
+  if #allAnchors == 0 then return end
+  for _, o in ipairs(getObjects()) do
+    if o.type == "Card" and not tostring(o.getName()):find("Identity") and not tostring(o.getGMNotes()):find("^engine:") then
+      local p = o.getPosition()
+      for _, a in ipairs(allAnchors) do
+        -- only cards on the table: ones already put away under it must not be pushed down again
+        if (p.x - a.x) ^ 2 + (p.z - a.z) ^ 2 < 6.25 and p.y > a.y - 3 then stashObject(o) break end
       end
     end
   end
@@ -4679,11 +4692,13 @@ local function sweepEngineCards()
       if plain and n > 0 then engineDispose(o) end
     end
   end
-  Wait.condition(function()
+  local function retire()
     local t = engineTrash
     engineTrash = nil -- the next game starts a new trash deck
     if t ~= nil and not t.isDestroyed() then t.setGMNotes("enginetrash-old") Wait.frames(function() if not t.isDestroyed() then t.destruct() end end, 2) end
-  end, function() return #trashQueue == 0 and not trashSpawning end, 10)
+  end
+  -- (a queue that never drains retires it after the 10 s anyway: the old deck must not keep growing into the next game)
+  Wait.condition(retire, function() return #trashQueue == 0 and not trashSpawning end, 10, retire)
 end
 
 engineGen = 0 -- counts games: callbacks scheduled for an earlier game do nothing
@@ -4898,7 +4913,6 @@ local function statusText()
   return s
 end
 
--- Arena-style corner: a big button for the main choice, a smaller one for the second, and the turn's phases.
 -- Arena-style card row in the middle of the screen: the cards an order / scry / small "choose a card" question is
 -- about, as pictures to click, with that question's buttons under them (pictures: see engineUiImage).
 ROW_MAX, ROW_BTNS = 7, 5
@@ -5229,7 +5243,7 @@ function engineSidePrompt(color)
       text = "My effects: banners, the stack pop-up and table effects, for you only. Sounds and animations are shared: the host's.",
       options = {
         { id = "fx", label = engineEffectsOff[color] and "My effects: off" or "My effects: on" },
-        { id = "snd", label = engineSoundOff[color] and "My sounds: off" or "My sounds: on" },
+        { id = "snd", label = "Table sounds: " .. (engineSoundsMuted and "off" or "on") .. (host and "" or " (the host's)"), tint = not host and ENGINE_THEME.muted or nil },
         { id = "anim", label = "Table animations: " .. (engineAnimOff and "off" or "on") .. (host and "" or " (the host's)"), tint = not host and ENGINE_THEME.muted or nil },
         { id = "pace", label = "Draw / mill / untap by itself: " .. (engineAutoOn(color) and ("on (" .. AUTO_PACE_DELAY .. " s)") or "off") } } }
   end
@@ -5286,9 +5300,6 @@ function engineStepBanner(color, t)
   local since = engineBannerAt and engineBannerAt[color] and (os.clock() - engineBannerAt[color]) or 99
   if since < 1.7 then Wait.time(show, 1.7 - since) else show() end
 end
--- On screen when the game ends, like YOUR TURN (the board just stood still with its attack lines, playtest 2026-10-26)
--- (the big VICTORY / DEFEAT, then "<NAME> WINS THE GAME", is the table effects' result banner; this step banner says the
--- same for a player who turned the effects off, so nobody sees two at once (both showed together, item 14 2026-11-10))
 -- A planar die roll's result on everyone's screen for 4 s: CHAOS, PLANESWALK or BLANK (Planechase, the board's
 -- planar.last, said once by its sequence number; a jump board, a rewind or a reload, only records it)
 enginePlanarRollSeen = nil
@@ -5415,7 +5426,11 @@ function engineMatchTag(t)
   if t == nil or t.match == nil or t.match == "" then return "" end
   return "      <b><color=#FFD27A>" .. tostring(t.match) .. "</color></b>"
 end
+-- On screen when the game ends, like YOUR TURN (the board just stood still with its attack lines, playtest 2026-10-26)
+-- (the big VICTORY / DEFEAT, then "<NAME> WINS THE GAME", is the table effects' result banner; this step banner says the
+-- same for a player who turned the effects off, so nobody sees two at once (both showed together, item 14 2026-11-10))
 function engineGameOverBanner(m)
+  local gen = engineGen -- (a New game within the 6 s: the old game's banner is left out)
   for _, c in ipairs(getSeatedPlayers()) do
     if Player[c] ~= nil and engineEffectsOff[c] then
       -- (a step banner's own timer, shown just before the game ended, would hide this one: its key no longer matches)
@@ -5426,8 +5441,9 @@ function engineGameOverBanner(m)
       setAttr("eng_banner_" .. c, "outline", "#101010E0")
       setAttr("eng_banner_" .. c, "active", "true")
       Wait.time(function()
+        if gen ~= engineGen then return end
         setText("eng_banner_" .. c, engineWinsWords(m))
-        Wait.time(function() setAttr("eng_banner_" .. c, "active", "false") end, 4)
+        Wait.time(function() if gen == engineGen then setAttr("eng_banner_" .. c, "active", "false") end end, 4)
       end, 2)
     end
   end
@@ -5491,6 +5507,7 @@ function engineJointUnchanged(color, p)
   end
   return true
 end
+-- Arena-style corner: a big button for the main choice, a smaller one for the second, and the turn's phases.
 function engineUpdateCorner(color, p)
   local t = lastTable
   local step = tostring(t and t.step or "")
@@ -5541,7 +5558,7 @@ function engineUpdateCorner(color, p)
     local low = title:lower()
     -- (Arena's top line: the question, then one short line on how to answer it here)
     if kind == "cards" and describePrompt(q).toLibrary then
-      hint = title .. (engineExactPick(q) and "\nClick the card" .. (q.max == 1 and "" or "s") .. " to put there: the last click answers. Dragging works too."
+      hint = title .. (engineExactPick(q) and "\nClick the card to put there: the last click answers. Dragging works too."
         or "\nClick a card, then your library (or Done). Dragging it there works too.")
     -- (cards in a graveyard or exile pile, maybe another player's: nothing on the table glows, so say where they are;
     -- Dauthi Voidwalker's choice among the AI's exiled cards showed only Done, hp-07 2026-10-27)
@@ -5557,7 +5574,7 @@ function engineUpdateCorner(color, p)
       hint = title .. (#q.pileChoices < #(q.options or {}) and "\nClick a glowing card, or right-click a graveyard or exile pile -> Search and drag the card out. Or Choices (top left)."
         or "\nRight-click that graveyard or exile pile -> Search, and drag the card out. Or Choices (top left).")
     elseif kind == "cards" and engineExactPick(q) then
-      hint = title .. "\nClick " .. q.max .. " glowing card" .. (q.max == 1 and "" or "s") .. ": the last click answers." .. (q.cancel and " (Or Cancel.)" or "")
+      hint = title .. "\nClick " .. q.max .. " glowing card: the last click answers." .. (q.cancel and " (Or Cancel.)" or "") -- (engineExactPick: one card)
     elseif kind == "cards" then hint = title .. (q.cancel and "\nClick the glowing cards, then Done (or Cancel)." or "\nClick the glowing cards, then Done.")
     elseif kind == "target" then
       local sorts = engineTargetSorts(q)
@@ -5696,7 +5713,7 @@ function engineUpdateCorner(color, p)
       big, bigLabel, labelOnly = nil, count(engineSelected[color]) .. " of " .. p.max .. " chosen", true
       -- (once the pick is made and still unanswered, the button sends it: "1 of 1 chosen" did nothing when pressed and
       -- the question could only be answered by dragging, Volrath's Shapeshifter's discard, Mairsil hand test #14)
-      if count(engineSelected[color]) == p.max then big, bigLabel, labelOnly = "confirm", "Done (1 of 1 chosen)", nil end
+      if count(engineSelected[color]) == p.max then big, bigLabel, labelOnly = "confirm", "Done (" .. p.max .. " of " .. p.max .. " chosen)", nil end
     end
     -- (a pick-many question that may take every choice, the bridge's All (N): "Select all (N)" as the third button, one
     -- click answers with all of them; it was only a line in the Engine panel, the user 2026-11-30 "if a card says any
@@ -6844,6 +6861,8 @@ function onMtgRowOpt(player, value, id)
     engineRowUpdate(color)
     return
   end
+  -- (a num: button whose picker is gone or stale answers nothing; only an option index or confirm reaches pick)
+  if type(v) == "string" and v:sub(1, 4) == "num:" then return end
   -- (a button of an exact pick answers at the last click too, as the row's pictures and the table's cards: Power
   -- Depot's "which applies first?" waited for Done while the corner said "0 of 1 chosen", hp-12 #7 2026-10-27)
   if v == "confirm" then confirm(color) elseif v ~= nil then pick(color, v) engineConfirmIfComplete(color) end
@@ -7546,8 +7565,8 @@ function engineSetFxMode(mode, by)
 end
 -- "mtg sounds on/off" and Settings → My sounds: the host mutes the table; anyone else is told it's shared
 function engineSetSounds(player, on)
-  engineSoundOff[player.color] = (not on) or nil
   if player.host then
+    engineSoundOff[player.color] = (not on) or nil
     engineSoundsMuted = not on
     broadcastToAll("[MTG] Table sounds " .. (on and "on" or "off") .. " (" .. tostring(player.steam_name) .. ").", {1, 0.85, 0.4})
   else
@@ -7561,7 +7580,7 @@ function onMtgSettings(player, value, id)
 end
 function onMtgSnd(player, value, id)
   if player.color ~= idColor(id) then return end
-  engineSetSounds(player, engineSoundOff[player.color] ~= nil)
+  engineSetSounds(player, engineSoundsMuted) -- (the switch is the table's: muted now means turn them on)
 end
 -- Effects (each player, 2026-10-22): that player's own screen effects: the VICTORY / DEFEAT / "IS OUT" banners, the
 -- turn banner, the stack pop-up and (step 4) the table effects' panels on their screen. Players who want the plain
@@ -8584,6 +8603,13 @@ local function tapGesture(color, id)
     return true
   elseif kind == "attack" then
     local i = findOption(color, function(o) return startsWith(o.id, id .. "|") end)
+    -- one target per attacker: a creature already sent at some target is un-declared by the gesture (its first
+    -- option may not be the selected one, and picking it would add a second target)
+    local picked = nil
+    for k, o in ipairs((p and p.options) or {}) do
+      if picked == nil and startsWith(o.id, id .. "|") and engineSelectedFor(color, k) then picked = k end
+    end
+    if picked ~= nil then i = picked end
     if i ~= nil then
       enginePick(color, i)
       enginePhase2Prompt(color)
@@ -9616,6 +9642,7 @@ function engineZonePile(color, zone, cards, base, rotY, seen)
     local o = engineObjs[id]
     if o ~= nil and not o.isDestroyed() then engineDispose(o) end
     engineObjs[id], pileState[id], pileIds[id] = nil, nil, nil
+    engineSpawning[id] = nil -- (a spawn still waiting for its 0.5 s finds the pile gone and builds no deck)
     for _, c in ipairs(cards) do
       engineInPile[c.id] = nil
       place(c, onTable(base), Vector(0, rotY, c.fd and 180 or 0), seen, nil, { zone = zone, color = color })
@@ -9669,12 +9696,16 @@ function engineZonePile(color, zone, cards, base, rotY, seen)
   end
   local data = { Name = "Deck", Nickname = (zone == "graveyard" and "Graveyard" or "Exile"), Description = notes, GMNotes = "engine:" .. id,
     Locked = true, DeckIDs = deckIds, CustomDeck = decks, ContainedObjects = objs, Transform = FLAT }
-  engineSpawning[id] = true
+  engineSpawning[id] = key -- (the key it spawns for: a stale callback must not clear a newer spawn's flag)
   local gen = engineGen
   Wait.time(function()
-    if gen ~= engineGen then engineSpawning[id] = nil return end -- the game ended meanwhile
+    if gen ~= engineGen then return end -- the game ended meanwhile (its flags went with it)
+    if pileState[id] ~= key then -- a newer version of this pile (or a one-card pile) took over: it owns the flag, no deck for this one
+      if engineSpawning[id] == key then engineSpawning[id] = nil end
+      return
+    end
     op("deckSpawn") spawnObjectData({ data = data, position = onTable(base, 0.2), rotation = Vector(0, rotY, 0), callback_function = function(obj)
-      engineSpawning[id] = nil
+      if engineSpawning[id] == key then engineSpawning[id] = nil end
       if pileState[id] ~= key then engineDispose(obj) return end -- a newer version of this pile is on its way
       engineObjs[id] = obj
       obj.setLock(true)
@@ -9683,8 +9714,8 @@ function engineZonePile(color, zone, cards, base, rotY, seen)
   end, 0.5)
 end
 
--- Throws a pile deck away and redraws it from the engine state, clearing loose copies of its cards first
--- (pulling a card out of a 2-card deck leaves TTS with two loose cards).
+-- Per-game bookkeeping reset: forgets the pile states and the group, split, mana and glow marks of the finished game
+-- (ids repeat in the next game, so no mark may outlive this one).
 function enginePileReset()
   engineTakingOut = {} -- (ids repeat in the next game: no mark may outlive this one)
   for k in pairs(pileState) do pileState[k] = nil end
@@ -9703,6 +9734,8 @@ function enginePileReset()
   engineManualPlay = {}
 end
 
+-- Throws a pile deck away and redraws it from the engine state, clearing loose copies of its cards first
+-- (pulling a card out of a 2-card deck leaves TTS with two loose cards).
 function engineRebuildPile(id)
   pileState[id] = nil
   local o = engineObjs[id]
@@ -10503,7 +10536,7 @@ function engineSetupIntact()
   local want = SETUP.drawn.tile
   local have = tile ~= nil and (tile.getButtons() or {})[1] or nil
   if (want == nil) ~= (have == nil) or (have ~= nil and have.label ~= want) then return false end
-  if SETUP.drawn.friendly and #((tile and tile.getButtons()) or {}) < (SETUP.drawn.mode and (SETUP.drawn.teams and 4 or 3) or 2) + (SETUP.drawn.arch and 1 or 0) + (SETUP.drawn.turns and 1 or 0) + (SETUP.drawn.fmt or 0) then return false end
+  if SETUP.drawn.friendly and #((tile and tile.getButtons()) or {}) < (SETUP.drawn.teams and 4 or 3) +(SETUP.drawn.arch and 1 or 0) + (SETUP.drawn.turns and 1 or 0) + (SETUP.drawn.fmt or 0) then return false end
   -- (the Custom bans box: docs/custom-bans-spec.md; its button is one of the format buttons, SETUP.drawn.fmt)
   if SETUP.drawn.search then
     local any = false
@@ -10700,7 +10733,7 @@ function engineSetupButtons()
     (function() local p = {} for _, c in ipairs(seated) do p[#p + 1] = tostring(engineReadyState[c]) end return table.concat(p, ",") end)(), tostring(engineFriendly), tostring(ENGINE_GAME_MODE), engineFormatSig(), engineTeamsLabel ~= nil and engineTeamsLabel() or "", engineArchLabel ~= nil and engineArchLabel() or "", engineTeamTurnsLabel ~= nil and engineTeamTurnsMode() and engineTeamTurnsLabel() or "", dcKey }, "|")
   -- (unchanged, and the buttons are still there: TTS's own scripts or a reload can wipe an object's buttons, and after a
   -- game ended the READY buttons and the middle tile stayed gone or stale, "Engine: off" with engine mode on, playtest
-  -- 2026-10-24; engineSetupHeal below looks every 2 s)
+  -- 2026-10-24; the 2 s timer at the end of the setup-button section looks again, but only between games)
   if sig == SETUP.sig and engineSetupIntact() then return end
   SETUP.sig = sig
   SETUP.drawn = { tile = nil, mats = {}, dc = {} }
@@ -10913,15 +10946,13 @@ function engineSetGameMode(mode)
   ENGINE_GAME_MODE = mode
   -- (a team mode the new game mode doesn't play goes back to none, said: 2v2 is Standard's, the others Commander's)
   -- (Three-Headed Giant plays in either game mode: kept through the switch)
-  ENGINE_TEAM_GAME_MODE["3hg"] = ENGINE_TEAM_MODE == "3hg" and mode or nil
-  if ENGINE_TEAMS ~= nil and ENGINE_TEAM_GAME_MODE[ENGINE_TEAM_MODE] ~= mode then
+  if ENGINE_TEAMS ~= nil and ENGINE_TEAM_MODE ~= "3hg" and ENGINE_TEAM_GAME_MODE[ENGINE_TEAM_MODE] ~= mode then
     local was = ENGINE_TEAM_NAMES[ENGINE_TEAM_MODE] or tostring(ENGINE_TEAM_MODE)
     ENGINE_TEAMS = nil
     ENGINE_TEAM_MODE = nil
     broadcastToAll("[MTG] Teams set back to None: " .. was .. " is played in " .. (mode == "standard" and "Commander" or "Standard")
       .. " only, not " .. (mode == "standard" and "Standard" or "Commander") .. ".", { 1, 0.85, 0.4 })
   end
-  ENGINE_TEAM_GAME_MODE["3hg"] = nil
   if not running then engineModeLife(mode == "standard" and 20 or 40) end
   engineSetupButtons()
 end
@@ -11692,7 +11723,9 @@ do
     if unlock then
       -- (engine cards lie locked; piles and the library stay locked: search them to take a card out). A right-click
       -- puts a card on top of or under its library.
-      F.menued = F.menued or {}
+      -- (back to editing after a declined vote: the items of the first round go first, so a card never lists them twice)
+      for _, o in ipairs(F.menued or {}) do if o ~= nil and not o.isDestroyed() then o.clearContextMenu() end end
+      F.menued = {}
       for id, o in pairs(engineObjs) do
         if o ~= nil and not o.isDestroyed() and o.type == "Card" and tostring(id):find("^engine%-card%-") then
           o.setLock(false)
@@ -11988,7 +12021,7 @@ do
   }
   -- the keywords of activated abilities that work from a hand / on the battlefield (a line of the text starts with one)
   F.HAND_WORDS = { "cycling", "ninjutsu", "commander ninjutsu", "channel", "forecast", "transmute", "bloodrush", "reinforce" }
-  F.BF_WORDS = { "equip", "fortify", "level up", "outlast", "crew", "reconfigure" }
+  F.BF_WORDS = { "equip", "fortify", "level up", "outlast", "crew", "reconfigure", "station" }
   function F.handMode() return F.paused() and F.kindOf(engineFix) == "hand" end
   -- (updatePanel asks) this seat's Engine panel shows the hand list
   function engineFixHandWants(c) return F.handMode() and engineColors[c] ~= nil end
@@ -13219,22 +13252,20 @@ engineGif = {
   stills = {},
   hinted = false,        -- the one-time "white square? mtg gifs still" hint was said this session
   open = {},             -- colour -> true: the owner's search panel is open
-  results = {},          -- colour -> { q, page, items, total, gen } of the panel's last search
-  -- colour -> number of the last results page drawn: its thumbnails' asset names carry it ("t3_1"). Real TTS never
-  -- reloads an Object UI asset whose name it has already loaded with another link: page 2 under page 1's names t1..t8
-  -- stayed blank white cards (seen live 2026-11-14)
-  thumbGen = {},
+  results = {},          -- colour -> { q, page, items, total } of the panel's last search
+  -- (thumbnail asset names are per link and per frame object: engineGif.thumbName. Real TTS never reloads an Object UI
+  -- asset whose name it has already loaded with another link: page 2 under page 1's names stayed blank white cards,
+  -- seen live 2026-11-14)
   assetSig = {}, -- (colour -> the frame object and its pictures last set: a change sets the XML again once loaded)
   thumbIds = {}, -- (colour -> { guid, n, by = link -> asset name }: engineGif.thumbName)
   -- favourites (kept by the bridge on the host's PC, per Steam ID: bridge/gifs.js createFavs; never a GIPHY search)
   tab = {},              -- colour -> "fav" while their panel shows their favourites (nil: the search results)
-  favs = {},             -- colour -> { page, items, total, gen } of the favourites page shown
+  favs = {},             -- colour -> { page, items, total } of the favourites page shown
   favIds = {},           -- colour -> { [id] = true } for every GIF they starred (the stars on any page)
   favReq = {},           -- colour -> number of the newest favourites ask (older answers are dropped)
   status = {},           -- colour -> the panel's status line
   query = {},            -- colour -> the words in the panel's box
   req = {},              -- colour -> number of the newest search (older answers are dropped)
-  playing = {},          -- colour -> true while the GIF plays (the still is off)
   spawning = {},         -- colour -> true while its frame is being spawned
   spawnId = {},          -- colour -> number of its newest spawn (the watchdog's and a late callback's check)
   loaded = {},           -- colour -> the spawnId whose callback came (the frame's picture arrived)
@@ -13428,13 +13459,6 @@ function engineGif.redraw(c)
   for _, h in ipairs(G.COLORS) do if G.hidden[h] then hiders[#hiders + 1] = h end end
   o.setInvisibleTo(hiders)
 end
--- the GIF loops on its tile for everyone (TTS loops an .mp4 image link); playing only marks it shown
-function engineGif.play(c)
-  local G = engineGif
-  if G.state[c] == nil or G.state[c].collapsed == true then return end
-  G.playing[c] = true
-end
-
 -- ───── spawning ─────
 -- the first candidate spot no object lies on, nor the strip the owner's marks boxes may fill (engineMarksStrip: buttons
 -- on the life tracker, which getBounds doesn't see), else the first one off that strip, else the first one. Runs once
@@ -13532,7 +13556,7 @@ function engineGif.spawn(c)
       if not G.same(G.frames[c], obj) then return end
       -- (fresh: the XML just set already shows it playing; an attribute set in the same frame as a new object's first
       -- XML raises "Object reference not set to an instance of an object" on real TTS, live 2026-11-14 at every pick)
-      Wait.frames(function() G.redraw(c) if G.playing[c] then G.play(c, true) end end, 2)
+      Wait.frames(function() G.redraw(c) end, 2)
     end,
   })
 end
@@ -13599,7 +13623,6 @@ function engineGif.show(c, item)
   G.retried[c] = nil
   G.state[c] = { id = tostring(item.id or ""), mp4 = item.mp4, still = type(item.still) == "string" and item.still or nil, title = G.xmlText(item.title), w = tonumber(item.w) or 1, h = tonumber(item.h) or 1 }
   G.open[c] = nil
-  G.playing[c] = true
   G.spawn(c)
   engineSend("gif_pick", { color = c, id = G.state[c].id, title = G.state[c].title })
 end
@@ -13610,7 +13633,6 @@ function engineGif.collapse(c)
   if st == nil then return false end
   st.collapsed = (st.collapsed ~= true) or nil
   G.open[c] = nil
-  G.playing[c] = (st.collapsed == nil) or nil
   G.spawn(c)
   return true
 end
@@ -13618,7 +13640,6 @@ function engineGif.clear(c)
   local G = engineGif
   if G.state[c] == nil then return false end
   G.state[c] = nil
-  G.playing[c] = nil
   G.spawn(c)
   return true
 end
@@ -13681,8 +13702,7 @@ function engineGif.onMessage(m)
       -- (a failed More, e.g. "one GIF search at a time" after a double click: the page shown stays, with its More)
       old.err = true
     else
-      G.thumbGen[c] = (G.thumbGen[c] or 0) + 1
-      G.results[c] = { q = m.q, page = tonumber(m.page) or 0, items = items, total = m.total, err = failed, gen = G.thumbGen[c] }
+      G.results[c] = { q = m.q, page = tonumber(m.page) or 0, items = items, total = m.total, err = failed }
     end
     if failed then G.status[c] = tostring(m.error)
     elseif #items == 0 then G.status[c] = "Nothing found."
@@ -13695,8 +13715,7 @@ function engineGif.onMessage(m)
     local ids = {}
     for _, id in ipairs(type(m.ids) == "table" and m.ids or {}) do ids[tostring(id)] = true end
     G.favIds[c] = ids
-    G.thumbGen[c] = (G.thumbGen[c] or 0) + 1
-    G.favs[c] = { page = tonumber(m.page) or 0, items = type(m.items) == "table" and m.items or {}, total = tonumber(m.total) or 0, gen = G.thumbGen[c] }
+    G.favs[c] = { page = tonumber(m.page) or 0, items = type(m.items) == "table" and m.items or {}, total = tonumber(m.total) or 0 }
     if m.error ~= nil and m.error ~= "" then G.status[c] = tostring(m.error)
     elseif G.tab[c] == "fav" then G.status[c] = G.tabStatus(c) end
     if G.open[c] then G.redraw(c) end
@@ -13813,9 +13832,14 @@ function engineGif.chat(message, pl)
     return false
   end
   if rest == "" or low == "help" then tellMe(G.HELP) return false end
+  -- (the host's clear command only when a seat colour follows: "mtg gif clear skies" is a search)
+  local clearWho = nil
   if low:sub(1, 6) == "clear " then
-    local who = G.trim(rest:sub(7))
-    who = who:sub(1, 1):upper() .. who:sub(2):lower()
+    local word = G.trim(rest:sub(7)):lower()
+    for _, h in ipairs(G.COLORS) do if clearWho == nil and h:lower() == word then clearWho = h end end
+  end
+  if clearWho ~= nil then
+    local who = clearWho
     if not isHost then tellMe("Only the host can empty another player's frame. Yours:  mtg gif off")
     elseif G.clear(who) then broadcastToAll("[MTG] The host emptied " .. who .. "'s GIF frame.", { 1, 0.85, 0.4 })
     else tellMe(who .. " has no GIF on a frame.") end
@@ -13910,7 +13934,6 @@ function onObjectDestroy(obj)
     -- comes back empty rather than with the same link, which would open the dialog again)
     if engineGif.loaded[c] ~= engineGif.spawnId[c] and engineGif.state[c] ~= nil then
       engineGif.state[c] = nil
-      engineGif.playing[c] = nil
       engineGif.say(c, "Your GIF couldn't be loaded, so your frame is empty again. Pick another one.")
     end
     engineGif.syncSoon()
@@ -14125,6 +14148,7 @@ end
 engineRejoin.prevClear = engineClear
 function engineClear(...)
   engineRejoin.status, engineRejoin.on = {}, {}
+  engineCheckedAt = nil -- (turn numbers repeat in the next game: its turn-start check must run)
   return engineRejoin.prevClear(...)
 end
 -- the TTS way back (engineSeatCheck draws the seat again; this tells the player and the table)
