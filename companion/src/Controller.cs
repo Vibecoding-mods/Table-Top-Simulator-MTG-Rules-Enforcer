@@ -1666,6 +1666,13 @@ namespace MtgCompanion
                 Set(StepBridge, v);
             }
             UpdateTts();
+            FollowEngine();
+            MaybeTrimLogs();
+        }
+
+        // after the watcher's rows: the header follows them
+        internal void FollowEngine()
+        {
             // (the engine came up without Start engine, e.g. Start MTG.bat or a companion that was restarted: it counts as started)
             if (!engineStarted && !Observe && pendingFrom == 0 && Logic.EngineUp(Rows.Select(r => r.V.Light).ToList()))
             {
@@ -1673,7 +1680,6 @@ namespace MtgCompanion
                 if (Phase == Logic.NotStartedPhase || Phase == Logic.StoppedPhase) SetPhase("Ready");
             }
             if (!Observe && Phase.StartsWith("Ready")) SetPhase(Rows.Any(r => r.V.Light == Light.Red) ? "Ready, with a problem: see the red light" : "Ready");
-            MaybeTrimLogs();
         }
 
         int watchBrokenLogins; // (fresh watcher logins in a row the healthy relay refused)

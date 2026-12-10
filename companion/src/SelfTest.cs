@@ -482,6 +482,149 @@ namespace MtgCompanion
             finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
             LaunchStartsNothing();
             StartEngineRules();
+            RunStateTransitions();
+        }
+
+        // The run state's transitions the wiring checks above don't reach: the launch's pending check, a press that cuts
+        // the check short, Stop everything (during the check, and after a run a press cut short), Restart engine and
+        // Start engine after a stop, and the header the watcher keeps (FollowEngine). Home mode: its Stop everything and
+        // Restart engine run tools\stop-bridge.ps1 under the temp folder (missing: nothing stopped), never the real bridge
+        // loop's stop signal; the bridge URL is a closed port, so after a stop the game lock reads "no game".
+        static void RunStateTransitions()
+        {
+            var tmp = Path.Combine(Path.GetTempPath(), "mtg-companion-selftest-" + Guid.NewGuid().ToString("N").Substring(0, 6));
+            var realBridge = Controller.BridgeUrl;
+            try
+            {
+                Controller.BridgeUrl = "http://127.0.0.1:9";
+                int n = 0;
+                Func<Mode, bool, Controller> make = (mode, observe) =>
+                {
+                    var x = new Controller(Layout.Make(mode, tmp), observe, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state" + (n++)), "x.exe");
+                    x.OnlySteps = new HashSet<int> { 4 }; x.TtsProbe = () => false; x.Game = Game.None("No game.");
+                    return x;
+                };
+                Action none = () => { };
+                var c = make(Mode.Home, false);
+                Check("state: launch: the check is due, the phase Starting, counted as work", c.Phase == "Starting" && c.WorkPending && !c.EngineStarted && !c.EverythingStopped && c.NeedsStart, c.Phase);
+
+                bool pressed = false;
+                Action cut = () => { if (!pressed && c.Phase == "Checking: step 4 of 6") { pressed = true; c.StopEverything(null); } };
+                c.Changed += cut;
+                bool ran = c.WorkOnce(none);
+                c.Changed -= cut;
+                Check("state: a press cuts the launch check short: the phase stays on its step, no stop recorded, not started, not stopped, not work",
+                    ran && pressed && c.Phase == "Checking: step 4 of 6" && c.StoppedAt == 0 && c.PendingFrom == 0 && !c.EngineStarted && !c.EverythingStopped && c.QueuedWork == 1, c.Phase + " / " + c.StoppedAt);
+                var seen = new List<string>();
+                Action look = () => seen.Add(c.Phase + (c.WorkPending ? " [work]" : "") + (c.EverythingStopped ? " [stopped]" : ""));
+                c.Changed += look;
+                ran = c.WorkOnce(none); // Stop everything
+                c.Changed -= look;
+                Check("state: Stop everything: Stopping (work, stopped), then Stopped: not started, Start engine wanted, no work",
+                    ran && seen.Contains("Stopping [work] [stopped]") && c.Phase == Logic.StoppedPhase && c.EverythingStopped && !c.EngineStarted && c.NeedsStart && !c.WorkPending, string.Join(" | ", seen) + " / " + c.Phase);
+                ran = c.WorkOnce(none);
+                Check("state: the check the press cut short runs again after it, even after Stop everything: Not started, no longer stopped",
+                    ran && c.Phase == Logic.NotStartedPhase && !c.EverythingStopped && c.NeedsStart && !c.WorkPending, c.Phase);
+
+                foreach (var r in c.Rows) r.V = new Verdict(Light.Green, "Fine.");
+                c.FollowEngine();
+                Check("state: the engine found up without Start engine: started, Ready", c.EngineStarted && c.Phase == "Ready" && !c.NeedsStart, c.Phase);
+                c.Rows[Controller.StepStack].V = new Verdict(Light.Red, "Down.");
+                c.FollowEngine();
+                Check("state: Ready with a red light says so", c.Phase == "Ready, with a problem: see the red light" && c.EngineStarted, c.Phase);
+                c.Rows[Controller.StepStack].V = new Verdict(Light.Green, "Fine.");
+                c.FollowEngine();
+                Check("state: ... and plain Ready once it is green again", c.Phase == "Ready", c.Phase);
+
+                c.StartEngine(); c.WorkOnce(none); // the press
+                pressed = false;
+                Action stopMid = () => { if (!pressed && c.Phase == "Starting: step 4 of 6") { pressed = true; c.StopEverything(null); } };
+                c.Changed += stopMid;
+                c.WorkOnce(none); // the run, cut short at step 4
+                c.Changed -= stopMid;
+                Check("state: a press cuts the start sequence short: Interrupted at step 4, started, the press queued", pressed && c.Phase == "Interrupted" && c.StoppedAt == 4 && c.EngineStarted && c.QueuedWork == 1, c.Phase + " / " + c.StoppedAt);
+                c.WorkOnce(none); // Stop everything
+                Check("state: Stop everything after a cut-short run: no carry-on queued, the stop forgotten, Stopped, not started",
+                    c.Phase == Logic.StoppedPhase && c.PendingFrom == 0 && c.StoppedAt == 0 && c.EverythingStopped && !c.EngineStarted, c.Phase + " / " + c.PendingFrom + " / " + c.StoppedAt);
+                int watched = 0;
+                ran = c.WorkOnce(() => watched++);
+                Check("state: stopped: the next turn neither runs nor watches, still Stopped", !ran && watched == 0 && c.Phase == Logic.StoppedPhase, c.Phase);
+                foreach (var r in c.Rows) r.V = new Verdict(Light.Green, "Fine.");
+
+                Check("state: Restart engine accepted after the stop", c.RestartEngine() == null);
+                ran = c.WorkOnce(none);
+                Check("state: Restart engine's press: Restarting the engine (work), still stopped until its run, the run queued from step 1",
+                    ran && c.Phase == "Restarting the engine" && c.WorkPending && c.EverythingStopped && c.PendingFrom == 1, c.Phase + " / " + c.PendingFrom);
+                ran = c.WorkOnce(none);
+                Check("state: its run: Ready, no longer stopped, started, no work", ran && c.Phase == "Ready" && !c.EverythingStopped && c.EngineStarted && !c.WorkPending, c.Phase);
+
+                c.StopEverything(null); c.WorkOnce(none);
+                Check("state: stopped again", c.Phase == Logic.StoppedPhase && c.EverythingStopped, c.Phase);
+                c.StartEngine();
+                ran = c.WorkOnce(none);
+                Check("state: Start engine's press after a stop: no longer stopped, the run queued from step 1", ran && !c.EverythingStopped && c.PendingFrom == 1 && !c.NeedsStart && c.WorkPending, c.PendingFrom);
+                ran = c.WorkOnce(none);
+                Check("state: ... its run: Ready, started", ran && c.Phase == "Ready" && c.EngineStarted && !c.EverythingStopped, c.Phase);
+
+                var q = make(Mode.Home, false);
+                q.WorkOnce(none);
+                q.StartEngine(); q.WorkOnce(none); // the press: a run queued
+                foreach (var r in q.Rows) r.V = new Verdict(Light.Green, "Fine.");
+                q.FollowEngine();
+                Check("state: a start queued: the engine up isn't taken as started before its run", !q.EngineStarted && q.Phase == Logic.NotStartedPhase && q.PendingFrom == 1, q.Phase);
+
+                var h = make(Mode.Friend, false);
+                h.WorkOnce(none); h.StartEngine(); h.WorkOnce(none); h.WorkOnce(none);
+                foreach (var r in h.Rows) r.V = new Verdict(Light.Green, "Fine.");
+                h.FollowEngine();
+                Check("state: stopped red at a step: the watcher's header leaves it (not Ready)", h.Phase.StartsWith("Stopped at step 4") && h.StoppedAt == 4 && h.EngineStarted, h.Phase);
+
+                var o = make(Mode.Friend, true);
+                o.WorkOnce(none);
+                foreach (var r in o.Rows) r.V = new Verdict(Light.Red, "Down.");
+                o.FollowEngine();
+                Check("state: observe mode: the header stays Observing, never started, never wants Start engine", o.Phase == "Observing (no changes)" && !o.EngineStarted && !o.NeedsStart && !o.WorkPending, o.Phase);
+
+                // a revert says what it does over the run state, and one put off for a game (a fake bridge says a game is
+                // on) leaves the phase as it was
+                var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+                listener.Start();
+                var serve = new System.Threading.Thread(() =>
+                {
+                    try
+                    {
+                        while (true)
+                            using (var cl = listener.AcceptTcpClient())
+                            {
+                                var st = cl.GetStream(); st.Read(new byte[8192], 0, 8192);
+                                var body = "{\"started\":true,\"seats\":[{\"turn\":2}]}";
+                                var resp = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + body.Length + "\r\nConnection: close\r\n\r\n" + body);
+                                st.Write(resp, 0, resp.Length);
+                            }
+                    }
+                    catch { }
+                });
+                serve.IsBackground = true; serve.Start();
+                try
+                {
+                    Controller.BridgeUrl = "http://127.0.0.1:" + ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+                    var pkg = MakeRevertPkg(tmp, "rv");
+                    var rv = new Controller(Layout.Make(Mode.Friend, pkg), false, Path.Combine(tmp, "saves-rv"), Path.Combine(tmp, "state-rv"), "x.exe");
+                    rv.OnlySteps = new HashSet<int> { 4 }; rv.TtsProbe = () => false;
+                    rv.WorkOnce(none); // the launch check: Not started
+                    var phases = new List<string>();
+                    Action rec = () => phases.Add(rv.Phase);
+                    string why = rv.RevertNow();
+                    rv.Changed += rec;
+                    rv.WorkOnce(none); // the revert: put off, a game is on
+                    rv.Changed -= rec;
+                    Check("state: a revert during a game: Going back while it runs, then the phase as it was (Not started), nothing queued",
+                        why == null && phases.Any(p => p.StartsWith("Going back to")) && rv.Phase == Logic.NotStartedPhase && rv.NeedsStart && rv.PendingFrom == 0 && rv.Update.RevertWaiting, why + " / " + string.Join(" | ", phases) + " / " + rv.Phase);
+                }
+                finally { listener.Stop(); }
+            }
+            catch (Exception e) { Check("state: no exception", false, e); }
+            finally { Controller.BridgeUrl = realBridge; try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
         }
 
         // Launch only checks (2026-11-14: "I don't want it to start on click of the app"). The table save is the one step
