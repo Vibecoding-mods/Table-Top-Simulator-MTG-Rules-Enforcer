@@ -16,7 +16,6 @@
 require("./no-live-ports");
 const crypto = require("crypto");
 const fs = require("fs");
-const http = require("http");
 const os = require("os");
 const path = require("path");
 const vm = require("vm");
