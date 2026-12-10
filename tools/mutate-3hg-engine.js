@@ -40,7 +40,11 @@ const javac = (out, files) => spawnSync("javac", ["-nowarn", "-encoding", "UTF-8
 if (javac(tests, walk(path.join(TREE, "forge-harness", "src", "test", "java"))).status !== 0) { console.log("the tests don't compile"); process.exit(1); }
 const runTest = (extra) => {
   const r = spawnSync("java", ["-cp", [extra, tests, JAR].filter(Boolean).join(path.delimiter), "forge.harness.host.ThreeHeadedGiantTest"], { cwd: TREE, encoding: "utf8", timeout: 600000 });
-  return `${r.stdout}${r.stderr}`.split("\n").filter((l) => /^FAIL cr/.test(l)).map((l) => l.split(" ")[2].replace(/:$/, ""));
+  const lines = `${r.stdout}${r.stderr}`.split("\n").filter((l) => /^FAIL cr/.test(l)).map((l) => l.split(" ")[2].replace(/:$/, ""));
+  // a class that cannot start (a missing jar, a ClassNotFound) or times out prints no FAIL line: the baseline must go red,
+  // not read as "nothing is wrong"
+  if (r.status !== 0 && !lines.length) return [`CRASH exit ${r.status}${r.error ? ` (${r.error.code})` : ""}`];
+  return lines;
 };
 const base = runTest(null);
 if (base.length) { console.log(`BASELINE FAILS: ${base.join(", ")}`); process.exit(1); }
@@ -54,7 +58,7 @@ try {
     fs.mkdirSync(out);
     let failed = null;
     try {
-      const next = src.replace(from, to);
+      const next = src.replace(from, () => to);
       fs.writeFileSync(f, crlf ? next.replace(/\n/g, "\r\n") : next);
       const c = javac(out, [f]);
       failed = c.status === 0 ? runTest(out) : [`COMPILE ERROR ${c.stderr.split("\n")[0]}`];

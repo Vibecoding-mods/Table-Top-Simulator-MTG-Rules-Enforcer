@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
+const { graded } = require("./mutate-golden-lib"); // (a CRASH: entry is no check catching a mutant)
 
 const ROOT = path.join(__dirname, "..");
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
@@ -68,7 +69,7 @@ const runTests = () => {
   for (const [t, nodeArgs] of TESTS) {
     const r = spawnSync(process.execPath, [...nodeArgs, path.join(ROOT, t)], { encoding: "utf8", timeout: 1200000, maxBuffer: 1 << 26 });
     for (const line of r.stdout.split("\n")) if (/^FAIL /.test(line) && !/^FAIL test_/.test(line)) failed.push(line.slice(5, 90));
-    if (r.status !== 0 && !failed.length) failed.push(`${t} exit ${r.status}`);
+    if (r.status !== 0 && !failed.length) failed.push(`CRASH: ${t} exit ${r.status}`);
   }
   return failed;
 };
@@ -81,9 +82,9 @@ for (const [label, file, from, to] of MUTATIONS) {
   const n = src.split(from).length - 1;
   if (n !== 1) { console.log(`NOT APPLIED (${n} matches) ${label}`); survived++; continue; }
   let failed;
-  try { fs.writeFileSync(f, src.replace(from, to)); failed = runTests(); }
+  try { fs.writeFileSync(f, src.replace(from, () => to)); failed = runTests(); }
   finally { fs.writeFileSync(f, orig); if (sha(f) !== h) { console.log(`RESTORE FAILED: ${file}`); process.exit(100); } }
-  if (failed.length) { caught++; console.log(`caught   ${label}: ${failed.slice(0, 3).join(" | ")}${failed.length > 3 ? ` (+${failed.length - 3})` : ""}`); }
+  if (graded(failed)) { caught++; console.log(`caught   ${label}: ${failed.slice(0, 3).join(" | ")}${failed.length > 3 ? ` (+${failed.length - 3})` : ""}`); }
   else { survived++; console.log(`SURVIVED ${label}`); }
 }
 console.log(`${caught} caught, ${survived} survived; files restored by sha256`);

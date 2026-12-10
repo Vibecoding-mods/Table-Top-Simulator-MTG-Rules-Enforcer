@@ -1,10 +1,11 @@
-// Break-its for the big-turns-2 engine work, run in a harness test image (no local Java needed). Each mutation switches
+// Break-its for the engine work (big-turns-2, and the engine1135 golden/sweep/review/tie-cloud sets), run in a harness test image
+// (no local Java needed). Each mutation switches
 // one piece off in a COPY of one file (the trees are never written), the image compiles only that copy over the patched
 // build (engine/checks/mutate-in-image.sh) and runs the test class, and the named check must fail.
 //   node tools/mutate-engine-docker.js --harness <manabrew tree> --forge <forge tree> [--proto <generated protocol dir>]
-//        [--image mtg-harness-test:l2-ai] [--set tie|tokens|runaway|held|watchdog|golden|sweep|review|all] [--only <label regex>]
+//        [--image mtg-harness-test:l2-ai] [--set tie|tokens|runaway|held|watchdog|golden|sweep|review|tie-cloud|all] [--only <label regex>]
 // Heavy: run it through tmp/slot.js's queue (it does so itself when MTG_SLOT is set to slot.js's path).
-require("./restore-on-interrupt"); // (a mutated source file is put back on exit or Ctrl+C)
+// (no restore-on-interrupt: this tool writes only copies under the OS temp folder, which is removed on every exit below)
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -188,7 +189,7 @@ list.forEach((m, i) => {
   const d = path.join(tmp, `m${String(500 + i).padStart(3, "0")}`);
   const out = path.join(d, "src", file.replace(/^.*?src\/main\/java\//, ""));
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const next = text.replace(from, to);
+  const next = text.replace(from, () => to);
   fs.writeFileSync(out, crlf ? next.replace(/\n/g, "\r\n") : next);
   fs.writeFileSync(path.join(d, "class"), cls);
   dirs.push({ d, m });
@@ -200,7 +201,7 @@ const docker = ["docker", "run", "--rm",
   "-v", `${win(path.join(__dirname, "..", "engine", "checks", "mutate-in-image.sh"))}:/mutate.sh:ro`, "--entrypoint", "sh", IMAGE, "/mutate.sh"];
 const cmd = process.env.MTG_SLOT ? ["node", process.env.MTG_SLOT, ...docker] : docker;
 const r = spawnSync(cmd[0], cmd.slice(1), { encoding: "utf8", env: { ...process.env, MSYS_NO_PATHCONV: "1" }, maxBuffer: 1 << 26 });
-if (r.status !== 0) { console.log(`${r.stdout}${r.stderr}`.slice(-4000)); process.exit(1); }
+if (r.status !== 0) { console.log(`${r.stdout}${r.stderr}`.slice(-4000)); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(1); }
 const fails = (d) => { const f = path.join(d, "result"); const t = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "NO RESULT"; return { t, names: t.split("\n").filter((l) => l.startsWith("FAIL ")).map((l) => l.slice(5)) }; };
 let bad = 0;
 for (const x of dirs.filter((x) => x.base)) {

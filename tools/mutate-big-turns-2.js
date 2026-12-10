@@ -74,6 +74,7 @@ for (const [label, rel, from, to] of list) {
   let failed;
   try { failed = runTests(); } finally { fs.writeFileSync(file, text); }
   const ok = sha(file) === before;
+  if (!ok) { console.log(`RESTORE MISMATCH: ${rel} (stopping)`); process.exit(100); }
   const caught = graded(failed); // (a test that crashed or timed out is no check catching it)
   if (!caught) survived++;
   console.log(`${caught ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${failed.slice(0, 3).join(" | ")}` : ""}${ok ? "" : "  RESTORE MISMATCH"}`);

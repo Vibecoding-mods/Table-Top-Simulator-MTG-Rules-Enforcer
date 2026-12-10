@@ -269,7 +269,6 @@ function treeHash(entries) {
 const imagesVersion = (node, relay) => sha8(Buffer.from(`${node}${relay}`, "utf8"));
 
 // Which parts to build, and which an older release already carries: a part whose version is the previous release's
-// points at the release holding its file
 // points at the release holding its file. published: previous is the published latest release's manifest (--previous);
 // else a reused file must be in dist/release-<its tag>/ with its sha256 (have(release, file, sha) says), or it is built
 function planRelease(partVersions, previous, { published = true, have = () => true } = {}) {
@@ -646,6 +645,8 @@ function companionSource(tree, pkg) {
 
 async function main() {
   const noImages = flag("no-images");
+  // a release's full zip is for new friends: it must hold the images, even when the images part is reused from the last release
+  if (flag("release") && noImages) stop("--no-images: a release's full zip must hold the images (--no-images is for local packages)");
   const deployed = versions.readManifest();
   if (flag("allow-changed-save")) stop("--allow-changed-save is gone: the package ships no save (the companion makes the table from the host's Workshop copy)");
   const made4p = readTable();
@@ -775,7 +776,7 @@ function filesUnder(root, rel) {
 function companionVersion() {
   const dir = path.join(path.resolve(option("companion", ROOT)), "companion");
   if (!fs.existsSync(path.join(dir, "src"))) return null;
-  const files = [...fs.readdirSync(path.join(dir, "src")).filter((f) => f.endsWith(".cs")).map((f) => `src/${f}`), "app.manifest", "build.cmd", "release-keys.txt"]; // (the keys are inside the exe)
+  const files = [...fs.readdirSync(path.join(dir, "src")).filter((f) => f.endsWith(".cs")).map((f) => `src/${f}`), "app.manifest", "app.ico", "build.cmd", "release-keys.txt"]; // (the keys and the icon are inside the exe)
   return treeHash(files.flatMap((rel) => filesUnder(dir, rel)));
 }
 // the private key, and the public half in the companion's release-keys.txt (added when missing: commit that file)
@@ -856,4 +857,4 @@ function releaseFinish({ tag, dir, partVersions, previous, plan }, pkg, zip, inf
 }
 
 if (require.main === module) main().catch((e) => stop(e.stack || e.message));
-module.exports = { companionSource, stampOf, renameSave, tableCopies, secretFiles, isTtsSave, jsonText, packageEntries, tableReadme, hostRequirements, readTable, WORKSHOP, refusals, composeYaml, tarRead, tarImages, tarMismatch, deployedRecord, readmeText, treeHash, imagesVersion, planRelease, releaseManifest, releaseRefusals, pointedAt, appVersion, validTag, signManifest, publicKeyText, releaseKey, RELEASE_PARTS, UPDATE_FORMAT, APP_UNVERSIONED, APP_EXCLUDED, IMAGES, DATA_DIRS, PROJECT, SAVE_NAME, BRIDGE_DATA, BRIDGE_SHIPPED: [...BRIDGE_DATA, ...BRIDGE_CACHE] };
+module.exports = { companionVersion, companionSource, stampOf, renameSave, tableCopies, secretFiles, isTtsSave, jsonText, packageEntries, tableReadme, hostRequirements, readTable, WORKSHOP, refusals, composeYaml, tarRead, tarImages, tarMismatch, deployedRecord, readmeText, treeHash, imagesVersion, planRelease, releaseManifest, releaseRefusals, pointedAt, appVersion, validTag, signManifest, publicKeyText, releaseKey, RELEASE_PARTS, UPDATE_FORMAT, APP_UNVERSIONED, APP_EXCLUDED, IMAGES, DATA_DIRS, PROJECT, SAVE_NAME, BRIDGE_DATA, BRIDGE_SHIPPED: [...BRIDGE_DATA, ...BRIDGE_CACHE] };

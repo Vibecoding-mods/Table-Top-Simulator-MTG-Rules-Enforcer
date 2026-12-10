@@ -18,6 +18,7 @@ const SAVE_FILE = path.join(ROOT, "tmp", "table-build", "mutant-standard.json");
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
 const pristine = fs.readFileSync(SRC, "utf8");
 const PRISTINE_SHA = sha(pristine);
+fs.mkdirSync(path.dirname(SAVE_FILE), { recursive: true });
 const save = buildSave();
 const pristineLua = save.LuaScript;
 const LUA_SHA = sha(pristineLua);
@@ -68,12 +69,20 @@ const TABLE = [
 
 const only = process.env.MUT_ONLY ? new RegExp(process.env.MUT_ONLY) : null;
 const results = [];
+// each test must be green on the unmutated copy, or every "caught" below could be a check that was red already
+{
+  fs.writeFileSync(MUTANT, pristine); fs.writeFileSync(SAVE_FILE, JSON.stringify(save));
+  for (const [t, env] of [["test_bridge_standard.js", { BRIDGE_PATH: MUTANT }], ["test_table_standard.js", { TABLE_SAVE: SAVE_FILE }]]) {
+    try { execFileSync(process.execPath, [path.join(ROOT, "tests", t)], { env: { ...process.env, ...env }, stdio: "pipe", timeout: 900000, maxBuffer: 1 << 26 }); }
+    catch (e) { try { fs.unlinkSync(MUTANT); fs.unlinkSync(SAVE_FILE); } catch {} console.error(t + " is red on the unmutated copy (nothing below would mean anything):\n" + String(e.stdout).slice(0, 1500) + String(e.stderr).slice(0, 500)); process.exit(2); }
+  }
+}
 const runOne = (kind, name, from, to, want, text, write, test, env) => {
   const n = text.split(from).length - 1;
   if (n !== 1) { results.push({ kind, name, result: `NOT APPLIED (found ${n}x)` }); console.log(`NOT APPLIED (found ${n}x)  ${kind}: ${name}`); return; }
   write(text.replace(from, () => to));
   let fails = [];
-  try { execFileSync(process.execPath, [path.join(ROOT, "tests", test)], { env: { ...process.env, ...env }, stdio: "pipe" }); }
+  try { execFileSync(process.execPath, [path.join(ROOT, "tests", test)], { env: { ...process.env, ...env }, stdio: "pipe", timeout: 900000, maxBuffer: 1 << 26 }); }
   catch (e) { fails = String(e.stdout).split("\n").filter((l) => l.startsWith("FAIL ")); if (!fails.length) fails = [`(crashed) ${String(e.stderr).split("\n").find((l) => l.trim()) || ""}`]; }
   const byName = fails.some((l) => l.startsWith(`FAIL ${want}`));
   const result = byName ? "caught by name" : fails.length ? "caught, not by name" : "ESCAPED";
@@ -95,4 +104,4 @@ const applied = results.filter((r) => !r.result.startsWith("NOT"));
 const named = applied.filter((r) => r.result === "caught by name");
 console.log(`\n${applied.length} mutations, ${named.length} caught by name, ${applied.length - named.length} not; ${results.length - applied.length} not applied; sources unchanged (sha256)`);
 fs.writeFileSync(path.join(ROOT, "tmp", "mutate-standard.json"), JSON.stringify(results, null, 1));
-process.exit(named.length === results.length ? 0 : 1);
+process.exit(results.length && named.length === results.length ? 0 : 1);

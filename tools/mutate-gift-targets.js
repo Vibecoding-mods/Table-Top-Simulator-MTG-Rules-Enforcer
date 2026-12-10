@@ -35,7 +35,7 @@ const MUTATIONS = [
 ];
 
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mutate-teamchoices-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mutate-gift-"));
 const tests = path.join(tmp, "test");
 fs.mkdirSync(tests);
 const walk = (d, out = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f, out); else if (f.endsWith(".java")) out.push(f); } return out; };

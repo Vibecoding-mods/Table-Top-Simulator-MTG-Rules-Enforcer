@@ -26,7 +26,7 @@ async function pure() {
   // the key-file guard was missing)
   const SRC = fs.readFileSync(path.join(__dirname, "..", "tools", "make-friend-package-unix.js"), "utf8");
   ok("guards: all six bridge data files are required, as on Windows", win.BRIDGE_DATA.length === 6 && /for \(const f of pack\.BRIDGE_DATA\) if \(!fs\.existsSync/.test(SRC) && !/BRIDGE_SHIPPED\.slice\(/.test(SRC));
-  ok("guards: the key-file check runs before the package is written", /pack\.secretFiles\(tableCheckEntries\(entries, name\)\)/.test(SRC) && SRC.indexOf("pack.secretFiles(") < SRC.indexOf("writeTarGz(entries, fs.createWriteStream"));
+  ok("guards: the key-file check runs before the package is written", /const checked = tableCheckEntries\(entries, name\);\s*const secrets = pack\.secretFiles\(checked\)/.test(SRC) && SRC.indexOf("pack.secretFiles(") < SRC.indexOf("writeTarGz(entries, fs.createWriteStream"));
   same("guards: a stray server.json, .pem or .env in companion-node/ is found as a key file",
     win.secretFiles(pack.tableCheckEntries([{ name: "p/companion/server.json", data: Buffer.from("{}") }, { name: "p/companion/a.PEM", data: Buffer.from("x") }, { name: "p/companion/.env", data: Buffer.from("K=1") }, { name: "p/companion/ok.js", data: Buffer.from("1") }], "p")),
     ["companion/server.json", "companion/a.PEM", "companion/.env"]);
