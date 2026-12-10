@@ -5574,7 +5574,7 @@ function engineUpdateCorner(color, p)
       hint = title .. (#q.pileChoices < #(q.options or {}) and "\nClick a glowing card, or right-click a graveyard or exile pile -> Search and drag the card out. Or Choices (top left)."
         or "\nRight-click that graveyard or exile pile -> Search, and drag the card out. Or Choices (top left).")
     elseif kind == "cards" and engineExactPick(q) then
-      hint = title .. "\nClick " .. q.max .. " glowing card: the last click answers." -- (engineExactPick: one card) .. (q.cancel and " (Or Cancel.)" or "")
+      hint = title .. "\nClick " .. q.max .. " glowing card: the last click answers." .. (q.cancel and " (Or Cancel.)" or "") -- (engineExactPick: one card)
     elseif kind == "cards" then hint = title .. (q.cancel and "\nClick the glowing cards, then Done (or Cancel)." or "\nClick the glowing cards, then Done.")
     elseif kind == "target" then
       local sorts = engineTargetSorts(q)

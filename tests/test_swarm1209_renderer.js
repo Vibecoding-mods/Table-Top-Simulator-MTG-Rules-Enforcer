@@ -93,5 +93,21 @@ for (const m of s1.slice(0, 40)) if (m.t === "table") { const pl = JSON.parse(m.
   ok("c52-5 settings: a guest's sounds line says the table's state and the host's, and stays", valueOf(r, "guest") === "Table sounds: on (the host's)|Table sounds: on (the host's)|false", valueOf(r, "guest"));
 }
 
+// c52-5 (second half): the host's Settings press flips the table's switch both ways (onMtgSnd passes the CURRENT state)
+{
+  const r = simulate({ save, seated: ["White", "Blue"], host: "White", steps: [...prefix,
+    q(`onMtgSnd(Player.White, "", "eng_snd_White") local a = tostring(engineSoundsMuted) onMtgSnd(Player.White, "", "eng_snd_White") return a .. "|" .. tostring(engineSoundsMuted)`, "host")] });
+  ok("c52-5 precondition (host press): no errors", !r.errors.length, r.errors.join(" | "));
+  ok("c52-5 settings: the host's press mutes the table, the next one unmutes it", valueOf(r, "host") === "true|false", valueOf(r, "host"));
+}
+
+// c54-4 repair: an exact one-card pick that may be cancelled still says so in the corner hint
+{
+  const r = run([ask({ promptId: 9103, kind: "cards", title: "Choose a card", mode: "multi", min: 1, max: 1, cancel: true, options: [{ id: blueBf[0], label: "A" }, { id: blueBf[1], label: "B" }] }), { frames: 10 }]);
+  ok("c54-4 precondition: no errors", !r.errors.length, r.errors.join(" | "));
+  const text = JSON.stringify(r.steps.map((s) => s.fx || []));
+  ok("c54-4 hint: an exact pick with Cancel still mentions Cancel", /Or Cancel/.test(text), text.slice(0, 300));
+}
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
