@@ -217,7 +217,7 @@ function judge(gC) {
     check(at?.zone === "battlefield" && at.controllerId === S.T && at.ownerId === S.T, `the land is on ${S.T}'s battlefield, under ${S.T} (${JSON.stringify({ zone: at?.zone, ctl: at?.controllerId })})`);
   }
   check(!zone(gC, "hand", S.T).some((x) => x.visibility === "visible"), `${S.C} no longer sees ${S.T}'s hand afterwards`);
-  check(S.prompts.some((x) => x.to === S.T && x.turn > ct && x.type === "chooseAction"), `${S.T} decides for itself again after the controlled turn`);
+  check(S.prompts.some((x) => x.to === S.T && x.turn > ct && x.type === "chooseAction" && !x.controlled), `${S.T} decides for itself again after the controlled turn`);
   const misrouted = S.prompts.filter((x) => x.decider !== x.to && x.type !== "diceRolled");
   check(!misrouted.length, `every decision went to the seat it names (${misrouted.length}: ${JSON.stringify(misrouted.slice(0, 3))})`);
   finish();

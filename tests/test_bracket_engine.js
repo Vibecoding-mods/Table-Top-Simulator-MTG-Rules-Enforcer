@@ -22,7 +22,7 @@ function check(name, fn) {
   report(name, why);
 }
 function report(name, why) {
-  if (why === true || why === undefined) { passed++; console.log(`ok   ${name}`); }
+  if (why === true) { passed++; console.log(`ok   ${name}`); }
   else { failed++; console.log(`FAIL ${name}: ${String(why).slice(0, 600)}`); }
 }
 const eq = (got, want) => JSON.stringify(got) === JSON.stringify(want) ? true : `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`;

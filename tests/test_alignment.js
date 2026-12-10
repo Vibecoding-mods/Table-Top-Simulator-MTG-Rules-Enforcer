@@ -176,7 +176,19 @@ const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringif
   const fs = require("fs"), path = require("path");
   const local = new Set(versions.BRIDGE_FILES.map((f) => path.basename(f)));
   for (const f of versions.BRIDGE_FILES) for (const m of fs.readFileSync(f, "utf8").matchAll(/require\("\.\/([\w-]+)"\)/g)) ok(`version: ${path.basename(f)} loads ${m[1]}, which it covers`, local.has(`${m[1]}.js`));
-  ok("version: a change in any file moves it", versions.BRIDGE_FILES.length >= 4 && !!versions.bridgeHash());
+  ok("version: the bridge has files and a hash", versions.BRIDGE_FILES.length >= 4 && !!versions.bridgeHash());
+  {
+    // a change in any file moves the hash: read each file with one byte appended, in turn, and compare
+    const base = versions.bridgeHash(), real = fs.readFileSync;
+    const stillAt = [];
+    try {
+      for (const target of versions.BRIDGE_FILES) {
+        fs.readFileSync = (p, ...a) => { const r = real(p, ...a); return path.resolve(String(p)) === path.resolve(target) ? r + " " : r; };
+        if (versions.bridgeHash() === base) stillAt.push(path.basename(target));
+      }
+    } finally { fs.readFileSync = real; }
+    ok("version: a change in any file moves it", stillAt.length === 0 && versions.bridgeHash() === base, `hash unmoved by a change in ${stillAt.join(", ")}`);
+  }
   // (the table's source hash covers every file make-table.js builds the table from: a changed bracket-links.lua
   // that wasn't counted left the bridge's "out of step" warning quiet)
   same("version: the table's source is make-table.js's PATCHER_FILES", versions.TABLE_SOURCE.map((f) => path.basename(f)).sort(), [...require("../tools/make-table.js").PATCHER_FILES].sort());

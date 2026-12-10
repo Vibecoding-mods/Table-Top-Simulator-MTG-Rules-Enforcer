@@ -41,8 +41,8 @@ const allCards = (g) => (g.zones || []).flatMap((z) => (z.cards || []).map((c) =
 const findIn = (g, id) => allCards(g).find((c) => c.id === id);
 const named = (g, z, owner, name) => allCards(g).find((x) => x.zone === z && x.zoneOwner === owner && cname(x) === name);
 
-// S.state: setup -> fix -> cast -> wait -> attack -> defeat -> done
-const S = { state: "setup", C: null, ais: [], fixId: 980, record: [], battleId: null, asked: [], castTurn: null, attacked: false, protector: null };
+// S.state: setup -> fix -> wait (the cast and its resolution) -> attack (until it is defeated) -> done
+const S = { state: "setup", C: null, ais: [], fixId: 980, record: [], battleId: null, asked: [], castTurn: null, attacked: false, protector: null, counters0: null };
 const recording = () => RECORD && !["setup", "fix"].includes(S.state);
 let client = null;
 
@@ -131,7 +131,6 @@ class Client {
       }
       case "chooseFromSelection": {
         // (the protector: the first opponent offered, remembered by name)
-        if ((input.options || []).length && S.state === "wait" && !S.protectorAsked) S.protectorAsked = String(input.options[0].label || "");
         return this.respond(p, type, { type: "selectionDecision", chosenIndices: [0] });
       }
       case "chooseAttackers": {
@@ -186,6 +185,7 @@ function priority(c, p, g, input) {
     const b = findIn(g, S.battleId);
     if (b?.zone === "battlefield" && empty) {
       S.protector = b.protectorId || null;
+      S.counters0 = JSON.stringify(b.counters || null);
       process.stdout.write(`battle on the battlefield: protector ${b.protectorId}, counters ${JSON.stringify(b.counters)}, types ${JSON.stringify(b.types)}\n`);
       S.state = "attack";
     } else if (g.turn > S.castTurn + 1) return finish(`the battle never resolved: ${JSON.stringify(b || null).slice(0, 300)}`);
@@ -199,6 +199,9 @@ function priority(c, p, g, input) {
 }
 
 function judge(g, zil) {
+  check(/defense/i.test(S.counters0 || "") && !/"defense":0\b/i.test(S.counters0 || ""), `the battle entered with defense counters (CR 310.11): ${S.counters0}`);
+  const fetched = allCards(g).find((x) => cname(x) === FETCH && (x.zone === "hand" || x.zone === "battlefield") && (x.zoneOwner === S.C || x.controllerId === S.C || x.ownerId === S.C));
+  check(!!fetched, `the enter trigger's search put ${FETCH} in C's hand (CR 310.11)`);
   check(!!S.protector && S.ais.includes(S.protector), `the battle's protector is an opponent (${S.protector})`);
   check(S.attacked, "C attacked the battle");
   check(zil.controllerId === S.C || zil.zoneOwner === S.C, `${BACK} is C's after the battle is defeated`);

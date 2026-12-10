@@ -28,11 +28,11 @@
 // --raw sets both cases up in the trap shapes instead (case A: H walks; case B: the AI that will leave walks) and
 // expects the op to give the plane to the active player at once: an engine with the planechase-fix-1113 changes
 // (Forge's 901.10 loop on a copy, planar ops leaving priority where it was, the op walking as the owner and then
-// giving control to the active player) passes it; engine1113 aborts or loops.
+// giving control to the active player) passes it; engine1113 itself aborts or loops.
 // The op also leaves the plane under its owner's control (Player.planeswalkTo sets none; 901.6's move to the active
 // player comes at the next turn), so the controller checks skip a turn with a debug planeswalk in it.
-// Needs a fresh test stack: tools/live-check.sh exile tests/live_planechase_check.js (exile = engine1113, which holds the
-// harness; LIVE_TIMEOUT=600, as the AIs play whole turns).
+// Needs a fresh test stack: tools/live-check.sh exile tests/live_planechase_check.js (:exile is the deployed engine, which
+// carries the planechase fix; LIVE_TIMEOUT=600, as the AIs play whole turns).
 const delta = require("../bridge/state-delta");
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };

@@ -7,7 +7,8 @@
 //      change before the deal or at the question, so stacking the opening hand needs an engine change.
 //   3. Kept, then at H's first priority with nothing on the stack, the bridge's own handOps (bridge.js) turned into the
 //      fix's ops by its own fixOps: Forge applies them, the hand is the picked cards plus the dealt ones kept (7 in all),
-//      the dealt cards pushed out are at the bottom of the library (its count up by as many), and play goes on.
+//      the dealt cards pushed out went back into the library (its count up by as many; the library is hidden, so their
+//      place in it is not observed here), and play goes on.
 // The picks: a card H was dealt (the deck's own, stays), Counterspell (not in the deck: added), and Lightning Bolt
 // (in the deck: stays if dealt, else added, its own copy left in the library).
 // Needs a fresh test stack: tools/live-check.sh exile tests/live_hand_check.js
