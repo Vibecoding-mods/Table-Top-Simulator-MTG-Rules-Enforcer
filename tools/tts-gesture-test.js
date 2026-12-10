@@ -11,6 +11,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SECS = Number(process.argv[2] || 300);
 const results = { attackClick: [], attackTarget: [], targetClick: [], playerTarget: [], combatGlow: [], attachments: [], errors: [] };
 (async () => {
+  // (the life counters come from the table's own profile, so the 6-player table's seats work; the four-player GUIDs are the fall-back for a table without one)
+  await exec(`LIFE4 = { White = "23e485", Red = "448880", Yellow = "37e533", Blue = "395037" } return "ok"`);
   await exec(`engineGuidOf = engineGuidOf or function(id) for _, o in ipairs(getObjects()) do if o.getGMNotes() == "engine:" .. id then return o.getGUID() end end end
   gtSel = function(color) local p = enginePrompts[color] local out = {} for i, o in ipairs((p and p.options) or {}) do if engineSelectedFor(color, i) then out[#out + 1] = tostring(o.id) end end return table.concat(out, ",") end return "ok"`);
   const t0 = Date.now();
@@ -35,8 +37,9 @@ const results = { attackClick: [], attackTarget: [], targetClick: [], playerTarg
         // then a life counter of an opponent
         const r2 = await exec(`local t = engineTable() local opp
           for _, pl in ipairs(t.players) do if pl.color ~= "White" and pl.status ~= "lost" then opp = pl end end
-          local g = ({ White = "23e485", Red = "448880", Yellow = "37e533", Blue = "395037" })[opp.color]
-          onPlayerAction(Player.White, Player.Action.Select, { getObjectFromGUID(g) })
+          if opp == nil then return "no opponent left" end
+          local g = (TABLE_PROFILE and TABLE_PROFILE.life or LIFE4)[opp.color]
+          onPlayerAction(Player.White, Player.Action.Select, { getObjectFromGUID(g or "") })
           return opp.slot .. " -> " .. gtSel("White")`);
         results.attackTarget.push(r2);
       }
@@ -53,7 +56,7 @@ const results = { attackClick: [], attackTarget: [], targetClick: [], playerTarg
       } else if (player) {
         const r = await exec(`local slot = "${player.slice(7)}" local t = engineTable() local col
           for _, pl in ipairs(t.players) do if pl.slot == slot then col = pl.color end end
-          local g = ({ White = "23e485", Red = "448880", Yellow = "37e533", Blue = "395037" })[col]
+          local g = (TABLE_PROFILE and TABLE_PROFILE.life or LIFE4)[col or ""]
           onPlayerAction(Player.White, Player.Action.Select, { getObjectFromGUID(g or "") })
           return "${title.replace(/"/g, "'")}: life counter of " .. tostring(col) .. " -> " .. tostring(gtSel("White")) .. " (prompt now " .. tostring(enginePrompts.White and enginePrompts.White.title) .. ")"`);
         results.playerTarget.push(r);

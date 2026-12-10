@@ -1,12 +1,18 @@
 -- Summary of the engine's cards on the table, for testing through the debug channel.
 local out = { zones = {}, cards = 0, samples = {}, prompt = nil }
 local function near(p, q, r) return (p.x - q.x) ^ 2 + (p.z - q.z) ^ 2 < r * r end
+-- (the table's own seats, so a 6-player table's Green and Purple are covered; the four colours when no profile is there)
+local SEATS = TABLE_PROFILE and TABLE_PROFILE.seats or { "White", "Red", "Yellow", "Blue" }
 local function where(o)
   local p = o.getPosition()
-  for _, c in ipairs({ "White", "Red", "Yellow", "Blue" }) do
+  for _, c in ipairs(SEATS) do
     for _, h in ipairs(Player[c].getHandObjects() or {}) do if h == o then return c .. ":hand" end end
     local d = data[c]
     if d then
+      for _, g in ipairs(TABLE_PROFILE and TABLE_PROFILE.tax and TABLE_PROFILE.tax[c] or {}) do
+        local z = getObjectFromGUID(g)
+        if z and near(p, z.getPosition(), 2.5) then return c .. ":command" end
+      end
       if near(p, d.libraryZone.getPosition(), 1.5) then return c .. ":library" end
       if near(p, d.graveyard.getPosition(), 1.5) then return c .. ":graveyard" end
       if near(p, d.libraryZone.getPosition() + d.libraryZone.getTransformForward() * 4.16, 1.5) then return c .. ":exile" end
@@ -29,7 +35,7 @@ for _, o in ipairs(getObjects()) do
     end
   end
 end
-local life = getObjectFromGUID("23e485")
+local life = getObjectFromGUID(TABLE_PROFILE and TABLE_PROFILE.life and TABLE_PROFILE.life.White or "23e485")
 out.whiteLife = life and life.getVar("count")
 out.turn = Turns.turn_color
 out.engineMode = ENGINE_MODE

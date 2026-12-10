@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # CPU-contention test: is TTS's stutter caused by Forge's AI using the CPU?
-#   1. 120 s with Forge idle: TTS frame counter only (baseline)
+#   1. 110 s with Forge idle: TTS frame counter only (baseline)
 #   2. a Forge game (White played by the bridge itself + 2 AIs) while TTS gets no messages at all
 # TTS's frame counter (tools/tts-frame-counter.lua) runs throughout; Docker CPU is sampled every 3 s.
 cd "$(dirname "$0")/.."
 X="timeout 30 tools/tts-exec.sh"
+# a game the player is in: this script starts its own game and ends with a reset, so it only runs on an idle table
+busy=$(echo 'local t = engineTable() if t ~= nil and not t.gameOver then return "game running" end return "idle"' | $X | grep -o '"value":"[^"]*"')
+if [ "$busy" != '"value":"idle"' ]; then echo "STOP: a game is running on the table (or it can't be checked: $busy); not starting one"; exit 1; fi
 $X tools/tts-frame-counter.lua
 t0=$(date +%s)
 sample() { echo "$(( $(date +%s) - t0 )) $(docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' 2>/dev/null | grep forge-room | awk '{print $2}')"; }

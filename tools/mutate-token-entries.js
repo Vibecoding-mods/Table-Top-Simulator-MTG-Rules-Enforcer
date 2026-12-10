@@ -2,7 +2,7 @@
 // tokenRuns and its send, tools/engine-renderer.lua engineExpandRuns and its hello), runs the test, lists the checks
 // that failed by name, then puts the file back and checks it by sha256. A mutation no check catches is printed as
 // SURVIVED.
-//   node tools/mutate-token-entries.js [label pattern]
+//   node tools/mutate-token-entries.js [label pattern | --check (only check that every mutation applies)]
 require("./restore-on-interrupt"); // (a mutated source file is put back on exit or Ctrl+C)
 const fs = require("fs");
 const path = require("path");
@@ -17,7 +17,7 @@ const B = "bridge/bridge.js", R = "tools/engine-renderer.lua";
 
 // [label, file, from, to]: `from` must occur exactly once
 const MUTATIONS = [
-  ["bridge: no runs sent", B, "  if (tableTokenRuns) {\n    for (const pl of players) {", "  if (false) {\n    for (const pl of players) {"],
+  ["bridge: no runs sent", B, "  if (tableTokenRuns) {\n    const inRuns = new Set();", "  if (false) {\n    const inRuns = new Set();"],
   ["bridge: runs to a table that doesn't read them", B, "      tableTokenRuns = m.tokenRuns === true;", "      tableTokenRuns = true;"],
   ["bridge: the details not compared", B, "const key = st && st.includes('\"tok\":true') ? `${JSON.stringify({ ...c, id: null })}|${st}` : null;", "const key = st && st.includes('\"tok\":true') ? `${JSON.stringify({ ...c, id: null })}` : null;"],
   ["bridge: any token joins the run", B, "    if (key && run && run.key === key) {", "    if (key && run) {"],
@@ -25,7 +25,7 @@ const MUTATIONS = [
   ["bridge: ids out of a row as one range", B, "    if (n != null && Array.isArray(last) && last[0] + last[1] === n) last[1]++;", "    if (n != null && Array.isArray(last)) last[1]++;"],
   ["bridge: changed details kept, not resent", B, "      if (r.fresh) delete game.sentZones?.[pl.color + \"|battlefield\"];\n", ""],
   ["bridge: the others count as sent", B, "      delete game.sentStatic[c.id];\n      continue;", "      continue;"],
-  ["bridge: the others' details still sent", B, "      if (statics[c.id]) { fresh = true; delete statics[c.id]; game.textQueue?.delete(c.id); }", "      if (statics[c.id]) { fresh = true; game.textQueue?.delete(c.id); }"],
+  ["bridge: the others' details still sent", B, "      if (statics[c.id]) { if (!game.runSent || game.runSent[c.id] !== now) fresh = true; delete statics[c.id]; game.textQueue?.delete(c.id); }", "      if (statics[c.id]) { if (!game.runSent || game.runSent[c.id] !== now) fresh = true; game.textQueue?.delete(c.id); }"],
   ["table: runs not laid out", R, "  if not engineHasRuns(list) then return list end", "  if true then return list end"],
   ["table: a range starts one late", R, "  for k = 0, (tonumber(v[2]) or 0) - 1 do", "  for k = 1, (tonumber(v[2]) or 0) do"],
   ["table: a plain id dropped", R, "  if type(v) ~= \"table\" then out[#out + 1] = engineCopyCard(c, v) return end", "  if type(v) ~= \"table\" then return end"],
@@ -50,7 +50,13 @@ function runTests() {
   return failed;
 }
 
-const only = process.argv[2] ? new RegExp(process.argv[2], "i") : null; // (a label pattern: just those mutations)
+const only = process.argv[2] && process.argv[2] !== "--check" ? new RegExp(process.argv[2], "i") : null; // (a label pattern: just those mutations)
+// Preflight: every mutation's text must be in its file exactly once. A stale one used to count as "survived" and fail the run for good,
+// after the whole baseline; now it is named at once and stops the run (exit 2). --check does only this (tests/test_swarm1209_tools3.js).
+const stale = MUTATIONS.filter(([, rel, from]) => fs.readFileSync(path.join(ROOT, rel), "utf8").split(from).length !== 2);
+for (const [label] of stale) console.log(`STALE  ${label}: its text is not in the file exactly once`);
+if (stale.length) { console.log(`${stale.length} of ${MUTATIONS.length} mutations can't be run as written: repair them`); process.exit(2); }
+if (process.argv.includes("--check")) { console.log(`all ${MUTATIONS.length} mutations apply exactly once`); process.exit(0); }
 const base = runTests();
 console.log(base.length ? `BASELINE FAILS: ${base.join(" | ")}` : "baseline: green");
 if (base.length) process.exit(1);

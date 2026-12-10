@@ -9,6 +9,9 @@ const ROOT = path.join(__dirname, "..");
 let files = process.argv.slice(2);
 if (!files.length) files = fs.readdirSync(path.join(ROOT, "tmp", "coverage")).filter((f) => /^autoplay-hp-\d+\.json$/.test(f)).map((f) => path.join("tmp", "coverage", f));
 
+// (an autoplay report by relative path from the repo or absolute; one that can't be read is said, not skipped silently)
+const readRun = (f) => { try { return JSON.parse(fs.readFileSync(path.resolve(ROOT, f), "utf8").replace(/^[^{]*/, "")); } catch (e) { console.error(`skipped ${f}: ${e.message}`); return null; } };
+
 const JARGON = [/priority/i, /triggered ability/i, /replacement effect/i, /\(taken \d/, /pick #/, /Source:/, /tts-\w+-/, /player-\d/,
   /\{LIFE\}/, /Card\.\w/, /ChosenCard/, /\r/, /\bnull\b/, /undefined/, /\bValid\b/, /SpellAbility/, /\bSelect\b/, /engine/i, /\[object/];
 const shape = (t, src) => String(t ?? "")
@@ -18,8 +21,8 @@ const shape = (t, src) => String(t ?? "")
 const groups = new Map();
 let total = 0;
 for (const f of files) {
-  let r;
-  try { r = JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8").replace(/^[^{]*/, "")); } catch { continue; }
+  const r = readRun(f);
+  if (!r) continue;
   const deck = path.basename(f, ".json").replace("autoplay-", "");
   for (const q of r.questions || []) {
     total++;
@@ -61,10 +64,12 @@ for (const { g, f } of rows) {
 // the priority stop: which corner labels and instruction lines players see
 const prio = new Map();
 for (const f of files) {
-  let r; try { r = JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8").replace(/^[^{]*/, "")); } catch { continue; }
+  const r = readRun(f);
+  if (!r) continue;
   for (const q of r.questions || []) if (q.type === "chooseAction") { const k = `[${q.big ?? ""}] [${q.big2 ?? ""}] "${(q.hint || "").trim()}"`; prio.set(k, (prio.get(k) || 0) + 1); }
 }
 lines.push("## Priority stop: corner buttons and instruction line", "");
 for (const [k, n] of [...prio].sort((a, b) => b[1] - a[1]).slice(0, 25)) lines.push(`- ${n}x ${k}`);
+fs.mkdirSync(path.join(ROOT, "tmp", "handplay"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "tmp", "handplay", "questions.md"), lines.join("\n"));
 console.log(`${total} questions, ${groups.size} shapes, ${rows.filter((r) => r.f.length).length} with friction -> tmp/handplay/questions.md`);
