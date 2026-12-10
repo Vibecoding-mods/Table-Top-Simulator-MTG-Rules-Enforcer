@@ -52,8 +52,7 @@ class Engine {
       const procs = await probes.processes();
       f.desktopRunning = procs.some((p) => /Docker Desktop|com\.docker\.backend/.test(p.cmd));
     }
-    if (!this.cli && cli) { this.cli = cli; }
-    if (!this.runtime && f.answers) this.runtime = runtime;
+    if (!this.cli && cli) this.cli = cli; // (a CLI that was found but didn't answer is kept: the stop path still needs one to run rm)
     return f;
   }
 

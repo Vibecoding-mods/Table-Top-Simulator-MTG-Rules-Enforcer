@@ -107,7 +107,7 @@ function reader(done) {
   };
 }
 
-const Reasons = { 200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 408: "Request Timeout", 413: "Payload Too Large", 415: "Unsupported Media Type", 431: "Request Header Fields Too Large", 501: "Not Implemented", 502: "Bad Gateway", 505: "HTTP Version Not Supported" };
+const Reasons = { 200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 408: "Request Timeout", 413: "Payload Too Large", 415: "Unsupported Media Type", 431: "Request Header Fields Too Large", 501: "Not Implemented", 500: "Internal Server Error", 502: "Bad Gateway", 505: "HTTP Version Not Supported" };
 function writeResp(r) {
   const body = Buffer.from(r.body || "", "utf8");
   let h = `HTTP/1.1 ${r.status} ${Reasons[r.status] || "Error"}\r\nContent-Type: ${r.type || "application/json; charset=utf-8"}\r\nContent-Length: ${body.length}\r\n`;
@@ -328,10 +328,10 @@ class WebUi {
     ];
   }
   logTail(n) {
-    const t = Log.file ? probes.tail(Log.file, 16000) : null;
-    if (!t) return [];
-    const all = t.replace(/\r/g, "").split("\n");
-    if (t.length >= 15000 && all.length > 1) all.shift(); // (the first line was cut)
+    const ti = Log.file ? probes.tailInfo(Log.file, 16000) : null;
+    if (!ti) return [];
+    const all = ti.text.replace(/\r/g, "").split("\n");
+    if (ti.cut && all.length > 1) all.shift(); // (the first line was cut)
     return all.filter((s) => s.length > 0).slice(-n);
   }
 
@@ -399,8 +399,7 @@ class WebUi {
         if (!this.updater) return no(c.L.friend ? "Updates aren't available here." : HomeUpdateLine);
         if (c.updateBusy) return already();
         if (opened && !L.openCheckDue(c.update && c.update.lastCheck, Date.now())) return no("Checked less than 10 minutes ago.");
-        this.updater.checkInBackground();
-        this.lastAccepted = id;
+        this.updater.checkInBackground(); // (not lastAccepted: its guard is c.updateBusy, and the page fires it on every load)
         return done("Checking for updates.");
       }
       case "update-revert":

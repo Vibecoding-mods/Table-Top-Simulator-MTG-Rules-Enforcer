@@ -14,12 +14,14 @@ function readText(file) { try { return fs.readFileSync(file, "utf8"); } catch { 
 function readHead(file, n) {
   try { const fd = fs.openSync(file, "r"); try { const b = Buffer.alloc(n); const got = fs.readSync(fd, b, 0, n, 0); return b.subarray(0, got).toString("utf8"); } finally { fs.closeSync(fd); } } catch { return null; }
 }
-function tail(file, n) {
+// The last n bytes of a file as { text, cut } (cut: the read began mid-file, so its first line may be partial), or null.
+function tailInfo(file, n) {
   try {
     const st = fs.statSync(file); const len = Math.min(n, st.size); const fd = fs.openSync(file, "r");
-    try { const b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, st.size - len); return b.toString("utf8"); } finally { fs.closeSync(fd); }
+    try { const b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, st.size - len); return { text: b.toString("utf8"), cut: st.size > len }; } finally { fs.closeSync(fd); }
   } catch { return null; }
 }
+function tail(file, n) { const t = tailInfo(file, n); return t ? t.text : null; }
 const exists = (p) => { try { fs.accessSync(p); return true; } catch { return false; } };
 // null when a file can be made and removed in dir, else why not
 function tryWrite(dir) {
@@ -121,7 +123,8 @@ function relayLogin(url, key, room, stepMs) {
     const finish = (kind, detail) => {
       if (finished) return; finished = true; clearTimeout(timer);
       r.kind = kind; if (detail) r.detail = detail; r.ms = Date.now() - t0;
-      try { if (ws && ws.readyState === 1) ws.close(1000); } catch { /* closing anyway */ }
+      if (ws) ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; // (a late open must not log in after we gave up)
+      try { if (ws && ws.readyState <= 1) ws.close(1000); } catch { /* closing anyway */ }
       done(r);
     };
     const arm = () => { clearTimeout(timer); timer = setTimeout(() => finish("timeout", `no ${stage === "connect" ? "connection" : stage}`), stepMs); };
@@ -148,10 +151,11 @@ function relayLogin(url, key, room, stepMs) {
     };
     ws.onerror = (ev) => {
       const msg = String((ev && (ev.message || (ev.error && ev.error.message))) || "");
+      // (Node's WebSocket reports a generic network error, so tcpReach owns the "refused" call; this only fires if a runtime says so)
       if (stage === "connect") finish(/ECONNREFUSED|refused/i.test(msg) ? "refused" : "closed", msg || "connection failed");
       else finish("closed", msg || "connection dropped");
     };
-    ws.onclose = () => finish(stage === "connect" ? "closed" : "closed", `closed before ${stage}`);
+    ws.onclose = () => finish("closed", `closed before ${stage}`);
   });
 }
 
@@ -245,4 +249,4 @@ function commandOf(pid) {
   try { const r = spawnSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8", timeout: 5000 }); return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null; } catch { return null; }
 }
 
-module.exports = { readText, readHead, tail, exists, tryWrite, writeJsonAtomic, which, run, launch, bytesRead, httpGet, httpPost, relayLogin, tcpReach, processes, listeners, kill, alive, commandOf };
+module.exports = { readText, readHead, tail, tailInfo, exists, tryWrite, writeJsonAtomic, which, run, launch, bytesRead, httpGet, httpPost, relayLogin, tcpReach, processes, listeners, kill, alive, commandOf };
