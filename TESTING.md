@@ -318,6 +318,49 @@ Board messages now average about 1.6 KB (bridge `/stats`). The remaining spikes 
 Limits: the table run is Lua 5.3 (fengari), not TTS's MoonSharp; physics, other objects' scripts and rendering are not
 modelled. The bridge fakes are inferred from recorded engine messages, not the relay's specification.
 
+### Engine golden master (2026-12-10)
+
+A characterization test of the whole engine (Forge + forge-harness + the Rust node + the relay) as the table sees it,
+to prove a new engine build plays exactly like the deployed one. Not a deploy gate (yet).
+
+| What | Run |
+|---|---|
+| Compare a build | `ENGINE_TAG=<tag> node C:/Users/bruhm/mtg-tts/tmp/slot.js node tests/test_engine_golden.js` (`deployed` by default: the images `stack/deployed.json` names). `--layer java\|wire`, `ENGINE_CASES=<regex>`, `ENGINE_FAIL_FAST=1`, `ENGINE_DIFF_LINES=n`. Fails by case name at the first differing step, with the changed fields (`path: want -> got`) |
+| Re-capture | `node C:/Users/bruhm/mtg-tts/tmp/slot.js node tools/capture-engine-golden.js [--tag <tag>] [--layer java\|wire\|all] [--only <text>] [--strict]`, only after a deliberate behaviour change. Runs everything twice on fresh containers, the java cases the second time in reverse order; a case whose two runs differ is left out and named in `tests/golden/engine/meta.json` `unstable` (`--strict`: nothing written) |
+| Grade it | `node C:/Users/bruhm/mtg-tts/tmp/slot.js node tools/mutate-engine-golden.js` (22 careless edits of forge-harness on copies, see docs/engine-changes.md) |
+
+Images a tag needs: `mtg-harness-test:<tag>` (`docker build --target java-builder -f manabrew-rs/crates/self-hosted-node/Dockerfile -t mtg-harness-test:<tag> <tree>`) for the java layer, `mtg-forge-node:<tag>` and `mtg-relay:<tag>` (or `ENGINE_RELAY=<relay tag>`) for the wire layer. Everything runs in the test's own containers (`mtg-golden-*`, own network, free ports); the user's stack is never touched.
+
+Two layers, in `tests/golden/engine/` (JSON lines, a game per file, scenarios by family):
+
+- **java** (`tests/golden/engine-run.js` + `engine/checks/HeadlessGameServer.java` in the harness image): every debug
+  scenario in `scenarios/` (translated to its `apply_state` by the bridge's own `mtg debug` path, on the scenario's
+  table: 2HG for team-block-live, Archenemy for live-archenemy, planes for the planechase ones), 11 seeded games
+  (2p Commander x3, 4p Commander, 2HG, 2v2 teams, Archenemy, Planechase, Standard x2, a passive-AI seat), edge cases
+  (refused starts, an empty deck, a one-card deck drawing out, garbage / wrong-type / unknown-id / empty answers, an
+  unknown directive, concede of another and of self, bad and mixed `apply_state`, `apply_state` off priority) and patch
+  rules (extra turns, attack tax, five trample assignments incl. over a planeswalker and a shield counter, Perch
+  Protection, autopay of hybrid X, commander tax, the Polyraptor loop, rewind with a restore vote, tie vote, snapshot
+  recording off, first player and opening cards, commander damage to lose). Each step records the question (as the
+  change from that seat's last one), the state the deciding seat sees (as the change from its last view: zones, life,
+  counters, stack, phase, combat, mana, marks, the patch's fields), the answer and the engine's reply. Answers come
+  from one fixed policy (keep, play the first land, cast the first spell, attack with everything, block one-to-one,
+  assign lethal then the rest). Seeded: the harness's start takes `seed` (CountingRandom, Planechase's own Random). Forge's id
+  counters are not reset when another game was open and the stack's never are, so card ids (and the "(N)" in Forge's
+  text) and stack/effect ids are numbered per case by first appearance. A compare re-runs a differing case up to twice
+  before failing it (a wall-clock budget under load can change a step; a behaviour change differs every time).
+- **wire** (a private relay + node pair): two seats over the real WebSocket protocol, mono-land decks, a setup by the
+  `ApplyState` directive, garbage, wrong prompt type, an unknown directive, concede, resync and reconnect. The hosted
+  game's seed is `rand::random()` in the Rust host (no hook), so this layer names cards by their names, groups a
+  zone's cards by what they show and sorts the lists the engine orders by id: it sees what the relay and node carry
+  and drop, not which copy of a card is which.
+
+What it cannot see: Forge AI seats (their time budgets make them nondeterministic; one passive-AI seat only),
+concurrency and real network latency, the GraalVM native image (the java layer runs the JVM jar of the same tree;
+the wire layer runs the native node), cards no case plays, the bridge's own translation (scenario ops come from the
+bridge at capture time; a bridge change can change them), table-side rules (Bo3, custom bans, the turn timer), and
+the hosted game's shuffle on the wire. Runtime and coverage numbers are in `tests/golden/engine/meta.json`.
+
 ### Which end of an order list is which (2026-10-22, headless against Forge)
 
 - **Cards put back on the library** (`reorder`, Ponder / Mirri's Guile / Sensei's Top): the LAST id in `orderedIds`
