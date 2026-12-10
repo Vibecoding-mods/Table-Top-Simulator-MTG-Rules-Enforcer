@@ -2,7 +2,7 @@
 // bridge/bridge.js, one at a time, and records which gate catches each: the golden master first (the comparison of
 // tests/test_bridge_golden.js, stopped at the first scenario that differs), then, for a mutant the golden lets
 // through, the other bridge gates (GATES below, cheapest first) until one fails.
-// The live bridge file is never touched: each mutant is written to bridge/bridge.mutant.js from the pristine text and
+// The live bridge file is never touched: each mutant is written to bridge/bridge.mutant.<pid>.js from the pristine text and
 // overwritten with the pristine text after; the copy's hash and the live file's are checked before and after each one.
 // A mutation whose text is not found exactly once in bridge.js is a FAILURE of this tool (exit 2, nothing run): the
 // list is stale and must be repaired, never skipped (45 of 207 had gone stale unseen by 2026-11-24).
@@ -22,7 +22,8 @@ const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "bridge", "bridge.js");
 // the mutant sits next to the real bridge (its paths to presets and card data must resolve the same way); the
 // running bridge only ever loads bridge.js
-const MUTANT = path.join(ROOT, "bridge", "bridge.mutant.js");
+// (named by process: two runs at once each have their own copy; .gitignore: bridge/*.mutant*.js)
+const MUTANT = path.join(ROOT, "bridge", `bridge.mutant.${process.pid}.js`);
 const GOLDEN = path.join(ROOT, "tests", "golden", "bridge_golden.json");
 const OUT = path.join(ROOT, "tmp", "mutate-bridge.json");
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
@@ -477,10 +478,12 @@ function gate(args, label) {
     execFileSync(process.execPath, args, { cwd: ROOT, env: { ...process.env, BRIDGE_PATH: MUTANT }, stdio: "pipe", timeout: 600000, maxBuffer: 256 * 1024 * 1024 });
     return null;
   } catch (e) {
-    if (e.code === "ETIMEDOUT" || e.signal === "SIGTERM") return `${label}: timeout`;
+    if (e.code === "ETIMEDOUT" || e.signal === "SIGTERM") return `CRASH ${label}: timeout`;
     const out = String(e.stdout || "");
-    const line = out.split("\n").find((l) => /^\s*FAIL\b/.test(l)) || String(e.stderr || "").split("\n").find((l) => l.trim()) || `exit ${e.status}`;
-    return `${label}: ${line.trim()}`;
+    const fail = out.split("\n").find((l) => /^\s*FAIL\b/.test(l));
+    // (no FAIL line: the gate died, it did not judge the mutant; graded as an escape, so a broken load cannot read as caught)
+    if (fail) return `${label}: ${fail.trim()}`;
+    return `CRASH ${label}: ${(String(e.stderr || "").split("\n").find((l) => l.trim()) || `exit ${e.status}`).trim()}`;
   }
 }
 const checkLive = () => { if (sha(fs.readFileSync(SRC, "utf8")) !== PRISTINE_SHA) throw new Error("the live bridge.js changed during the run: stop and look"); };
@@ -518,10 +521,11 @@ for (const [name, from, to] of list) {
   fs.writeFileSync(MUTANT, pristine);
   if (sha(fs.readFileSync(MUTANT, "utf8")) !== PRISTINE_SHA) throw new Error("restore of the mutant copy failed");
   checkLive();
-  const result = by ? "caught" : "ESCAPED";
+  const crashed = !!by && by.startsWith("CRASH ");
+  const result = by && !crashed ? "caught" : "ESCAPED";
   saved[name] = { key, bridge: PRISTINE_SHA.slice(0, 16), result, where, by: by ? by.slice(0, 200) : null, goldenOnly: !!process.env.MUT_GOLDEN_ONLY, s: Math.round((Date.now() - t0) / 1000) };
   save();
-  console.log(`${by ? "caught " : "ESCAPED"}  ${name}${by ? `   <- ${by.slice(0, 120)}` : ""}`);
+  console.log(`${crashed ? "CRASHED" : by ? "caught " : "ESCAPED"}  ${name}${by ? `   <- ${by.slice(0, 120)}` : ""}`);
 }
 cleanup();
 
