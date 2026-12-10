@@ -97,7 +97,8 @@ JSON = { encode = function(t) captured = t return "x" end }`,
   const down = read("tools/vps-down.ps1"), night = read("tools/night-down.ps1");
   ok("vps-down: a failed doctl list throws instead of saying no droplet is left", /\$LASTEXITCODE -ne 0\) \{ throw "Could not list droplets/.test(down) && (down.match(/Get-Droplet/g) || []).length >= 3);
   ok("vps-down: a failed delete throws", /doctl compute droplet delete[^\n]*\r?\n\s*if \(\$LASTEXITCODE -ne 0\) \{ throw/.test(down));
-  ok("night-down: a failed stop-instances, a failed wait and a state that isn't stopped each throw", (night.match(/\$LASTEXITCODE -ne 0/g) || []).length >= 3 && /describe-instances/.test(night) && /-ne "stopped"/.test(night));
+  ok("night-down: a failed stop-instances, a failed wait and a state that isn't stopped each throw", (night.match(/\$LASTEXITCODE -ne 0/g) || []).length >= 2 && /\$stopFailed -ne 0\) \{ throw/.test(night) && /describe-instances/.test(night) && /-ne "stopped"/.test(night));
+  ok("night-down: a failed stop still deletes the droplet first (it bills hourly too)", night.indexOf("vps-down.ps1") > 0 && night.indexOf("vps-down.ps1") < night.indexOf("$stopFailed -ne 0"));
   ok("night-down: the stopped line comes after the state check", night.indexOf("Windows host stopped") > night.indexOf("-ne \"stopped\""));
   const stop = read("tools/stop-bridge.ps1");
   ok("stop-bridge: the node filter doesn't match a mutate-...-bridge.js run", /-match '\(\^\|\[\\s"\\\\\/\]\)bridge\\\.js/.test(stop) && !/-like '\*bridge\.js\*'/.test(stop));
