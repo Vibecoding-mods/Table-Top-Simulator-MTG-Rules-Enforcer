@@ -64,7 +64,7 @@ const [fromLib, faceUp, endedDown, libs, gone, inHand] = String(st.value || "").
 ok("draw: the libraries are on the table", libs >= 1, st.value || st.error || JSON.stringify(r.errors).slice(0, 300));
 ok("draw: drawn cards leave the library as real cards", fromLib >= 7, `spawned on a library: ${fromLib}`);
 ok("draw: a drawn card shows its face on the way", faceUp === 0, `${faceUp} of ${fromLib} spawned face up`);
-// (a card that vanished has no rotation to be wrong: "gone" is counted apart, the report 2026-12-03 was a card that disappears)
+// (a card that vanished has no rotation to be wrong, so "gone" is counted apart: the real card must still be on the table)
 ok("draw: no drawn card vanishes", gone === 0, `${gone} of ${fromLib} drawn cards are no longer on the table`);
 ok("draw: a drawn card lands face up in the hand", endedDown === 0, `${endedDown} still face down in a hand`);
 ok("draw: the drawn cards end in a hand (at least the seated players' own)", inHand > 0, `${inHand} of ${fromLib} drawn cards are in a seat's hand`);
