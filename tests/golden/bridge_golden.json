@@ -38328,7 +38328,7 @@
   }
  },
  {
-  "name": "block: one blocker picked twice keeps the last",
+  "name": "block: one blocker picked on two attackers declares both",
   "effects": [
    {
     "wsOpen": "ws://127.0.0.1:9443"
@@ -38389,6 +38389,10 @@
        "output": {
         "type": "declareBlockers",
         "assignments": [
+         {
+          "blockerId": "engine-card-75",
+          "attackerId": "engine-card-134"
+         },
          {
           "blockerId": "engine-card-75",
           "attackerId": "engine-card-200"
