@@ -173,7 +173,8 @@ namespace MtgCompanion
         public readonly string SavesDir, StateDir, ExePath;
         public readonly Row[] Rows = Names.Select(n => new Row(n)).ToArray();
         public Game Game = Game.CantTell("Not checked yet.");
-        public string Phase = "Starting";
+        // the phase line, made from the run state (RunState.Text); nothing reads it back as state
+        public string Phase { get { return run.Text(Observe); } }
         public string VersionText = "";
         public event Action Changed;
         public event Action<string, string> Notify; // (title, text) for a light that turned red
@@ -186,19 +187,21 @@ namespace MtgCompanion
         readonly AutoResetEvent wake = new AutoResetEvent(false);
         Thread thread;
         volatile bool quit, cancel;
-        int pendingFrom, resumeFrom; // (resumeFrom: the step a button press interrupted)
-        // Launch only checks: the worker's first turn is one read-only pass of the six steps (checkPending), and nothing
-        // starts until Start engine (or a fix button) asks; AutoStart (--start) runs the start sequence at launch instead.
-        // engineStarted: a start sequence ran (or the check found the engine already up); until then, parts that are only
-        // not running yet are grey and point at Start engine (Logic.BeforeStart). (worker only)
+        // The run state (RunState.cs): replaced whole, by the worker only, through Enter; other threads read a snapshot.
+        // Launch only checks: the worker's first turn is one read-only pass of the six steps (RunKind.Checking), and
+        // nothing starts until Start engine (or a fix button) asks; AutoStart (--start) runs the start sequence at launch
+        // instead. Until a start sequence runs (or the engine is found up), parts that are only not running yet are grey
+        // and point at Start engine (Logic.BeforeStart).
+        volatile RunState run = RunState.Launch();
         public bool AutoStart;
-        bool checkPending = true, checking, engineStarted;
-        bool DryRun { get { return Observe || checking; } } // (observe mode, or the launch check: read only)
-        // the first step the last start-sequence run didn't finish: it stopped there on a red light, or a press
-        // interrupted it there; 0 when it ran to the end, or after Stop everything (worker only)
-        int stoppedAt;
+        // the worker's inbox: the step a queued start-sequence run starts at (0: none queued). A press sets it; the next
+        // turn runs it (from StartAt, which holds it to the first step the last run didn't finish). (worker only)
+        int pendingFrom;
+        bool Checking { get { return run.Kind == RunKind.Checking; } } // (the launch's check: each step reads only)
+        bool DryRun { get { return Observe || Checking; } } // (observe mode, or the launch check: read only)
         readonly Dictionary<int, DateTime> busyLogged = new Dictionary<int, DateTime>();
-        bool forceFresh, forceLoad, everythingStopped, ttsLaunched; // (everythingStopped: the menu's Stop everything; the watcher pauses)
+        // the next run's one-shot options (kept until a run uses them), and TTS opened once this session (worker only)
+        bool forceFresh, forceLoad, ttsLaunched;
         object version, deployed;
         DateTime deployedAt;
         string dockerCli, dockerDesktop, saveName, relayKey;
@@ -532,9 +535,9 @@ namespace MtgCompanion
         void DoRevert()
         {
             updateBusy = true;
-            var was = Phase;
+            var was = run;
             var target = Update.Revert != null ? Update.Revert.Target : null;
-            SetPhase("Going back to " + (target ?? "the earlier version"));
+            Enter(run.Doing(RunWork.Reverting, target ?? "the earlier version"));
             SetUpdate(s => { s.Status = "reverting"; s.RevertWaiting = false; });
             ApplyResult res;
             SetApplying(true);
@@ -545,7 +548,7 @@ namespace MtgCompanion
             if (res.Ok) lock (updGate) offer = null; // (planned against the newer package)
             SetUpdate(s => s.Reverted(res));
             RefreshRevert();
-            if (res.Deferred) { SetPhase(was); return; } // (Reverted set RevertWaiting: Tick goes back after the game)
+            if (res.Deferred) { Enter(was); return; } // (Reverted set RevertWaiting: Tick goes back after the game)
             if (res.Swapping) { var h = ExitForUpdate; if (h != null) h(); return; }
             pendingFrom = 1; // (the lights again, from the package as it is now)
         }
@@ -623,8 +626,8 @@ namespace MtgCompanion
         {
             updateBusy = true;
             pendingM = null; pendingPlan = null;
-            var was = Phase;
-            SetPhase("Updating to " + m.Version);
+            var was = run;
+            Enter(run.Doing(RunWork.Updating, m.Version ?? ""));
             SetUpdate(s => { s.Status = "installing"; s.DeferredUntilGameEnds = false; });
             ApplyResult res;
             SetApplying(true);
@@ -634,7 +637,7 @@ namespace MtgCompanion
             Log.Write("update: " + res.Text);
             lock (updGate) offer = Updates.OfferAfterApply(offer, res);
             SetUpdate(s => s.Applied(res));
-            if (res.Deferred) { pendingM = m; pendingPlan = plan; SetPhase(was); return; }
+            if (res.Deferred) { pendingM = m; pendingPlan = plan; Enter(was); return; }
             if (res.Swapping) { var h = ExitForUpdate; if (h != null) h(); return; }
             RefreshRevert(); // (a new backup: Revert goes back to the version just replaced)
             pendingFrom = 1; // (the lights again, from the package as it is now)
@@ -701,30 +704,31 @@ namespace MtgCompanion
             {
                 cancel = false;
                 Safe(a, "action");
-                // a press that interrupted the start sequence: carry on from that step, unless the press restarted or stopped it
-                if (pendingFrom == 0 && resumeFrom > 0 && !everythingStopped) pendingFrom = resumeFrom;
-                resumeFrom = 0;
+                // a press that interrupted the start sequence: carry on from that step, unless the press queued a run
+                // itself or stopped everything (Stopping/Stopped: no longer Interrupted). Only the press's own turn sees
+                // Interrupted with nothing queued: after it a run is queued, or everything stopped.
+                if (pendingFrom == 0 && run.Kind == RunKind.Interrupted) pendingFrom = run.Step;
                 return true;
             }
-            if (checkPending && AutoStart && !Observe) { checkPending = false; pendingFrom = 1; } // (--start: the launch runs the start sequence)
+            if (run.CheckDue && AutoStart && !Observe) pendingFrom = 1; // (--start: the launch runs the start sequence)
             if (pendingFrom > 0)
             {
-                checkPending = false; // (a start before the launch check ran: the run is the check)
+                // (a start before the launch check ran: the run is the check; its first transition ends the check due)
                 int from = StartAt(pendingFrom); pendingFrom = 0; cancel = false;
                 Safe(() => RunSequence(from), "start sequence");
                 FirstPassDone = true;
                 Fire();
                 return true;
             }
-            if (checkPending)
+            if (run.CheckDue)
             {
-                checkPending = false; cancel = false;
+                cancel = false;
                 CheckPass();
                 FirstPassDone = true;
                 Fire();
                 return true;
             }
-            if (!everythingStopped) { Safe(watch, "watch"); ResumeIfGreen(); }
+            if (!run.EverythingStopped) { Safe(watch, "watch"); ResumeIfGreen(); }
             else Safe(KeepTtsRowStopped, "tts row");
             FirstPassDone = true;
             return false;
@@ -752,21 +756,26 @@ namespace MtgCompanion
         internal bool StepGreen(int step) { return step > 0 && step <= Rows.Length && Rows[step - 1].V.Light == Light.Green; }
 
         // the step a run asked to start at requested really starts at (Logic.StartFrom against the last stop)
-        internal int StartAt(int requested) { return Logic.StartFrom(requested, stoppedAt, StepGreen(stoppedAt)); }
+        internal int StartAt(int requested) { int at = run.StoppedAt; return Logic.StartFrom(requested, at, StepGreen(at)); }
 
         // after each watcher tick: once the step the sequence stopped at has turned green by itself, queue the rest of
         // the sequence (Logic.ResumeAfterStop). A run already queued is kept (the watcher's update install queues one
         // from step 1; StartAt still holds it to the first step not done).
         internal void ResumeIfGreen()
         {
-            int resume = Logic.ResumeAfterStop(stoppedAt, StepGreen(stoppedAt), Observe);
+            int at = run.StoppedAt;
+            int resume = Logic.ResumeAfterStop(at, StepGreen(at), Observe);
             if (resume == 0 || pendingFrom != 0) return;
-            Log.Write("step " + stoppedAt + " (" + Names[stoppedAt - 1] + ") is green now: carrying on from step " + resume);
+            Log.Write("step " + at + " (" + Names[at - 1] + ") is green now: carrying on from step " + resume);
             pendingFrom = resume; wake.Set();
         }
 
-        internal int StoppedAt { get { return stoppedAt; } }
+        // the first step the last start-sequence run didn't finish: it stopped there on a red light (Halted), or a press
+        // cut it short there (Interrupted); 0 when it ran to the end, or after Stop everything
+        internal int StoppedAt { get { return run.StoppedAt; } }
         internal int PendingFrom { get { return pendingFrom; } }
+        // the run state as it is now; the self-test sets it directly to look at a page or a header in a given state
+        internal RunState Run { get { return run; } set { run = value; } }
 
         void Fire() { var c = Changed; if (c != null) try { c(); } catch { } }
 
@@ -796,7 +805,23 @@ namespace MtgCompanion
             }
         }
 
-        void SetPhase(string p) { if (Phase != p) { Phase = p; Log.Write("phase: " + p); Fire(); } }
+        // The one way the run state changes (on the worker). A transition RunState.Allowed doesn't list is logged and
+        // counted (the self-test fails on any) but still made: refusing it would leave the worker in a state it has left.
+        // A changed phase line is logged and the window and page told, as each phase change always was.
+        void Enter(RunState next)
+        {
+            var was = run;
+            if (was.Kind != next.Kind && !RunState.Allowed(was.Kind, next.Kind))
+            {
+                Interlocked.Increment(ref IllegalTransitions);
+                LastIllegal = was + " -> " + next;
+                Log.Write("run state: " + LastIllegal + " is not a transition the worker makes");
+            }
+            run = next;
+            string p = next.Text(Observe);
+            if (was.Text(Observe) != p) { Log.Write("phase: " + p); Fire(); }
+        }
+        internal static int IllegalTransitions; internal static string LastIllegal; // (for --selftest)
 
         // ───────────────────────────── game lock ─────────────────────────────
 
@@ -816,7 +841,7 @@ namespace MtgCompanion
             }
             // (after Stop everything the engine's containers are stopped too, so no game can come back: a fresh resume
             // file must not keep Restart engine locked, 2026-11-13 the lock stayed on with everything stopped)
-            var g = everythingStopped && st.Kind == HttpKind.Refused ? Game.None("No game (everything was stopped).") : Logic.DecideGame(st, age);
+            var g = run.EverythingStopped && st.Kind == HttpKind.Refused ? Game.None("No game (everything was stopped).") : Logic.DecideGame(st, age);
             bool changed = Game == null || Game.Kind != g.Kind || Game.Text != g.Text;
             Game = g;
             if (Logic.Locked(g)) idleSince = null; else if (!idleSince.HasValue) idleSince = DateTime.UtcNow;
@@ -829,39 +854,50 @@ namespace MtgCompanion
 
         // the launch's check: the six steps read only (each Do* treats it as observe mode, with Start engine's words);
         // nothing is started, loaded, installed or opened
+        // (observe mode: the pass is observe mode's own read-only start sequence, RunKind.Starting with Observe)
         internal void CheckPass()
         {
-            checking = !Observe;
+            if (!Observe) Enter(RunState.Checking(1));
             try { Safe(() => RunSequence(1), "check"); }
-            finally { checking = false; }
+            finally { if (Checking) Enter(RunState.NotStarted(false)); } // (a check that threw: nothing started, not due again)
         }
 
-        // the Start engine button: the start sequence from step 1, as every launch ran it before (2026-11-14)
+        // the Start engine button: the start sequence from step 1, as every launch ran it before (2026-11-14). After Stop
+        // everything the press itself ends the stop (as the menu's stop no longer holds once a start is asked for).
         public string StartEngine()
         {
             if (Observe) return "Observe mode: nothing is changed.";
             Log.Write("button: start engine");
-            Enqueue(() => { everythingStopped = false; pendingFrom = 1; });
+            Enqueue(() => { if (run.EverythingStopped) Enter(RunState.NotStarted(run.CheckDue)); pendingFrom = 1; });
             return null;
         }
 
+        // a start sequence ran (or the engine was found up); never in observe mode
+        internal bool EngineStarted { get { return !Observe && run.EngineStarted; } }
+        // the menu's Stop everything is in effect (until the next start sequence): the header says Stopped
+        internal bool EverythingStopped { get { return run.EverythingStopped; } }
+
         // nothing has been started yet (launch only checked, or Stop everything ran) and no start is queued: the page
         // and the window point at Start engine
-        public bool NeedsStart { get { return !Observe && !engineStarted && pendingFrom == 0; } }
+        public bool NeedsStart { get { return !Observe && !run.EngineStarted && pendingFrom == 0; } }
 
         // a light as shown before Start engine (Logic.BeforeStart), else as decided
-        Verdict Unstarted(int step, Verdict v) { return engineStarted || Observe ? v : Logic.BeforeStart(step, v); }
+        Verdict Unstarted(int step, Verdict v) { return EngineStarted || Observe ? v : Logic.BeforeStart(step, v); }
 
+        // The start sequence from step from, or the launch's check (the state is Checking when CheckPass calls it). Its
+        // first transition ends a stop, forgets the last run's unfinished step and counts the engine as started (a
+        // check: not); then one per step, and one at the end: Ready / Not started, Halted (a red light), or cut short by
+        // a press (Interrupted; a check: due again).
         internal void RunSequence(int from)
         {
             ReadServer(); // (a server.json written since, or fixed after a red light: Try again reads it)
-            everythingStopped = false; stoppedAt = 0;
-            if (!DryRun) engineStarted = true;
+            bool check = Checking;
+            Enter(check ? RunState.Checking(from) : RunState.Starting(from));
             bool fresh = forceFresh; forceFresh = false;
             for (int step = from; step <= 6 && !quit; step++)
             {
                 if (OnlySteps != null && !OnlySteps.Contains(step)) { Rows[step - 1].V = new Verdict(Light.Grey, "Skipped (--steps)."); continue; }
-                SetPhase(Observe ? "Checking (observe only)" : checking ? "Checking: step " + step + " of 6" : "Starting: step " + step + " of 6");
+                Enter(check ? RunState.Checking(step) : RunState.Starting(step));
                 bool ok;
                 try
                 {
@@ -882,22 +918,23 @@ namespace MtgCompanion
                     Set(step - 1, new Verdict(Light.Red, Names[step - 1] + " failed: " + Logic.Clip(e.Message, 200)).WithFix(Fixes.Retry, "Try again"));
                     ok = false;
                 }
-                // (stoppedAt too: a press for a later step must not skip this unfinished one, Logic.StartFrom)
-                // (the launch check cut short by a press: nothing to resume, the check runs again unless the press starts)
-                if (cancel && !quit && checking) { checkPending = true; return; }
-                if (cancel && !quit) { resumeFrom = step; stoppedAt = step; SetPhase("Interrupted"); return; }
+                // (Interrupted keeps the step: the press's turn carries on from it, and a press for a later step must not
+                // skip this unfinished one, Logic.StartFrom)
+                // (the launch check cut short by a press: nothing to resume, the check is due again unless the press starts)
+                if (cancel && !quit && check) { Enter(RunState.CheckCut(step)); return; }
+                if (cancel && !quit) { Enter(RunState.Interrupted(step)); return; }
                 if (!ok && !DryRun)
                 {
-                    stoppedAt = step;
-                    SetPhase("Stopped at step " + step + " (" + Names[step - 1] + "): see the red light");
+                    Enter(RunState.Halted(step));
                     for (int k = step; k < 6; k++) Rows[k].V = new Verdict(Light.Grey, "Waiting for " + Names[step - 1] + ".");
                     if (!L.Friend) Rows[StepSave].V = new Verdict(Light.Grey, "Home mode: tools/deploy.js installs the save (" + saveName + "), so this app leaves it alone. Nothing is wrong.");
                     Fire();
                     return;
                 }
             }
-            if (checking && Logic.EngineUp(Rows.Select(r => r.V.Light).ToList())) { engineStarted = true; Log.Write("launch check: the engine is already up"); }
-            SetPhase(Observe ? "Observing (no changes)" : checking && !engineStarted ? Logic.NotStartedPhase : "Ready");
+            bool up = check && Logic.EngineUp(Rows.Select(r => r.V.Light).ToList());
+            if (up) Log.Write("launch check: the engine is already up");
+            Enter(check && !up ? RunState.NotStarted(false) : RunState.Ready(false)); // (observe mode: Ready reads Observing)
         }
 
         // ── 1. Docker
@@ -949,7 +986,7 @@ namespace MtgCompanion
                 f.Waiting = waitStart.HasValue;
                 f.WaitedSec = waitStart.HasValue ? (DateTime.UtcNow - waitStart.Value).TotalSeconds : 0;
                 var v = Logic.DecideDocker(f);
-                if (DryRun && v.Action != null) v = checking ? Logic.BeforeStart(StepDocker, v) : new Verdict(Light.Red, f.DesktopRunning ? "Docker Desktop runs, but its engine isn't answering." : "Docker isn't running (the app would start Docker Desktop).");
+                if (DryRun && v.Action != null) v = Checking ? Logic.BeforeStart(StepDocker, v) : new Verdict(Light.Red, f.DesktopRunning ? "Docker Desktop runs, but its engine isn't answering." : "Docker isn't running (the app would start Docker Desktop).");
                 Set(StepDocker, v);
                 if (v.Light == Light.Green) return true;
                 if (v.Light == Light.Red || DryRun) return false;
@@ -1027,7 +1064,7 @@ namespace MtgCompanion
                     loaded = true;
                     continue;
                 }
-                if (checking && v.Action == Actions.Load) v = Logic.BeforeStart(StepImages, v);
+                if (Checking && v.Action == Actions.Load) v = Logic.BeforeStart(StepImages, v);
                 else if (Observe && v.Action == Actions.Load) v = new Verdict(Light.Amber, "Would load the engine images from " + Path.GetFileName(L.ImagesTar) + " (" + ImageDiff(relay, node) + ").");
                 Set(StepImages, v);
                 return v.Light == Light.Green || v.Light == Light.Amber;
@@ -1333,7 +1370,7 @@ namespace MtgCompanion
                 {
                     Set(StepSave, plan.Kind == SaveKind.Skip || plan.Kind == SaveKind.Adopt
                         ? Logic.SaveDone(plan.Text, ourHash, packageSave, b.Stamp, Want("table"))
-                        : checking ? new Verdict(Light.Grey, "Start engine does this: " + plan.Text)
+                        : Checking ? new Verdict(Light.Grey, "Start engine does this: " + plan.Text)
                         : new Verdict(Light.Amber, "Would do: " + plan.Text + " (in " + SavesDir + ")"));
                     return true;
                 }
@@ -1416,7 +1453,7 @@ namespace MtgCompanion
                 if (v.Light == Light.Red) versionsCache = null; // (another program answers: its table isn't ours to judge)
                 if (DryRun)
                 {
-                    if (checking) v = Logic.BeforeStart(StepBridge, v);
+                    if (Checking) v = Logic.BeforeStart(StepBridge, v);
                     else if (v.Action == Actions.StartBridge) v = new Verdict(Light.Red, "The bridge isn't running (the app would start it).");
                     Set(StepBridge, v);
                     return v.Light == Light.Green;
@@ -1613,7 +1650,7 @@ namespace MtgCompanion
         {
             var f = DockerNow();
             if (f.Answers) Set(StepDocker, Logic.DecideDocker(f));
-            else if (!engineStarted && !Observe) Set(StepDocker, Logic.BeforeStart(StepDocker, Logic.DecideDocker(f))); // (before Start engine: no red light for a Docker nobody asked to start)
+            else if (!EngineStarted && !Observe) Set(StepDocker, Logic.BeforeStart(StepDocker, Logic.DecideDocker(f))); // (before Start engine: no red light for a Docker nobody asked to start)
             else Set(StepDocker, new Verdict(f.DesktopRunning ? Light.Amber : Light.Red, f.DesktopRunning ? "Docker Desktop runs, but its engine isn't answering (starting or stopped)." : "Docker isn't running.")
                 .WithFix(Fixes.DockerStart, "Start Docker Desktop"));
             if (f.Answers)
@@ -1676,14 +1713,22 @@ namespace MtgCompanion
                 Set(StepBridge, v);
             }
             UpdateTts();
-            // (the engine came up without Start engine, e.g. Start MTG.bat or a companion that was restarted: it counts as started)
-            if (!engineStarted && !Observe && pendingFrom == 0 && Logic.EngineUp(Rows.Select(r => r.V.Light).ToList()))
-            {
-                engineStarted = true; Log.Write("the engine is up (started outside this app): watching it as started");
-                if (Phase == Logic.NotStartedPhase || Phase == Logic.StoppedPhase) SetPhase("Ready");
-            }
-            if (!Observe && Phase.StartsWith("Ready")) SetPhase(Rows.Any(r => r.V.Light == Light.Red) ? "Ready, with a problem: see the red light" : "Ready");
+            FollowEngine();
             MaybeTrimLogs();
+        }
+
+        // after the watcher's rows: the run state follows them (on the state, never on the phase text)
+        internal void FollowEngine()
+        {
+            if (Observe) return;
+            // (the engine came up without Start engine, e.g. Start MTG.bat or a companion that was restarted: it counts as
+            // started. Not while a start is queued: its run says. Not after Stop everything: the watcher pauses then.)
+            if (run.Kind == RunKind.NotStarted && pendingFrom == 0 && Logic.EngineUp(Rows.Select(r => r.V.Light).ToList()))
+            {
+                Log.Write("the engine is up (started outside this app): watching it as started");
+                Enter(run.KeepWork(RunState.Ready(false))); // (a press's work still showing stays shown)
+            }
+            if (run.Kind == RunKind.Ready && run.Work == RunWork.None) Enter(RunState.Ready(Rows.Any(r => r.V.Light == Light.Red)));
         }
 
         int watchBrokenLogins; // (fresh watcher logins in a row the healthy relay refused)
@@ -1752,7 +1797,7 @@ namespace MtgCompanion
             {
                 RefreshGame();
                 if (IsLocked) { Log.Write("restart refused: " + Game.Text); return; }
-                SetPhase("Restarting the engine");
+                Enter(run.Doing(RunWork.Restarting, null)); // (shown until the run's first step; a stop stays a stop until then)
                 StopBridge();
                 forceFresh = true;
                 pendingFrom = 1;
@@ -1767,14 +1812,16 @@ namespace MtgCompanion
             Log.Write("menu: stop everything (game: " + Game.Kind + ")");
             Enqueue(() =>
             {
-                everythingStopped = true; pendingFrom = 0; stoppedAt = 0; engineStarted = false; // (the menu's stop replaces a red-light stop)
-                SetPhase("Stopping");
+                // (the menu's stop replaces a red-light stop or a cut-short run, and drops a queued run; a launch check a
+                // press cut short is still owed and runs after it)
+                pendingFrom = 0;
+                Enter(RunState.Stopping(run.CheckDue));
                 StopBridge();
                 // (with a server: only the bridge here; the engine on the server is the host's, never stopped from here)
                 if (!OnServer && dockerCli != null && Rows[StepDocker].V.Light == Light.Green) Compose(L.Friend ? "down" : "stop", 120000);
                 MarkStopped(TtsRunning());
                 RefreshGame(); // (the watcher pauses now, so this is the last look: it unlocks Restart engine)
-                SetPhase(Logic.StoppedPhase);
+                Enter(RunState.Stopped(run.CheckDue));
                 Fire();
                 if (done != null) done();
             });
@@ -1791,10 +1838,6 @@ namespace MtgCompanion
                     : new Verdict(Light.Grey, i == StepSave ? (L.Friend ? "Installed (unchanged)." : Rows[i].V.Text) : "Stopped.");
             }
         }
-        // the menu's Stop everything is in effect (until the next start sequence): the header says Stopped
-        internal bool EverythingStopped { get { return everythingStopped; } set { everythingStopped = value; } }
-        // a start sequence ran (or the engine was found up); the self-test sets it for a page as it looks after a start
-        internal bool EngineStarted { get { return engineStarted; } set { engineStarted = value; } }
 
         // the text dump for --observe --dump
         public string Dump()
