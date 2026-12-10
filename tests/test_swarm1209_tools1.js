@@ -114,6 +114,14 @@ for (const name of ["accomplishments", "editor_forward", "gifs", "state_delta", 
   check("keyword sweep: impending pays its coloured cost, not a count as generic", () => !mana("impending").includes("C") && mana("impending").length === 8 || mana("impending").join(" "));
   check("keyword sweep: casualty adds no mana for its power threshold", () => !mana("casualty").includes("C") || mana("casualty").join(" "));
   check("keyword sweep: landcycling pays the cycling cost as well as the card's own", () => mana("landcycling").includes("C") || mana("landcycling").join(" "));
+  // (pick.js writes the file the checks above read: run it again into a scratch file and compare, where Forge's card scripts are at hand)
+  const cardsDir = path.join(process.env.MTG_MANABREW ? path.resolve(ROOT, process.env.MTG_MANABREW) : path.join(ROOT, "manabrew"), "forge", "forge-gui", "res", "cardsfolder");
+  if (!fs.existsSync(cardsDir)) console.log("skip the pick.js check: no cardsfolder at " + cardsDir);
+  else {
+    const picked = path.join(scratch, "kw-sweep.json");
+    const r = node(["tools/keyword-sweep/pick.js"], { env: { ...process.env, KW_SWEEP_OUT: picked } });
+    check("keyword sweep: pick.js, run again, writes the committed tests/keyword-sweep.json", () => r.status === 0 && fs.existsSync(picked) && fs.readFileSync(picked, "utf8") === fs.readFileSync(path.join(ROOT, "tests", "keyword-sweep.json"), "utf8") || `exit ${r.status} ${r.stderr.slice(0, 160)} (or the file differs)`);
+  }
 }
 
 // ───────── c60-8: tools/m6-stream.js refuses a seat count that is not 4 or 6 ─────────

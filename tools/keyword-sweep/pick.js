@@ -110,4 +110,4 @@ for (const kw of KEYWORDS) {
     ...(kw.token ? { token: true } : {}), ...(kw.graveFill ? { graveFill: kw.graveFill } : {}), ...(kw.needs ? { needs: kw.needs, needsZone: "battlefield" } : {}) });
   process.stdout.write(`${kw.key.padEnd(12)} ${pick.name} (${pick.mana}), ${found.length} with the keyword\n`);
 }
-fs.writeFileSync(path.join(ROOT, "tests", "keyword-sweep.json"), JSON.stringify({ steps: out }, null, 2) + "\n");
+fs.writeFileSync(process.env.KW_SWEEP_OUT || path.join(ROOT, "tests", "keyword-sweep.json"), JSON.stringify({ steps: out }, null, 2) + "\n");
