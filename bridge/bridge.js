@@ -2378,6 +2378,7 @@ function harmlessAnswer(input) {
     case "chooseColor": return (i.validColors || []).length ? { type: "colorDecision", chosenColors: { [i.validColors[0]]: i.amount } } : null;
     case "revealCards": return { type: "revealCardsAcknowledged" };
     case "diceRolled": return { type: "diceRolledAcknowledged" };
+    case "chooseStartingPlayer": return (i.playerIds || []).length ? { type: "chooseStartingPlayerDecision", playerId: i.playerIds[0] } : null;
     case "reorder": return { type: "reorderDecision", orderedIds: (i.items || []).map((x) => x.id) };
     case "chooseDamageAssignmentOrder": return { type: "damageAssignmentOrderDecision", orderedBlockerIds: i.blockerIds || [] };
     case "chooseCombatDamageAssignment": {
@@ -4624,7 +4625,11 @@ function notePlay(seat, act, name, promptId) {
   // (a foretell hides the card: "White uses Delayed Blast Fireball's ability" named it to the whole table, hp-06 2026-10-28)
   // (and a suspend is said as one: "White uses Profane Tutor's ability", hp-06 #14; an embalm read "White uses Vizier of Many Faces's ability", hp-16 gap)
   const way = String(act.label || act.description || "");
-  const kind = act.type === "cast" ? "cast" : keywordKind(way);
+  // (upstream Forge 2026-12 sends a foretell and a suspend as a "cast" with a mode, labelled "Activate <card>": by the type
+  // alone a foretell read "White casts Saw It Coming", naming the hidden card, port notes 2026-12-10)
+  const kind = act.mode?.type === "foretellExile" ? "foretell"
+    : act.mode?.type === "alternative" && /^suspend$/i.test(String(act.mode.cost || "")) ? "suspend"
+    : act.type === "cast" ? "cast" : keywordKind(way);
   // (a swap with the hand is seen a board or more later, its record said by then: see handRoom in logEvents)
   if (kind === "ninjutsu" || kind === "aura swap") seat.note("handSwap", act.cardId);
   // (a face-down cast is said unnamed: the log is the whole table's, and Morph's "Cast Grim Haruspex (face down)" read
@@ -13027,6 +13032,13 @@ function onPrompt(seat, prompt) {
       const said = `${rolls.map((r) => `${who(r)} rolled ${asList(r.finalResults).join("+")}`).join(", ")}${first ? `: ${who(first)} goes first` : ""}`;
       if (game.lastDiceSaid !== said) { game.lastDiceSaid = said; chat(`[MTG] Dice roll: ${said}.`); }
       seat.respond(prompt.promptId, type, { type: "diceRolledAcknowledged" });
+      return;
+    }
+    // (upstream Forge 2026-12 asks the roll's winner who starts: the winner plays, as the table always had it; the engine
+    // returns before this question when gameConfig names a first player. Without an answer every game stalled at the start.)
+    case "chooseStartingPlayer": {
+      const ids = asList(input.playerIds);
+      seat.respond(prompt.promptId, type, { type: "chooseStartingPlayerDecision", playerId: ids.includes(seat.slot) ? seat.slot : ids[0] });
       return;
     }
     case "reorder": {

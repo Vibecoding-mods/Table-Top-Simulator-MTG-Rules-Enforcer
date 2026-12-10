@@ -98,6 +98,7 @@ class Client {
     if (g.turn) T.activeByTurn[g.turn] = g.activePlayerId;
     if (VERBOSE) console.log(`seat ${this.slot} t${g.turn} ${g.step} stack ${(g.stack || []).length}: ${type} ${T.phase}`);
     switch (type) {
+      case "chooseStartingPlayer": return this.respond(p, type, { type: "chooseStartingPlayerDecision", playerId: input.playerIds[0] }); // (upstream Forge 2026-12)
       case "diceRolled": return this.respond(p, type, { type: "diceRolledAcknowledged" });
       case "mulligan": return this.respond(p, type, { type: "mulliganDecision", keep: true });
       case "chooseAction": return priority(this, p, g, input);
