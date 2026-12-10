@@ -6,14 +6,13 @@ const save = JSON.parse(fs.readFileSync(src, "utf8"));
 fs.mkdirSync(out, { recursive: true });
 const index = [];
 const safe = (s) => (s || "unnamed").replace(/[^\w.-]+/g, "_").slice(0, 60);
-const groups = new Map(); // script hash → objects sharing it
-function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(16); }
+const groups = new Map(); // script text (lua NUL xml) → objects sharing it
 function visit(o, parent) {
   const name = o.Nickname || o.Name;
   const lua = o.LuaScript || "";
   const xml = o.XmlUI || "";
   if (lua.trim() || xml.trim()) {
-    const key = hash(lua + "\u0000" + xml);
+    const key = lua + "\u0000" + xml; // the text itself, so two different scripts can never share a group
     if (!groups.has(key)) groups.set(key, { lua, xml, objects: [] });
     groups.get(key).objects.push({ guid: o.GUID, name, type: o.Name, parent, desc: (o.Description || "").slice(0, 80) });
   }
@@ -32,5 +31,5 @@ for (const [key, g] of groups) {
 }
 index.sort((a, b) => b.luaLines - a.luaLines);
 fs.writeFileSync(path.join(out, "_index.json"), JSON.stringify({ saveName: save.SaveName, globalLuaLines: (save.LuaScript || "").split("\n").length, totalObjects: (save.ObjectStates || []).length, scripts: index }, null, 1));
-console.log(`save "${save.SaveName}": ${save.ObjectStates.length} top-level objects, global lua ${(save.LuaScript||"").split("\n").length} lines, ${index.length} unique scripts`);
+console.log(`save "${save.SaveName}": ${(save.ObjectStates || []).length} top-level objects, global lua ${(save.LuaScript||"").split("\n").length} lines, ${index.length} unique scripts`);
 for (const s of index) console.log(String(s.luaLines).padStart(6), "lua", String(s.xmlLines).padStart(4), "xml", `x${s.copies}`.padStart(4), s.file);

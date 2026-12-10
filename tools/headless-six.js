@@ -5,7 +5,8 @@
 // Per game it logs every turn's active player, checks the turn order goes round the seats in order (the seat after the
 // last turn's, skipping players who have lost), reports engine errors, and a stall: no new state and no new question
 // for --stall seconds is "stuck priority" with the priority player and step. Ends at game over or after --turns turns.
-// --record <file>: every state the host sees (its view) and every question, in order, for the bridge (tools/m6-stream.js).
+// --record <file>: every state the host sees (its view) and every question, in order, for the bridge (tools/m6-stream.js);
+// of the first game only (the bridge golden uses one game), with a note when --games asks for more.
 //   node tools/headless-six.js <engine tree with its harness jar> [--games 2] [--turns 15] [--seed 1] [--stall 120]
 //     [--record tmp/six-game.json] [--log tmp/headless-six.json] [--archenemy] [--seats 4]
 // --archenemy: an Archenemy game (cloud/archenemy-six): Purple, an AI seat, the archenemy at double the format's life
@@ -269,7 +270,7 @@ async function playGame(s, game) {
   s.quit();
   fs.mkdirSync(path.dirname(LOG), { recursive: true });
   fs.writeFileSync(LOG, JSON.stringify(results, null, 1));
-  if (RECORD) fs.writeFileSync(RECORD, JSON.stringify(recs[0]));
+  if (RECORD) { fs.writeFileSync(RECORD, JSON.stringify(recs[0])); if (GAMES > 1) console.log(`note: --record holds game 1 only (${GAMES} games played)`); }
   const bad = results.reduce((n, r) => n + r.problems.length, 0);
   console.log(bad ? `${bad} problem(s) in ${GAMES} games` : `${GAMES} games, no problems`);
   process.exit(bad ? 1 : 0);

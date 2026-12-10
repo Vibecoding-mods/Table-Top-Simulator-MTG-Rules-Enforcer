@@ -3,6 +3,7 @@
 # caller can reload the table. Moves on to the next round's decks when the current round is done.
 #   tools/kw-batch.sh [N=7] [mode=driver|autopilot]
 cd "$(dirname "$0")/.."
+[ -s tmp/kwrun.start ] || { echo "kw-batch: tmp/kwrun.start is missing or empty (the epoch the run began)" >&2; exit 1; }
 N=${1:-7}; MODE=${2:-driver}; START=$(cat tmp/kwrun.start); done_n=0
 for R in 2 3 4 5 6 7 8 9 10 11 12; do
   ls tmp/kwsmall/r$R-*.json >/dev/null 2>&1 || node tools/make-keyword-decks-small.js "$R" > /dev/null
@@ -26,7 +27,7 @@ for R in 2 3 4 5 6 7 8 9 10 11 12; do
     done
     done_n=$((done_n + 1)); [ "$done_n" -ge "$N" ] && break 2
   done
-  node tools/keyword-report.js "$START" > /dev/null
+  node tools/keyword-report.js "$START" > /dev/null && [ -s docs/keyword-test-results.md ] || { echo "kw-batch: keyword-report.js failed or wrote no docs/keyword-test-results.md: not trusting the old one" >&2; exit 1; }
   grep -q "| not drawn |\|| seen |" docs/keyword-test-results.md || { echo "all keywords played"; break; }
 done
 node tools/keyword-report.js "$START" > /dev/null; sed -n 5p docs/keyword-test-results.md

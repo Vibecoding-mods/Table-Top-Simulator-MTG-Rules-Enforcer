@@ -225,9 +225,9 @@ const moved = (steps) => steps.filter((s) => /^docker (tag|compose)|start-bridge
   }
   {
     const { steps, error } = await go({ runningBuild: "eb-other" });
-    ok("the running engine another build: stopped, no record", /running engine is build eb-other/.test(error || "") && !steps.includes("write manifest"), error);
+    ok("the running engine another build: stopped, no record", /running engine is build eb-other/.test(error || "") && !steps.includes("write manifest") && !steps.includes("patchSave write"), error);
     const r2 = await go({ noImages: true });
-    ok("Docker can't say what the engine is: stopped, no record", /Docker can't say/.test(r2.error || "") && !r2.steps.includes("write manifest"), r2.error);
+    ok("Docker can't say what the engine is: stopped, no record", /Docker can't say/.test(r2.error || "") && !r2.steps.includes("write manifest") && !r2.steps.includes("patchSave write"), r2.error);
     const r3 = await go({ runningBuild: null });
     ok("an engine image older than build ids: recorded with this tree's", r3.error === null && r3.steps.at(-1) === "write manifest", r3.error);
   }

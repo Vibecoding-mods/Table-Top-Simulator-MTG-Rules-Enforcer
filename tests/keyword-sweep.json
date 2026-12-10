@@ -74,7 +74,7 @@
       "key": "landcycling",
       "cast": "Vedalken Aethermage",
       "ability": "\\w*cycling",
-      "mana": "U U",
+      "mana": "U U C C C",
       "word": "cycl"
     },
     {
@@ -119,7 +119,7 @@
     {
       "key": "casualty",
       "cast": "Grisly Sigil",
-      "mana": "B C",
+      "mana": "B",
       "word": "casualty|sacrificed",
       "token": true
     },
@@ -187,7 +187,7 @@
       "key": "reinforce",
       "cast": "Mosquito Guard",
       "ability": "Reinforce",
-      "mana": "W C",
+      "mana": "W W W",
       "word": "reinforce",
       "token": true
     },
@@ -207,7 +207,7 @@
       "key": "awaken",
       "cast": "Clutch of Currents",
       "ability": "Awaken",
-      "mana": "U C C C",
+      "mana": "U U U U U U",
       "word": "awaken",
       "needs": "Mountain",
       "needsZone": "battlefield"
@@ -223,7 +223,7 @@
       "key": "impending",
       "cast": "Overlord of the Floodpits",
       "ability": "Impending",
-      "mana": "U U U U U C C C C",
+      "mana": "U U U U U U U U",
       "word": "impending"
     },
     {

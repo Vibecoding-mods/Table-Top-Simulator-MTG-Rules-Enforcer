@@ -92,6 +92,10 @@ class LoopbackRec
             long dataSizePos = fs.Position; w.Write(0);
 
             Check(client.Start(), "Start");
+            // (try/finally: a capture error mid-recording, e.g. the default device unplugged, still stops the client and patches the
+            // sizes, so the WAV is readable up to there; the exception goes on and sets a non-zero exit code)
+            try
+            {
             Console.WriteLine("recording " + rate + " Hz " + channels + " ch " + bits + " bit");
             Console.Out.Flush();
             var start = DateTime.UtcNow;
@@ -129,10 +133,14 @@ class LoopbackRec
                     Check(capture.GetNextPacketSize(out packet), "GetNextPacketSize");
                 }
             }
-            client.Stop();
-            long end = fs.Position;
-            fs.Position = 4; w.Write((int)(end - 8));
-            fs.Position = dataSizePos; w.Write((int)(end - dataSizePos - 4));
+            }
+            finally
+            {
+                try { client.Stop(); } catch { }
+                long end = fs.Position;
+                fs.Position = 4; w.Write((int)(end - 8));
+                fs.Position = dataSizePos; w.Write((int)(end - dataSizePos - 4));
+            }
         }
         Console.WriteLine("done");
         return 0;

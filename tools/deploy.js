@@ -1,7 +1,7 @@
 // One command that moves the bridge, the table script and the engine together, and records what went out, so the bridge
 // can warn when they drift apart (bridge/versions.js). It stops at the first thing that fails, and nothing runs during a
 // game. Up to the engine swap nothing has moved. A failure after that leaves the record as it was, so /versions says
-// what is out of step; the save is written last, and a dry run of it comes first.
+// what is out of step; the save is written last (after every check that can still stop the deploy), and a dry run of it comes first.
 //   node tools/deploy.js                 the bridge and the table, the engine as it is
 //   node tools/deploy.js --engine-tests  the same, with the engine's Java tests run too (always run with --image)
 //   node tools/deploy.js --image exile2  and the engine: live-tested, retagged, its containers recreated
@@ -36,6 +36,7 @@ GATES.push(
   "test_patch_save_write",
   "test_publish_release",
   "test_state_delta_golden",
+  "test_swarm1209_tools1",
   "test_table_golden_gaps",
   "test_teams_golden",
   "test_tts_push_global",
@@ -50,7 +51,7 @@ const NOT_GATES = {
 };
 const LIVE_TESTS = ["tests/live_phasing_check.js", "tests/live_events_check.js"];
 const HARNESS_SCRIPT = path.join(ROOT, "engine", "checks", "harness-tests.sh");
-const HARNESS_TIMEOUT_MS = 90 * 60 * 1000; // (53 classes, each up to 15 min by the script's own limit; about 20 min seen)
+const HARNESS_TIMEOUT_MS = 90 * 60 * 1000; // (61 classes at 2026-12-09, each up to 15 min by the script's own limit; about 20 min seen)
 // a stop is an error: main's caller prints it ("deploy stopped: ...") and exits 1
 const stop = (why) => { throw new Error(why); };
 // (only a line saying it passed counts: an empty log, a crash or a test that never ran isn't a pass)
@@ -261,9 +262,8 @@ async function main(d = realDeps()) {
   d.run("powershell", ["-ExecutionPolicy", "Bypass", "-File", "tools/start-bridge.ps1"]);
   await bridgeCameUp(d);
 
-  const patched = d.patchSave(true);
   const images = await new Promise((done) => d.versions.containerImages(done));
-  if (!images.node) stop("the table and bridge moved, and Docker can't say what the engine is: no deploy recorded");
+  if (!images.node) stop("the bridge moved, and Docker can't say what the engine is: no deploy recorded");
   // (the engine build id, a hash of the pins and the patches this tree deployed, tools/engine-build-id.js: an
   // own-server companion compares its server's with it. The running node says its own; a different one means the
   // image wasn't built from this tree's patches, so nothing is recorded. An image older than the id says none.)
@@ -271,6 +271,7 @@ async function main(d = realDeps()) {
   const running = await new Promise((done) => d.versions.containerBuild(done));
   if (running && running !== engineBuild) stop(`the running engine is build ${running}, but this tree's patches make ${engineBuild}: rebuild it (engine/build-images.sh), no deploy recorded`);
   if (!running) d.log(`note: the running engine image says no build id (built before engine/engine-build-id.sh); recorded this tree's, ${engineBuild}`);
+  const patched = d.patchSave(true); // (the last move before the record: every check that can still stop the deploy is above)
   d.writeFile(d.versions.MANIFEST, `${JSON.stringify({ bridge: d.versions.bridgeHash(), tableSource: d.versions.fileHash(d.versions.TABLE_SOURCE),
     table: patched.stamp, save: patched.save, ...images, engineBuild, at: new Date().toISOString() }, null, 1)}\n`);
   d.log(`deployed: table ${patched.stamp}, save ${patched.save}, engine ${images.node.slice(7, 19)}`);
