@@ -104,7 +104,7 @@ async function main() {
     process.exit(0);
   }
 
-  // ── one companion per package: a second start opens the first one's page
+  // ── one companion per package that has a status page (not --no-web, not --observe): a second start opens the first one's page
   const lockFile = path.join(stateDir, `running-${L.sha8(layout.home)}.json`);
   if (!observe) {
     // (the file's pid counts only while it is still a companion whose page answers: after a reboot the number can

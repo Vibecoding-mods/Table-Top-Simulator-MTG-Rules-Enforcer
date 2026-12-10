@@ -1,7 +1,7 @@
 // The start sequence (6 steps, one light each), the watcher that keeps the lights current afterwards, and the actions
 // behind the fix buttons and the menu: a port of the Windows app's companion/src/Controller.cs. One worker loop (async,
-// one thing at a time), so two actions never overlap. Nothing that restarts or changes the engine runs while a game
-// is on, or while the app can't tell (logic.locked).
+// one thing at a time), so two actions never overlap. Restarts and fixes are refused while a game is on or the app can't
+// tell (logic.locked); Stop everything asks a second time during a game, and --stop needs --force.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -26,11 +26,10 @@ const Log = {
     } catch { /* a log line is never worth a crash */ }
   },
 };
-const hhmmss = (d) => d.toTimeString().slice(0, 8);
 
 class Controller {
   // o: { layout, observe, findSaves (() => platform.savesDirFor's { dir, found, tried }) or savesDir (a fixed folder,
-  //      tests), stateDir, appDir (the companion's folder), platform, arch, engine, bridgeUrl, runtimeOverride }
+  //      tests), stateDir, appDir (the companion's folder), platform, arch, engine, bridgeUrl }
   constructor(o) {
     this.L = o.layout; this.observe = !!o.observe; this.findSaves = o.findSaves || (() => ({ dir: o.savesDir, found: true, tried: [] })); this.savesDir = this.findSaves().dir; this.stateDir = o.stateDir;
     this.appDir = o.appDir; this.platform = o.platform; this.arch = o.arch;
@@ -535,7 +534,11 @@ class Controller {
   rewriteDeployed(relay, node) {
     const next = L.deployedAfterLoad(this.deployed, relay, node);
     if (!next) return;
-    try { probes.writeJsonAtomic(this.L.deployedFile, next); this.deployed = next; Log.write(`stack/deployed.json: this engine's image ids recorded (${this.imageDiff(relay, node)})`); }
+    this.writeDeployed(next, `this engine's image ids recorded (${this.imageDiff(relay, node)})`);
+  }
+  // writes stack/deployed.json and keeps the copy and its mtime in step, so the next turn doesn't call our own write an outside change
+  writeDeployed(next, what) {
+    try { probes.writeJsonAtomic(this.L.deployedFile, next); this.deployed = next; this.deployedAt = this.deployedStamp(); Log.write(`stack/deployed.json: ${what}`); }
     catch (e) { Log.write(`stack/deployed.json not rewritten: ${e.message}`); }
   }
   expectedImages() {
@@ -636,8 +639,7 @@ class Controller {
   rewriteDeployedTable(stamp) {
     const next = L.deployedWithTable(this.deployed, stamp);
     if (!next) return;
-    try { probes.writeJsonAtomic(this.L.deployedFile, next); this.deployed = next; Log.write(`stack/deployed.json: this host's table ${stamp} recorded`); }
-    catch (e) { Log.write(`stack/deployed.json not rewritten: ${e.message}`); }
+    this.writeDeployed(next, `this host's table ${stamp} recorded`);
   }
 
   // ── 5. bridge
@@ -891,4 +893,4 @@ class Controller {
   }
 }
 
-module.exports = { Controller, Log, hhmmss };
+module.exports = { Controller, Log };

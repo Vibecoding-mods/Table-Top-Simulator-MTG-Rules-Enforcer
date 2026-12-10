@@ -499,7 +499,6 @@ function deployedWithTable(deployed, stamp) {
   return next;
 }
 
-// The first folder of the package the bridge can't write, in words, or null. tryWrite: dir -> null when writable.
 // The table save step when TTS's own folder wasn't found anywhere (savesDirFor found false): wait, never make it,
 // since a save put where TTS doesn't look would be green and never show up. null: the folder is there.
 function savesFolderVerdict(found, tried) {
@@ -507,6 +506,7 @@ function savesFolderVerdict(found, tried) {
   return verdict(Light.Amber, `Tabletop Simulator hasn't been run on this computer yet (its folder isn't in ${(tried || []).slice(0, 2).join(" or ") || "the usual places"}${(tried || []).length > 2 ? `, or ${tried.length - 2} other places` : ""}). Run Tabletop Simulator once from Steam (up to its main menu), then press Try again.`, { fix: Fixes.Retry, label: "Try again" });
 }
 
+// The first folder of the package the bridge can't write, in words, or null. tryWrite: dir -> null when writable.
 function writeProblem(dirs, tryWrite) {
   for (const d of dirs) {
     const err = tryWrite(d);
@@ -614,11 +614,9 @@ function decideBridge(versions, portProblem, bridgeProcess, wantBridge, friend, 
     if (bridgeProcess) return verdict(Light.Busy, "The bridge is starting.", { action: Actions.Wait });
     return verdict(Light.Busy, "Starting the bridge.", { action: Actions.StartBridge });
   }
+  if (versions.kind === "ok") return verdict(Light.Amber, `Something answers on the bridge's port, but with HTTP ${versions.status} instead of the bridge's /versions. Restart the bridge.`, { fix: Fixes.BridgeRestart, label: "Restart the bridge" });
   return verdict(Light.Amber, `The bridge runs but didn't answer in time (${versions.error || versions.kind}). It may be busy.`, { fix: Fixes.BridgeRestart, label: "Restart the bridge" });
 }
-
-// The bridge loop's restart line count, from the bridge's log
-const countExits = (logTail) => (logTail ? (logTail.match(/\[bridge exited with code/g) || []).length : 0);
 
 // ───────────────────────────── 6. TTS ─────────────────────────────
 
@@ -988,7 +986,7 @@ module.exports = {
   TableWorkshopId, SixWorkshopId, workshopUrl, workshopMissing, parseMakeTable, tableBuildFailed, saveDone, deployedWithTable,
   decideStack, ServerFile, DefaultServerPort, parseServer, serverSpec, sameHost, serverSetting, serverFileModeProblem, bridgeRelay, relayDiffers, serverUrl, serverWords, serverNotNeeded, decideServer, engineBuildWarning,
   savesFolderVerdict, stopRefusal, writeProblem, composeFailure, SaveName, planSave, readSaveName,
-  isBridgeCommandLine, decidePorts, decideBridge, countExits,
+  isBridgeCommandLine, decidePorts, decideBridge,
   DefaultSaveName, Room, ttsHowTo, decideTts, sha8, clip, relayKey, worst, overall,
   NotStartedPhase, StoppedPhase, StartHint, engineUp, beforeStart, nextHint, autoStart,
   Updates, validTag, imagesVersion, parseKeys, verifySignature, parseManifest, localVersion, builtTime, downgrade,

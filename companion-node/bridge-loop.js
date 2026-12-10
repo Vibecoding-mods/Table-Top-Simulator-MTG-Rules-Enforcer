@@ -54,13 +54,17 @@ function run(layout, nodeExe, env) {
     } catch (e) { child = null; line(layout.bridgeLog, `[companion: couldn't start node: ${e.message}]`); }
     fs.closeSync(fd);
     if (!child) { setTimeout(once, 3000); return; }
-    child.on("error", (e) => line(layout.bridgeLog, `[companion: couldn't start node: ${e.message}]`));
-    child.on("exit", (code, signal) => {
+    // one restart per child: a failed spawn ('error', and Node sends no 'exit' then) and a normal exit both end here
+    let ended = false;
+    const ended1 = (why) => {
+      if (ended) return; ended = true;
       child = null;
       if (stopping) return;
-      line(layout.bridgeLog, `[bridge exited with code ${code === null ? signal : code} at ${stamp().slice(11)}; restarting in 3 s]`);
+      line(layout.bridgeLog, `${why}; restarting in 3 s]`);
       setTimeout(once, 3000);
-    });
+    };
+    child.on("error", (e) => { line(layout.bridgeLog, `[companion: couldn't start node: ${e.message}]`); ended1("[companion: the bridge didn't start"); });
+    child.on("exit", (code, signal) => ended1(`[bridge exited with code ${code === null ? signal : code} at ${stamp().slice(11)}`));
   };
   once();
   return null; // (keeps running)
