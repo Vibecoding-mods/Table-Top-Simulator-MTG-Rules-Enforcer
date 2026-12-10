@@ -5,7 +5,7 @@
 #   bash engine/test-harness-local.sh --all                     (every class under forge-harness/src/test/java)
 # A plain name is forge.harness.host.<name>; give common.<name> (or any package under forge.harness) for the others.
 # Settings (environment):
-#   ENGINE_WORK_DIR  the patched Manabrew tree, Forge at <tree>/forge (default: ~/engine). Made when missing: both
+#   ENGINE_WORK_DIR  the patched Manabrew tree, Forge at <tree>/forge (default: ~/engine). Made when missing or unfinished: both
 #                    pinned commits fetched with core.autocrlf false, the patches applied, then committed locally
 #                    ("patched") so later edits can be diffed.
 #   REBUILD=1        rebuild the protocol classes and the harness jar even when the jar exists (needed after an
@@ -25,10 +25,12 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="${ENGINE_WORK_DIR:-$HOME/engine}"
-MANABREW_REPO=https://github.com/witchesofthehill/manabrew.git
-MANABREW_COMMIT=fd16e2fbaf31873cf7a8305a44911b77d277bef0
-FORGE_REPO=https://github.com/witchesofthehill/forge.git
-FORGE_COMMIT=e7d2b93ba9f800a1f5f3a5de91db1aad3ed46831
+# (the pins come from build-images.sh, the one place they are written, so a bump there can't leave this tree behind)
+pin() { tr -d '\r' < "$here/build-images.sh" | sed -n "s/^$1=//p"; }
+MANABREW_REPO="$(pin MANABREW_REPO)"
+MANABREW_COMMIT="$(pin MANABREW_COMMIT)"
+FORGE_REPO="$(pin FORGE_REPO)"
+FORGE_COMMIT="$(pin FORGE_COMMIT)"
 jar="$work/forge-harness/target/forge-harness-jar-with-dependencies.jar"
 
 fetch_commit() { # <repo url> <commit> <folder>
@@ -41,7 +43,19 @@ fetch_commit() { # <repo url> <commit> <folder>
   git -C "$3" checkout -q --force FETCH_HEAD
 }
 
-if [ ! -d "$work/forge/forge-game" ]; then
+# (set up runs until a marker, written after the "patched" commits, names the current pins: forge-game alone appears
+# after the fetch, before the patches, so an interrupted or failed run used to look complete and ran unpatched)
+stamp="$work/.git/engine-patched-pins"
+pins="$MANABREW_COMMIT $FORGE_COMMIT"
+if [ ! -f "$stamp" ] && [ "$(git -C "$work" log -1 --format=%s 2>/dev/null)" = patched ] && [ "$(git -C "$work/forge" log -1 --format=%s 2>/dev/null)" = patched ]; then
+  echo "$pins" > "$stamp"   # (a tree made before the marker existed: both heads are "patched" commits)
+fi
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$pins" ] && [ -z "${ENGINE_REBUILD_WORK:-}" ]; then
+  echo "$work was made for other pinned commits than build-images.sh's; move it away, or set ENGINE_REBUILD_WORK=1 to rebuild it (its local edits are lost)" >&2
+  exit 1
+fi
+if [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$pins" ]; then
+  rm -f "$stamp"
   echo "== Manabrew $MANABREW_COMMIT into $work"
   fetch_commit "$MANABREW_REPO" "$MANABREW_COMMIT" "$work"
   rm -rf "$work/forge"
@@ -53,6 +67,7 @@ if [ ! -d "$work/forge/forge-game" ]; then
     git -C "$d" add -A
     git -C "$d" -c user.name=local -c user.email=local@localhost commit -qm patched
   done
+  echo "$pins" > "$stamp"
 fi
 
 if [ ! -f "$jar" ] || [ "${REBUILD:-0}" = 1 ]; then
@@ -90,8 +105,14 @@ failed=""
 for c in "$@"; do
   echo "=== $c"
   case "$c" in *.*) cls="forge.harness.$c" ;; *) cls="forge.harness.host.$c" ;; esac
-  if timeout 900 java -cp "$tests/test:$tests/main:$jar" "$cls" > "$tests/$c.out" 2>&1; then echo "exit=0"; else echo "exit=$?"; failed="$failed $c"; fi
-  grep -E '^(ok|FAIL|PASS) ' "$tests/$c.out" || tail -15 "$tests/$c.out"
+  if timeout 900 java -cp "$tests/test:$tests/main:$jar" "$cls" > "$tests/$c.out" 2>&1; then
+    echo "exit=0"
+    grep -E '^(ok|FAIL|PASS) ' "$tests/$c.out" || tail -15 "$tests/$c.out"
+  else
+    echo "exit=$?"; failed="$failed $c"
+    grep -E '^(ok|FAIL|PASS) ' "$tests/$c.out" || true
+    tail -15 "$tests/$c.out"
+  fi
 done
 if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
 echo "PASSED: $*"

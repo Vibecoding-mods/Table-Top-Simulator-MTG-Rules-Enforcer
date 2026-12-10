@@ -1,6 +1,7 @@
-// Prints each tutorial's HTML to PDF with headless Edge: docs/tutorials/<folder>/index.html -> docs/tutorials/<PDF name>.
-// Run from anywhere: node docs/tutorials/build-pdf.js [folder ...]   (no folder: every folder in PDF_NAMES that exists)
-// --check also dumps each page's DOM and prints the pages whose content runs past the page (data-fit="OVER ...").
+// Prints each tutorial's HTML to PDF with headless Edge: docs/tutorials/<folder>/<source html> -> docs/tutorials/<PDF name>.
+// (the source is index.html unless SOURCES says otherwise)
+// Run from anywhere: node docs/tutorials/build-pdf.js [folder ...]   (no folder: every folder that has its source html)
+// --check also dumps each page's DOM, prints each page's fit (data-fit) and exits 1 if any page is OVER.
 // No npm packages; Edge's path can be overridden with EDGE=<path to msedge.exe>.
 const fs = require("fs");
 const path = require("path");
@@ -12,16 +13,20 @@ const EDGE = process.env.EDGE || "C:\\Program Files (x86)\\Microsoft\\Edge\\Appl
 // folder -> PDF file name (a folder not listed prints as MTG-<Folder>-Tutorial.pdf)
 const PDF_NAMES = { table: "MTG-Table-Tutorial.pdf", companion: "MTG-Companion-Tutorial.pdf" };
 
+// folder -> its source html when that is not index.html
+const SOURCES = { companion: "tutorial.html" };
+const sourceOf = (folder) => SOURCES[folder] || "index.html";
+
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const wanted = args.filter((a) => !a.startsWith("--"));
-const folders = (wanted.length ? wanted : fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HERE, d, "index.html"))));
+const folders = (wanted.length ? wanted : fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HERE, d, sourceOf(d)))));
 
 if (!fs.existsSync(EDGE)) { console.error(`Edge not found at ${EDGE} (set EDGE=...)`); process.exit(1); }
 let failed = 0;
 for (const folder of folders) {
-  const html = path.join(HERE, folder, "index.html");
-  if (!fs.existsSync(html)) { console.error(`skip ${folder}: no index.html`); failed++; continue; }
+  const html = path.join(HERE, folder, sourceOf(folder));
+  if (!fs.existsSync(html)) { console.error(`skip ${folder}: no ${sourceOf(folder)}`); failed++; continue; }
   const name = PDF_NAMES[folder] || `MTG-${folder[0].toUpperCase()}${folder.slice(1)}-Tutorial.pdf`;
   const out = path.join(HERE, name);
   const url = pathToFileURL(html).href;
@@ -33,7 +38,9 @@ for (const folder of folders) {
   try {
     execFileSync(EDGE, [...common, "--no-pdf-header-footer", `--print-to-pdf=${out}`, url], { stdio: "pipe", timeout: 120000 });
   } catch (e) {
-    if (!fs.existsSync(out)) { console.error(`${folder}: Edge failed: ${e.message}`); failed++; continue; }
+    // (a timeout or kill can leave a truncated PDF behind: only a file that ends in %%EOF counts as built)
+    const whole = !e.killed && !e.signal && fs.existsSync(out) && fs.readFileSync(out).subarray(-1024).toString("latin1").includes("%%EOF");
+    if (!whole) { console.error(`${folder}: Edge failed: ${e.message}`); failed++; continue; }
   }
   const pdf = fs.readFileSync(out);
   const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
