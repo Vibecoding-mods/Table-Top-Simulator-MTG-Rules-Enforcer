@@ -451,7 +451,7 @@ namespace MtgCompanion
                 Check("wiring: no second carry-on: the next turn only watches", !ran && watched == before + 1 && c.PendingFrom == 0, ran + " / " + c.PendingFrom);
 
                 // after Stop everything the watcher pauses, but the TTS row still follows TTS (it stays open)
-                c.EverythingStopped = true;
+                c.Run = RunState.Stopped(false);
                 c.TtsProbe = () => true;
                 before = watched;
                 ran = c.WorkOnce(watch);
@@ -459,7 +459,7 @@ namespace MtgCompanion
                 c.TtsProbe = () => false;
                 c.WorkOnce(watch);
                 Check("wiring: stopped: TTS closed later: the row follows", watched == before && c.Rows[Controller.StepTts].V.Light == Light.Grey && c.Rows[Controller.StepTts].V.Text == "Tabletop Simulator isn't running.", c.Rows[Controller.StepTts].V);
-                c.EverythingStopped = false;
+                c.Run = RunState.Ready(false);
 
                 // a run already queued (the watcher's update install queues one from step 1) is kept, not replaced
                 var u = new Controller(Layout.Make(Mode.Friend, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state-u"), "x.exe");
@@ -573,6 +573,32 @@ namespace MtgCompanion
                 q.FollowEngine();
                 Check("state: a start queued: the engine up isn't taken as started before its run", !q.EngineStarted && q.Phase == Logic.NotStartedPhase && q.PendingFrom == 1, q.Phase);
 
+                // Restart engine's work over Ready: the watcher's header leaves it shown (a red light or not)
+                var rr = make(Mode.Home, false);
+                rr.WorkOnce(none); rr.StartEngine(); rr.WorkOnce(none); rr.WorkOnce(none);
+                string rrWhy = rr.RestartEngine();
+                rr.WorkOnce(none); // the press: Restarting, its run queued
+                rr.Rows[Controller.StepStack].V = new Verdict(Light.Red, "Down.");
+                rr.FollowEngine();
+                Check("state: Restart engine's work over Ready: the watcher's header leaves it shown", rrWhy == null && rr.Phase == "Restarting the engine" && rr.PendingFrom == 1, rrWhy + " / " + rr.Phase);
+
+                // the launch check that finds the engine already up: Ready, started (rows made green as step 6 starts)
+                var up = make(Mode.Home, false);
+                up.OnlySteps = new HashSet<int> { 6 }; up.TtsProbe = () => true;
+                Action greenAt6 = () => { if (up.Phase == "Checking: step 6 of 6") foreach (int i in new[] { 0, 1, 2, 4 }) up.Rows[i].V = new Verdict(Light.Green, "Fine."); };
+                up.Changed += greenAt6;
+                up.WorkOnce(none);
+                up.Changed -= greenAt6;
+                Check("state: the launch check finds the engine already up: Ready, started, no Start engine wanted", up.Phase == "Ready" && up.EngineStarted && !up.NeedsStart, up.Phase);
+
+                // a launch check that threw (here the TTS probe): not left read-only, Not started, not due again
+                var th = make(Mode.Home, false);
+                th.OnlySteps = new HashSet<int> { 6 }; th.TtsProbe = () => { throw new InvalidOperationException("probe"); };
+                th.WorkOnce(none);
+                int thWatched = 0;
+                bool thRan = th.WorkOnce(() => thWatched++);
+                Check("state: a launch check that threw: Not started, the next turn watches (no second check)", th.Phase == Logic.NotStartedPhase && th.NeedsStart && !thRan && thWatched == 1, th.Phase + " / " + thRan);
+
                 var h = make(Mode.Friend, false);
                 h.WorkOnce(none); h.StartEngine(); h.WorkOnce(none); h.WorkOnce(none);
                 foreach (var r in h.Rows) r.V = new Verdict(Light.Green, "Fine.");
@@ -620,8 +646,42 @@ namespace MtgCompanion
                     rv.Changed -= rec;
                     Check("state: a revert during a game: Going back while it runs, then the phase as it was (Not started), nothing queued",
                         why == null && phases.Any(p => p.StartsWith("Going back to")) && rv.Phase == Logic.NotStartedPhase && rv.NeedsStart && rv.PendingFrom == 0 && rv.Update.RevertWaiting, why + " / " + string.Join(" | ", phases) + " / " + rv.Phase);
+
+                    // a press that queues no run (Restart relay and room, refused on the worker: the game is on): after
+                    // a cut-short run its turn carries on from the unfinished step; after a red stop it queues nothing
+                    var cr = make(Mode.Friend, false);
+                    cr.WorkOnce(none); cr.StartEngine(); cr.WorkOnce(none);
+                    bool hit = false;
+                    Action pressLocked = () => { if (!hit && cr.Phase == "Starting: step 4 of 6") { hit = true; cr.Game = Game.None("No game."); cr.DoFix(Controller.StepStack, Fixes.StackRestart); } };
+                    cr.Changed += pressLocked;
+                    cr.WorkOnce(none); // the run, cut short at step 4
+                    cr.Changed -= pressLocked;
+                    cr.WorkOnce(none); // the press: refused on the worker, no run of its own
+                    Check("state: a press that queues no run after a cut-short run: its turn carries on from the unfinished step", hit && cr.PendingFrom == 4 && cr.Game.Kind != GameKind.None, cr.Phase + " / " + cr.PendingFrom + " / " + cr.Game.Kind);
+                    cr.WorkOnce(none); // that run: red at step 4 again
+                    cr.Game = Game.None("No game.");
+                    cr.DoFix(Controller.StepStack, Fixes.StackRestart);
+                    cr.WorkOnce(none);
+                    Check("state: ... and after a red stop the same press queues nothing (only a cut-short run carries on)", cr.Phase.StartsWith("Stopped at step 4") && cr.PendingFrom == 0, cr.Phase + " / " + cr.PendingFrom);
                 }
                 finally { listener.Stop(); }
+
+                // the value itself (RunState.cs): the combinations the flags allowed and the code never made can't be built
+                Func<Func<RunState>, bool> refused = build => { try { build(); return false; } catch (ArgumentException) { return true; } };
+                Check("run state: no step outside 1-6 where a step is kept, none where it isn't", refused(() => RunState.Starting(0)) && refused(() => RunState.Halted(7)) && refused(() => RunState.Interrupted(0)) && refused(() => RunState.Checking(0)) && refused(() => RunState.CheckCut(7)) && RunState.CheckCut(3).Step == 3);
+                Check("run state: started and stopped are kinds, never both; a check due only before a start", RunState.Ready(false).EngineStarted && !RunState.Ready(false).EverythingStopped && RunState.Stopped(true).EverythingStopped && !RunState.Stopped(true).EngineStarted
+                    && RunState.Launch().CheckDue && !RunState.Checking(1).CheckDue && !RunState.Ready(false).CheckDue && !RunState.Halted(2).EverythingStopped && RunState.Halted(2).EngineStarted && RunState.Interrupted(5).EngineStarted && !RunState.NotStarted(false).EngineStarted && !RunState.Checking(2).EngineStarted);
+                Check("run state: the unfinished step is a Halted's or an Interrupted's step, else none", RunState.Halted(4).StoppedAt == 4 && RunState.Interrupted(3).StoppedAt == 3 && RunState.Starting(4).StoppedAt == 0 && RunState.Ready(false).StoppedAt == 0 && RunState.Stopped(false).StoppedAt == 0 && RunState.CheckCut(4).StoppedAt == 0);
+                Check("run state: a press's work shows over the state and keeps it", RunState.Halted(4).Doing(RunWork.Updating, "v9").Text(false) == "Updating to v9" && RunState.Halted(4).Doing(RunWork.Updating, "v9").StoppedAt == 4
+                    && RunState.Stopped(false).Doing(RunWork.Restarting, null).EverythingStopped && RunState.Ready(false).Doing(RunWork.Reverting, "v1").Text(false) == "Going back to v1" && refused(() => RunState.Ready(false).Doing(RunWork.Updating, null)));
+                Check("run state: the phase lines", RunState.Launch().Text(false) == "Starting" && RunState.CheckCut(4).Text(false) == "Checking: step 4 of 6" && RunState.Starting(2).Text(false) == "Starting: step 2 of 6" && RunState.Starting(2).Text(true) == "Checking (observe only)"
+                    && RunState.Ready(true).Text(false) == "Ready, with a problem: see the red light" && RunState.Ready(false).Text(true) == "Observing (no changes)" && RunState.Halted(4).Text(false) == "Stopped at step 4 (Table save): see the red light"
+                    && RunState.NotStarted(false).Text(false) == Logic.NotStartedPhase && RunState.Stopped(false).Text(false) == Logic.StoppedPhase && RunState.Stopping(false).Text(false) == "Stopping" && RunState.Interrupted(2).Text(false) == "Interrupted");
+                Check("run state: what counts as a button's work still going", RunState.Launch().ShowsWork(false) && !RunState.CheckCut(2).ShowsWork(false) && RunState.Starting(1).ShowsWork(false) && !RunState.Starting(1).ShowsWork(true) && RunState.Stopping(false).ShowsWork(false)
+                    && !RunState.Stopped(false).ShowsWork(false) && !RunState.Ready(false).ShowsWork(false) && RunState.Ready(false).Doing(RunWork.Restarting, null).ShowsWork(false) && !RunState.Starting(1).Doing(RunWork.Updating, "v2").ShowsWork(false) && !RunState.Halted(3).ShowsWork(false));
+                Check("run state: the transitions the worker makes, and not others", RunState.Allowed(RunKind.Launching, RunKind.Checking) && RunState.Allowed(RunKind.Checking, RunKind.Launching) && RunState.Allowed(RunKind.Stopped, RunKind.Checking) && RunState.Allowed(RunKind.Interrupted, RunKind.Starting) && RunState.Allowed(RunKind.NotStarted, RunKind.Ready)
+                    && !RunState.Allowed(RunKind.Checking, RunKind.Interrupted) && !RunState.Allowed(RunKind.Checking, RunKind.Halted) && !RunState.Allowed(RunKind.Halted, RunKind.Ready) && !RunState.Allowed(RunKind.Stopped, RunKind.Ready) && !RunState.Allowed(RunKind.Ready, RunKind.Checking) && !RunState.Allowed(RunKind.Launching, RunKind.Ready) && !RunState.Allowed(RunKind.Interrupted, RunKind.Interrupted));
+                Check("run state: every transition the wiring and state checks above made is one RunState.Allowed lists", Controller.IllegalTransitions == 0, Controller.IllegalTransitions + ", the last: " + Controller.LastIllegal);
             }
             catch (Exception e) { Check("state: no exception", false, e); }
             finally { Controller.BridgeUrl = realBridge; try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }

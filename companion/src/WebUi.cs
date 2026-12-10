@@ -1017,8 +1017,7 @@ namespace MtgCompanion
             get
             {
                 lock (q) if (work.Count > 0) return true;
-                var p = Phase ?? "";
-                return pendingFrom > 0 || p.StartsWith("Starting") || p.StartsWith("Restarting") || p.StartsWith("Stopping");
+                return pendingFrom > 0 || run.ShowsWork(Observe);
             }
         }
 

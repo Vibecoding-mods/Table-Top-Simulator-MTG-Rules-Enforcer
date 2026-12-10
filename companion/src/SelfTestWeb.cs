@@ -104,6 +104,7 @@ namespace MtgCompanion
         {
             var keep = c.Rows.Select(x => x.V).ToArray();
             var probe = c.TtsProbe;
+            var was = c.Run;
             Func<Dictionary<string, object>> status = () => J.Parse(Send(w, Get(w, "/api/status", w.Token)).Body) as Dictionary<string, object>;
             try
             {
@@ -111,14 +112,12 @@ namespace MtgCompanion
                 c.MarkStopped(true);
                 var s = status();
                 Check("stopped: the rows alone (Docker green, the rest grey) would say Ready, the old header", J.Str(J.Get(s, "worst"), "text") == "Ready" && J.Str(J.Get(s, "worst"), "state") == "green", J.Write(J.Get(s, "worst")));
-                c.EverythingStopped = true;
+                c.Run = RunState.Stopped(false); // (as Stop everything leaves it: stopped, so not started)
                 s = status();
                 Check("stopped: after Stop everything the header says Stopped, grey", J.Str(J.Get(s, "worst"), "text") == "Stopped" && J.Str(J.Get(s, "worst"), "state") == "grey", J.Write(J.Get(s, "worst")));
-                c.EngineStarted = false; // (as StopEverything leaves it)
                 s = status();
                 Check("stopped: still Stopped (not Not started), the hint says press Start engine, Start engine is the gold one",
                     J.Str(J.Get(s, "worst"), "text") == "Stopped" && J.Str(s, "hint") == Logic.StartHint && J.Bool(J.Arr(s, "menu")[0], "primary"), J.Str(J.Get(s, "worst"), "text") + " / " + J.Str(s, "hint"));
-                c.EngineStarted = true;
                 var lights = J.Arr(s, "lights");
                 Check("stopped: TTS still open: its row says it runs, green, not Stopped.", J.Str(lights[5], "state") == "green" && J.Str(lights[5], "text") == "Tabletop Simulator is running (Stop everything leaves it open).", J.Str(lights[5], "text"));
                 Check("stopped: the bridge's row is Stopped., grey; Docker's stays as it was", J.Str(lights[4], "text") == "Stopped." && J.Str(lights[4], "state") == "grey" && J.Str(lights[0], "state") == "green", J.Str(lights[4], "text") + " / " + J.Str(lights[0], "state"));
@@ -138,7 +137,7 @@ namespace MtgCompanion
             finally
             {
                 for (int i = 0; i < keep.Length; i++) c.Rows[i].V = keep[i];
-                c.EverythingStopped = false;
+                c.Run = was;
                 c.TtsProbe = probe;
             }
         }
@@ -191,7 +190,7 @@ namespace MtgCompanion
             var effects = new List<string>();
             var c = new Controller(Layout.Make(Mode.Friend, tmp), false, Path.Combine(tmp, "saves"), Path.Combine(tmp, "state"), "x.exe");
             c.Game = Game.None("No game.");
-            c.EngineStarted = true; // (the page as it is after Start engine; before it: NotStartedStatus)
+            c.Run = RunState.Ready(false); // (the page as it is after Start engine; before it: NotStartedStatus)
             var w = Page(c, effects);
             Check("the token: 32 hex characters, new for every run", w.Token.Length == 32 && w.Token.All(ch => "0123456789abcdef".IndexOf(ch) >= 0) && w.Token != new WebUi(c).Token, w.Token);
             var resp = Send(w, Get(w, "/", null));
@@ -484,7 +483,7 @@ namespace MtgCompanion
             {
                 var x = new Controller(Layout.Make(Mode.Friend, tmp), false, tmp, Path.Combine(tmp, "state-" + name), "x.exe");
                 x.Game = Game.None("No game.");
-                x.EngineStarted = true;
+                x.Run = RunState.Ready(false);
                 foreach (var row in x.Rows) row.V = new Verdict(Light.Green, "Fine.");
                 return x;
             };
@@ -528,7 +527,7 @@ namespace MtgCompanion
             Check("a later start, all green: opens nothing; red and no browser: the window", did == "watching" && o4 == 0 && windows == 1, o4 + " " + windows);
             var fNs = fresh("later-not-started");
             fNs.MarkStatusPageShown();
-            fNs.EngineStarted = false;
+            fNs.Run = RunState.NotStarted(false);
             foreach (var row in fNs.Rows) row.V = new Verdict(Light.Grey, "Not running. Start engine starts it.");
             fNs.FirstPassDone = true;
             int oNs = 0;

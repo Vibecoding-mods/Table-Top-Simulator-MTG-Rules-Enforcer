@@ -160,7 +160,20 @@ before (no APPDATA step: with APPDATA unset, as on Linux/Mac, the bridge keeps t
 
 `RunSequence(from)` runs steps `from..6` (`Controller.cs:468-499`). Each step is a method that sets its light and returns
 true to go on. A false stops the sequence there, greys the steps after it with "Waiting for <step>", and records
-`stoppedAt`. Phase text: "Starting: step N of 6", "Ready", "Stopped at step N (...)".
+the step (`RunState.Halted(step)`, read as `StoppedAt`). Phase text: "Starting: step N of 6", "Ready", "Stopped at step N (...)".
+
+**Run state (`RunState.cs`, 2026-12-10, finding c13-13).** The worker's state is one immutable `RunState` value,
+replaced whole through `Controller.Enter`; it replaced the flags `checkPending`, `checking`, `engineStarted`,
+`everythingStopped`, `stoppedAt` and `resumeFrom`, and the phase line is made from it (`RunState.Text`), never read
+back. Kinds: `Launching` (the launch check is due; Step 0 at launch, or the step a press cut it short at), `Checking`
+(the read-only check, at a step), `NotStarted`, `Starting` (the sequence, at a step; in observe mode the read-only
+pass), `Ready` (with a problem flag), `Halted` (red at a step), `Interrupted` (a press cut the run short at a step;
+the press's turn carries on from it), `Stopping`, `Stopped`. A check still due rides on `NotStarted`, `Stopping` and
+`Stopped` too (a press can stop everything before a check it cut short runs again; that check then still runs).
+Restart engine, an update and a revert show their work over the state (`RunWork`) without changing it; a put-off
+update or revert puts the state back. `RunState.Allowed` lists the changes of kind the worker makes; any other is
+logged and counted (`Controller.IllegalTransitions`), and the self-test fails on one. Not in the value: the queued run
+(`pendingFrom`), its one-shot options (`forceFresh`, `forceLoad`) and `ttsLaunched`, which combine with every state.
 
 ### 5.1 Docker (`DoDocker`, `Controller.cs:540`)
 Reads `GET /info` over the named pipe `dockerDesktopLinuxEngine`, then `docker_engine`, as plain HTTP/1.0, no child
@@ -251,7 +264,7 @@ node running another `bridge.js` ("Another MTG bridge is already running"); a no
 ### 5.6 TTS (`DoTts`, §4.1)
 
 ### 5.7 After a stop, and button order
-- `stoppedAt` remembers the first step a run did not finish. **Carry on by itself**: when the watcher sees that step's light turn
+- `StoppedAt` (the step of a `Halted` or `Interrupted` run state) remembers the first step a run did not finish. **Carry on by itself**: when the watcher sees that step's light turn
   green, the sequence resumes from the next step, except the table-save step (the watcher never re-reads it) and not in observe
   mode (`Logic.ResumeAfterStop` `Logic.cs:184-187`, `Controller.cs:402-408`).
 - **Never skip a step**: a button for a later step starts at the earlier of "its step" and "the first step not done"
