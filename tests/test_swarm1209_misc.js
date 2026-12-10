@@ -187,9 +187,9 @@ const envWith = (bin, more) => ({ ...process.env, PATH: `${bashPath(bin)}:${proc
     if (stamp !== null) fs.writeFileSync(path.join(w, ".git", "engine-patched-pins"), stamp);
     return w;
   };
-  const run = (w, subject, extra) => {
+  const run = (w, subject, extra, extraEnv) => {
     const t = fakeTools({ javac: "exit 0", java: 'echo "ok first"; echo "Exception in thread main: boom-trace"; exit 1', ...extra });
-    const r = bash([path.join(ENG, "test-harness-local.sh"), "SomeTest"], { env: envWith(t.bin, { ENGINE_WORK_DIR: bashPath(w), FAKE_GIT_SUBJECT: subject || "nothing" }) });
+    const r = bash([path.join(ENG, "test-harness-local.sh"), "SomeTest"], { env: envWith(t.bin, { ENGINE_WORK_DIR: bashPath(w), FAKE_GIT_SUBJECT: subject || "nothing", FAKE_MB_PARENT: pins.split(" ")[0], FAKE_FORGE_PARENT: pins.split(" ")[1], ...(extraEnv || {}) }) });
     return { r, calls: t.calls() };
   };
   check("test-harness-local: forge-game without the completion marker (a fetch that never got its patches) is set up again", () => {
@@ -203,6 +203,10 @@ const envWith = (bin, more) => ({ ...process.env, PATH: `${bashPath(bin)}:${proc
   check("test-harness-local: a tree made before the marker, both heads 'patched', is accepted (no fetch)", () => {
     const { calls } = run(mkWork(null), "patched");
     return !/fetch/.test(calls) ? true : "fetched again";
+  });
+  check("test-harness-local: a pre-marker tree on OTHER pins is not stamped as current (it stops the run, tree kept)", () => {
+    const { r, calls } = run(mkWork(null), "patched", undefined, { FAKE_MB_PARENT: "aaaa", FAKE_FORGE_PARENT: "bbbb" });
+    return r.status === 1 && /other pinned commits/.test(r.stderr) && !/fetch/.test(calls) ? true : `status ${r.status}: ${r.stderr}`;
   });
   check("test-harness-local: a marker for other pins stops the run (exit 1, tree kept) unless ENGINE_REBUILD_WORK=1", () => {
     const w = mkWork("aaaa bbbb");
@@ -274,6 +278,14 @@ if (fengari) {
     const before = s.sent();
     s.run('onChat("echotest 3", {})');
     return s.sent() === before + 1 && !/Already running\.$/m.test(s.out()) ? true : s.out();
+  });
+  check("echo-test.lua: a pong that arrives after `echotest stop` does not restart the run", () => {
+    const s = loadLua("echo-test.lua");
+    s.run('onChat("echotest 5", {})');
+    s.run('onChat("echotest stop", {})');
+    const before = s.sent();
+    s.run('onExternalMessage({ t = "pong", id = 1 })');
+    return s.sent() === before ? true : `sent ${s.sent() - before} more pings after stop`;
   });
   check("echo-test.lua: a finish with no results prints a note instead of raising", () => {
     const s = loadLua("echo-test.lua");

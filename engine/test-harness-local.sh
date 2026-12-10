@@ -48,7 +48,8 @@ fetch_commit() { # <repo url> <commit> <folder>
 stamp="$work/.git/engine-patched-pins"
 pins="$MANABREW_COMMIT $FORGE_COMMIT"
 if [ ! -f "$stamp" ] && [ "$(git -C "$work" log -1 --format=%s 2>/dev/null)" = patched ] && [ "$(git -C "$work/forge" log -1 --format=%s 2>/dev/null)" = patched ]; then
-  echo "$pins" > "$stamp"   # (a tree made before the marker existed: both heads are "patched" commits)
+  # (a tree made before the marker existed: both heads are "patched" commits; the marker records the pins they sit on)
+  echo "$(git -C "$work" rev-parse HEAD~1 2>/dev/null) $(git -C "$work/forge" rev-parse HEAD~1 2>/dev/null)" > "$stamp"
 fi
 if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$pins" ] && [ -z "${ENGINE_REBUILD_WORK:-}" ]; then
   echo "$work was made for other pinned commits than build-images.sh's; move it away, or set ENGINE_REBUILD_WORK=1 to rebuild it (its local edits are lost)" >&2

@@ -22,7 +22,7 @@ function onChat(message, player)
   if n == nil then return true end
   if running then print("[echo] Already running (type 'echotest stop' to end it).") return false end
   N = math.max(1, tonumber(n) or 500) -- (echotest 0 would finish with no results and error in the percentiles)
-  results, i, running = {}, 0, true
+  results, sentAt, i, running = {}, {}, 0, true
   print("[echo] Sending " .. N .. " pings...")
   nextPing()
   return false
@@ -36,7 +36,7 @@ function nextPing()
 end
 
 function onExternalMessage(data)
-  if data.t == "pong" and sentAt[data.id] then
+  if running and data.t == "pong" and sentAt[data.id] then
     results[#results + 1] = (os.clock() - sentAt[data.id]) * 1000
     nextPing()
   end
