@@ -88,6 +88,8 @@ for (const k of ["marks", "poison", "energy", "monarch", "initiative", "blessed"
 const zones = [...(protocol.match(/pub enum ZoneKind \{[^}]*\}/)?.[0] || "").matchAll(/^\s+([A-Z][a-z]+),/gm)].map((m) => m[1]);
 ok("the protocol parsed: ZoneKind has its zones", zones.includes("Exile"), zones.join(" "));
 for (const z of zones) ok(`zone ${z} is mapped`, !!ZONES[z]);
+// a zone's named check is a message engineSelfCheck really prints (a rename there fails here)
+for (const [z, e] of Object.entries(ZONES)) if (e.check) ok(`zone ${z}: engineSelfCheck reports "${e.check}"`, check.includes(`add(string.format("${e.check}`) || check.includes(`add("${e.check}`), "no such message in engineSelfCheck");
 
 const kinds = [...new Set([...lua.matchAll(/request\((?:color|c|chooser), "([a-z]+)"/g), ...lua.matchAll(/"intent", \{ color = \w+, kind = "([a-z]+)"/g)].map((m) => m[1]))];
 ok("the renderer parsed: gestures were found", kinds.includes("play"), kinds.join(" "));

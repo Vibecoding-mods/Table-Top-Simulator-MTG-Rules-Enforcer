@@ -96,7 +96,7 @@ class Client {
     // the mulligans are over: seat 0's hand says what the engine did
     const me = clients[0];
     const gv = me.board?.state?.gameView;
-    if (gv && (gv.turn || 0) >= 1 && this.taken != null && me.taken === MULLS) {
+    if (gv && (gv.turn || 0) >= 1 && me.taken === MULLS) {
       const zone = gv.zones.find((z) => z.zone === "hand" && z.ownerId === me.slot);
       const size = zone?.cards?.length ?? zone?.count;
       const want = 7 - BOTTOM;

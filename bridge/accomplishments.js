@@ -21,11 +21,12 @@ function createAccomplishments(opts = {}) {
   const log = opts.log || (() => {});
   const now = opts.now || (() => Date.now());
   let all = null; // steam id -> { id -> entry }
+  let readFailed = false; // the file couldn't be read: writing now would replace every player's record with one
   function load() {
     if (all) return all;
     all = new Map();
     let saved = null;
-    try { saved = opts.store ? opts.store.read() : null; } catch (e) { log(`accomplishments: can't read them (${(e && (e.code || e.name)) || "unreadable"})`); }
+    try { saved = opts.store ? opts.store.read() : null; } catch (e) { readFailed = true; log(`accomplishments: can't read them (${(e && (e.code || e.name)) || "unreadable"})`); }
     const players = saved && typeof saved === "object" && saved.players && typeof saved.players === "object" ? saved.players : {};
     for (const [who, got] of Object.entries(players)) {
       if (!steamKey(who) || !got || typeof got !== "object") continue;
@@ -36,7 +37,7 @@ function createAccomplishments(opts = {}) {
     return all;
   }
   function save() {
-    if (!opts.store) return;
+    if (!opts.store || readFailed) return; // (an unreadable file is left as it is, not overwritten)
     try { opts.store.write({ version: 1, players: Object.fromEntries(all) }); } catch (e) { log(`accomplishments: can't save them (${(e && (e.code || e.name)) || "error"})`); }
   }
   return {

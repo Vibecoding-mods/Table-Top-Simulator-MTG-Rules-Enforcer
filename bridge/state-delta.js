@@ -8,7 +8,7 @@
 //     entries); a key that isn't there is added at the end;
 //   - "$o": [keys] is the new order of a keyed array.
 // The client never trusts its own hash: it compares the patch's `base` with the fingerprint the engine sent with the
-// state it holds (the bridge does that in Seat.onEnvelope). `fingerprint` below exists only for the latency test.
+// state it holds (the bridge does that in Seat.onEnvelope). `fingerprint` below is for test and bench tooling (engine-test.js, tests), never the live bridge.
 
 const LITERAL = "$v", REMOVE = "$d", KEYED = "$k", ORDER = "$o";
 
@@ -49,8 +49,8 @@ function editKeyedArray(current, patch) {
   return keys.filter((k) => byKey.has(k)).map((k) => byKey.get(k));
 }
 
-// 64-bit FNV-1a (a public-domain hash) over the state as JSON with object keys sorted, as 16 hex digits. Only the
-// latency test (engine-test.js) uses it, to check that patching gave the engine's own result.
+// 64-bit FNV-1a (a public-domain hash) over the state as JSON with object keys sorted, as 16 hex digits. Only test
+// and bench tooling (engine-test.js, tests/test_state_delta.js) uses it, to check that patching gave the engine's own result.
 function sortedJson(x) {
   if (Array.isArray(x)) return "[" + x.map(sortedJson).join(",") + "]";
   if (isPlainObject(x)) return "{" + Object.keys(x).sort().map((k) => JSON.stringify(k) + ":" + sortedJson(x[k])).join(",") + "}";
