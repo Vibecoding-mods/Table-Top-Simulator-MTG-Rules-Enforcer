@@ -192,9 +192,8 @@ const site = (bracket, source = "Moxfield") => ({ bracket, source });
     BL.reset(); let n = 0;
     const p = BL.start({ dir: "D", runWorker: async () => { n++; return { ok: true, skipped: "fresh" }; }, index: null });
     await p; const first = n; BL.stop();
-    BL.reset(); const dflt = BL.configure({}).everyMs;
     // (the hourly part: the default period is an hour, and a short one makes the ticker fire again and again)
-    BL.reset(); let m = 0;
+    BL.reset(); const dflt = BL.configure({}).everyMs; let m = 0;
     BL.start({ dir: "D", everyMs: 20, runWorker: async () => { m++; return { ok: true, skipped: "fresh" }; }, index: null });
     await new Promise((r) => setTimeout(r, 120)); BL.stop();
     const after = m; await new Promise((r) => setTimeout(r, 80));

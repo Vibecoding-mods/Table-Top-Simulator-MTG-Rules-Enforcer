@@ -5028,8 +5028,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       const all = t.players.flatMap((p) => [...(p.battlefield || []), ...(p.exile || [])]).filter((c) => mine.has(c.id));
       const out = { badged: all.filter((c) => (c.kw || []).some((k) => /^Prepared/.test(k))).map((c) => c.id), linked: all.filter((c) => c.ew).map((c) => `${c.id}>${c.ew}`) };
       // (how many of the fixture cards reached the sent table, off the compared shape: an empty answer for a card that never arrived is no proof)
-      Object.defineProperty(out, "found", { value: all.length, enumerable: false });
-      out.expected = mine.size; Object.defineProperty(out, "expected", { enumerable: false });
+      Object.defineProperties(out, { found: { value: all.length }, expected: { value: mine.size } });
       return out;
     };
     const none = { badged: [], linked: [] };
