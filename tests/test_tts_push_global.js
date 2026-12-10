@@ -112,6 +112,25 @@ const settle = () => new Promise((r) => setTimeout(r, 50));
     const code = await push.main([file, "--force"], { bridgePort: bridge.port, ttsPort: port, log: () => {}, error: (s) => err.push(s) });
     ok("TTS not listening: exit 1, said, and not called pushed", code === 1 && /TTS not reachable/.test(err.join("\n")), [code, err]);
   }
+  {
+    // a bridge that takes the connection and never answers: the check gives up and refuses (exit 2), it doesn't hang
+    const silent = http.createServer(() => {});
+    await new Promise((d) => silent.listen(0, "127.0.0.1", d));
+    const err = [];
+    const code = await push.main([file], { bridgePort: silent.address().port, ttsPort: tts.port, checkTimeoutMs: 150, log: () => {}, error: (s) => err.push(s) });
+    ok("guard: a bridge that never answers stops it (exit 2), it doesn't hang", code === 2 && /couldn't check the table/.test(err.join("\n")), [code, err]);
+    silent.close();
+  }
+  {
+    // a save with no Global script, or no readable file: stopped before anything is sent
+    const before = tts.got.length;
+    const noLua = path.join(tmp, "no-lua.json");
+    fs.writeFileSync(noLua, JSON.stringify({ ObjectStates: [] }));
+    const r = await go([noLua, "--force"]);
+    ok("a save without a Global script stops it (exit 5), nothing sent", r.code === 5 && /no Global script/.test(r.err) && tts.got.length === before, r);
+    const r2 = await go([path.join(tmp, "missing.json"), "--force"]);
+    ok("a missing save stops it (exit 5), said, nothing sent", r2.code === 5 && /can't read the save/.test(r2.err) && tts.got.length === before, r2);
+  }
 
   ok("live ports: never tried", require("./no-live-ports").attempts().length === 0, require("./no-live-ports").attempts());
   bridge.server.close();

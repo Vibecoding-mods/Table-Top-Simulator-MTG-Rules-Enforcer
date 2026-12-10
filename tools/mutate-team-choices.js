@@ -1,7 +1,6 @@
 // Break-it for the 2HG team choices (engine1126-teamchoices: forge-harness TeamChoiceTest): with shared team turns
 // "the active player" (CR 805.9) and, with no creature named, "attacking player" (CR 805.10c) and "defending player"
-// (CR 805.10e) are one player
-// the controller of the spell or ability chooses as its effect is applied, asked once a resolution; with no controller
+// (CR 805.10e) are one player: the controller of the spell or ability chooses as its effect is applied, asked once a resolution; with no controller
 // in the game the active team's leader (805.2) chooses; an AI keeps the default. Each mutation switches one piece off,
 // compiles only the edited file over the harness jar, runs TeamChoiceTest and requires the named check to fail; the
 // file is put back and checked by sha256. Needs a patched engine tree with its jar (engine/test-harness-local.sh).
@@ -75,6 +74,7 @@ const NAMES = [...new Set(MUTATIONS.map((m) => m[5]))];
 const runTest = (cls, extra) => {
   const r = spawnSync("java", ["-cp", [extra, tests, JAR].filter(Boolean).join(path.delimiter), `forge.harness.host.${cls}`], { cwd: TREE, encoding: "utf8", timeout: 900000 });
   const lines = `${r.stdout}${r.stderr}`.split("\n").filter((l) => l.startsWith("FAIL ") && !l.startsWith(`FAIL ${cls}`));
+  if (r.status !== 0 && !lines.length) return [`CRASH exit ${r.status}${r.error ? ` (${r.error.code})` : ""}`]; // (a class that cannot start, or times out, prints no FAIL line: the baseline is red, not green)
   return lines.map((l) => NAMES.find((n) => l.startsWith(`FAIL ${n}:`) || l === `FAIL ${n}`) || l.slice(5, 80));
 };
 for (const cls of [TC]) {

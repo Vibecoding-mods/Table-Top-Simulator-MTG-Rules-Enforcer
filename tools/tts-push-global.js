@@ -25,13 +25,16 @@ for _, o in ipairs(getObjects()) do
 end
 return table.concat(mine, "; ")`;
 
-function checkTable(port = BRIDGE_PORT) {
+// (the bridge answers {timeout} when TTS doesn't; timeoutMs is for a bridge that accepts the connection and then says
+// nothing at all: the check must not hang the push, it must refuse it)
+function checkTable(port = BRIDGE_PORT, timeoutMs = 15000) {
   return new Promise((resolve) => {
     const req = http.request({ host: "127.0.0.1", port, path: "/exec", method: "POST" }, (res) => {
       let body = "";
       res.on("data", (d) => (body += d));
       res.on("end", () => { try { resolve(JSON.parse(body)); } catch { resolve({ error: "bad reply" }); } });
     });
+    req.setTimeout(timeoutMs, () => { resolve({ error: "no answer from the bridge" }); req.destroy(); });
     req.on("error", (e) => resolve({ error: e.message }));
     req.end(CHECK);
   });
@@ -72,7 +75,7 @@ async function main(args, opts = {}) {
   const error = opts.error || ((s) => console.error(s));
   const file = args.find((a) => !a.startsWith("--")) || defaultFile();
   if (!args.includes("--force")) {
-    const r = await checkTable(opts.bridgePort || BRIDGE_PORT);
+    const r = await checkTable(opts.bridgePort || BRIDGE_PORT, opts.checkTimeoutMs);
     if (r.error || r.timeout) {
       error(`Not pushed: couldn't check the table first (${r.error || "timeout"}). Use --force only if nobody has anything on it.`);
       return 2;
@@ -82,7 +85,10 @@ async function main(args, opts = {}) {
       return 3;
     }
   }
-  const s = JSON.parse(fs.readFileSync(file, "utf8"));
+  let s;
+  try { s = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { error(`Not pushed: can't read the save ${file}: ${e.message}`); return 5; }
+  // (a save with no Global script would send "undefined" and then throw in the close handler, after the push went out)
+  if (typeof s.LuaScript !== "string" || !s.LuaScript) { error(`Not pushed: ${file} has no Global script (LuaScript)`); return 5; }
   const built = buildMessage(s, args, file);
   if (built.refuse) { error(built.refuse); return built.code; }
   const { msg } = built;
@@ -94,5 +100,5 @@ async function main(args, opts = {}) {
   });
 }
 
-if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
+if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(`Not pushed: ${e.message}`); process.exitCode = 1; });
 module.exports = { main, checkTable, buildMessage, CHECK, BRIDGE_PORT, TTS_PORT };

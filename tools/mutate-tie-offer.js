@@ -2,7 +2,7 @@
 // each mutation switches one piece off (bridge/bridge.js, bridge/accomplishments.js, tools/engine-renderer.lua,
 // tools/make-engine-copy.js), runs both tests, lists the checks that failed by name, then puts the file back and checks
 // it by sha256. A mutation no check catches is printed as SURVIVED. The engine's pieces: tools/mutate-tie-offer-engine.js.
-//   node tools/mutate-tie-offer.js [label pattern]
+//   node tools/mutate-tie-offer.js [label pattern | --check (only check that every mutation applies)]
 require("./restore-on-interrupt"); // (a mutated source file is put back on exit or Ctrl+C)
 const fs = require("fs");
 const path = require("path");
@@ -45,7 +45,7 @@ const MUTATIONS = [
   ["bridge: the store beside gif-keys.json", B, "const ACCOMPLISH_FILE = process.env.MTG_ACCOMPLISHMENTS\n", "const ACCOMPLISH_FILE = (process.env.MTG_ACCOMPLISHMENTS && path.join(path.dirname(process.env.MTG_ACCOMPLISHMENTS), \"gif-keys.json\"))\n"],
   ["accomplishments: the count never goes up", A, "count: got[id].count + 1, last: day", "count: got[id].count, last: day"],
   ["accomplishments: a colour is a key", A, "  return /^\\d{5,20}$/.test(s) ? s : null;", "  return s || null;"],
-  ["accomplishments: unknown ones kept", A, "if (ACCOMPLISHMENTS[id] && okEntry(e)) kept[id]", "if (okEntry(e)) kept[id]"],
+  ["accomplishments: unknown ones kept", A, "if (Object.hasOwn(ACCOMPLISHMENTS, id) && okEntry(e)) kept[id]", "if (okEntry(e)) kept[id]"],
   ["accomplishments: never saved", A, "      save();\n      return { id, ...e };", "      return { id, ...e };"],
   ["table: buttons for everyone", R, "t.status == \"pending\" and Player[c] ~= nil and Player[c].seated and engineTieWaits(t, c) then", "t.status == \"pending\" and Player[c] ~= nil and Player[c].seated then"],
   ["table: the pop-up shuts after a no", R, "(t.status == \"pending\" or t.status == \"declined\")", "(t.status == \"pending\")"],
@@ -74,7 +74,13 @@ function runTests() {
   return failed;
 }
 
-const only = process.argv[2] ? new RegExp(process.argv[2], "i") : null; // (a label pattern: just those mutations)
+const only = process.argv[2] && process.argv[2] !== "--check" ? new RegExp(process.argv[2], "i") : null; // (a label pattern: just those mutations)
+// Preflight: every mutation's text must be in its file exactly once. A stale one used to count as "survived" and fail the run for good,
+// after the whole baseline; now it is named at once and stops the run (exit 2). --check does only this (tests/test_swarm1209_tools3.js).
+const stale = MUTATIONS.filter(([, rel, from]) => fs.readFileSync(path.join(ROOT, rel), "utf8").split(from).length !== 2);
+for (const [label] of stale) console.log(`STALE  ${label}: its text is not in the file exactly once`);
+if (stale.length) { console.log(`${stale.length} of ${MUTATIONS.length} mutations can't be run as written: repair them`); process.exit(2); }
+if (process.argv.includes("--check")) { console.log(`all ${MUTATIONS.length} mutations apply exactly once`); process.exit(0); }
 const base = runTests();
 console.log(base.length ? `BASELINE FAILS: ${base.join(" | ")}` : "baseline: green");
 if (base.length) process.exit(1);
