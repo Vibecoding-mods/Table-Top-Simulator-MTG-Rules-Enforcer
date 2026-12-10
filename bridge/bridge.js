@@ -16155,7 +16155,7 @@ function onBanlist(m) {
   if (m.refresh) {
     chat("[MTG] Ban lists: checking Scryfall ...", m.color);
     legality.refreshLegality({ force: true })
-      .then((r) => { if (!r.changed) chat(`[MTG] ${r.summary}`, m.color); if (!(r.changed && tableHasFormats)) sendBanlist(banlistFormat(m)); }) // (a change was already sent by onBanlistChanged to a table that knows formats)
+      .then((r) => { if (!r.changed) chat(`[MTG] ${r.summary}`, m.color); sendBanlist(banlistFormat(m)); })
       .catch((e) => { log(`ban lists: ${e.message}`); chat(`[MTG] Ban lists: the check failed (${e.message}).`, m.color); });
     return;
   }

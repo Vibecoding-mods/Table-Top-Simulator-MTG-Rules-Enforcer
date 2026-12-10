@@ -138,7 +138,7 @@ JSON = { encode = function(t) captured = t return "x" end }`,
     ok(`${f}: every mutation's text is in its file exactly once`, r.status === 0 && !stale.length, stale.length ? stale.map((l) => l.trim()).join(" | ") : out.trim().split("\n").pop());
   }
   const sh = read("tools/mutate-shared-turn-looks.js");
-  ok("shared-turn looks grader: a file that did not restore counts as survived", /if \(!failed\.length \|\| !ok\) survived\+\+/.test(sh));
+  ok("shared-turn looks grader: a file that did not restore stops the run (exit 100), so it never counts as caught", /if \(!ok\) \{.*process\.exit\(100\)/.test(sh)); // (merged with swarm1209-tools-2: its stricter stop won)
   const tb = read("tools/mutate-treachery-bo3.js");
   ok("treachery grader: a crashed or hung test is a CRASH entry, per test, and doesn't count as caught", /failed\.push\(`CRASH: \$\{t\}/.test(tb) && /graded\(failed\)/.test(tb) && !/r\.status !== 0 && !failed\.length/.test(tb));
   const lt = read("tools/mutate-long-tail.js");
