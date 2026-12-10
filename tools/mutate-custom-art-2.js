@@ -78,7 +78,7 @@ for (const [label, rel, from, to] of list) {
   const ok = sha(file) === before;
   if (!ok) { console.log(`RESTORE MISMATCH: ${rel} (stopping)`); process.exit(100); }
   if (!graded(failed)) survived++;
-  console.log(`${graded(failed) ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${[...new Set(failed)].slice(0, 2).join(" | ")}` : ""}${ok ? "" : "  RESTORE MISMATCH"}`);
+  console.log(`${graded(failed) ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${[...new Set(failed)].slice(0, 2).join(" | ")}` : ""}`);
 }
 console.log(survived ? `${survived} of ${list.length} survived` : `all ${list.length} caught, every file restored`);
 process.exit(survived ? 1 : 0);

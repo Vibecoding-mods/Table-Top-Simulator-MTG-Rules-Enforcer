@@ -77,7 +77,7 @@ for (const [label, rel, from, to] of list) {
   if (!ok) { console.log(`RESTORE MISMATCH: ${rel} (stopping)`); process.exit(100); }
   const caught = graded(failed); // (a test that crashed or timed out is no check catching it)
   if (!caught) survived++;
-  console.log(`${caught ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${failed.slice(0, 3).join(" | ")}` : ""}${ok ? "" : "  RESTORE MISMATCH"}`);
+  console.log(`${caught ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${failed.slice(0, 3).join(" | ")}` : ""}`);
 }
 console.log(survived ? `${survived} of ${list.length} survived` : `all ${list.length} caught, every file restored`);
 process.exit(survived ? 1 : 0);
