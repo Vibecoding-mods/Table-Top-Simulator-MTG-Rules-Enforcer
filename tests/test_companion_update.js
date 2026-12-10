@@ -1069,7 +1069,7 @@ async function main() {
     const r = await now(p);
     ok("oversized download: refused, exit 1", r.code === 1 && r.out.includes("didn't match the release's checksum"), JSON.stringify(r));
     const sent = server.floodSent["v12f/images.tar"] || 0;
-    ok("oversized download: the reading stopped near the part's size, not at 64 MB", sent > 0 && sent < 24 * 1048576, `server sent ${(sent / 1048576).toFixed(1)} MB`);
+    ok("oversized download: the reading stopped near the part's size, not at 64 MB", sent > 0 && sent < 4 * 1048576, `server sent ${(sent / 1048576).toFixed(1)} MB`);
     same("oversized download: nothing done", effects(p), []);
   }
 

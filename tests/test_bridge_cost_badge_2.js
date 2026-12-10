@@ -108,7 +108,8 @@ const pick = (c) => (c ? { ec: c.ec, mc: c.mc, em: c.em } : null);
   const parts = fn("engineCostParts");
   ok("table: the cost badge's tooltip passes em too", parts.includes("engineCostChange(c.mc, c.ec, c.em)"), "engineCostParts doesn't pass c.em");
   // no new screen XML: the change is in the renderer's functions only
-  ok("table: no new XML", !/<Panel|<Button|<Text /.test(fn("engineCostChange")), "XML in engineCostChange");
+  for (const name of ["engineCostChange", "engineCostParts"]) ok(`table: ${name} builds no XML`, !/<Panel|<Button|<Text /.test(fn(name)), `XML in ${name}`);
+  ok("table: description builds no XML", !/<Panel|<Button|<Text /.test(desc), "XML in description");
 
   process.stdout.write(failed ? `${failed} failed (${passed} passed)\n` : `all ${passed} cost badge 2 checks pass\n`);
   process.exit(failed ? 1 : 0);

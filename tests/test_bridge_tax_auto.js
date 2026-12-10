@@ -81,6 +81,20 @@ const chats = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === 
     ok("always pay: a later payment for another card is shown", shown(h, mark).some((p) => p.promptId === 504) && calls.length === 2, JSON.stringify(calls));
     harness.restore();
   }
+  // 3b. always pay, but the payment can't be made by Auto-pay (no source to tap): shown, said why
+  {
+    const h = harness.load();
+    const { seat, calls } = setup(h);
+    await send(h, "taxauto", { color: "Blue", mode: "pay" });
+    const mark = h.effects.length;
+    h.B.onPrompt(seat, payAsk(512)); await h.flush();
+    ok("always pay, no source: answered Pay", calls.length === 1 && calls[0].out?.value === true, JSON.stringify(calls));
+    const dry = payment(513); dry.input.canConfirmFromPool = true; // (mana already in the pool: Forge offers no Auto-pay then)
+    h.B.onPrompt(seat, dry); await h.flush();
+    ok("always pay, no source: the payment is shown, not answered", shown(h, mark).some((p) => p.promptId === 513) && calls.length === 1, JSON.stringify(calls));
+    ok("always pay, no source: said why", chats(h, mark).some((t) => /^\[MTG\] Taxes: Auto-pay can't pay for Smothering Tithe here\. Tap sources yourself, or Cancel to not pay\.$/.test(t)), JSON.stringify(chats(h, mark)));
+    harness.restore();
+  }
   // 4. always pay, but Tithe's payment comes for a different card first: that one is shown (the Pay's payment is only its own)
   {
     const h = harness.load();
@@ -218,7 +232,7 @@ const chats = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === 
     const { seat, calls } = setup(h);
     h.B.onPrompt(seat, realAsk(590)); await h.flush();
     const p = shown(h).find((x) => x.promptId === 590);
-    ok("real Tithe, ask: shown as the log read it", p && /Smothering Tithe: pay \{2\}\?/.test(p.ui?.title || p.title || JSON.stringify(p)) && calls.length === 0, JSON.stringify(p));
+    ok("real Tithe, ask: shown as the log read it", p && /^Smothering Tithe: pay \{2\}\?/.test(p.title || "") && calls.length === 0, JSON.stringify(p));
     harness.restore();
   }
   {

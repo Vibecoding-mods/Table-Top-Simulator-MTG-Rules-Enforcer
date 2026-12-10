@@ -50,7 +50,11 @@ const build = (fake) => new Promise((done) => { answer = fake; versions.containe
   const here = engineBuildId(ENG);
   ok("id: an eb- hash of 12 hex", /^eb-[0-9a-f]{12}$/.test(here), here);
   ok("id: the bash recipe (build-images.sh's) and the JS one (deploy's) agree", sh(ENG) === here, `${sh(ENG)} vs ${here}`);
-  const tagged = copyEngine((d) => fs.writeFileSync(path.join(d, "build-images.sh"), fs.readFileSync(path.join(d, "build-images.sh"), "utf8").replace('tag="${1:-exile}"', 'tag="${1:-engine1122}"')));
+  const tagged = copyEngine((d) => {
+    const was = fs.readFileSync(path.join(d, "build-images.sh"), "utf8"), now = was.replace('tag="${1:-exile}"', 'tag="${1:-engine1122}"');
+    if (now === was || !now.includes("engine1122")) throw new Error('build-images.sh no longer has tag="${1:-exile}": the "another default tag" copy would be identical and prove nothing');
+    fs.writeFileSync(path.join(d, "build-images.sh"), now);
+  });
   ok("id: the same patches under another default tag: the same id (no warning)", engineBuildId(tagged) === here && sh(tagged) === here);
   const byte = copyEngine((d) => { const f = path.join(d, "forge.patch"); const b = fs.readFileSync(f); b[b.length - 2] ^= 1; fs.writeFileSync(f, b); });
   ok("id: one byte of a patch changed: another id (the warning)", engineBuildId(byte) !== here && sh(byte) === engineBuildId(byte), `${engineBuildId(byte)} / ${sh(byte)}`);

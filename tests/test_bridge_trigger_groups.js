@@ -105,7 +105,7 @@ const shownItems = (stack) => stack.map((s) => [s.n, s.x || 1, (s.srcs || []).le
   await run(async (h) => {
     setup(h, blank());
     const before = blank(), after = blank();
-    const swarms = Array.from({ length: 5 }, (_, k) => perm(400 + k, "Scute Swarm", LANDFALL.replace(/^Landfall — /, "Landfall — "), { token: k > 0 }));
+    const swarms = Array.from({ length: 5 }, (_, k) => perm(400 + k, "Scute Swarm", LANDFALL, { token: k > 0 }));
     for (const b of [before, after]) for (const c of [...wardens.slice(0, 4), ...swarms]) put(b, "battlefield", c);
     put(after, "battlefield", perm(50, "Grizzly Bears", ""));
     put(after, "battlefield", { id: "engine-card-60", identity: { name: "Forest" }, types: ["Land"], controllerId: "player-0", ownerId: "player-0" });

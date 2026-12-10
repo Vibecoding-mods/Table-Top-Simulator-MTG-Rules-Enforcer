@@ -70,20 +70,7 @@ const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringif
   ok("stream: the log names the AI seats as AI 1 to AI 5", [1, 2, 3, 4, 5].every((n) => log.some((l) => l.includes(`AI ${n}`))), log.slice(0, 3).join(" | "));
 
   // ── the golden: the stream as recorded, message by message ──
-  if (!fs.existsSync(STREAM)) { ok("golden: table-stream-6p.json exists", false, STREAM); return done(); }
-  const want = JSON.parse(fs.readFileSync(STREAM, "utf8"));
-  let diff = -1;
-  for (let i = 0; i < Math.max(want.length, r.out.length); i++) {
-    const a = want[i], b = r.out[i];
-    if (!a || !b || a.t !== b.t || a.json !== b.json) { diff = i; break; }
-  }
-  if (diff >= 0) {
-    const a = want[diff], b = r.out[diff];
-    const at = (x, y) => { let k = 0; while (k < Math.min(x.length, y.length) && x[k] === y[k]) k++; return k; };
-    const k = a && b ? at(a.json, b.json) : 0;
-    ok(`golden: message ${diff} (${(a || b).t}) as recorded`, false, `\n    want ${a ? a.json.slice(Math.max(0, k - 80), k + 160) : "(none)"}\n    got  ${b ? b.json.slice(Math.max(0, k - 80), k + 160) : "(none)"}`);
-  } else ok("golden: every message as recorded", true);
-  same("golden: as many messages as recorded", r.out.length, want.length);
+  goldenOf("golden", r.out, STREAM);
   await archenemyGame(stream, unpack);
   done();
 })().catch((e) => { process.stdout.write(`FAIL test_bridge_six_golden: ${e.stack}\n`); process.exit(1); });

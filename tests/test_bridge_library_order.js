@@ -53,7 +53,8 @@ const labels = (seat) => (seat.prompt?.ui?.options || []).filter((o) => o.id !==
     same("ponder: the cards shown top card first, as the library is", labels(seat), ["Cryptic Command", "Diabolic Tutor", "Island"]);
     same("ponder: Keep this order names them top card first", seat.prompt?.ui?.options?.[0]?.label, "Keep this order: Cryptic Command, Diabolic Tutor, Island");
     await answer(h, 801, "__keep");
-    same("ponder: Keep this order leaves the library as it was (Cryptic Command still on top)", library(topIds, calls.at(-1)?.out?.orderedIds || []), topIds);
+    ok("ponder: Keep this order answered Forge, with all three cards", calls.length === 1 && Array.isArray(calls[0].out?.orderedIds) && calls[0].out.orderedIds.length === 3, JSON.stringify(calls.map((c) => c.out)));
+    same("ponder: Keep this order leaves the library as it was (Cryptic Command still on top)", library(topIds, calls.at(-1)?.out?.orderedIds), topIds);
   });
   // ── Ponder: the cards clicked end top card first ──
   await run(async (h) => {
@@ -70,7 +71,8 @@ const labels = (seat) => (seat.prompt?.ui?.options || []).filter((o) => o.id !==
     h.B.onPrompt(seat, ORDER(803, "Sensei's Divining Top", TOP, three)); await h.flush();
     same("top: the cards shown top card first", labels(seat), ["Cryptic Command", "Diabolic Tutor", "Island"]);
     await answer(h, 803, "__keep");
-    same("top: Keep this order leaves the library as it was", library(topIds, calls.at(-1)?.out?.orderedIds || []), topIds);
+    ok("top: Keep this order answered Forge, with all three cards", calls.length === 1 && Array.isArray(calls[0].out?.orderedIds) && calls[0].out.orderedIds.length === 3, JSON.stringify(calls.map((c) => c.out)));
+    same("top: Keep this order leaves the library as it was", library(topIds, calls.at(-1)?.out?.orderedIds), topIds);
   });
   // ── triggers: the first in the list resolves first, kept as Forge lists them ──
   await run(async (h) => {
