@@ -1,6 +1,7 @@
 // The log told from Forge's own events (GameViewDto.events) rather than worked out from two boards. Every expected line
-// here is what happened by the rules: each case is one the boards alone get wrong or can't tell, so it fails if the log
-// goes back to guessing. Only one seat is at the table in each case, the board is fed straight to the log.
+// here is what happened by the rules when Forge's feed is read: each case is one the boards alone get wrong or can't tell,
+// so it fails if the log goes back to guessing. The cases named "no feed" or "an engine that names no causes" pin the
+// board-reading fallback instead, which is deliberately more conservative: a best-effort reading, not the rules. Only one seat is at the table in each case, the board is fed straight to the log.
 //   node tests/test_bridge_events.js
 const harness = require("./bridge-harness");
 
@@ -337,7 +338,7 @@ const id = (n) => `engine-card-${n}`;
     h.B._getGame().eventSeq = undefined;
     same("feed: the first board has nothing to compare with", F([ev(4, "Hand", "Graveyard", id(1))]), null);
     same("feed: and marks where it read to", h.B._getGame().eventSeq, 4);
-    ok("feed: only what's new", !F([ev(4, "Hand", "Graveyard", id(1)), ev(5, "Hand", "Exile", id(2))]).moves.has(id(1)));
+    { const fd = F([ev(4, "Hand", "Graveyard", id(1)), ev(5, "Hand", "Exile", id(2))]); ok("feed: only what's new", !fd.moves.has(id(1)) && fd.moves.has(id(2))); }
     same("feed: behind the ring, entries were lost: no facts", F([ev(9, "Hand", "Exile", id(2))]), null);
     same("feed: and it catches up", h.B._getGame().eventSeq, 9);
     same("feed: an empty list says nothing, so the boards are read", F([]), null);
@@ -1044,7 +1045,7 @@ const id = (n) => `engine-card-${n}`;
     ["Spell Crumple", "Counter target spell. If that spell is countered this way, put it on the bottom of its owner's library instead of into that player's graveyard. Put Spell Crumple on the bottom of its owner's library.", "on the bottom of"],
     ["Hinder", "Counter target spell. If that spell is countered this way, put that card on the top or bottom of its owner's library instead of into that player's graveyard.", "into"]]) {
     const lapse = answer(92, name, text);
-    // (Spell Crumple goes into its library too, unseen there, so only one seen on the stack is told: see the gap below)
+    // (Known gap: a Spell Crumple that no board ever showed on the stack goes to the bottom of its owner's library and leaves no trace on any board, so nothing can tell it was cast; only one seen on the stack is told)
     const crumple = name === "Spell Crumple";
     if (!crumple)
       same(`library: a spell countered by ${name} no board showed is put ${where} its owner's library`,
@@ -1531,7 +1532,7 @@ const id = (n) => `engine-card-${n}`;
     h.B.onPrompt(seat, lookAt); await h.flush(1);
     seat.note("search", seat.slot);
     const lines = h.B.logEvents(h.B.logSnapshot(board(lib(50))), h.B.logSnapshot(board(lib(49, 4))), board(lib(49, 4)), h.B.engineFacts([ev(11, "Library", "Hand", null, null)]));
-    ok("grandeur: the card put into the hand is the one it stopped at", lines.includes("Blue puts Divination from their library into their hand") || lines.some((l) => /Divination/.test(l) && /into their hand/.test(l)), JSON.stringify(lines));
+    same("grandeur: the card put into the hand is the one it stopped at", lines.filter((l) => /into their hand/.test(l)), ["Blue puts Divination into their hand"]);
     harness.restore();
   }
 
@@ -3350,7 +3351,7 @@ const id = (n) => `engine-card-${n}`;
         fresh((h, seat) => {
           SOURCE_PICK(seat, 61, [231, "Reflect Damage"], REFLECT, [GIANT()], id(229));
           const first = logOf(h, giantOnly("combatDeclareBlockers", 38, 40), giantOnly("combatDamage", 38, 37)).filter((l) => /AI 1/.test(l));
-          return [...first, ...again(h, 34).map((l) => l.replace("40 -> 34", "40 -> 34"))];
+          return [...first, ...again(h, 34)];
         }),
         ["Hill Giant's combat damage is dealt to AI 1 instead (Reflect Damage)", "AI 1: 40 -> 37 life (-3, damage from Hill Giant, redirected by Reflect Damage)", "AI 1: 40 -> 34 life (-6)"]);
       same("verify r2: and one owed beside another known part, unsaid, is used up too (r2-latesaid-used-alone)",

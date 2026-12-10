@@ -1,6 +1,6 @@
 // Two-Headed Giant in the bridge (docs/game-modes-spec.md §5.5, Level 1; bridge/teams.js): the teams checked at start,
 // the engine's gameConfig sent before StartGame (each relay username's team, in the seat order), and the board a team
-// game sends the table: the partner's hand to the partner only (never shown to everyone as a revealed hand), the
+// game sends the table: no copy of the partner's hand at all (the partner sees the real hand through their own TTS team; never shown to everyone as a revealed hand), the
 // team's poison out of 15, both partners' commander damage the team's, the sides and the winning team, a team's end
 // words and a team concede. Boards are the golden's recorded dump2 (Blue vs AI White) with the engine's team fields
 // (teamRules, teamNumber) added the way forge-harness InteractiveSnapshotExtractor sends them.

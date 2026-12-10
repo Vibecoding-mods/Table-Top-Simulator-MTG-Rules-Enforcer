@@ -92,7 +92,7 @@ const ERR = {
   500: "DeckCheck had a problem on its side. Try again in a minute.",
 };
 for (const [s, want] of Object.entries(ERR)) check(`error ${s}`, () => eq(dc.error(Number(s), '{"error":"anything"}'), want));
-check("error 503: the server message", () => eq(dc.error(503, '{"error":"down"}'), ERR[500]));
+check("error 503: the same fixed 5xx text, the body ignored", () => eq(dc.error(503, '{"error":"down"}'), ERR[500]));
 check("error 0 / nil: can't reach", () => eq([dc.error(0), dc.error(null)], ["Couldn't reach DeckCheck. Check the internet connection and try again.", "Couldn't reach DeckCheck. Check the internet connection and try again."]));
 check("status 200: no error", () => eq([dc.error(200, "{}"), dc.error(204)], [null, null]));
 check("other status: its number and DeckCheck's words", () => eq(dc.error(418, '{"error":"teapot"}'), "DeckCheck didn't send the deck (error 418): teapot."));

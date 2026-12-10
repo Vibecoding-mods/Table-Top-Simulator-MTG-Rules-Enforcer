@@ -18,7 +18,16 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tie-offer-"));
 process.env.MTG_ACCOMPLISHMENTS = path.join(tmp, "accomplishments.json");
-const run = async (fn) => { const h = harness.load(); try { return await fn(h); } finally { harness.restore(); } };
+// (the harness replaces these fs functions with its own stubs on load, so the gif-keys watcher has to wrap the stubs again after
+// every load: a wrapper put on before the load never runs while the bridge is loaded)
+const touched = [];
+const STUBBED = ["readFileSync", "writeFileSync", "writeFile", "appendFile", "rename", "unlink", "mkdir"];
+let watching = false;
+const run = async (fn) => {
+  const h = harness.load();
+  if (watching) for (const k of STUBBED) { const was = fs[k]; fs[k] = (p, ...a) => { touched.push(`${k} ${String(p)}`); return was.call(fs, p, ...a); }; }
+  try { return await fn(h); } finally { harness.restore(); }
+};
 const chats = (h, from = 0) => h.effects.slice(from).filter((e) => e.tts?.t === "chat").map((e) => e.tts.text);
 const chatsTo = (h, color, from = 0) => h.effects.slice(from).filter((e) => e.tts?.t === "chat" && e.tts.color === color).map((e) => e.tts.text);
 const tables = (h) => h.effects.filter((e) => e.tts?.t === "table").map((e) => e.tts);
@@ -81,7 +90,6 @@ async function show(h, seats, b) {
   // ── the offer, the vote, the countdown, a forced tie ──
   // every way into the file system the bridge could reach gif-keys.json by (sync, callback, promise, streams), wrapped before the bridge is
   // loaded; a probe through each proves the watcher sees it (the old six sync calls missed readFile/writeFile/fs.promises; 2026-11-27)
-  const touched = [];
   const watch = ["readFileSync", "writeFileSync", "appendFileSync", "renameSync", "existsSync", "openSync", "unlinkSync", "readFile", "writeFile", "appendFile", "rename", "unlink", "open", "createReadStream", "createWriteStream"];
   const watchP = ["readFile", "writeFile", "appendFile", "open", "rename", "unlink"];
   const real = {}, realP = {};
@@ -90,6 +98,7 @@ async function show(h, seats, b) {
   const restoreFs = () => { for (const k of watch) fs[k] = real[k]; for (const k of watchP) fs.promises[k] = realP[k]; };
   for (const k of watch) { const was = real[k]; fs[k] = (p, ...a) => { touched.push(`${k} ${String(p)}`); return was.call(fs, p, ...a); }; }
   for (const k of watchP) { const was = realP[k]; fs.promises[k] = (p, ...a) => { touched.push(`promises.${k} ${String(p)}`); return was.call(fs.promises, p, ...a); }; }
+  watching = true;
   try {
   await run(async (h) => {
     const { seats } = setGame(h);
@@ -174,9 +183,13 @@ async function show(h, seats, b) {
     fs.existsSync(probe); fs.readFile(probe, () => {}); try { fs.createReadStream(probe).on("error", () => {}); } catch {}
     await fs.promises.readFile(probe).catch(() => {});
     ok("files: the watcher sees sync, callback, stream and promise access (a probe on gif-keys-probe.json)", ["existsSync ", "readFile ", "createReadStream ", "promises.readFile "].every((p) => touched.slice(seen0).some((t) => t.startsWith(p) && /gif-keys-probe/.test(t))));
+    // (and the functions the harness stubs: a probe on a loaded harness must show through the wrappers put on top of its stubs)
+    const seen1 = touched.length;
+    await run(async () => { try { fs.readFileSync(probe); } catch {} fs.writeFileSync(probe, ""); fs.writeFile(probe, "", () => {}); });
+    ok("files: the watcher also sees the functions the test harness stubs (readFileSync, writeFileSync, writeFile on a loaded harness)", ["readFileSync ", "writeFileSync ", "writeFile "].every((p) => touched.slice(seen1).some((t) => t.startsWith(p) && /gif-keys-probe/.test(t))), touched.slice(seen1).filter((t) => /probe/.test(t)).join(" | "));
     touched.length = seen0; // (the probe is not the bridge)
   }
-  } finally { restoreFs(); }
+  } finally { watching = false; restoreFs(); }
   ok("files: gif-keys.json never read or written", !touched.some((t) => /gif-keys/.test(t)), touched.filter((t) => /gif/.test(t)).join(" | "));
 
   // ── agreed, the lock broken, no offer ──

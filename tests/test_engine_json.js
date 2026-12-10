@@ -119,8 +119,8 @@ ok("TTS low-byte: the emulation saw the bullet messages", Number(low.run("return
 // mojibake avoided; \u0000-\u001f the same as JSON.parse (above)
 ok("\\u00e9 becomes one character 233", plain.run(R`local ok, t = pcall(engineJsonDecode, '["\\u00e9"]') return ok and (#t[1] .. " " .. string.byte(t[1])) or tostring(t)`, "=u") === "1 233",
   plain.run(R`local ok, t = pcall(engineJsonDecode, '["\\u00e9"]') return tostring(ok) .. " " .. tostring(ok and #t[1] or t)`, "=u2"));
-// the decoder adds one global and no other
-ok("one global: engineJsonDecode", plain.run(`local n = {} for k in pairs(_G) do if k:find("^engine") then n[#n + 1] = k end end table.sort(n) return table.concat(n, ",")`, "=g") === "engineJsonDecode",
+// the decoder adds one engine* global and no other (a helper leaked under another name is not looked for here: tools/engine-json.lua keeps its helpers in a closure)
+ok("one global: engineJsonDecode, no other engine* global", plain.run(`local n = {} for k in pairs(_G) do if k:find("^engine") then n[#n + 1] = k end end table.sort(n) return table.concat(n, ",")`, "=g") === "engineJsonDecode",
   plain.run(`local n = {} for k in pairs(_G) do if k:find("^engine") then n[#n + 1] = k end end return table.concat(n, ",")`, "=g2"));
 
 // ── the built table ──
