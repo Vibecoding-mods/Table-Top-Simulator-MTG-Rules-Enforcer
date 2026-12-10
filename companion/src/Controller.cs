@@ -120,7 +120,7 @@ namespace MtgCompanion
             string old = file + ".old";
             long freed = Math.Max(0, SizeOf(old));
             // (replaced in one step: a move that fails leaves the earlier .old in place, c13-8)
-            if (File.Exists(old)) File.Replace(file, old, null); else File.Move(file, old);
+            Probes.ReplaceFile(file, old);
             return freed;
         }
 

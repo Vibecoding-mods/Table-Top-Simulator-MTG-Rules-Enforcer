@@ -953,6 +953,12 @@ namespace MtgCompanion
                 bool threw = false;
                 try { Probes.WriteWslLimits(wf, null, 3, "8GB"); } catch (IOException) { threw = true; }
                 Check("writer, existing file that couldn't be read: refused, the file is left as it was", threw && File.ReadAllText(wf) == "[wsl2]\nswap=0\n[interop]\nenabled=false\n");
+                // c13-7/c13-8: a file is replaced in one step (a missing target is a move, an existing one takes the new text)
+                string src = Path.Combine(wd, "n.tmp"), dst = Path.Combine(wd, "n.json");
+                File.WriteAllText(src, "new"); Probes.ReplaceFile(src, dst);
+                bool first = File.ReadAllText(dst) == "new" && !File.Exists(src);
+                File.WriteAllText(src, "newer"); Probes.ReplaceFile(src, dst);
+                Check("c13-7: ReplaceFile moves onto a missing target and replaces an existing one", first && File.ReadAllText(dst) == "newer" && !File.Exists(src));
             }
             finally { try { Directory.Delete(wd, true); } catch { } }
         }

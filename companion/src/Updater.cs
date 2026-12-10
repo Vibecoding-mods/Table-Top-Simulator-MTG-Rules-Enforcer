@@ -195,8 +195,9 @@ namespace MtgCompanion
             var plan = Updates.Plan(Local(), m, Format);
             var r = new CheckResult { Release = rel, Manifest = m, Plan = plan };
             r.Text = plan.Refused ?? (plan.UpToDate ? "Up to date (" + m.Version + ")." : Updates.Describe(plan, m));
-            // (kept only for an update that can be offered or installed later: an up-to-date or refused check left one folder per version, c16-3)
-            if (plan.Refused == null && !plan.UpToDate)
+            // (not for an up-to-date check, which left one folder per version, c16-3; a refused plan keeps it: the install re-plans from it after
+            // an undo and must find the release to refuse it, tests/test_companion_update.js 7j)
+            if (!plan.UpToDate)
                 try
                 {
                     var dir = DownloadDir(m.Version);
@@ -331,7 +332,7 @@ namespace MtgCompanion
         {
             var f = JournalPath(home); var tmp = f + ".tmp";
             File.WriteAllText(tmp, J.Write(j.ToJson()), new UTF8Encoding(false));
-            if (File.Exists(f)) File.Replace(tmp, f, null); else File.Move(tmp, f);
+            Probes.ReplaceFile(tmp, f);
         }
 
         // A release, applied from updates\<tag>\. offered: the plan the caller checked and downloaded for, never trusted:

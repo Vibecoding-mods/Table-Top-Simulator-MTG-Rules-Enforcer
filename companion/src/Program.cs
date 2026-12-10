@@ -396,8 +396,7 @@ namespace MtgCompanion
                         if (fi.Exists && fi.Length > 20L * 1024 * 1024)
                         {
                             var old = l.BridgeLog + ".1";
-                            if (File.Exists(old)) File.Delete(old);
-                            File.Move(l.BridgeLog, old);
+                            Probes.ReplaceFile(l.BridgeLog, old);
                         }
                     }
                     catch { }
