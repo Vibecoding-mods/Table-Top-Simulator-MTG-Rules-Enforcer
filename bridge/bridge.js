@@ -967,6 +967,10 @@ const ARCH_SWITCH_OFF = " The Archenemy switch is on for the next games: type  m
 const planeDeckCard = (name) => ({ identity: { name, setCode: "", cardNumber: "" }, manaCost: "", cmc: 0, types: [planeNamed(name)?.phenomenon ? "Phenomenon" : "Plane"],
   subtypes: [], supertypes: [], colorIdentity: [], text: "", uris: {} });
 const isPlanarCard = (c) => (c.types || []).some((t) => t === "Plane" || t === "Phenomenon");
+// (Forge's "Planar Dice" effect card, which holds the die's special action: upstream Forge lists it in every player's
+// command zone, engine port 2026-12-10. It is no card of the game: the table, the log and the AI tools leave it out,
+// and planarActions puts its action on the plane)
+const isPlanarDie = (c) => c?.identity?.name === "Planar Dice" && !(c.types || []).length;
 // (Archenemy: a scheme card, in its archenemy's command zone while it is set in motion, and an ongoing one until it is
 // abandoned)
 const isSchemeCard = (c) => (c.types || []).includes("Scheme");
@@ -4307,7 +4311,7 @@ function logSnapshot(pub, prev = null) {
     if (PUBLIC_ZONES.includes(z.zone)) for (const c of z.cards || []) {
       // (a face-down card is named in nobody's log: the board comes from one seat's view, which may know what it is)
       // (its owner by noteOwners: a battlefield card's own ownerId is its controller's, Kykar #12)
-      if (c.identity) cards[c.id] = { zone: z.zone, name: c.isFaceDown ? "a face-down card" : c.identity.name, fd: !!c.isFaceDown,
+      if (c.identity && !isPlanarDie(c)) cards[c.id] = { zone: z.zone, name: c.isFaceDown ? "a face-down card" : c.identity.name, fd: !!c.isFaceDown,
         owner: ownerOf(c, z), ctl: c.controllerId || z.ownerId,
         // (a plane or a phenomenon in a command zone: Planechase's lines)
         ...(z.zone === "command" && (c.types || []).includes("Plane") ? { planar: "plane" } : z.zone === "command" && (c.types || []).includes("Phenomenon") ? { planar: "phenomenon" } : {}),
@@ -7205,7 +7209,7 @@ function sendTable() {
   for (const c of schemeCards) planeIds.add(c.id);
   const players = (pub.players || []).map((p) => {
     const own = seats.find((s) => s.slot === p.id)?.board.state.gameView;
-    const command = zoneOf(pub, "command", p.id).cards;
+    const command = zoneOf(pub, "command", p.id).cards.filter((c) => !isPlanarDie(c));
     const row = {
       color: game.slotColor[p.id], slot: p.id, name: nameOf(p.id), ai: !own, life: p.life, status: p.status,
       // floating mana: a seat's own from its own view, everyone else's from the public one (mana in a pool is public;
@@ -8702,7 +8706,9 @@ const TARGET_VERBS = { ...HINT_WORDS, destroy: "to destroy", exile: "to exile", 
   gaincontrol: "to gain control of" };
 function targetTitle(title, src, min, max, noun = "permanent") {
   const t = String(title || "").trim();
-  const player = t.match(/^Choose (?:a )?player to (\w+)/i);
+  // (upstream Forge words an AI hint it has no verb for "Choose a player": its scripts' "Pump" placeholder became
+  // "TargetOnly", Harmless Offering's opponent, engine port 2026-12-10; read as "buff" was, so "up to 2 players" still counts)
+  const player = t.match(/^Choose (?:a )?player to (\w+)/i) || (/^Choose a player$/i.test(t) ? [t, "buff"] : null);
   // (a sacrifice is a choice, not a target: "choose a land to sacrifice", playtest 2026-10-27)
   const what = player ? countWords(min, max, "player") : countWords(min, max, /^sacrifice$/i.test(t) ? noun : "target");
   // (Forge names some player choices by its AI's hint, "buff" / "friendly" / "hostile": no verb then; Riverchurn
@@ -9185,7 +9191,7 @@ function sendView(seat) {
       poison: trackMarks(p, gv).values.poison,
       hand: zone("hand", p.id).count, library: zone("library", p.id).count,
       graveyard: zone("graveyard", p.id).count, exile: zone("exile", p.id).count,
-      command: zone("command", p.id).cards.map((c) => cardLabel(c)),
+      command: zone("command", p.id).cards.filter((c) => !isPlanarDie(c)).map((c) => cardLabel(c)),
       commanderDamage: cmdDmg,
       permanents: others.map((c) => (c.tapped ? "(T) " : "") + battlefieldLabel(c)),
       lands: summarizeLands(lands),
@@ -12036,6 +12042,14 @@ function onPrompt(seat, prompt) {
         // (Forge's description when it says more than the title: "Choose a card" alone is no help)
         ...(desc && !/^choose\b[^.]{0,20}\.?$/i.test(desc) && desc.toLowerCase() !== String(title).toLowerCase() ? { text: displayText(desc) } : {}),
         options: input.cards.map((c) => ({ id: c.id, label: cardLabel(c), img: imgOf(c) })) };
+      // (a card revealed to pay a cost, after the yes to paying it: upstream Forge lets the payer back out here with none,
+      // min 0, Choked Estuary's "reveal an Island or Swamp card", engine port 2026-12-10. Asked as the card it reveals, as
+      // before; Done with none says what it does)
+      if (input.min === 0 && input.max > 0 && input.cards.length && [title, desc].some((t) => /^Reveal for cost$/i.test(String(t || "")))) {
+        ui.title = ui.title.replace(cards, countWords(input.max, input.max, "card"));
+        const none = "Done with none: you don't pay that cost.";
+        ui.text = ui.text ? `${ui.text}. ${none}` : none;
+      }
       // (cards from your hand put on top "in any order", Brainstorm's two: the order went unasked, and the last picked
       // ended on top, so Reforge the Soul picked first sat under a Swamp, hp-15 gap. Their order is asked after the pick.)
       const handToTop = input.max > 1 && input.cards.every((c) => c.zone === "hand")
@@ -12235,6 +12249,11 @@ function onPrompt(seat, prompt) {
           const effect = String(prompt.sourceAbilityText || "").match(/each player may pay any amount of mana\. ([^]+)$/i)?.[1];
           if (effect) ui.text = ui.note = effect;
         }
+        // (a trigger that "may pay {X}": upstream Forge asks X alone, 0 for no, without its "Use triggered ability of ...?"
+        // first, Archenemy's Every Last Vestige Shall Rot, engine port 2026-12-10: what paying does, and what 0 does)
+        const mayX = src && input.min === 0 && /^Choose a value for X$/i.test(title)
+          ? String(prompt.sourceAbilityText || srcCardText || "").match(/\byou may pay \{X\}\.\s*([^.]*\.)?/i) : null;
+        if (mayX) ui.text = ui.note = `${mayX[1] ? `${mayX[1].trim()} ` : ""}0: don't pay.`;
         // (Read ahead's chapter: The Cruelty of Gix read "How many counters?", hp-20)
         if (src && /^How many counters\?$/i.test(title) && /(?:^|\n)Read ahead\b/i.test(srcCardText)) {
           ui.title = `${src}: read ahead: start on which chapter?`;
@@ -16227,7 +16246,7 @@ if (require.main === module) {
   // Loaded by a test (tests/bridge-harness.js): the logic without servers. `game` is set through _setGame.
   module.exports = {
     alignment, tableCard, costNow, versionsNow, warnOutOfStep, Seat, onTTS, onTTSDebug, onPrompt, onRoomUpdate, onGameStarted, toTTS, fixWatchdog, debugServer, answerProblem, onIntent, onAnswer, whyNot, refuse, cardLabel, imgOf, displayText, shortUrl, ttsImage, payManaText, manaRank, otherwiseText, distinctLabels, saveResume, resumeGame,
-    summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
+    summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, sendView, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
     _setGame: (g) => { game = g; }, _getGame: () => game, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _clockKindOf: clockKindOf, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
     _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
     _archenemy: archenemy, _onArchenemy: onArchenemy, _onSchemes: onSchemes, _withArchenemy: withArchenemy, _forgeSchemes: forgeSchemes, ARCH_NO_UNDO, ARCH_SWITCH_OFF,
