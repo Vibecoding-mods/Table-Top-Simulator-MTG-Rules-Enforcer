@@ -88,6 +88,19 @@ Every seated player is promoted, so they can move and delete their own decks bef
 promoted this way still doesn't get the host-only `mtg` commands. That includes `mtg gifs on|off`, whose check is now
 the same one, `engineIsHost`, which lives in `tools/make-engine-copy.js`.
 
+## Floating mana as mana tokens on the table (2026-12-11)
+
+The owner asked for floating mana to show as objects, as mana tokens. The table already used the original table's
+mana counters for this, but they lay small on the life counter and nobody noticed them. Now they lie on the table as
+proper tokens, about the size of a card's width, in a row just in front of each player's mat on the middle side of
+the table, past the commander-damage icons. Each colour has its own spot in the row (white first, nearest the life
+counter, then blue, black, red, green, colourless), so tokens don't jump around as colours come and go. A token shows
+only while that colour has mana, with the amount on it; above 99 it shows a black box with the real number, which
+stays readable even at Gaea's Cradle sizes. Hovering a token names the player and lists their whole pool. Nobody can
+pick one up. When the pool empties at the end of a step, the tokens disappear, and after a reset they go back under
+the table. Everyone sees every player's tokens. The tests check that the row is clear of every mat, life counter,
+icon and the middle of the table, on both the four-player and the six-player table.
+
 ## Floating mana on the original table's mana counters (2026-11-24)
 
 The original table had a mana counter for each colour (W U B R G C) at every seat. The engine copy keeps them parked

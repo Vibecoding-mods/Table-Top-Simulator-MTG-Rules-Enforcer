@@ -1,8 +1,8 @@
 // Floating mana on the original table's mana counters (2026-11-24; tools/make-engine-copy.js ENGINE_MANA_PIECES,
 // tools/engine-renderer.lua engineManaCounters): the user asked for the original's W U B R G C counters in place of the
 // chips. The built table keeps one counter per seat per colour, parked under the table, locked, faded, without its
-// script; a board puts a seat's six in the chips' row on its life counter, one fixed slot a colour, each scaled to fit
-// its slot; a colour with mana shows (alpha 1) with its number, above 99 a black box with the real amount instead; a
+// script; a board puts a seat's six in a row of mana tokens on the table just off its mat (2026-12-11; until then the
+// chips' row on its life counter), one fixed slot a colour, each 1.5 wide; a colour with mana shows (alpha 1) with its number, above 99 a black box with the real amount instead; a
 // colour at 0 is at opacity 0 with no number; they are never interactable; nothing changes on an unchanged board; the
 // game's end and engine mode off park them again, and so does a load. Boards are made up (Blue seated, White an AI),
 // as tests/test_table_floating_mana.js makes them.
@@ -72,15 +72,6 @@ const labelsOf = (c) => (c.b || []).filter((b) => b.label !== "").map((b) => b.l
 // (the hover's button: the empty one with the tooltip)
 const hoverOf = (c) => (c.b || []).find((b) => b.label === "" && b.tip) || {};
 
-// the chips' world spots (the table without the counters: ENGINE_MANA_PIECES nil), each chip's centre
-const chipSpots = (() => {
-  const r = simulate({ save, steps: [q('ENGINE_MANA_PIECES = nil return "x"', "nil"), q(`local o = getObjectFromGUID("${TRACKER.Blue}") enginePoolChips(o, { name = "P", color = "Blue", pool = { W = 1, U = 1, B = 1, R = 1, G = 1, C = 1 } })
-    local p, r, s = o.getPosition(), o.getRotation(), o.getScale() local a = math.rad(r.y) local out = {} for _, b in ipairs(o.getButtons() or {}) do if enginePoolIsChip(b) then local bp = b.position
-    out[#out + 1] = { k = b.label:sub(1, 1), x = p.x + s.x * bp[1] * -math.cos(a) + s.z * bp[3] * math.sin(a), z = p.z + s.x * bp[1] * math.sin(a) + s.z * bp[3] * math.cos(a), w = b.width / 480 * s.x } end end return JSON.encode(out)`, "chips")] });
-  return json(r, "chips") || [];
-})();
-ok("precondition: the chips' six spots on Blue's counter, read with the counters off", chipSpots.length === 6 && chipSpots.map((c) => c.k).join("") === ORDER.join(""), JSON.stringify(chipSpots));
-
 {
   const r = run([
     board({ G: 2 }, null), COUNTERS("Blue", "green"), CHIPS("Blue", "chips green"), COUNTERS("White", "white none"),
@@ -108,19 +99,25 @@ ok("precondition: the chips' six spots on Blue's counter, read with the counters
   ok("one colour: the other five are at opacity 0 (alpha 0, hidden from all) with no number", others.length === 5 && others.every((c) => c.a === 0 && c.hidden > 0 && c.b.length === 0), JSON.stringify(others.map((c) => [c.k, c.a, c.hidden, c.b.length])));
   ok("one colour: none of the six can be picked up or clicked (not interactable, locked)", green.every((c) => c.inter === false && c.lock === true), JSON.stringify(green.map((c) => [c.k, c.inter, c.lock])));
   ok("one colour: no chips on the life counter (the counters show the pool)", Number(valueOf(r, "chips green")) === 0, valueOf(r, "chips green"));
-  const slotMiss = green.filter((c) => { const s = chipSpots.find((x) => x.k === c.k); return !s || Math.abs(s.x - c.x) > 1e-6 || Math.abs(s.z - c.z) > 1e-6; });
-  ok("slots: every counter sits on its colour's chip spot, W U B R G C, whether it has mana or not", green.length === 6 && slotMiss.length === 0, slotMiss.map((c) => `${c.k} ${c.x.toFixed(3)},${c.z.toFixed(3)}`).join(" | "));
+  // (the token row, 2026-12-11: on the table just off Blue's mat on the middle side, W first on the life counter's
+  // side, a fixed step apart; where on every seat of both tables, and clear of what, is tests/test_table_floating_mana.js
+  // "tokens")
+  const tr = save.ObjectStates.find((o) => o.GUID === TRACKER.Blue).Transform;
+  const xs = green.map((c) => c.x), steps = xs.slice(1).map((x, i) => x - xs[i]);
+  ok("slots: a row of six in W U B R G C order away from the life counter, a fixed step apart, whether it has mana or not", green.length === 6
+    && green.map((c) => c.k).join("") === ORDER.join("") && steps.every((d) => Math.abs(d - steps[0]) < 0.01 && Math.sign(d) === Math.sign(xs[0] - tr.posX) && Math.abs(d) > 1.5)
+    && green.every((c) => Math.abs(c.z - green[0].z) < 0.01), JSON.stringify(green.map((c) => [c.k, c.x.toFixed(2), c.z.toFixed(2)])));
+  ok("slots: the row lies between Blue's mat (its edge at z 5.03) and the middle line", green.every((c) => c.z > 1.6 && c.z < 5.03 - 0.75), JSON.stringify(green.map((c) => c.z)));
   // (the sim's model is 2 x 2 at scale 1, getBoundsNormalized)
-  const wide = green.filter((c) => 2 * c.s > chipSpots[0].w + 1e-9);
-  ok("slots: each counter scaled down to fit its slot (no wider than a chip)", green.length === 6 && wide.length === 0, JSON.stringify(green.map((c) => [c.k, c.s])));
+  ok("slots: each counter a 1.5-wide token", green.length === 6 && green.every((c) => Math.abs(2 * c.s - 1.5) < 1e-9), JSON.stringify(green.map((c) => [c.k, c.s])));
   // (against each tracker's own turn from the save, not a literal 0: a seat whose tracker is turned, White's, would fail a counter that never rotates)
   const turn = (seat) => save.ObjectStates.find((o) => o.GUID === TRACKER[seat]).Transform.rotY;
   const sameTurn = (a, b) => { const d = (((a - b) % 360) + 360) % 360; return Math.min(d, 360 - d) < 1e-3; };
   ok("slots: turned with the tracker, as the chips read", green.every((c) => sameTurn(c.ry, turn("Blue"))), JSON.stringify(green.map((c) => c.ry)) + " vs " + turn("Blue"));
   const whiteRed = json(r, "white red") || [];
   ok("slots: a seat whose tracker is turned: White's counters turn with White's tracker", turn("White") !== turn("Blue") && whiteRed.length === 6 && whiteRed.every((c) => sameTurn(c.ry, turn("White"))), JSON.stringify(whiteRed.map((c) => c.ry)) + " vs " + turn("White"));
-  const tracker = save.ObjectStates.find((o) => o.GUID === TRACKER.Blue).Transform;
-  ok("slots: lying on the tracker's top face, not under the table", green.every((c) => c.y > tracker.posY && c.y < tracker.posY + 1), JSON.stringify(green.map((c) => c.y)));
+  // (the table's top at 1.15, SURFACE_Y; the sim's model 0.2 high, its centre at its position)
+  ok("slots: lying on the table, not under it", green.every((c) => Math.abs(c.y - (1.15 + 0.1 * c.s)) < 1e-6), JSON.stringify(green.map((c) => c.y)));
   ok("another seat: the AI's counters are out too, all at opacity 0 with its empty pool", (json(r, "white none") || []).length === 6 && (json(r, "white none") || []).every((c) => c.a === 0 && c.b.length === 0), valueOf(r, "white none"));
 
   const same = fxOf(r, "same board").filter((l) => green.some((c) => l.includes(c.g)));

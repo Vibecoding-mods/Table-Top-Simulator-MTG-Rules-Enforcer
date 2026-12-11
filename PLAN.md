@@ -36,7 +36,7 @@ Archenemy polish, 2HG shared-turn looks, 3HG table). Rollback is engine1119.
 
 **Needs you or other players:**
 - The 6-player save (top priority): your OK to create it, then a look on the real table.
-- A real-table look at: the ∞ badge (if TTS's button font draws a box, set `ENGINE_INF.ascii = true` in the renderer: every ∞ reads INF), attack lines, Archenemy view, cost badges, custom art, Play/Draw, 3HG, token runs, floating mana chips, the tie pop-up.
+- A real-table look at: the floating-mana tokens off each mat (2026-12-11), the ∞ badge (if TTS's button font draws a box, set `ENGINE_INF.ascii = true` in the renderer: every ∞ reads INF), attack lines, Archenemy view, cost badges, custom art, Play/Draw, 3HG, token runs, floating mana chips, the tie pop-up.
 - Multi-human tests: 4 humans, the rewind and manual-fix votes, 2HG shared turns, Treachery with 4 people, a second GIF client.
 - Steam Deck test of the Linux/Mac companion.
 - Uploads (particle bundles, sound bundle), telling the table's author, sound licences.
@@ -62,6 +62,18 @@ Archenemy polish, 2HG shared-turn looks, 3HG table). Rollback is engine1119.
     the button. The bridge's prompt now carries `forColor`, the controlled player's colour (from `actingFor`), and the
     button counts that pool (`enginePoolTotal(p.forColor or color)`). Tests: test_table_floating_mana "controlled
     turn:", test_bridge_claims "floating mana: AI 1's priority under Mindslaver".
+  - 🔶 (in source, 2026-12-11, not seen live) The user: "we need to show tap floating as object as mana tokens". The
+    built tables already showed the pool on the original's W U B R G C mana counters (2026-11-24), but laid chip-sized
+    (0.79) on the life counter, where nobody noticed them. They are now mana tokens on the table: each seat's six in a
+    row just off its own mat on the middle side, past its commander-damage icons, 1.5 wide, one fixed slot a colour,
+    turned as the life counter (`engineManaSpot`, `ENGINE_MANA_FIT.token`). Unchanged otherwise: shown only with mana,
+    the number on it (a black box with the real number above 99: "150" is 0.47 high), the hover names the player and
+    the amounts, locked and not interactable, changed in place, out of sight when the pool empties, back under the
+    table on a reset. Still moved, never spawned (live-spawning crashed TTS); a table without the counters (an old
+    save) keeps the chips. Tests: test_table_floating_mana "tokens", "update in place", "big pool", "pool emptied",
+    "game reset", "fit four seats" / "fit six seats" (every seat: off every mat, life counter, icon, the middle and
+    each other); test_table_mana_counters slots updated. Needs a look on the real table: the tokens' size and
+    readability from each seat, and the Archenemy scheme (it floats over that strip on the four-seat table).
 
 ## 2026-11-12
 - 🔶 (in source, not seen live) Prepared readable on the table (docs/archive/HAND-TEST-HP06.md #20; Grave Researcher, Emeritus
