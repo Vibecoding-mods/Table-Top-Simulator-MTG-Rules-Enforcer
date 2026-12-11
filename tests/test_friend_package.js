@@ -204,7 +204,7 @@ const save = '{\r\n  "SaveName": "Mock MTGA 4 player",\r\n  "GameMode": "MTG",\r
   ok("friend README own server: no address but 127.0.0.1 and the example host, no key value", !ips.length && !/MANABREW_SERVER_KEY=\S/.test(t), ips.join(", "));
   same("secretFiles: server.json, a stack .env and key files", pack.secretFiles([{ rel: "server.json" }, { rel: "stack/.env" }, { rel: "x/release-key.pem" }, { rel: "bridge/bridge.js" }, { rel: "stack/compose.yml" }, { rel: "LICENSES/SOURCE.txt" }]),
     ["server.json", "stack/.env", "x/release-key.pem"]);
-  same("secretFiles: a package's own files hold none", pack.secretFiles([{ rel: "MTG Companion.exe" }, { rel: "version.json" }, { rel: "stack/deployed.json" }, { rel: "README-FRIEND.txt" }, { rel: "LICENSES/source/companion/OwnServer.cs" }]), []);
+  same("secretFiles: a package's own files hold none", pack.secretFiles([{ rel: "MTG Companion.exe" }, { rel: "version.json" }, { rel: "stack/deployed.json" }, { rel: "README-COMPANION.txt" }, { rel: "LICENSES/source/companion/OwnServer.cs" }]), []);
 }
 
 // the compose file
@@ -239,7 +239,7 @@ const save = '{\r\n  "SaveName": "Mock MTGA 4 player",\r\n  "GameMode": "MTG",\r
   }
   const entries = [{ rel: "bridge/bridge.js", bytes: "b" }, { rel: "decks/a.json", bytes: "{}" }];
   const v = pack.appVersion(entries);
-  for (const rel of ["version.json", "stack/deployed.json", "README-FRIEND.txt", "bridge/image-cache-klrmngr.json"])
+  for (const rel of ["version.json", "stack/deployed.json", "README-COMPANION.txt", "bridge/image-cache-klrmngr.json"])
     same(`app version: ${rel} doesn't count (it changes with every release, or is the friend's own)`, pack.appVersion([...entries, { rel, bytes: `x${rel}` }]), v);
   ok("app version: a changed bridge file counts", pack.appVersion([{ rel: "bridge/bridge.js", bytes: "c" }, entries[1]]) !== v);
   ok("app.zip leaves out the picture cache (the updater keeps the friend's)", pack.APP_EXCLUDED.includes("bridge/image-cache-klrmngr.json"));

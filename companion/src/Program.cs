@@ -404,7 +404,7 @@ namespace MtgCompanion
                     string inner = "\"" + l.NodeExe + "\" --report-on-fatalerror --report-uncaught-exception --report-directory=\"" + reports + "\" \"" + l.BridgeJs + "\" >> \"" + l.BridgeLog + "\" 2>&1";
                     var psi = new ProcessStartInfo("cmd.exe", "/d /s /c \"" + inner + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(l.BridgeJs) };
                     psi.EnvironmentVariables["MTG_HOME"] = l.Home;
-                    psi.EnvironmentVariables["MTG_LOG_DIR"] = l.LogsDir; // (its logs and resume file in logs\, as README-FRIEND says)
+                    psi.EnvironmentVariables["MTG_LOG_DIR"] = l.LogsDir; // (its logs and resume file in logs\, as README-COMPANION says)
                     // (the GIPHY key and GIF favourites are in %APPDATA%\MTG-TTS: never a bridge without APPDATA)
                     var appData = Logic.AppDataFor(psi.EnvironmentVariables["APPDATA"], Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
                     if (appData != null) psi.EnvironmentVariables["APPDATA"] = appData;

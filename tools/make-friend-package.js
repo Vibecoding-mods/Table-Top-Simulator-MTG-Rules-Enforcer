@@ -37,7 +37,7 @@
 //                                 SaveName "MTG Table (rules engine)"
 //   logs/                         empty; the companion starts the bridge with MTG_HOME=<package> and
 //                                 MTG_LOG_DIR=<package>\logs, so its logs and resume file land here
-//   README-FRIEND.txt, LICENSES/
+//   README-COMPANION.txt, LICENSES/
 const fs = require("fs");
 const path = require("path");
 const { execFileSync, spawn } = require("child_process");
@@ -161,7 +161,7 @@ function refusals(read, opts = {}) {
 
 // The package's compose file: the engine only (no web client), the same images, every port on this PC alone
 function composeYaml() {
-  return `# The rules engine for the MTG table (friend package; made by tools/make-friend-package.js).
+  return `# The rules engine for the MTG table (companion app; made by tools/make-friend-package.js).
 # MTG Companion.exe runs it: docker compose -f stack/compose.yml up -d
 # Relay and Forge room only. Every port is bound to 127.0.0.1: nothing here is reachable from another PC.
 name: ${PROJECT}
@@ -243,7 +243,7 @@ function deployedRecord(deployed, { bridge, save, at, images }) {
 
 // The parts of a release, their assets and what each holds (paths in the package)
 const RELEASE_PARTS = {
-  app: { file: "app.zip", holds: ["bridge", "decks", "manabrew", "scenarios", "stack/compose.yml", "stack/deployed.json", "README-FRIEND.txt", "LICENSES", "version.json"] },
+  app: { file: "app.zip", holds: ["bridge", "decks", "manabrew", "scenarios", "stack/compose.yml", "stack/deployed.json", "README-COMPANION.txt", "LICENSES", "version.json"] },
   table: { file: "table.zip", holds: ["table"] },
   images: { file: "images.tar", holds: ["images/mtg-images.tar"] },
   runtime: { file: "runtime.zip", holds: ["runtime"] },
@@ -253,7 +253,7 @@ const UPDATE_FORMAT = 2; // the companion's Updates.Format that can apply what t
 // patcher, and the table is made on the host from its Workshop copy; a format-1 companion would install no table, so
 // it takes the new companion first)
 // (the app part's version leaves these out: they change with every release; the manifest carries the first two)
-const APP_UNVERSIONED = ["version.json", "stack/deployed.json", "README-FRIEND.txt", "bridge/image-cache-klrmngr.json"]; // (README: its build date; the picture cache: the friend's own, kept by the updater, not in app.zip)
+const APP_UNVERSIONED = ["version.json", "stack/deployed.json", "README-COMPANION.txt", "bridge/image-cache-klrmngr.json"]; // (README: its build date; the picture cache: the friend's own, kept by the updater, not in app.zip)
 const APP_EXCLUDED = ["bridge/image-cache-klrmngr.json"]; // (in the package, not in app.zip: an update keeps the friend's cache)
 // the app part's version: every file it holds but the unversioned ones
 const appVersion = (entries) => treeHash(entries.filter((e) => !APP_UNVERSIONED.includes(e.rel)));
@@ -746,7 +746,7 @@ async function main() {
     patches: { manabrew: sha8(fs.readFileSync(licences["source/manabrew.patch"])), forge: sha8(fs.readFileSync(licences["source/forge.patch"])) },
   }).replace(/\n/g, "\r\n"));
   const made = companion(pkg);
-  fs.writeFileSync(path.join(pkg, "README-FRIEND.txt"), readmeText(info).replace(/\n/g, "\r\n"));
+  fs.writeFileSync(path.join(pkg, "README-COMPANION.txt"), readmeText(info).replace(/\n/g, "\r\n"));
   const release = flag("release") ? releaseStart(pkg, out, info) : null;
   fs.writeFileSync(path.join(pkg, "version.json"), `${JSON.stringify(info, null, 1)}\n`);
   const entries = packageEntries(pkg);

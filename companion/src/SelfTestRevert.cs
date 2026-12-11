@@ -74,7 +74,7 @@ namespace MtgCompanion
             Check("paths: an engine-only backup: version.json, deployed.json and images, nothing of the app", set.Replaced.OrderBy(x => x).SequenceEqual(new[] { "images", "stack/deployed.json", "version.json" }) && set.Restore.Count == 3, string.Join(",", set.Replaced));
             set = Updates.RevertPaths(Files("bridge", "decks", "version.json", "stack/deployed.json"));
             Check("paths: an app backup: every app path replaced (one the update added goes), only the kept ones put back",
-                set.Replaced.Contains("scenarios") && set.Replaced.Contains("manabrew") && set.Replaced.Contains("README-FRIEND.txt") && !set.Replaced.Contains("images") && !set.Replaced.Contains("table")
+                set.Replaced.Contains("scenarios") && set.Replaced.Contains("manabrew") && set.Replaced.Contains("README-COMPANION.txt") && !set.Replaced.Contains("images") && !set.Replaced.Contains("table")
                 && set.Restore.OrderBy(x => x).SequenceEqual(new[] { "bridge", "decks", "stack/deployed.json", "version.json" }), string.Join(",", set.Replaced) + " / " + string.Join(",", set.Restore));
 
             // ── the journal knows it is a revert

@@ -550,14 +550,14 @@ cards, waiting, added}]}` (`source`: `table` = checked with mtg ready, `preset` 
 
 ## 11. Install and release flow (friend package)
 
-### 11.1 What the friend does (README.md:82-96; `README-FRIEND.txt` generated at `tools/make-friend-package.js:296-345`)
+### 11.1 What the friend does (README.md:82-96; `README-COMPANION.txt` generated at `tools/make-friend-package.js:296-345`)
 Install Docker Desktop, start it once, sign out and in (the install adds the account to `docker-users`); download the zip from the
 repository's Releases page (**the repository is public**; it was private and invite-only until 2026-11-13); right-click the zip → Properties →
 Unblock; unzip to a plain folder (not OneDrive, Documents or Program Files); double-click `MTG Companion.exe` (**not code-signed**:
 SmartScreen "More info → Run anyway"; Smart App Control may block it outright). First start loads the engine (a few minutes) and
 makes the table from the host's subscribed Workshop copy (§5.4) and installs it in the TTS saves. Then in TTS: Create → Multiplayer → Games → Save & Load → "MTG Table (rules engine)".
 
-HOST REQUIREMENTS (the same list as README.md and `README-FRIEND.txt`): Windows 10/11 x64 (Intel/AMD); at least
+HOST REQUIREMENTS (the same list as README.md and `README-COMPANION.txt`): Windows 10/11 x64 (Intel/AMD); at least
 4 CPU cores and 16 GB RAM recommended (estimates: the engine uses 2 cores and about 8 GB in Docker); about 2 GB free
 disk; Docker Desktop ("All-users installation", which turns on Virtual Machine Platform, or `wsl --install` in an admin
 PowerShell and restart; start Docker once, then sign out and back in; if virtualization is off, enable SVM / Intel VT-x
@@ -571,7 +571,7 @@ light adds the Virtual Machine Platform hint as text (`Logic.VmpHint`); it isn't
 `bridge\`, `decks\`, `manabrew\public\preset_decks\`, `scenarios\`, `stack\compose.yml` (project `mtg-table`),
 `stack\deployed.json`, `images\mtg-images.tar` (docker save of both images), `table\` (the patcher as readable source,
 **no table JSON**: the packager stops if it finds one, `tableCopies`), an empty `logs\`,
-`README-FRIEND.txt`, `LICENSES\`. The packager refuses when `deployed.json` disagrees with the images it would ship, the running
+`README-COMPANION.txt`, `LICENSES\`. The packager refuses when `deployed.json` disagrees with the images it would ship, the running
 containers or the table made from the packager's own Workshop copy (`MTG_WORKSHOP` overrides where it looks).
 `--no-images` and `--allow-undeployed-bridge` exist for quick local runs, and are refused with `--release`.
 
@@ -581,7 +581,7 @@ and uploads by hand**, nothing here pushes or publishes. Parts (`make-friend-pac
 
 | Part | Asset | Holds | "Changed" means |
 |---|---|---|---|
-| `app` | `app.zip` | bridge, decks, preset decks, scenarios, compose, deployed, README, LICENSES, version.json | sha8 over files, minus `version.json`, `stack\deployed.json`, `README-FRIEND.txt` and the picture cache |
+| `app` | `app.zip` | bridge, decks, preset decks, scenarios, compose, deployed, README, LICENSES, version.json | sha8 over files, minus `version.json`, `stack\deployed.json`, `README-COMPANION.txt` and the picture cache |
 | `table` | `table.zip` | the save | the save's sha8 |
 | `images` | `images.tar` | both images | sha8 of the two ids |
 | `runtime` | `runtime.zip` | `node.exe` | the Node version |
@@ -765,7 +765,7 @@ the Linux/Mac companion (`companion-node`, merged d0dba68). Items 9-11 are not e
    (no AWS account yet).
 7. **Mac and Linux.** The user decided cross-platform on 2026-11-06, then "scripts plus a browser page" later that day; neither was
    built. The app is Windows-only (WinForms, Windows named pipes, WMI, registry, `GetExtendedTcpTable`, DPAPI).
-8. **Code signing** of the exe, and Apple notarization: not done (`README-FRIEND.txt` tells friends to Unblock).
+8. **Code signing** of the exe, and Apple notarization: not done (`README-COMPANION.txt` tells friends to Unblock).
 9. **Updates against a private repository without a token** do not work; with the token they do. (Settled 2026-11-13: the repository is public, so friends need no token.)
 10. **Draw and mill debug tools** (§10.3): built 2026-11-12; they work once the engine images are rebuilt with the `draw`/`mill` ops.
 11. `docs/publishing-checklist.md:59` still calls the companion "a later release"; the friend package already ships it.

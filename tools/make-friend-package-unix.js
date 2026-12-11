@@ -29,7 +29,7 @@
 //   companion/                                companion-node/ byte for byte, plus page.html (the status page, from
 //                                             companion/src/WebPage.cs) and release-keys.txt (the public key)
 //   bridge/ decks/ manabrew/public/preset_decks/ scenarios/ stack/ images/ table/ (the patcher) logs/ LICENSES/   as on Windows
-//   README-FRIEND-LINUX.txt or README-FRIEND-MAC.txt
+//   README-COMPANION-LINUX.txt or README-COMPANION-MAC.txt
 "use strict";
 const crypto = require("crypto");
 const fs = require("fs");
@@ -49,9 +49,9 @@ const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const sha256File = async (file) => { const h = crypto.createHash("sha256"); for await (const c of fs.createReadStream(file)) h.update(c); return h.digest("hex"); };
 
 const PLATFORMS = {
-  "linux-x64": { os: "linux", arch: "x64", node: "linux-x64", readme: "README-FRIEND-LINUX.txt" },
-  "macos-arm64": { os: "darwin", arch: "arm64", node: "darwin-arm64", readme: "README-FRIEND-MAC.txt" },
-  "macos-x64": { os: "darwin", arch: "x64", node: "darwin-x64", readme: "README-FRIEND-MAC.txt" },
+  "linux-x64": { os: "linux", arch: "x64", node: "linux-x64", readme: "README-COMPANION-LINUX.txt" },
+  "macos-arm64": { os: "darwin", arch: "arm64", node: "darwin-arm64", readme: "README-COMPANION-MAC.txt" },
+  "macos-x64": { os: "darwin", arch: "x64", node: "darwin-x64", readme: "README-COMPANION-MAC.txt" },
 };
 
 // ───────── pure parts (tests/test_friend_package_unix.js) ─────────
