@@ -40,8 +40,9 @@ commander and the deck's colours, and a deck that breaks them can't start the ga
   "Partner—" kind (Friends forever, for one), Choose a Background with a Background, or Doctor's companion with a Doctor.
   Three or more commanders is never allowed.
 
-In Casual Commander (the table's default) the same things are said under "Check:" as advice, and the deck is still ready,
-just as its 100-card and one-copy checks already were.
+Casual Commander (the table's default) stops the deck for the same things since 10 December 2026, and also for a deck
+that isn't exactly 100 cards or has two of a card that isn't a basic land (cards like Relentless Rats, which say you can
+have more, are fine).
 
 What the bridge knows about each card comes from Scryfall's card text, downloaded with the daily ban list. Until that
 download has happened, the named formats say these checks were not made (the deck isn't stopped for it). Which cards

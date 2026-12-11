@@ -51,8 +51,11 @@ const MUTATIONS = [
   ["bridge: no card data given", B, "facts: cardFacts, uncommon: printedUncommon };", "uncommon: printedUncommon };", "commander: cards outside the colour identity stop the deck"],
   ["bridge: the cache's identity not used", B, "  if (typeof ci === \"string\") return { type: null, text: null, ci };\n", "", "no card text: the cache's identity still stops an off-colour card"],
   ["bridge: Forge's rarities not read", B, "  if (!uncommonSet) return null;\n  return [", "  return null;\n  return [", "paupercommander: a commander that can't be one stops the deck"],
-  ["bridge: Casual Commander not warned", B, "warnings.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);", "void 0;", "casual commander: outside the colour identity is a warning"],
-  ["bridge: Casual Commander blocks", B, "warnings.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);", "problems.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);", "casual commander: outside the colour identity is a warning"],
+  ["bridge: Casual Commander not checked", B, "problems.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);", "void 0;", "casual commander: outside the colour identity stops the deck"],
+  ["bridge: Casual Commander only warns", B, "problems.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);", "warnings.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);", "casual commander: outside the colour identity stops the deck"],
+  ["bridge: Casual 100 only warns", B, "total !== 100) problems.push(`${total} cards: Commander", "total !== 100) warnings.push(`${total} cards: Commander", "casual commander: 99 cards stop the deck"],
+  ["bridge: Casual singleton only warns", B, "    if (over.length) problems.push(`more than one copy of: ${over", "    if (over.length) warnings.push(`more than one copy of: ${over", "casual commander: two of a non-basic stop the deck"],
+  ["bridge: Casual copy limits ignored", B, "counts[n] > (typeof l === \"number\" ? l : 1)", "counts[n] > 1", "casual commander: nine Nazgûl (its own limit) is ready"],
   // ── bridge/custom-bans.js: the card text by name ──
   ["card text: not found", C, "      if (e && typeof e.n === \"string\") return e;\n", "", "commander: a legal 100-card deck is ready"],
   // ── bridge/legality.js: the cache's identity ──

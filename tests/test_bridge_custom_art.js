@@ -32,10 +32,13 @@ function game(h, board) {
     started: true, closing: false, fromTable: true, sentStatic: {}, sentZones: {} });
   return seat;
 }
+// (a deck padded to 100 with its commander by Mountains with no picture, on-colour for Neheb and not a card the checks
+// look at: Casual Commander blocks a deck that isn't 100 since 2026-12-10)
+const to100 = (library) => [...library, ...Array.from({ length: 99 - library.length }, () => ({ n: "Mountain", f: null }))];
 const blueDeck = () => ({ deckName: "Art", commander: [{ n: "Neheb, the Eternal", f: CMD }],
-  library: [{ n: "Sol Ring", f: SOL }, { n: "Relentless Rats", f: RAT0 }, { n: "Relentless Rats", f: RAT1 }, { n: "Relentless Rats", f: RAT2 },
-    { n: "Plains", f: P1 }, { n: "Plains", f: P2 }, { n: "Plains", f: P3 }, { n: "Plains", f: P1 }, { n: "Farseek", f: BAD_HTTP }] });
-const whiteDeck = () => ({ deckName: "W", commander: [{ n: "Neheb, the Eternal", f: CMD }], library: [{ n: "Sol Ring", f: WHITE_SOL }] });
+  library: to100([{ n: "Sol Ring", f: SOL }, { n: "Relentless Rats", f: RAT0 }, { n: "Relentless Rats", f: RAT1 }, { n: "Relentless Rats", f: RAT2 },
+    { n: "Plains", f: P1 }, { n: "Plains", f: P2 }, { n: "Plains", f: P3 }, { n: "Plains", f: P1 }, { n: "Farseek", f: BAD_HTTP }]) });
+const whiteDeck = () => ({ deckName: "W", commander: [{ n: "Neheb, the Eternal", f: CMD }], library: to100([{ n: "Sol Ring", f: WHITE_SOL }]) });
 const ready = async (h, seats) => { h.B.onTTS({ t: "decks", json: JSON.stringify({ seats }) }); await h.flush(); };
 const card = (id, name, owner, extra = {}) => ({ id, identity: { name }, types: ["Artifact"], controllerId: owner, ownerId: owner, ...extra });
 const face = (h, id, name, owner) => h.B.tableCard(card(id, name, owner)).f;

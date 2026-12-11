@@ -157,15 +157,27 @@ const SIXTY = R.FORMATS.filter((f) => f.shape === "sixty" && f.list).map((f) => 
     ok("duel: a pair that can't be together stops the deck", !r.ready && /- Kraum, Ludevic's Opus and Urza, Lord High Artificer can't be your commanders together/.test(r.said), r.said);
     r = await check(h, entry(killian([], 97), ["Kraum, Ludevic's Opus", "Tymna the Weaver", "Thrasios, Triton Hero"]), { format: "predh", mode: "commander" });
     ok("predh: three commanders stop the deck", !r.ready && /- more than two commanders: /.test(r.said), r.said);
-    // Casual Commander (the default): the same decks are ready, said as checks
+    // Casual Commander (the default): the same decks stop too (the owner, 2026-12-10)
     r = await check(h, entry(killian(["Counterspell", "Island"]), ["Killian, Ink Duelist"]));
-    ok("casual commander: outside the colour identity is a warning", r.ready && /ready\. 99 cards \+ commander Killian, Ink Duelist[^\n]*\nCheck: Not in Killian's colours \(white\/black\): Counterspell, Island/.test(r.said), r.said);
+    ok("casual commander: outside the colour identity stops the deck", !r.ready && /: not ready\.\n- Not in Killian's colours \(white\/black\): Counterspell, Island/.test(r.said), r.said);
     r = await check(h, entry(killian(), ["Llanowar Elves"]), { format: "casualcommander" });
-    ok("casual commander: a commander that can't be one is a warning", r.ready && /Check: can't be your commander: Llanowar Elves \(not legendary\)/.test(r.said), r.said);
+    ok("casual commander: a commander that can't be one stops the deck", !r.ready && /\n- can't be your commander: Llanowar Elves \(not legendary\)/.test(r.said), r.said);
     r = await check(h, entry(killian([], 98), ["Kraum, Ludevic's Opus", "Urza, Lord High Artificer"]));
-    ok("casual commander: a pair that can't be together is a warning", r.ready && /Check: [^\n]*Kraum, Ludevic's Opus and Urza, Lord High Artificer can't be your commanders together/.test(r.said), r.said);
+    ok("casual commander: a pair that can't be together stops the deck", !r.ready && /\n- [^\n]*Kraum, Ludevic's Opus and Urza, Lord High Artificer can't be your commanders together/.test(r.said), r.said);
     r = await check(h, entry(killian(["Swamp"]), ["Killian, Ink Duelist"]));
     ok("casual commander: a legal deck says no check", r.ready && !/Check:/.test(r.said), r.said);
+    r = await check(h, entry(killian([], 98), ["Killian, Ink Duelist"]));
+    ok("casual commander: 99 cards stop the deck", !r.ready && /\n- 99 cards: Commander decks are exactly 100 cards, the commander included/.test(r.said), r.said);
+    r = await check(h, entry(killian([], 100), ["Killian, Ink Duelist"]));
+    ok("casual commander: 101 cards stop the deck", !r.ready && /\n- 101 cards: /.test(r.said), r.said);
+    r = await check(h, entry(killian(["Sol Ring", "Sol Ring"]), ["Killian, Ink Duelist"]));
+    ok("casual commander: two of a non-basic stop the deck", !r.ready && /\n- more than one copy of: 2× Sol Ring \(Commander decks are singleton; basic lands excepted\)/.test(r.said), r.said);
+    r = await check(h, entry(killian(repeat(10, "Relentless Rats")), ["Killian, Ink Duelist"]));
+    ok("casual commander: a card that allows any number (Relentless Rats) is ready", r.ready && !/more than one copy/.test(r.said), r.said);
+    r = await check(h, entry(killian(repeat(9, "Nazgûl")), ["Killian, Ink Duelist"]));
+    ok("casual commander: nine Nazgûl (its own limit) is ready", r.ready && !/more than one copy/.test(r.said), r.said);
+    r = await check(h, entry(killian(repeat(10, "Nazgûl")), ["Killian, Ink Duelist"]));
+    ok("casual commander: a tenth Nazgûl stops the deck", !r.ready && /more than one copy of: 10× Nazgûl/.test(r.said), r.said);
   });
 
   // ── the card data's fallbacks ──

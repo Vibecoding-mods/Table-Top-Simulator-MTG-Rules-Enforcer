@@ -180,7 +180,7 @@ async function check(h, e, extra = {}) {
     const s = await check(h, entry(RAKDOS, [], "Rakdos"), { mode: "standard" });
     ok("older table: Standard by the mode alone is today's Standard check", s.ready && /ready for Standard\. 60 cards; every card is known to the engine and legal in Standard\./.test(s.said) && !s.deck?.rules && s.deck?.mode === "standard", s.said);
     const t = await check(h, entry(withCards(KYKAR_99, { "Arcane Signet": 2 }, "Island", 99), [KYKAR_CMD], "Kykar"), { format: "casualcommander" });
-    ok("casual commander sent by name: today's warnings, not problems", t.ready && /Check: more than one copy of: 2× Arcane Signet/.test(t.said) && !t.deck?.rules, t.said);
+    ok("casual commander sent by name: a second copy stops the deck (the owner, 2026-12-10)", !t.ready && /\n- more than one copy of: 2× Arcane Signet \(Commander decks are singleton; basic lands excepted\)/.test(t.said), t.said);
   });
 
   // ── the format message and the switches ──
@@ -254,7 +254,7 @@ async function check(h, e, extra = {}) {
   ok("alert: Modern with the switches off still stops on the not-legal card (§12.2)", !alerts["modern (switches off)"].ready && /not legal in Modern/.test(alerts["modern (switches off)"].said)
     && !/banned in Modern/.test(alerts["modern (switches off)"].said) && !/Ban list:/.test(alerts["modern (switches off)"].said), alerts["modern (switches off)"].said);
   ok("alert: Duel Commander's commander, shape and lists", /^\[MTG\] Blue \(Kykar\): not ready for Duel Commander\.\n- 101 cards: Duel Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet \(Duel Commander decks are singleton; basic lands excepted\)\n- banned in Duel Commander: Arcane Signet\n- restricted in Duel Commander \(not as your commander\): Kykar, Wind's Fury\n- not legal in Duel Commander \(not a tournament card\): Akroma's Will\n/.test(alerts.duel.said), alerts.duel.said);
-  ok("alert: Casual Commander keeps today's warnings and is ready", alerts.casualcommander.ready && /: ready\. 100 cards \+ commander/.test(alerts.casualcommander.said) && /Check: 101 cards \(Commander decks are 100 including the commander\); more than one copy of: 2× Arcane Signet/.test(alerts.casualcommander.said), alerts.casualcommander.said);
+  ok("alert: Casual Commander stops a deck of 101 with a second copy (the owner, 2026-12-10)", !alerts.casualcommander.ready && /: not ready\.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet/.test(alerts.casualcommander.said), alerts.casualcommander.said);
   ok("alert: Casual 60-card checks the shape only", !alerts.casual60.ready && /not ready for Casual 60-card\.\n- more than 4 copies of: 5× Nova Hellkite \(basic lands excepted\)$/.test(alerts.casual60.said), alerts.casual60.said);
   ok("deckReport: checked and not ready, the Ready button red", JSON.stringify(alerts.modern.report) === JSON.stringify({ t: "deckReport", request: 7, ready: [], checked: ["Blue"] }), JSON.stringify(alerts.modern.report));
 

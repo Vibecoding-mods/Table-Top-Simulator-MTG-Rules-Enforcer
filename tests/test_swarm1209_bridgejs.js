@@ -80,11 +80,14 @@ function started(h, extra = {}) {
     ok("first not named: the dice-roll sentence", chats(h).some((t) => /dice roll/.test(t)), JSON.stringify(chats(h)));
   });
   // c03-3: four copies of one card with the same custom link are one picture, not four entries
+  // (Dragon's Approach, a red card any number of copies of which a deck may hold, in place of four Sol Rings, and the deck
+  // padded to 100 by Mountains with no picture: Casual Commander blocks a second Sol Ring and a deck that isn't 100 since
+  // 2026-12-10)
   await run(async (h) => {
     const SOL = "https://i.imgur.com/MySolRing.png";
-    const lib = [1, 2, 3, 4].map(() => ({ n: "Sol Ring", f: SOL }));
+    const lib = [...[1, 2, 3, 4].map(() => ({ n: "Dragon's Approach", f: SOL })), ...Array.from({ length: 95 }, () => ({ n: "Mountain", f: null }))];
     h.B.onTTS({ t: "decks", json: JSON.stringify({ seats: { Blue: { deckName: "Art", commander: [{ n: "Neheb, the Eternal", f: "https://img.klrmngr.com/display/front/4/4/44444444-0000-0000-0000-000000000004.webp" }], library: lib } } }) }); await h.flush();
-    const imgs = h.B._readyDecks.Blue?.images?.["Sol Ring"] || [];
+    const imgs = h.B._readyDecks.Blue?.images?.["Dragon's Approach"] || [];
     same("custom art: four copies, one entry", imgs.filter((i) => i.face === SOL).length, 1);
   });
   // 'Until my turn' stops only in a LATER turn than the one it was set in, and only in the player's own

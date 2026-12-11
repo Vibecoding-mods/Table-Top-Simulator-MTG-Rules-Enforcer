@@ -888,7 +888,9 @@ add(intentCase("play: nothing offered for it -> refused with why", mainB, action
     const live = "https://img.klrmngr.com/display/front/a/b/abcdef01-live.webp";
     const dead = "https://img.klrmngr.com/display/front/d/e/dead0001-gone.webp";
     h.B.onTTS({ t: "decks", json: JSON.stringify({ seats: { Blue: { deckName: "Pics", commander: [{ n: "Neheb, the Eternal", f: live }],
-      library: [{ n: "Hurloon Minotaur", f: dead }, { n: "Vraska's Fall", f: live }, { n: "Farseek", f: "https://steamusercontent-a.akamaihd.net/ugc/1647720103762682461/35EF6E87970E2A5D6581E7D96A99F8A575B7A15F/" }] } } }) });
+      library: [{ n: "Hurloon Minotaur", f: dead }, { n: "Vraska's Fall", f: live }, { n: "Farseek", f: "https://steamusercontent-a.akamaihd.net/ugc/1647720103762682461/35EF6E87970E2A5D6581E7D96A99F8A575B7A15F/" },
+      // (96 Mountains: a 100-card deck, so the pictures are checked; Casual Commander stops a smaller one since 2026-12-10)
+      ...Array.from({ length: 96 }, () => ({ n: "Mountain", f: null }))] } } }) });
     await h.flush();
     return { minotaur: h.B.imgOf({ identity: { name: "Hurloon Minotaur" } }) || null, fall: h.B.imgOf({ identity: { name: "Vraska's Fall" } }) || null,
       backAsFace: h.B.imgOf({ identity: { name: "Farseek" } }) || null };

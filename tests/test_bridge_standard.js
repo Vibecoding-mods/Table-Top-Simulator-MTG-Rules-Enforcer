@@ -28,6 +28,13 @@ const entry = (pairs, commander = [], deckName = "Test deck") => ({
 });
 const deckPairs = (id) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "decks", `${id}.json`), "utf8")).cards.map((c) => [c.count, c.name]);
 const RAKDOS = deckPairs("standard_rakdos_ingris"); // (60, all legal)
+// RAKDOS as a Commander deck under Ingris Stingerquill: one of each non-basic, Mountains and Swamps to 99 (Casual
+// Commander blocks a deck that isn't 100 or has a second copy of a card since 2026-12-10)
+const RAKDOS_EDH = (() => {
+  const one = RAKDOS.filter(([, n]) => n !== "Mountain" && n !== "Ingris Stingerquill").map(([, n]) => [1, n]);
+  const left = 99 - one.length;
+  return [...one, [Math.ceil(left / 2), "Mountain"], [Math.floor(left / 2), "Swamp"]];
+})();
 // RAKDOS with some counts changed ({ name: count }), Mountains making up the difference (60 + extra cards)
 const withCards = (changes, extra = 0) => {
   const out = RAKDOS.map(([k, n]) => [n in changes ? changes[n] : k, n]);
@@ -79,7 +86,10 @@ async function check(h, e, mode) {
     r = await check(h, entry(RAKDOS, ["Ingris Stingerquill"]), "standard");
     ok("check: a card on the command zone (a commander line) is refused in Standard", !r.ready && /Standard has no commander: take Ingris Stingerquill off your command zone/.test(r.said), r.said);
     r = await check(h, entry(RAKDOS, ["Ingris Stingerquill"]));
-    ok("check: no mode sent is Commander: the same deck with a commander passes Commander's check", r.ready && r.deck.mode === "commander" && /ready\. \d+ cards \+ commander Ingris Stingerquill/.test(r.said), r.said);
+    ok("check: no mode sent is Commander: the same 60-card deck with a commander gets Commander's check (Casual Commander blocks since 2026-12-10)",
+      !r.ready && /Blue \(Test deck\): not ready\./.test(r.said) && /60 cards: Commander decks are exactly 100 cards, the commander included/.test(r.said) && /more than one copy of: .*4× Hired Claw/.test(r.said) && !/for Standard/.test(r.said), r.said);
+    r = await check(h, entry(RAKDOS_EDH, ["Ingris Stingerquill"]));
+    ok("check: no mode sent is Commander: the deck as 100 singleton cards with a commander passes Commander's check", r.ready && r.deck.mode === "commander" && /ready\. 99 cards \+ commander Ingris Stingerquill/.test(r.said), r.said);
     r = await check(h, entry(RAKDOS), "standard");
     ok("check: no commander needed in Standard", r.ready, r.said);
     r = await check(h, entry([[60, "Notacard Atall"]]), "standard");
@@ -205,7 +215,7 @@ async function check(h, e, mode) {
 
   // ── a Standard game set up: Blue (a ready Standard deck) vs 1 Forge AI ──
   const startStandard = async (h, bots, mode = "standard", extra = () => {}) => {
-    await check(h, entry(RAKDOS, mode === "standard" ? [] : ["Ingris Stingerquill"], "My Rakdos"), mode === "standard" ? mode : undefined);
+    await check(h, mode === "standard" ? entry(RAKDOS, [], "My Rakdos") : entry(RAKDOS_EDH, ["Ingris Stingerquill"], "My Rakdos"), mode === "standard" ? mode : undefined);
     extra();
     say(h, "start", { seats: ["Blue"], bots, requireReady: true, fromTable: true, ...(mode === "standard" ? { mode } : {}) });
     await h.flush();
@@ -270,7 +280,7 @@ async function check(h, e, mode) {
   });
   await run(async (h) => {
     // a deck readied for Commander isn't ready for a Standard start
-    await check(h, entry(RAKDOS, ["Ingris Stingerquill"]));
+    ok("start: precondition, the deck is ready for Commander", (await check(h, entry(RAKDOS_EDH, ["Ingris Stingerquill"]))).ready);
     say(h, "start", { seats: ["Blue"], bots: 1, requireReady: true, fromTable: true, mode: "standard" });
     await h.flush();
     ok("start: a deck checked for Commander must be readied again for Standard", !h.B._getGame() && chats(h).some((t) => /Not started: Blue still need "mtg ready" for Standard/.test(t)), JSON.stringify(chats(h)));
@@ -284,7 +294,7 @@ async function check(h, e, mode) {
   // ── the room's own format (headless 2026-11-15): the relay takes StartGame's format only in an "Any" room, and a room
   // fresh from the node is Commander until its first game ends, so a Standard start there got 40 life ──
   const formatStart = async (h, mode, roomFormat) => {
-    await check(h, entry(RAKDOS, mode === "standard" ? [] : ["Ingris Stingerquill"], "My Rakdos"), mode === "standard" ? mode : undefined);
+    await check(h, mode === "standard" ? entry(RAKDOS, [], "My Rakdos") : entry(RAKDOS_EDH, ["Ingris Stingerquill"], "My Rakdos"), mode === "standard" ? mode : undefined);
     say(h, "start", { seats: ["Blue"], bots: 1, requireReady: true, fromTable: true, ...(mode === "standard" ? { mode } : {}) });
     await h.flush();
     const blue = h.B._getGame()?.seats.get("Blue");

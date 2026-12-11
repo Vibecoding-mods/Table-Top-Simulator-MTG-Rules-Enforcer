@@ -1,7 +1,8 @@
 # Formats and ban lists spec: a Format button, ban and restricted switches, an always-current ban list
 
 Status: written 2026-11-18 as a spec. **2026-12-10:** colour identity and commander eligibility built (§5.4: problems in
-the named Commander formats, warnings in Casual Commander). **Built since** (checked 2026-11-27): `bridge/legality.js` and `legality-worker.js` (the ban-list cache and its refresh), `format-rules.js`, and the table's Format button. Where the build differs from the text below: the refresh timer ticks **hourly** and a check is due **a day after the last one** (not every 12 hours, §4.2); **Old School is left out** of the bridge's format list (`KEYS` in `legality.js`: Forge has no list for it, so `has("oldschool")` is false and the table skips it, although `ENGINE_FORMATS` in the renderer still names it). Code lines are from main at `e24696a` (2026-11-18); other
+the named Commander formats), and on the owner's word Casual Commander now stops a deck for them too, and for a deck that
+isn't 100 cards or has a second copy of a card that doesn't allow it (§12.3, §10.4). **Built since** (checked 2026-11-27): `bridge/legality.js` and `legality-worker.js` (the ban-list cache and its refresh), `format-rules.js`, and the table's Format button. Where the build differs from the text below: the refresh timer ticks **hourly** and a check is due **a day after the last one** (not every 12 hours, §4.2); **Old School is left out** of the bridge's format list (`KEYS` in `legality.js`: Forge has no list for it, so `has("oldschool")` is false and the table skips it, although `ENGINE_FORMATS` in the renderer still names it). Code lines are from main at `e24696a` (2026-11-18); other
 work moves them.
 
 ## What the owner wants
@@ -267,7 +268,7 @@ The bridge sends the table `{t:"banlist", format, source, date, counts:{banned, 
 
 | Shape | Rules | Today |
 |---|---|---|
-| Commander (Commander, Duel, Pauper Commander, PreDH) | a commander (two for partners: unchanged), exactly 100 cards with the commander(s), one copy of each card except basic lands and cards that say otherwise (`copyLimits` from `forge-formats.json`, as Standard reads it) | 100 and singleton are **warnings** (`bridge/bridge.js:1390-1391`). They become **problems** in the four named Commander formats, and stay warnings in Casual Commander. |
+| Commander (Commander, Duel, Pauper Commander, PreDH) | a commander (two for partners: unchanged), exactly 100 cards with the commander(s), one copy of each card except basic lands and cards that say otherwise (`copyLimits` from `forge-formats.json`, as Standard reads it) | 100 and singleton are **problems** in the four named Commander formats and, since 2026-12-10 (§10.4), in Casual Commander too (`checkDeck` in `bridge/bridge.js`). |
 | 60-card (all others) | `standardProblems`' rules unchanged: 60+, ≤15 sideboard, ≤4 across main and side, no commander | as Standard today |
 
 `standardProblems(cards, commanders, sideboard)` becomes `formatProblems(format, rules, cards, commanders,
@@ -317,7 +318,8 @@ could change.
 
 `formatRules.commanderChecks(format, cards, commanders, { facts, uncommon })` (`bridge/format-rules.js`). It is called by
 `formatProblems` for the four named Commander formats (its lines are **problems**, right after the shape lines), and by
-`checkDeck` for Casual Commander (its lines are **warnings**, "Check: ...", as the 100-card and singleton ones, §12.3).
+`checkDeck` for Casual Commander (its lines are **problems** there too since 2026-12-10, as its 100-card and singleton
+ones are, §12.3, §10.4).
 
 | Check | Rule | Line |
 |---|---|---|
@@ -604,7 +606,10 @@ does not read the list from the bridge.
 
 4. **(2026-12-10) Casual Commander and the commander checks.** Colour identity, commander eligibility and partner pairs
    (§5.4) stop the deck in the four named Commander formats, and are only warnings in Casual Commander, the default, as
-   its 100 cards and singleton are (§12.3). Should Casual Commander block them too? Not changed until you say.
+   its 100 cards and singleton are (§12.3). Should Casual Commander block them too? **Decided 2026-12-10: yes**, and
+   Casual Commander also blocks a deck that isn't exactly 100 cards or has two of a non-basic card ("block decks that
+   aren't exactly 100 cards and or have duplicate non-basic cards"). Cards that allow more copies are counted by the
+   same copy limits the named formats use.
 
 ## 11. Effort (estimate, tests included)
 
@@ -626,7 +631,8 @@ No engine, relay or node change. The deploy is a bridge restart plus a Global pa
 2. **"Allow banned cards" lets only banned cards through.** A card from outside the format's sets still stops the deck;
    the way to play anything is a Casual format. (The restricted switch is separate, as §1 says.)
 3. **Commander deck shape stops the game** in the named Commander formats: a deck that isn't exactly 100 cards, or has
-   two of a non-basic card, is a problem (red, no Start), not a warning. Casual Commander keeps today's warnings.
+   two of a non-basic card, is a problem (red, no Start), not a warning. Casual Commander kept warnings until
+   2026-12-10; since then it stops the deck too (§10.4).
 
 ### Work split (three pieces in parallel, then review, merge, one deploy)
 

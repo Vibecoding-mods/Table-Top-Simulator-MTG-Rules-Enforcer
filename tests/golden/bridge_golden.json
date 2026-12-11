@@ -97683,10 +97683,10 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] Blue (Pics): ready. 3 cards + commander Neheb, the Eternal; every card is known to the engine.\nCheck: 4 cards (Commander decks are 100 including the commander)\n"
+    "text": "[time] Blue   told: [MTG] Blue (Pics): ready. 99 cards + commander Neheb, the Eternal; every card is known to the engine.\n"
    },
    {
-    "log": "Blue deck ready: 4 cards, commander Neheb, the Eternal"
+    "log": "Blue deck ready: 100 cards, commander Neheb, the Eternal"
    },
    {
     "log": "dead deck picture: https://img.klrmngr.com/display/front/d/e/dead0001-gone.webp"
@@ -97694,7 +97694,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Blue (Pics): ready. 3 cards + commander Neheb, the Eternal; every card is known to the engine.\nCheck: 4 cards (Commander decks are 100 including the commander)",
+     "text": "[MTG] Blue (Pics): ready. 99 cards + commander Neheb, the Eternal; every card is known to the engine.",
      "color": "Blue"
     }
    },
@@ -994465,12 +994465,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   told: [MTG] Blue (House): not ready.\n- custom bans (house rules): Sol Ring; keyword Persist: Kitchen Finks; colourless: Sol Ring\nAlso: 4 cards (Commander decks are 100 including the commander)\n"
+    "text": "[time] Blue   told: [MTG] Blue (House): not ready.\n- custom bans (house rules): Sol Ring; keyword Persist: Kitchen Finks; colourless: Sol Ring\n- 4 cards: Commander decks are exactly 100 cards, the commander included\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Blue (House): not ready.\n- custom bans (house rules): Sol Ring; keyword Persist: Kitchen Finks; colourless: Sol Ring\nAlso: 4 cards (Commander decks are 100 including the commander)",
+     "text": "[MTG] Blue (House): not ready.\n- custom bans (house rules): Sol Ring; keyword Persist: Kitchen Finks; colourless: Sol Ring\n- 4 cards: Commander decks are exactly 100 cards, the commander included",
      "color": "Blue"
     }
    },

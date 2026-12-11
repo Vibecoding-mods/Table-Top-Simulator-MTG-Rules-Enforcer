@@ -486,7 +486,10 @@ async function bridgeChecks() {
   const h = H.load();
   const send = async (t, m) => { h.B.onTTS({ t, json: JSON.stringify(m) }); await h.flush(); };
   const since = (i, t) => h.effects.slice(i).filter((e) => e.tts?.t === t).map((e) => e.tts);
-  const deck = (names, cmd = "Kenrith, the Returned King") => ({ deckName: "Test", commander: [{ n: cmd }], library: names.map((x) => ({ n: x })) });
+  // (padded to 100 with the commander by Mountains, on-colour for both commanders: Casual Commander blocks a deck that
+  // isn't 100 since 2026-12-10)
+  const deck = (names, cmd = "Kenrith, the Returned King") => ({ deckName: "Test", commander: [{ n: cmd }],
+    library: [...names, ...Array(99 - names.length).fill("Mountain")].map((x) => ({ n: x })) });
   let results = {};
   try {
     h.B._customBans._setText(TEXT);
@@ -506,9 +509,12 @@ async function bridgeChecks() {
     i = h.effects.length;
     await send("decks", { seats: { Blue: deck(["Sol Ring", "Mountain"]) }, request: 1 });
     const refused = { chat: since(i, "chat").map((c) => c.text).find((t) => t.includes("custom bans"))?.split("\nAlso:")[0], ready: !!h.B._readyDecks.Blue };
-    await send("decks", { seats: { Blue: deck(["Rhystic Study", "Mountain"]), Red: deck(["Lightning Bolt", "Mountain"], "Bonecrusher Giant") }, request: 2 });
+    await send("decks", { seats: { Blue: deck(["Rhystic Study", "Mountain"]), Red: deck(["Lightning Bolt", "Bonecrusher Giant", "Mountain"], "Neheb, the Eternal") }, request: 2 });
     const hash1 = h.B._customBans.hash();
     const readied = { Blue: h.B._readyDecks.Blue?.bans, Red: h.B._readyDecks.Red?.bans, readyFor: h.B._readyFor("Red", "commander") };
+    // (Red's commander is Neheb, the Eternal, a red legendary the card text sample doesn't hold: Bonecrusher Giant, its
+    // commander before, isn't legendary, and Casual Commander blocks that since 2026-12-10; the sample's one legendary,
+    // Kenrith, is blue too, so the blue ban below would drop Red as well)
     // (between games: a change re-checks; Blue's blue card drops it, Red passes with the new hash)
     i = h.effects.length;
     await send("custombans", { color: "White", host: true, body: "", search: "colour: blue" });

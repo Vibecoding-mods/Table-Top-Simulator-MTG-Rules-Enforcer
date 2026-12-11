@@ -9,6 +9,9 @@ const freePort = () => new Promise((resolve) => { const s = require("net").creat
 
 const F = require("./golden/fixtures/dump2.json");
 const clone = (x) => JSON.parse(JSON.stringify(x));
+// a table deck's library padded to 99 (100 with its one commander) by Mountains with no picture, on-colour for Neheb and
+// not a card the checks look at: Casual Commander blocks a deck that isn't 100 since 2026-12-10
+const to100 = (library) => [...library, ...Array.from({ length: 99 - library.length }, () => ({ n: "Mountain", f: null }))];
 let failed = 0, passed = 0;
 // (writes to stdout directly: the harness replaces console.log while a bridge is loaded)
 const ok = (name, cond, why) => { if (cond) passed++; else { failed++; process.stdout.write(`FAIL ${name}${why ? `: ${why}` : ""}
@@ -2142,8 +2145,8 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       const B1 = "https://img.klrmngr.com/display/front/2/2/22222222-0000-0000-0000-00000000000b.webp";
       const B2 = "https://img.klrmngr.com/display/front/3/3/33333333-0000-0000-0000-00000000000c.webp";
       const cmd = "https://img.klrmngr.com/display/front/4/4/44444444-0000-0000-0000-00000000000d.webp";
-      const decks = { White: { deckName: "W", commander: [{ n: "Neheb, the Eternal", f: cmd }], library: [{ n: "Plains", f: W1 }, { n: "Plains", f: W1 }] },
-        Blue: { deckName: "B", commander: [{ n: "Neheb, the Eternal", f: cmd }], library: [{ n: "Plains", f: B1 }, { n: "Plains", f: B2 }, { n: "Plains", f: B1 }, { n: "Island", f: B2 }] } };
+      const decks = { White: { deckName: "W", commander: [{ n: "Neheb, the Eternal", f: cmd }], library: to100([{ n: "Plains", f: W1 }, { n: "Plains", f: W1 }]) },
+        Blue: { deckName: "B", commander: [{ n: "Neheb, the Eternal", f: cmd }], library: to100([{ n: "Plains", f: B1 }, { n: "Plains", f: B2 }, { n: "Plains", f: B1 }, { n: "Island", f: B2 }]) } };
       const plains = (id, ownerId, extra = {}) => ({ id, identity: { name: "Plains" }, types: ["Land"], supertypes: ["Basic"], controllerId: ownerId, ownerId, ...extra });
       const h = harness.load();
       // (slotColor: player-0 Blue, player-1 White)
@@ -2213,7 +2216,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       const h = harness.load();
       setup(h, F.board);
       h.B.onTTS({ t: "decks", json: JSON.stringify({ seats: { Blue: { deckName: "B", commander: [{ n: "Neheb, the Eternal", f: cmd }],
-        library: [{ n: "Plains", f: P1 }, { n: "Plains", f: PX }, { n: "Plains", f: P3 }] } } }) });
+        library: to100([{ n: "Plains", f: P1 }, { n: "Plains", f: PX }, { n: "Plains", f: P3 }]) } } }) });
       const ids = ["engine-card-9", "engine-card-10", "engine-card-11", "engine-card-12", "engine-card-13", "engine-card-14"];
       const faces = () => ids.map((id) => h.B.tableCard({ id, identity: { name: "Plains" }, types: ["Land"], controllerId: "player-0", ownerId: "player-0" }).f);
       // (before the image host has answered the deck's check, the dead link is still in use)
@@ -2234,7 +2237,7 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
       ["sits at Red behind a preset", ["self-hosted-node-77-bot 2", "self-hosted-node-77-bot"], true]]) {
       const pic = (n) => `https://img.klrmngr.com/display/front/${n}/${n}/${String(n).repeat(8)}-0000-0000-0000-000000000001.webp`;
       const [W1, B1, Y1, R1, cmd] = [1, 2, 3, 5, 4].map(pic);
-      const deck = (name, plains) => ({ deckName: name, commander: [{ n: "Neheb, the Eternal", f: cmd }], library: [{ n: "Plains", f: plains }] });
+      const deck = (name, plains) => ({ deckName: name, commander: [{ n: "Neheb, the Eternal", f: cmd }], library: to100([{ n: "Plains", f: plains }]) });
       const h = harness.load();
       const white = new h.B.Seat("White", "neheb_minotaur_commander"), blue = new h.B.Seat("Blue", "neheb_minotaur_commander");
       for (const s of [white, blue]) { s.joined = true; s.roomId = "room-1"; }

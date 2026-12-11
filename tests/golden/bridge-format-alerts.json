@@ -1,27 +1,23 @@
 {
  "casualcommander": {
-  "ready": true,
-  "said": "[MTG] Blue (Kykar): ready. 100 cards + commander Kykar, Wind's Fury; every card is known to the engine.\nCheck: 101 cards (Commander decks are 100 including the commander); more than one copy of: 2× Arcane Signet (fine only if the card allows it)",
+  "ready": false,
+  "said": "[MTG] Blue (Kykar): not ready.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Commander decks are singleton; basic lands excepted)",
   "report": {
    "t": "deckReport",
    "request": 7,
-   "ready": [
-    "Blue"
-   ],
+   "ready": [],
    "checked": [
     "Blue"
    ]
   }
  },
  "casualcommander (switches off)": {
-  "ready": true,
-  "said": "[MTG] Blue (Kykar): ready. 100 cards + commander Kykar, Wind's Fury; every card is known to the engine.\nCheck: 101 cards (Commander decks are 100 including the commander); more than one copy of: 2× Arcane Signet (fine only if the card allows it)",
+  "ready": false,
+  "said": "[MTG] Blue (Kykar): not ready.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Commander decks are singleton; basic lands excepted)",
   "report": {
    "t": "deckReport",
    "request": 7,
-   "ready": [
-    "Blue"
-   ],
+   "ready": [],
    "checked": [
     "Blue"
    ]

@@ -41,7 +41,10 @@ function game(h) {
   return seat;
 }
 const ready = async (h, seats) => { h.B.onTTS({ t: "decks", json: JSON.stringify({ seats }) }); await h.flush(); };
-const deckWith = (...library) => ({ deckName: "Art", commander: [{ n: "Neheb, the Eternal", f: CMD }], library });
+// (padded to 100 with the commander by Mountains with no picture, on-colour for Neheb: Casual Commander blocks a deck
+// that isn't 100 since 2026-12-10)
+const deckWith = (...library) => ({ deckName: "Art", commander: [{ n: "Neheb, the Eternal", f: CMD }],
+  library: [...library, ...Array.from({ length: 99 - library.length }, () => ({ n: "Mountain", f: null }))] });
 const card = (id, name, owner, extra = {}) => ({ id, identity: { name }, types: ["Creature"], power: 1, toughness: 1, controllerId: owner, ownerId: owner, ...extra });
 const token = (id, name, owner) => card(id, name, owner, { identity: { name, isToken: true }, subtypes: [name], colors: ["W"] });
 const art = async (h, text, color = "Blue") => { h.B.onTTS({ t: "artset", color, text }); await h.flush(); };

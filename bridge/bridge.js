@@ -1565,11 +1565,19 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
   // (the host's custom bans, every format: after the format's own lines; AI presets never come here)
   if (asList(entry.library).length) problems.push(...customBans.deckProblems([...commanders, ...cards, ...sideboard]));
   const warnings = [...(fc?.warnings || [])];
-  if (!std && !fr && asList(entry.library).length && total !== 100) warnings.push(`${total} cards (Commander decks are 100 including the commander)`);
-  if (!std && !fr && extras.length) warnings.push(`more than one copy of: ${extras.slice(0, 5).join(", ")}${extras.length > 5 ? " ..." : ""} (fine only if the card allows it)`);
-  // (Casual Commander: the commanders and the colour identity are warnings, as its 100 cards and singleton (§12.3); what
-  // the card data can't check is left unsaid here)
-  if (!std && !fr && asList(entry.library).length) warnings.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);
+  // (Casual Commander blocks a deck that isn't 100 or has a second copy of a card that doesn't allow it, as the named
+  // Commander formats do: the owner, 2026-12-10, "block decks that aren't exactly 100 cards and or have duplicate
+  // non-basic cards"; it was a warning from §12.3 until then. Cards that allow more (Relentless Rats, Seven Dwarves) are
+  // counted by the same copy limits the formats use)
+  if (!std && !fr && asList(entry.library).length && total !== 100) problems.push(`${total} cards: Commander decks are exactly 100 cards, the commander included`);
+  if (!std && !fr && extras.length) {
+    const limits = copyLimitsByName();
+    const over = extras.filter((x) => { const n = x.replace(/^\d+× /, ""), l = limits.get(normName(n)); return l !== "any" && counts[n] > (typeof l === "number" ? l : 1); });
+    if (over.length) problems.push(`more than one copy of: ${over.slice(0, 5).join(", ")}${over.length > 5 ? " ..." : ""} (Commander decks are singleton; basic lands excepted)`);
+  }
+  // (Casual Commander: the commanders and the colour identity stop the deck too (the owner, 2026-12-10: "Casual Commander
+  // should block them"). What the card data can't check is left unsaid)
+  if (!std && !fr && asList(entry.library).length) problems.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);
 
   const label = `${color}${entry.deckName ? ` (${entry.deckName})` : ""}`;
   const names = [...translated].map(([p, n]) => `${p} → ${n}`);
