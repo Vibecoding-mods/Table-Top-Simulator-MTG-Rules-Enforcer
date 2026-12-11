@@ -36,6 +36,8 @@ const gvOf = (seat) => seat.board.state.gameView;
 const shown = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === "prompt" && e.tts.promptId != null).map((e) => e.tts);
 const chats = (h, mark = 0) => h.effects.slice(mark).filter((e) => e.tts?.t === "chat").map((e) => e.tts.text);
 const ids = (p) => (p?.options || []).map((o) => o.id);
+// the last shown question's option ids; a "no such button" check on a question that was never shown must fail, not pass by absence
+const idsShown = (h) => { const p = shown(h).pop(); if (!p || !(p.options || []).length) throw new Error("no question with options was shown"); return ids(p); };
 const answer = async (h, promptId, choice) => { h.B.onTTS({ t: "answer", json: JSON.stringify({ color: "Blue", promptId, choice: Array.isArray(choice) ? choice : [choice] }) }); await h.flush(); };
 
 // A. Flusterstorm on the AI's Chart a Course, as hp-08 saw it (tests/golden/bridge-cases.js): the storm trigger
@@ -119,7 +121,7 @@ const kept = { type: "boardTargets", chosen: [{ kind: "card", id: "engine-card-9
     const h = harness.load();
     const { seat } = setup(h, { stormCount: 2, stack: [chart, bolt, flu(0), stormTrig] });
     h.B.onPrompt(seat, copyAsk(240)); await h.flush();
-    ok("A one copy: no keep question", !ids(shown(h).pop()).includes("__keepall"), JSON.stringify(ids(shown(h).pop())));
+    ok("A one copy: no keep question", !idsShown(h).includes("__keepall"), JSON.stringify(idsShown(h)));
     harness.restore();
   }
   // A6. Thousand-Year Storm's trigger, no count: "Keep targets for all copies", kept until another question
@@ -185,7 +187,7 @@ const kept = { type: "boardTargets", chosen: [{ kind: "card", id: "engine-card-9
     const { seat } = setup(h);
     const cards = Array.from({ length: 60 }, (_, i) => card(700 + i, i < 40 ? "Goblin" : "Elf"));
     h.B.onPrompt(seat, pickAsk(303, cards, 0, 60)); await h.flush();
-    ok("B names: 100 options or fewer get no name buttons", !ids(shown(h).pop()).some((x) => x.startsWith("__pickname:")), JSON.stringify(ids(shown(h).pop()).filter((x) => x.startsWith("__"))));
+    ok("B names: 100 options or fewer get no name buttons", !idsShown(h).some((x) => x.startsWith("__pickname:")), JSON.stringify(idsShown(h).filter((x) => x.startsWith("__"))));
     harness.restore();
   }
   // B any number: a target question (chooseBoardTargets, as Forge asks it) whose card says "any number of target" gets
@@ -267,10 +269,10 @@ const kept = { type: "boardTargets", chosen: [{ kind: "card", id: "engine-card-9
     const h = harness.load();
     const { seat } = setup(h);
     h.B.onPrompt(seat, scryAsk(312, 5, ["libraryTop", "libraryBottom"], "Scry 5")); await h.flush();
-    ok("C scry 5: no quick buttons", !ids(shown(h).pop()).some((x) => x.startsWith("__allin:")), JSON.stringify(ids(shown(h).pop())));
+    ok("C scry 5: no quick buttons", !idsShown(h).some((x) => x.startsWith("__allin:")), JSON.stringify(idsShown(h)));
     h.B.onPrompt(seat, scryAsk(313, 8, ["libraryTop", "libraryBottom", "graveyard"], "Look at 8")); await h.flush();
     await answer(h, 313, "libraryBottom");
-    ok("C three zones: the second card's question has none", !ids(shown(h).pop()).some((x) => x.startsWith("__allin:")) && /Card 2/.test(shown(h).pop()?.title || ""), `${shown(h).pop()?.title} ${JSON.stringify(ids(shown(h).pop()))}`);
+    ok("C three zones: the second card's question has none", !idsShown(h).some((x) => x.startsWith("__allin:")) && /Card 2/.test(shown(h).pop()?.title || ""), `${shown(h).pop()?.title} ${JSON.stringify(idsShown(h))}`);
     harness.restore();
   }
 

@@ -189,9 +189,9 @@ function priority(c, p, g, input) {
 function judge(g) {
   check(S.cCast, `C's suspended ${BOLT} is cast from exile (CR 702.62c)`);
   check(findIn(g, S.boltId)?.zone === "graveyard", `and resolves into C's graveyard`);
-  check(lifeOf(g, S.T) <= S.lifeT - 3, `T took its 3 (${S.lifeT} -> ${lifeOf(g, S.T)})`);
+  check(lifeOf(g, S.T) === S.lifeT - 3, `T took its 3 (${S.lifeT} -> ${lifeOf(g, S.T)})`);
   check(S.aiCast, `T's ${BOLT}, with 1 time counter in exile, is cast by the AI at its upkeep`);
-  check(lifeOf(g, S.C) <= S.lifeC - 3, `C took T's 3 (${S.lifeC} -> ${lifeOf(g, S.C)})`);
+  check(lifeOf(g, S.C) === S.lifeC - 3, `C took T's 3 (${S.lifeC} -> ${lifeOf(g, S.C)})`);
   process.stdout.write(`C's questions while waiting: ${JSON.stringify(S.asked)}\n`);
   finish();
 }

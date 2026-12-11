@@ -75,13 +75,19 @@ const MUTANTS = [
 const only = process.env.MUT_ONLY ? new RegExp(process.env.MUT_ONLY) : null;
 const results = [];
 fs.mkdirSync(path.dirname(SAVE_FILE), { recursive: true });
+// the test must be green on the unmutated save, or every "caught" below could be a check that was red already
+{
+  fs.writeFileSync(SAVE_FILE, JSON.stringify(save));
+  try { execFileSync(process.execPath, [path.join(ROOT, "tests", "test_table_formats.js")], { env: { ...process.env, TABLE_SAVE: SAVE_FILE }, stdio: "pipe", timeout: 900000, maxBuffer: 1 << 26 }); }
+  catch (e) { try { fs.unlinkSync(SAVE_FILE); } catch {} console.error("the test is red on the unmutated save (nothing below would mean anything):\n" + String(e.stdout).slice(0, 1500) + String(e.stderr).slice(0, 500)); process.exit(2); }
+}
 try {
   for (const [name, from, to, wants] of MUTANTS.filter(([n]) => !only || only.test(n))) {
     const n = pristineLua.split(from).length - 1;
     if (n !== 1) { results.push({ name, result: `NOT APPLIED (found ${n}x)` }); console.log(`NOT APPLIED (found ${n}x)  ${name}`); continue; }
     fs.writeFileSync(SAVE_FILE, JSON.stringify({ ...save, LuaScript: pristineLua.replace(from, () => to) }));
     let fails = [];
-    try { execFileSync(process.execPath, [path.join(ROOT, "tests", "test_table_formats.js")], { env: { ...process.env, TABLE_SAVE: SAVE_FILE }, stdio: "pipe" }); }
+    try { execFileSync(process.execPath, [path.join(ROOT, "tests", "test_table_formats.js")], { env: { ...process.env, TABLE_SAVE: SAVE_FILE }, stdio: "pipe", timeout: 900000, maxBuffer: 1 << 26 }); }
     catch (e) { fails = String(e.stdout).split("\n").filter((l) => l.startsWith("FAIL ")); if (!fails.length) fails = [`(crashed) ${String(e.stderr).split("\n").find((l) => l.trim()) || ""}`]; }
     const missed = wants.filter((w) => !fails.some((l) => l.startsWith(`FAIL ${w}`)));
     const result = !missed.length ? "caught by name" : fails.length ? "caught, not by name" : "ESCAPED";
@@ -96,4 +102,4 @@ const applied = results.filter((r) => !r.result.startsWith("NOT"));
 const named = applied.filter((r) => r.result === "caught by name");
 console.log(`\n${applied.length} mutations, ${named.length} caught by name, ${applied.length - named.length} not; ${results.length - applied.length} not applied; sources unchanged (sha256)`);
 fs.writeFileSync(path.join(ROOT, "tmp", "mutate-formats-table.json"), JSON.stringify(results, null, 1));
-process.exit(named.length === results.length ? 0 : 1);
+process.exit(results.length && named.length === results.length ? 0 : 1);

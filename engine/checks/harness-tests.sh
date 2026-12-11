@@ -41,11 +41,14 @@ for c in "$@"; do
   case "$c" in *.*) cls="forge.harness.$c" ;; *) cls="forge.harness.host.$c" ;; esac
   if timeout 900 java -cp "/tmp/test:/tmp/main:$jar" "$cls" ${GOLDEN_WRITE:+--write "$GOLDEN_WRITE"} > "/tmp/$c.out" 2>&1; then
     echo "exit=0"
+    grep -E '^(ok|FAIL|PASS) ' "/tmp/$c.out" || tail -15 "/tmp/$c.out"
   else
     echo "exit=$?"
     failed="$failed $c"
+    # (a class that printed some ok lines and then died still shows why: the last lines, stack trace included)
+    grep -E '^(ok|FAIL|PASS) ' "/tmp/$c.out" || true
+    tail -15 "/tmp/$c.out"
   fi
-  grep -E '^(ok|FAIL|PASS) ' "/tmp/$c.out" || tail -15 "/tmp/$c.out"
 done
 if [ -n "$failed" ]; then
   echo "FAILED:$failed"

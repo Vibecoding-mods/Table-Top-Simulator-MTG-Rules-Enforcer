@@ -33,16 +33,29 @@ function menu(locked, gameText) {
       confirm: locked ? gameText + "\n\nStopping everything ends that game for everyone. Stop anyway?" : "Stop the bridge and the engine containers? Docker Desktop and TTS keep running.", confirmLocked: locked },
     { id: "open-logs", label: "Open logs folder", enabled: true, title: "C:\\Games\\MTG-Table\\logs", confirm: null, confirmLocked: false },
     // (the three Docker cores buttons since 2026-11-20, WebUi.WslButtons; the old single "Limit Docker's CPU use…" button is gone)
-    { id: "wsl-cores-2", label: "Docker: 2 cores", enabled: true, title: "2 cores: TTS runs smoother; the engine slows down on a big board.", confirm: "(confirm)", confirmLocked: false },
+    { id: "wsl-cores-2", label: "Docker: 2 cores (now)", enabled: false, title: "Docker has 2 cores now (in .wslconfig; it counts from the next WSL restart).", confirm: null, confirmLocked: false },
     { id: "wsl-cores-3", label: "Docker: 3 cores", enabled: true, title: "3 cores: the engine keeps up better on a big board; TTS has fewer cores to itself.", confirm: "(confirm)", confirmLocked: false },
     { id: "wsl-cores-4", label: "Docker: 4 cores", enabled: true, title: "4 cores: the engine keeps up better on a big board; TTS has fewer cores to itself.", confirm: "(confirm)", confirmLocked: false },
   ];
 }
 
-function updateUpToDate() {
-  return { title: "Updates", line: "Up to date (v2026.11.12-2040).", status: "up-to-date", current: "v2026.11.12-2040", available: null, progress: -1, deferred: false, error: null, lastCheck: "20:13",
-    actions: [{ id: "update-check", label: "Check for updates", enabled: true, title: "Last checked 20:13", confirm: null, confirmLocked: false }] };
+// The `update` section as WebUi.UpdateSection sends it in friend mode: every field, and the buttons it always has
+// (check: "Check now"; revert: "Revert update", greyed out with the no-backup line until an update has made one).
+const CUR = "v2026.11.12-2040";
+const checkBtn = (title) => ({ id: "update-check", label: "Check now", enabled: true, title: title, confirm: null, confirmLocked: false });
+const revertBtn = () => ({ id: "update-revert", label: "Revert update", enabled: false, title: "No earlier version is kept yet: the first update makes one.", confirm: null, confirmLocked: false });
+function upd(o) {
+  const checked = o.lastCheck === undefined ? "20:13" : o.lastCheck;
+  const lastMs = checked ? Date.UTC(2026, 10, 12, 20, 13) : null;
+  return Object.assign({
+    mode: "friend", muted: false, title: "Up to date", line: "Up to date (" + CUR + ").", status: "up-to-date", current: CUR, available: null, progress: -1,
+    deferred: false, error: null, lastCheck: checked, note: null,
+    lastCheckMs: lastMs, nextCheckMs: lastMs === null ? null : lastMs + 3600000, everyMin: 60, openEveryMin: 10,
+    changes: null, whatsNew: null, releaseUrl: null, revert: null,
+    actions: [checkBtn(checked ? "Last checked " + checked : "Not checked yet."), revertBtn()],
+  }, o.over || {});
 }
+function updateUpToDate() { return upd({}); }
 
 function status(o) {
   const lights = o.lights;
@@ -80,8 +93,7 @@ S.firstStart = status({ phase: "Starting: step 2 of 6", lights: [
   GREEN[0],
   L(1, "busy", "Loading the engine images (first run only): 42% of 1112 MB, 95 s."),
   L(2, "grey", "Not checked yet."), L(3, "grey", "Not checked yet."), L(4, "grey", "Not checked yet."), L(5, "grey", "Not checked yet."),
-], update: { title: "Updates", line: "This package: v2026.11.12-2040.", status: "idle", current: "v2026.11.12-2040", available: null, progress: -1, deferred: false, error: null, lastCheck: null,
-  actions: [{ id: "update-check", label: "Check for updates", enabled: true, title: "Not checked yet.", confirm: null, confirmLocked: false }] } });
+], update: upd({ lastCheck: null, over: { title: "Updates", line: "This package: " + CUR + ".", status: "idle" } }) });
 
 S.ttsAmber = status({ phase: "Ready", lights: [GREEN[0], GREEN[1], GREEN[2], GREEN[3], GREEN[4],
   L(5, "amber", "TTS is running. Load the table: " + HOW + ".", { hint: HOW })] });
@@ -106,18 +118,16 @@ S.gameOn = status({ phase: "Ready", game: GAME, lights: [GREEN[0], GREEN[1],
   L(4, "amber", "The bridge runs but didn't answer in time (timeout). It may be busy.", { action: fix(4, "bridge-restart", "Restart the bridge", "Restart the bridge (a few seconds)? TTS will redraw the table.", true) }),
   GREEN[5]] });
 
-S.update = status({ phase: "Ready", lights: GREEN, update: {
+S.update = status({ phase: "Ready", lights: GREEN, update: upd({ over: {
   title: "Update available: v2026.11.14-1910", line: "Update available: v2026.11.14-1910: changes the table and the app (bridge and decks, table; 3.4 MB to download).", status: "available",
-  current: "v2026.11.12-2040", available: "v2026.11.14-1910", progress: -1, deferred: false, error: null, lastCheck: "20:13",
+  available: "v2026.11.14-1910", releaseUrl: "https://github.com/Vibecoding-mods/Table-Top-Simulator-MTG-Rules-Enforcer/releases/tag/v2026.11.14-1910",
   actions: [
     { id: "update-now", label: "Update now", enabled: true, title: "Downloads and installs v2026.11.14-1910.", confirm: "(confirm)", confirmLocked: false },
     { id: "update-later", label: "Later", enabled: true, title: "No reminder for this update until you check again.", confirm: null, confirmLocked: false },
-    { id: "update-check", label: "Check for updates", enabled: true, title: "Last checked 20:13", confirm: null, confirmLocked: false },
-  ] } });
+    checkBtn("Last checked 20:13"), revertBtn(),
+  ] } }) });
 
-S.notPublic = status({ phase: "Ready", lights: GREEN, update: {
-  title: "Updates", line: "Updates will work once the project is public.", status: "not-public", current: "v2026.11.12-2040", available: null, progress: -1, deferred: false, error: null, lastCheck: "20:13",
-  actions: [{ id: "update-check", label: "Check for updates", enabled: true, title: "Last checked 20:13", confirm: null, confirmLocked: false }] } });
+S.notPublic = status({ phase: "Ready", lights: GREEN, update: upd({ over: { title: "Updates", line: "Updates will work once the project is public.", status: "not-public" } }) });
 
 S.toolsOn = (real) => Object.assign({}, real, {
   seats: [

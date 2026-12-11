@@ -1,7 +1,7 @@
 #!/bin/sh
 # Break-it runner inside a harness test image (tools/mutate-engine-docker.js writes /mut). Compiles the harness once
-# (Forge files that differ from the image's are compiled into an overlay ahead of the jar, as harness-tests.sh's overlay
-# runner does), then for each /mut/mN: compiles only its mutated files over that build and runs its test class.
+# (Forge files that differ from the image's are compiled into an overlay ahead of the jar; harness-tests.sh has no
+# overlay, this script adds it, the idea being tools/make-engine-copy.js's), then for each /mut/mN: compiles only its mutated files over that build and runs its test class.
 # mounts: /src = forge-harness (ro), /fsrc = forge tree (ro), /forge.patch (ro), /proto = generated protocol classes
 # (optional), /mut (rw)
 set -e

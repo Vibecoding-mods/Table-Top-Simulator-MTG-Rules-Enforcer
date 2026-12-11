@@ -8,7 +8,8 @@
 // --mode 2hg|2v2|juggernaut: a team game (docs/game-modes-spec.md §4-§6) for four seats: the teams go to the node as
 // gameConfig before StartGame (bridge/teams.js gameConfig, as the bridge sends them), the seats sat White, Red, Yellow,
 // Blue in join order (this seat first), so White + Red against Yellow + Blue; --jugg <colour> (default White, this seat)
-// is the Juggernaut with its default settings (--jugg-cmd 42, --jugg-order after). At the end it logs every player's life
+// is the Juggernaut with its default settings (--jugg-cmd 21, --jugg-order first; override with
+// those flags, e.g. --jugg-cmd 42 --jugg-order after). At the end it logs every player's life
 // and result and which side won (teamsField).
 // --full: don't announce a client version, so the relay sends whole states instead of change-only patches.
 // Needs the stack from ../stack/compose.yml running. Node 22+ (built-in WebSocket).

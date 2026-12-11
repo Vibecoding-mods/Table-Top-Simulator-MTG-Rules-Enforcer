@@ -82,6 +82,9 @@ async function gesture(kind, what, doIt, ok, ms = 4000) {
   report.failed.push({ kind, what, turn: report.lastTurn, did, state: String(last).slice(0, 160), told: (told || "").slice(0, 300), refused });
   return false;
 }
+// a gesture that failed without going through gesture() (a cost that can't be paid): counted as tried too, so the
+// report's Missed column (tried - ok - refused) agrees with its list of missed gestures
+const failedGesture = (f) => { (report.gestures[f.kind] ||= { tried: 0, ok: 0 }).tried++; report.failed.push(f); };
 const promptMoved = async (pid0) => {
   const st = await state().catch(() => null);
   return st?.seats?.find((s) => s.color === C)?.rawPrompt?.promptId !== pid0;
@@ -133,6 +136,8 @@ const turnedThisTurn = new Set(), tries = {};
     }
     lastPid = p.id;
     report.steps++;
+    // (here, before any gesture branch can `continue`: those are most of a game's steps)
+    if (step % 4 === 0) await check(`step ${step}`);
     const raw = w.rawPrompt?.input || {};
     report.recent.push(`${w.turn}:${raw.type || p.title}`); if (report.recent.length > 8) report.recent.shift();
     report.prompts[raw.type || p.title] = (report.prompts[raw.type || p.title] || 0) + 1;
@@ -204,13 +209,13 @@ const turnedThisTurn = new Set(), tries = {};
     payTitle = p.kind === "mana" ? p.title : null;
     if (p.kind === "mana" && payCount > ((String(p.title).match(/\{/g) || []).length + 8)) {
       const cancel = p.options.find((o) => o.id === "__cancel");
-      if (payCount === ((String(p.title).match(/\{/g) || []).length + 9)) report.failed.push({ kind: "pay by turning a land (Q/E)", what: p.title, turn: report.lastTurn, did: "tapped and untapped lands", state: "couldn't pay it", told: "", refused: false });
+      if (payCount === ((String(p.title).match(/\{/g) || []).length + 9)) failedGesture({ kind: "pay by turning a land (Q/E)", what: p.title, turn: report.lastTurn, did: "tapped and untapped lands", state: "couldn't pay it", told: "", refused: false });
       if (cancel) { await panel(p.options.indexOf(cancel) + 1); await sleep(500); continue; }
     }
     if (p.kind === "mana" && payRepeat >= 6) {
       const out = p.options.find((o) => o.id === "__auto") || p.options.find((o) => o.id === "__pool") || p.options.find((o) => o.id === "__cancel");
       report.payLoops = (report.payLoops || 0) + (payRepeat === 6 ? 1 : 0);
-      if (payRepeat === 6) report.failed.push({ kind: "pay by turning a land (Q/E)", what: p.title, turn: report.lastTurn, did: "turned lands 6 times", state: "the cost was asked again each time", told: "", refused: false });
+      if (payRepeat === 6) failedGesture({ kind: "pay by turning a land (Q/E)", what: p.title, turn: report.lastTurn, did: "turned lands 6 times", state: "the cost was asked again each time", told: "", refused: false });
       if (out) { await panel(p.options.indexOf(out) + 1); await sleep(500); continue; }
     }
     if (p.kind === "mana" && !stuck) {
@@ -250,7 +255,7 @@ const turnedThisTurn = new Set(), tries = {};
       const opt = p.options.find((o) => o.id.includes("|") && !o.sel && !o.id.startsWith("__"));
       if (opt && Math.random() < 0.7) {
         const [blk, at] = opt.id.split("|");
-        await gesture("block: click blocker", blk, () => click(blk), async () => true, 600);
+        await click(blk); // (nothing to check yet: the attacker click after it shows whether the block was picked)
         await sleep(500);
         await gesture("block: click attacker", `${blk} blocks ${at}`, () => click(at), async () => (await selected((o) => o.id === opt.id)) || "not picked");
         await sleep(300);
@@ -326,7 +331,6 @@ const turnedThisTurn = new Set(), tries = {};
       await panel(samePid >= 4 ? p.options.length : (samePid >= 2 ? 2 : 1));
     }
     await sleep(400);
-    if (step % 4 === 0) await check(`step ${step}`);
   }
   await sleep(1500);
   const final = await check("end");

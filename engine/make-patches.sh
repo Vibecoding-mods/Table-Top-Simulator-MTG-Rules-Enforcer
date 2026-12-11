@@ -6,6 +6,8 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="${ENGINE_WORK_DIR:-$here/../manabrew}"
 src="${ENGINE_BUILD_DIR:-$here/.build}"
+# (an abort half way, a failed sed for one, leaves the clean tree edited: put it back on any exit)
+trap 'git -C "$src/forge" checkout -q -- . 2>/dev/null; git -C "$src" checkout -q -- . 2>/dev/null' EXIT
 
 refresh() { # <checkout> <clean tree> <patch>
   local files added
@@ -19,7 +21,10 @@ refresh() { # <checkout> <clean tree> <patch>
   added="$(git -C "$1" ls-files --others --exclude-standard; git -C "$1" diff --ignore-submodules=all --name-only --diff-filter=A "$(git -C "$2" rev-parse HEAD)")"
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    if git -C "$2" show "HEAD:$f" 2>/dev/null | head -c 65536 | grep -q $'\r'; then
+    [ -e "$1/$f" ] || { rm -f "$2/$f"; continue; }   # (deleted in the checkout: deleted in the clean tree too, so the patch carries the deletion)
+    # (counts the CRs in the first 64 KB, reading to the end: grep -q or head closing the pipe early made git show die of
+    # SIGPIPE, and pipefail then called a CRLF file LF)
+    if [ "$(git -C "$2" show "HEAD:$f" 2>/dev/null | head -c 65536 | tr -cd '\r' | wc -c)" -gt 0 ]; then
       sed 's/\r$//; s/$/\r/' "$1/$f" > "$2/$f"
     else
       mkdir -p "$(dirname "$2/$f")"

@@ -24,7 +24,7 @@ async function main() {
     try { list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); if (list.some((t) => t.type === "page")) break; } catch {}
     await sleep(200);
   }
-  if (!list) throw new Error(`Edge did not answer on debug port ${PORT} (is it at ${EDGE}? is an older run still holding ${PROFILE}?)`);
+  if (!list || !list.some((t) => t.type === "page")) throw new Error(`Edge did not answer on debug port ${PORT} (is it at ${EDGE}? is an older run still holding ${PROFILE}?)`);
   const page = list.find((t) => t.type === "page");
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
@@ -37,11 +37,14 @@ async function main() {
     if (m.method === "Fetch.requestPaused") {
       const { requestId, request } = m.params;
       let body = null;
-      if (request.url.endsWith("/api/status") && fakeStatus) body = fakeStatus;
-      if (request.url.endsWith("/api/tools") && request.method === "GET" && fakeTools) body = fakeTools;
-      if (body) {
-        await send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json; charset=utf-8" }, { name: "Cache-Control", value: "no-store" }], body: Buffer.from(JSON.stringify(body)).toString("base64") });
-      } else await send("Fetch.continueRequest", { requestId });
+      const route = new URL(request.url).pathname; // (the path, so a query string on the poll still gets the fake)
+      if (route === "/api/status" && fakeStatus) body = fakeStatus;
+      if (route === "/api/tools" && request.method === "GET" && fakeTools) body = fakeTools;
+      try {
+        if (body) {
+          await send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json; charset=utf-8" }, { name: "Cache-Control", value: "no-store" }], body: Buffer.from(JSON.stringify(body)).toString("base64") });
+        } else await send("Fetch.continueRequest", { requestId });
+      } catch (e) { console.error("fetch handler:", e.message); } // (a navigation can cancel a paused request: not worth dying for, and an unhandled rejection would skip edge.kill())
     }
   };
   await send("Page.enable");

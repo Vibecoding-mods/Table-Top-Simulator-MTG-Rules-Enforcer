@@ -279,17 +279,7 @@ namespace MtgCompanion
                 using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
                     return new HttpResult { Kind = HttpKind.Ok, Status = (int)resp.StatusCode, Body = rd.ReadToEnd(), Ms = sw.ElapsedMilliseconds };
             }
-            catch (WebException e)
-            {
-                var hr = e.Response as HttpWebResponse;
-                if (hr != null) { int code = (int)hr.StatusCode; hr.Close(); return new HttpResult { Kind = HttpKind.Ok, Status = code, Body = "", Ms = sw.ElapsedMilliseconds }; }
-                var se = FindSocketError(e);
-                if (e.Status == WebExceptionStatus.ConnectFailure && (se == null || se.SocketErrorCode == SocketError.ConnectionRefused))
-                    return new HttpResult { Kind = HttpKind.Refused, Error = "nothing listens", Ms = sw.ElapsedMilliseconds };
-                if (e.Status == WebExceptionStatus.Timeout)
-                    return new HttpResult { Kind = HttpKind.Timeout, Error = "no answer in " + timeoutMs / 1000 + " s", Ms = sw.ElapsedMilliseconds };
-                return new HttpResult { Kind = HttpKind.Error, Error = e.Message, Ms = sw.ElapsedMilliseconds };
-            }
+            catch (WebException e) { return FromWebException(e, timeoutMs, sw, false); }
             catch (Exception e) { return new HttpResult { Kind = HttpKind.Error, Error = e.Message, Ms = sw.ElapsedMilliseconds }; }
         }
 
@@ -314,24 +304,28 @@ namespace MtgCompanion
                 using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
                     return new HttpResult { Kind = HttpKind.Ok, Status = (int)resp.StatusCode, Body = rd.ReadToEnd(), Ms = sw.ElapsedMilliseconds };
             }
-            catch (WebException e)
-            {
-                var hr = e.Response as HttpWebResponse;
-                if (hr != null)
-                {
-                    string body = "";
-                    try { using (var rd = new StreamReader(hr.GetResponseStream(), Encoding.UTF8)) body = rd.ReadToEnd(); } catch { }
-                    int code = (int)hr.StatusCode; hr.Close();
-                    return new HttpResult { Kind = HttpKind.Ok, Status = code, Body = body, Ms = sw.ElapsedMilliseconds };
-                }
-                var se = FindSocketError(e);
-                if (e.Status == WebExceptionStatus.ConnectFailure && (se == null || se.SocketErrorCode == SocketError.ConnectionRefused))
-                    return new HttpResult { Kind = HttpKind.Refused, Error = "nothing listens", Ms = sw.ElapsedMilliseconds };
-                if (e.Status == WebExceptionStatus.Timeout)
-                    return new HttpResult { Kind = HttpKind.Timeout, Error = "no answer in " + timeoutMs / 1000 + " s", Ms = sw.ElapsedMilliseconds };
-                return new HttpResult { Kind = HttpKind.Error, Error = e.Message, Ms = sw.ElapsedMilliseconds };
-            }
+            catch (WebException e) { return FromWebException(e, timeoutMs, sw, true); }
             catch (Exception e) { return new HttpResult { Kind = HttpKind.Error, Error = e.Message, Ms = sw.ElapsedMilliseconds }; }
+        }
+
+        // A failed request as an HttpResult (HttpGet and HttpPost, c14-5): an answer with an error status is an Ok answer (the POST keeps
+        // its body: the bridge's /tools says why it refused), a closed port is Refused, a wait that ran out is Timeout
+        static HttpResult FromWebException(WebException e, int timeoutMs, Stopwatch sw, bool keepBody)
+        {
+            var hr = e.Response as HttpWebResponse;
+            if (hr != null)
+            {
+                string body = "";
+                if (keepBody) try { using (var rd = new StreamReader(hr.GetResponseStream(), Encoding.UTF8)) body = rd.ReadToEnd(); } catch { }
+                int code = (int)hr.StatusCode; hr.Close();
+                return new HttpResult { Kind = HttpKind.Ok, Status = code, Body = body, Ms = sw.ElapsedMilliseconds };
+            }
+            var se = FindSocketError(e);
+            if (e.Status == WebExceptionStatus.ConnectFailure && (se == null || se.SocketErrorCode == SocketError.ConnectionRefused))
+                return new HttpResult { Kind = HttpKind.Refused, Error = "nothing listens", Ms = sw.ElapsedMilliseconds };
+            if (e.Status == WebExceptionStatus.Timeout)
+                return new HttpResult { Kind = HttpKind.Timeout, Error = "no answer in " + timeoutMs / 1000 + " s", Ms = sw.ElapsedMilliseconds };
+            return new HttpResult { Kind = HttpKind.Error, Error = e.Message, Ms = sw.ElapsedMilliseconds };
         }
 
         static SocketException FindSocketError(Exception e)
@@ -391,12 +385,13 @@ namespace MtgCompanion
                 Send(ws, J.Write(new Dictionary<string, object> {
                     { "type", "Authenticate" }, { "username", user }, { "password", key }, { "service", false },
                     { "client_platform", "unknown" }, { "engine_gate", "unknown" }, { "client_version", "3.56.0" } }), stepMs);
-                var auth = WaitFor(ws, "AuthResult", stepMs);
-                if (auth == null) { r.Kind = ws.State == WebSocketState.Open ? LoginKind.Timeout : LoginKind.Closed; r.Detail = "no AuthResult"; return r; }
+                bool timedOut;
+                var auth = WaitFor(ws, "AuthResult", stepMs, out timedOut);
+                if (auth == null) { r.Kind = timedOut ? LoginKind.Timeout : LoginKind.Closed; r.Detail = "no AuthResult"; return r; }
                 if (!J.Bool(auth, "success")) { r.Kind = LoginKind.AuthFailed; r.Detail = J.Str(auth, "error"); return r; }
                 Send(ws, "{\"type\":\"ListRooms\"}", stepMs);
-                var list = WaitFor(ws, "RoomList", stepMs);
-                if (list == null) { r.Kind = ws.State == WebSocketState.Open ? LoginKind.Timeout : LoginKind.Closed; r.Detail = "no RoomList"; return r; }
+                var list = WaitFor(ws, "RoomList", stepMs, out timedOut);
+                if (list == null) { r.Kind = timedOut ? LoginKind.Timeout : LoginKind.Closed; r.Detail = "no RoomList"; return r; }
                 r.Kind = LoginKind.Ok;
                 var rooms = J.Arr(list, "rooms") ?? new object[0];
                 object found = null;
@@ -427,9 +422,11 @@ namespace MtgCompanion
             using (var cts = new CancellationTokenSource(ms)) ws.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, cts.Token).Wait();
         }
 
-        // Reads messages until one of this type comes (others are skipped), or the time is up
-        static object WaitFor(ClientWebSocket ws, string type, int ms)
+        // Reads messages until one of this type comes (others are skipped), or the time is up. timedOut: the time ran out (a
+        // cancelled receive aborts the socket on .NET Framework, so the socket state can't tell a stall from a close, c14-1)
+        static object WaitFor(ClientWebSocket ws, string type, int ms, out bool timedOut)
         {
+            timedOut = false;
             var until = DateTime.UtcNow.AddMilliseconds(ms);
             var buf = new byte[65536];
             while (DateTime.UtcNow < until && ws.State == WebSocketState.Open)
@@ -439,22 +436,22 @@ namespace MtgCompanion
                 do
                 {
                     int left = (int)Math.Max(1, (until - DateTime.UtcNow).TotalMilliseconds);
+                    var cts = new CancellationTokenSource(left);
                     try
                     {
-                        using (var cts = new CancellationTokenSource(left))
-                        {
-                            var t = ws.ReceiveAsync(new ArraySegment<byte>(buf), cts.Token);
-                            t.Wait();
-                            res = t.Result;
-                        }
+                        var t = ws.ReceiveAsync(new ArraySegment<byte>(buf), cts.Token);
+                        t.Wait();
+                        res = t.Result;
                     }
-                    catch { return null; }
+                    catch { timedOut = cts.IsCancellationRequested; return null; }
+                    finally { cts.Dispose(); }
                     if (res.MessageType == WebSocketMessageType.Close) return null;
                     msg.Write(buf, 0, res.Count);
                 } while (!res.EndOfMessage);
                 var o = J.Parse(Encoding.UTF8.GetString(msg.ToArray()));
                 if (J.Str(o, "type") == type) return o;
             }
+            timedOut = ws.State == WebSocketState.Open; // (the loop ended on the clock)
             return null;
         }
 
@@ -511,7 +508,7 @@ namespace MtgCompanion
             return null;
         }
 
-        // processes by exe name whose command line contains every given piece (case-insensitive); null when WMI fails
+        // processes by exe name whose command line contains every given piece (case-insensitive, as whole path names: a home of C:\mtg doesn't match C:\mtg-old); null when WMI fails
         public static List<int> FindProcesses(string exeName, params string[] pieces)
         {
             var ids = new List<int>();
@@ -522,7 +519,7 @@ namespace MtgCompanion
                         using (o)
                         {
                             var cmd = (o["CommandLine"] as string ?? "").Replace('/', '\\').ToLowerInvariant();
-                            if (pieces.All(p => cmd.Contains(p.Replace('/', '\\').ToLowerInvariant()))) ids.Add(Convert.ToInt32(o["ProcessId"]));
+                            if (pieces.All(p => Logic.CommandHasPiece(cmd, p.Replace('/', '\\').ToLowerInvariant()))) ids.Add(Convert.ToInt32(o["ProcessId"]));
                         }
             }
             catch { return null; }
@@ -619,9 +616,29 @@ namespace MtgCompanion
             catch { return null; }
         }
 
+        // tmp becomes dest: replaced in one step when dest exists (a crash between a Delete and a Move lost the file), else moved (c13-7)
+        public static void ReplaceFile(string tmp, string dest)
+        {
+            if (File.Exists(dest)) File.Replace(tmp, dest, null); else File.Move(tmp, dest);
+        }
+
         public static string ReadText(string file)
         {
             try { return File.ReadAllText(file); } catch { return null; }
+        }
+
+        // Writes the limits to the .wslconfig after a dated copy of the old file beside it (one place for the status form and the web page, 2026-11-27);
+        // `now` is the file's current text (null = none), already read by the caller
+        public static void WriteWslLimits(string file, string now, int cores, string memory)
+        {
+            if (File.Exists(file))
+            {
+                if (now == null) throw new IOException("the file exists but couldn't be read, so it was left alone"); // (ReadText gives null for a locked file too: overwriting it would lose its other lines, c13-4)
+                // seconds in the name, and never over an existing copy: a second click in the same minute used to replace the original backup with the rewritten file
+                string bak = file + ".bak-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                if (!File.Exists(bak)) File.Copy(file, bak);
+            }
+            File.WriteAllText(file, Logic.SetWslLimits(now, cores, memory));
         }
     }
 }

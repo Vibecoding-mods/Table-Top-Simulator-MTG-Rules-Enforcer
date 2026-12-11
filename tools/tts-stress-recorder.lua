@@ -2,6 +2,9 @@
 -- the worst frame and the count of frames over 50/100 ms in that window. Read with: return table.concat(stressLog, "\n")
 stressLog, stressWin = {}, { worst = 0, n50 = 0, n100 = 0, frames = 0 }
 stressT0 = os.time()
+-- (each install starts a new tick chain with a new generation number; an older chain sees its number is stale and stops,
+-- so installing twice doesn't log every window twice)
+stressGen = (stressGen or 0) + 1
 if not stressHooked then
   stressHooked = true
   local prevU = onUpdate
@@ -15,7 +18,9 @@ if not stressHooked then
     if prevU then prevU() end
   end
 end
+local myGen = stressGen
 local function tick()
+  if myGen ~= stressGen then return end
   local objs, eng, inPiles = 0, 0, 0
   for _, o in ipairs(getObjects()) do
     objs = objs + 1

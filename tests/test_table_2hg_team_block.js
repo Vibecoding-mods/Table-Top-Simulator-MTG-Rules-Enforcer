@@ -5,7 +5,7 @@
 // team's block line by line (the partner's name in their colour), the defender's own blocks are picked already, the
 // corner's big button is Agree until a pick changes and Done after, Agree sends the Agree answer in one click, a change
 // sends the new picks, the partner's corner says "Waiting for <partner>..." meanwhile, and a prompt without the fields
-// is as before. Also: Two-Headed Giant's default is shared team turns.
+// is as before. Also: Two-Headed Giant's default is each player's own turn (Level 1) until the host types mtg 2hg turns shared.
 //   node tests/test_table_2hg_team_block.js
 const { simulate } = require("./lua/run-sim");
 const { buildSave } = require("./golden/table-run");

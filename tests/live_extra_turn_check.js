@@ -37,7 +37,7 @@ const playerOf = (g, slot) => (g.players || []).find((p) => p.id === slot) || {}
 const counts = (g) => `${S.C} ${playerOf(g, S.C).extraTurnCount ?? "?"}, ${S.T} ${playerOf(g, S.T).extraTurnCount ?? "?"}`;
 const empty = (g) => !(g.stack || []).length;
 
-// S.state: setup -> fix -> walk -> nexus -> rewind -> voted -> pressed -> next -> done
+// S.state: setup -> fix -> walk -> nexus -> rewind -> voted -> pressed -> restored -> next -> done
 const S = { state: "setup", C: null, T: null, fixId: 700 };
 const clients = [];
 const by = (slot) => clients.find((x) => x.slot === slot);

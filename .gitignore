@@ -13,7 +13,7 @@ bridge/foreign-names.json*
 # the host's house ban list (docs/custom-bans-spec.md), and its temp file
 bridge/custom-bans.json*
 bridge/tts-console.log
-bridge/*.mutant.js
+bridge/*.mutant*.js
 bridge/latency-*.csv
 
 # Third-party content we only use locally:

@@ -90,13 +90,11 @@ const now = (m) => (m?.schemeNow ? [m.schemeNow.seq, m.schemeNow.card?.id] : nul
     await h.flush();
     harness.restore();
   }
-  // ── a save from before this change (no scheme fields) resumes as before ──
+  // ── a save from before this change (no scheme fields and no seatColors) resumes as before ──
   {
     const h = harness.load();
     const old = { ...saved, savedAt: Date.now() - 2000, game: { ...saved.game } };
-    delete old.game.schemesSeen; delete old.game.schemeNow;
-    await fs.promises.writeFile(process.env.MTG_RESUME_FILE, JSON.stringify(old));
-    delete old.game.seatColors;
+    delete old.game.schemesSeen; delete old.game.schemeNow; delete old.game.seatColors;
     await fs.promises.writeFile(process.env.MTG_RESUME_FILE, JSON.stringify(old));
     ok("old save: resumes", h.B.resumeGame() === true);
     const g = h.B._getGame();

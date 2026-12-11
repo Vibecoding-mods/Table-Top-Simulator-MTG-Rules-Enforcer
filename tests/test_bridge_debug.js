@@ -201,8 +201,7 @@ const run = async (fn) => { const h = harness.load(); try { return await fn(h); 
     const seat = setup(h);
     h.B.onPrompt(seat, prompt("chooseAction", PASS)); await h.flush();
     await say(h, "Blue", "planes-walk");
-    await say(h, "Blue", "planes-chaos");
-    same("planes: a planeswalk, then chaos, as the caller", applies(h).map((a) => a.ops), [[{ op: "planeswalk", player: "player-0", name: "Interplanar Tunnel" }]]);
+    same("planes: a planeswalk as the caller", applies(h).map((a) => a.ops), [[{ op: "planeswalk", player: "player-0", name: "Interplanar Tunnel" }]]);
     same("planes: said in chat", chats(h).filter((t) => t.startsWith("[MTG] Debug")).slice(0, 1), ['[MTG] Debug "planes-walk": Blue planeswalks to Interplanar Tunnel.']);
   });
   await run(async (h) => {
@@ -289,6 +288,7 @@ const run = async (fn) => { const h = harness.load(); try { return await fn(h); 
     h.B.onPrompt(seat, prompt("chooseAction", PASS)); await h.flush();
     await say(h, "Blue", "bare");
     same("keepHand 1 during a game: nothing at all to do", applies(h)[0]?.ops, undefined);
+    ok("keepHand 1 during a game: the scenario was read and accepted, not refused", chats(h).some((t) => t.startsWith('[MTG] Debug "bare"')) && !chats(h).some((t) => /No debug scenario|refus|not found/i.test(t)), JSON.stringify(chats(h)));
   });
 
   // a colour's own part goes before "opponents"

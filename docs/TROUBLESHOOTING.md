@@ -15,7 +15,7 @@ and download **MTG-Table-…zip** (Windows) or **MTG-Table-linux-x64-…tar.gz**
 
 **Windows says "Windows protected your PC" or won't start MTG Companion.**
 Before unzipping: right-click the .zip, Properties, tick **Unblock**, OK, then unzip again. Or click **More info**,
-then **Run anyway**. README-FRIEND.txt in the zip covers Smart App Control.
+then **Run anyway**. README-COMPANION.txt in the zip covers Smart App Control.
 
 **I started the new MTG Companion, but the old window came back.**
 An older copy from another folder was still running. Since v2026.11.19-2120 the new one asks: **Yes** closes the old

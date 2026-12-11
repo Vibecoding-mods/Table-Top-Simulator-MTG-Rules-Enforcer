@@ -160,7 +160,20 @@ before (no APPDATA step: with APPDATA unset, as on Linux/Mac, the bridge keeps t
 
 `RunSequence(from)` runs steps `from..6` (`Controller.cs:468-499`). Each step is a method that sets its light and returns
 true to go on. A false stops the sequence there, greys the steps after it with "Waiting for <step>", and records
-`stoppedAt`. Phase text: "Starting: step N of 6", "Ready", "Stopped at step N (...)".
+the step (`RunState.Halted(step)`, read as `StoppedAt`). Phase text: "Starting: step N of 6", "Ready", "Stopped at step N (...)".
+
+**Run state (`RunState.cs`, 2026-12-10, finding c13-13).** The worker's state is one immutable `RunState` value,
+replaced whole through `Controller.Enter`; it replaced the flags `checkPending`, `checking`, `engineStarted`,
+`everythingStopped`, `stoppedAt` and `resumeFrom`, and the phase line is made from it (`RunState.Text`), never read
+back. Kinds: `Launching` (the launch check is due; Step 0 at launch, or the step a press cut it short at), `Checking`
+(the read-only check, at a step), `NotStarted`, `Starting` (the sequence, at a step; in observe mode the read-only
+pass), `Ready` (with a problem flag), `Halted` (red at a step), `Interrupted` (a press cut the run short at a step;
+the press's turn carries on from it), `Stopping`, `Stopped`. A check still due rides on `NotStarted`, `Stopping` and
+`Stopped` too (a press can stop everything before a check it cut short runs again; that check then still runs).
+Restart engine, an update and a revert show their work over the state (`RunWork`) without changing it; a put-off
+update or revert puts the state back. `RunState.Allowed` lists the changes of kind the worker makes; any other is
+logged and counted (`Controller.IllegalTransitions`), and the self-test fails on one. Not in the value: the queued run
+(`pendingFrom`), its one-shot options (`forceFresh`, `forceLoad`) and `ttsLaunched`, which combine with every state.
 
 ### 5.1 Docker (`DoDocker`, `Controller.cs:540`)
 Reads `GET /info` over the named pipe `dockerDesktopLinuxEngine`, then `docker_engine`, as plain HTTP/1.0, no child
@@ -251,7 +264,7 @@ node running another `bridge.js` ("Another MTG bridge is already running"); a no
 ### 5.6 TTS (`DoTts`, §4.1)
 
 ### 5.7 After a stop, and button order
-- `stoppedAt` remembers the first step a run did not finish. **Carry on by itself**: when the watcher sees that step's light turn
+- `StoppedAt` (the step of a `Halted` or `Interrupted` run state) remembers the first step a run did not finish. **Carry on by itself**: when the watcher sees that step's light turn
   green, the sequence resumes from the next step, except the table-save step (the watcher never re-reads it) and not in observe
   mode (`Logic.ResumeAfterStop` `Logic.cs:184-187`, `Controller.cs:402-408`).
 - **Never skip a step**: a button for a later step starts at the earlier of "its step" and "the first step not done"
@@ -537,14 +550,14 @@ cards, waiting, added}]}` (`source`: `table` = checked with mtg ready, `preset` 
 
 ## 11. Install and release flow (friend package)
 
-### 11.1 What the friend does (README.md:82-96; `README-FRIEND.txt` generated at `tools/make-friend-package.js:296-345`)
+### 11.1 What the friend does (README.md:82-96; `README-COMPANION.txt` generated at `tools/make-friend-package.js:296-345`)
 Install Docker Desktop, start it once, sign out and in (the install adds the account to `docker-users`); download the zip from the
 repository's Releases page (**the repository is public**; it was private and invite-only until 2026-11-13); right-click the zip → Properties →
 Unblock; unzip to a plain folder (not OneDrive, Documents or Program Files); double-click `MTG Companion.exe` (**not code-signed**:
 SmartScreen "More info → Run anyway"; Smart App Control may block it outright). First start loads the engine (a few minutes) and
 makes the table from the host's subscribed Workshop copy (§5.4) and installs it in the TTS saves. Then in TTS: Create → Multiplayer → Games → Save & Load → "MTG Table (rules engine)".
 
-HOST REQUIREMENTS (the same list as README.md and `README-FRIEND.txt`): Windows 10/11 x64 (Intel/AMD); at least
+HOST REQUIREMENTS (the same list as README.md and `README-COMPANION.txt`): Windows 10/11 x64 (Intel/AMD); at least
 4 CPU cores and 16 GB RAM recommended (estimates: the engine uses 2 cores and about 8 GB in Docker); about 2 GB free
 disk; Docker Desktop ("All-users installation", which turns on Virtual Machine Platform, or `wsl --install` in an admin
 PowerShell and restart; start Docker once, then sign out and back in; if virtualization is off, enable SVM / Intel VT-x
@@ -558,7 +571,7 @@ light adds the Virtual Machine Platform hint as text (`Logic.VmpHint`); it isn't
 `bridge\`, `decks\`, `manabrew\public\preset_decks\`, `scenarios\`, `stack\compose.yml` (project `mtg-table`),
 `stack\deployed.json`, `images\mtg-images.tar` (docker save of both images), `table\` (the patcher as readable source,
 **no table JSON**: the packager stops if it finds one, `tableCopies`), an empty `logs\`,
-`README-FRIEND.txt`, `LICENSES\`. The packager refuses when `deployed.json` disagrees with the images it would ship, the running
+`README-COMPANION.txt`, `LICENSES\`. The packager refuses when `deployed.json` disagrees with the images it would ship, the running
 containers or the table made from the packager's own Workshop copy (`MTG_WORKSHOP` overrides where it looks).
 `--no-images` and `--allow-undeployed-bridge` exist for quick local runs, and are refused with `--release`.
 
@@ -568,7 +581,7 @@ and uploads by hand**, nothing here pushes or publishes. Parts (`make-friend-pac
 
 | Part | Asset | Holds | "Changed" means |
 |---|---|---|---|
-| `app` | `app.zip` | bridge, decks, preset decks, scenarios, compose, deployed, README, LICENSES, version.json | sha8 over files, minus `version.json`, `stack\deployed.json`, `README-FRIEND.txt` and the picture cache |
+| `app` | `app.zip` | bridge, decks, preset decks, scenarios, compose, deployed, README, LICENSES, version.json | sha8 over files, minus `version.json`, `stack\deployed.json`, `README-COMPANION.txt` and the picture cache |
 | `table` | `table.zip` | the save | the save's sha8 |
 | `images` | `images.tar` | both images | sha8 of the two ids |
 | `runtime` | `runtime.zip` | `node.exe` | the Node version |
@@ -752,7 +765,7 @@ the Linux/Mac companion (`companion-node`, merged d0dba68). Items 9-11 are not e
    (no AWS account yet).
 7. **Mac and Linux.** The user decided cross-platform on 2026-11-06, then "scripts plus a browser page" later that day; neither was
    built. The app is Windows-only (WinForms, Windows named pipes, WMI, registry, `GetExtendedTcpTable`, DPAPI).
-8. **Code signing** of the exe, and Apple notarization: not done (`README-FRIEND.txt` tells friends to Unblock).
+8. **Code signing** of the exe, and Apple notarization: not done (`README-COMPANION.txt` tells friends to Unblock).
 9. **Updates against a private repository without a token** do not work; with the token they do. (Settled 2026-11-13: the repository is public, so friends need no token.)
 10. **Draw and mill debug tools** (§10.3): built 2026-11-12; they work once the engine images are rebuilt with the `draw`/`mill` ops.
 11. `docs/publishing-checklist.md:59` still calls the companion "a later release"; the friend package already ships it.

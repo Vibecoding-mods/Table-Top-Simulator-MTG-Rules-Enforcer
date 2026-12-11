@@ -18,10 +18,12 @@ echo "autopilotSecs = $MAX return 'x'" | $X >/dev/null
 $X tools/tts-autopilot-long.lua >/dev/null
 t0=$(date +%s)
 mark=$(curl -s -m 5 http://127.0.0.1:48787/log | tail -1)
-# the game is over when the table announces it (only lines after this game started count)
+# the game is over when the table announces it (only lines after this game started count: after the LAST line equal to
+# the marker, as in run-coverage.sh -- the marker is often a repeated line, and the first match started inside the
+# previous game's lines; when it has scrolled out of the bridge's 500 lines, every line counts)
 while [ $(( $(date +%s) - t0 )) -lt "$MAX" ]; do
   sleep 10
-  curl -s -m 5 http://127.0.0.1:48787/log | awk -v m="$mark" 'f{print} $0==m{f=1}' | grep -q "GAME OVER" && break
+  curl -s -m 5 http://127.0.0.1:48787/log | awk -v m="$mark" '{a[NR]=$0; if ($0==m) last=NR} END{for (i=last+1; i<=NR; i++) print a[i]}' | grep -q "GAME OVER" && break
 done
 # out of time or over: end the game so the next test starts from an idle table
 echo 'autopilotStart = 0 return "stop"' | $X >/dev/null

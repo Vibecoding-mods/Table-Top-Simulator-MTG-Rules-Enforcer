@@ -87,14 +87,15 @@ class Updater {
     this.c.update = { ...this.c.update, status: "checking", error: null };
     this.c.fire();
     this.check().catch((e) => ({ failed: true, text: `Couldn't check for updates (${e.message}).` })).then((res) => {
-      const now = new Date().toISOString();
-      if (!res.failed || res.quiet) this.remember("lastCheck", now); // 2026-11-27: a failed check (offline at start) is retried next launch
-      this.remember("lastResult", res.text);
-      Log.write(`update check: ${res.text}`);
-      this.c.update = L.updateChecked(this.c.update, res, false, now);
-      this.c.updateBusy = false;
+      try {
+        const now = new Date().toISOString();
+        if (!res.failed || res.quiet) this.remember("lastCheck", now); // 2026-11-27: a failed check (offline at start) is retried next launch
+        this.remember("lastResult", res.text);
+        Log.write(`update check: ${res.text}`);
+        this.c.update = L.updateChecked(this.c.update, res, false, now);
+      } finally { this.c.updateBusy = false; } // (a throw above must not leave "Already running" on every later press)
       this.c.fire();
-    });
+    }).catch((e) => { try { Log.write(`update check: ${e && e.stack || e}`); } catch { /* nothing left to tell */ } });
   }
 }
 

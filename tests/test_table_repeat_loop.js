@@ -53,7 +53,7 @@ const corner = (mark) => q('local g = function(id, a) return tostring(UI.getAttr
 // ── the table's "mtg repeat" ──
 {
   const say = (text, mark) => ({ lua: `local sent = {} local was = engineSend engineSend = function(t, p) sent[#sent + 1] = { t = t, p = p } end local v = engineChat(${JSON.stringify(text)}, Player.Blue) engineSend = was return JSON.encode({ v = tostring(v), sent = sent })`, mark });
-  const r = simulate({ save: buildSave(), steps: [say("mtg repeat 100", "n"), say("mtg repeat", "none"), say("MTG Repeat 7 ", "case"), say("mtg help", "help")] });
+  const r = simulate({ save, steps: [say("mtg repeat 100", "n"), say("mtg repeat", "none"), say("MTG Repeat 7 ", "case"), say("mtg help", "help")] });
   const got = (m) => { try { return JSON.parse(stepOf(r, m).value); } catch { return {}; } };
   ok("chat: the script loaded without errors", !r.errors.length, r.errors.slice(0, 2).join(" | "));
   ok("chat: mtg repeat 100 sends repeatloop with the colour and 100", (got("n").sent || []).some((x) => x.t === "repeatloop" && x.p?.color === "Blue" && x.p?.n === 100), JSON.stringify(got("n")));

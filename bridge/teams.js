@@ -132,8 +132,10 @@ function juggOf(raw) {
   const out = { ...JUGG_DEFAULTS };
   if (TEAM_COLORS.includes(r.color)) out.color = r.color;
   for (const [k, [lo, hi]] of Object.entries(JUGG_LIMITS)) {
-    const n = Number(r[k]);
-    if (r[k] != null && Number.isInteger(n) && n >= lo && n <= hi) out[k] = n;
+    // (a number or a non-blank string only: Number("") , Number(false) and Number([]) are 0, which is a real value for hand, draw and land)
+    const v = r[k];
+    const n = typeof v === "number" || (typeof v === "string" && v.trim() !== "") ? Number(v) : NaN;
+    if (Number.isInteger(n) && n >= lo && n <= hi) out[k] = n;
   }
   if (r.order === "after") out.order = "after";
   return out;

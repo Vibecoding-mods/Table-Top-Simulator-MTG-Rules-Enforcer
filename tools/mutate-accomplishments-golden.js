@@ -4,6 +4,8 @@
 // First pass 2026-11-24: 20 of 20 caught (0%, suspicious), so 8 more were added along the dimensions it had not varied:
 // 25 of 28 (10.7%, SOUND). Of the 3 escapes, one was an equivalent mutant as written (now reads a missing store), one
 // was a hole (0/false first and last; closed with a row) and one is argued equivalent below.
+// 2026-12-10: bridge/accomplishments.js moved to Object.hasOwn(ACCOMPLISHMENTS, id), so two rows no longer matched (SKIP, exit 1);
+// both rewritten to the new text. Run: 27 caught, 0 escaped of 27, 1 equivalent, 0 skipped.
 const path = require("path");
 const { runMutations } = require("./mutate-golden-lib");
 
@@ -19,7 +21,7 @@ const MUTATIONS = [
   ["okEntry: count 0 kept", "Number.isInteger(e.count) && e.count > 0", "Number.isInteger(e.count) && e.count >= 0"],
   ["okEntry: count not checked as an integer", "Number.isInteger(e.count) && e.count > 0", "Number(e.count) > 0"],
   ["load: bad Steam IDs kept", "if (!steamKey(who) || !got || typeof got !== \"object\") continue;", "if (!got || typeof got !== \"object\") continue;"],
-  ["load: unknown ids kept", "if (ACCOMPLISHMENTS[id] && okEntry(e))", "if (okEntry(e))"],
+  ["load: unknown ids kept", "if (Object.hasOwn(ACCOMPLISHMENTS, id) && okEntry(e))", "if (okEntry(e))"],
   ["load: the file's own name kept (not today's)", "kept[id] = { ...ACCOMPLISHMENTS[id], count: e.count,", "kept[id] = { ...ACCOMPLISHMENTS[id], ...e, count: e.count,"],
   ["load: first/last not made strings", "first: String(e.first || \"\"), last: String(e.last || \"\") };", "first: e.first, last: e.last };"],
   ["load: read error's message logged", "log(`accomplishments: can't read them (${(e && (e.code || e.name)) || \"unreadable\"})`)", "log(`accomplishments: can't read them (${(e && e.message) || \"unreadable\"})`)"],
@@ -39,7 +41,7 @@ const MUTATIONS = [
   // is a digit string, so nothing is kept either way; an array is an object already)
   ["load: a player entry not an object still read (EQUIVALENT)", "if (!steamKey(who) || !got || typeof got !== \"object\") continue;", "if (!steamKey(who) || !got) continue;", true],
   ["earn: the cap evicts the newest", "while (m.size > WHO_MAX) m.delete(m.keys().next().value);", "while (m.size > WHO_MAX) m.delete([...m.keys()].at(-2));"],
-  ["earn: unknown id checked after the load (order)", "      if (!who || !ACCOMPLISHMENTS[id]) return null;\n      const m = load();", "      const m = load();\n      if (!who || !ACCOMPLISHMENTS[id]) return null;"],
+  ["earn: unknown id checked after the load (order)", "      if (!who || !Object.hasOwn(ACCOMPLISHMENTS, id)) return null;\n      const m = load();", "      const m = load();\n      if (!who || !Object.hasOwn(ACCOMPLISHMENTS, id)) return null;"],
   ["save: write error's message logged", "log(`accomplishments: can't save them (${(e && (e.code || e.name)) || \"error\"})`)", "log(`accomplishments: can't save them (${(e && e.message) || \"error\"})`)"],
   ["save: a write error thrown on", "try { opts.store.write({ version: 1, players: Object.fromEntries(all) }); } catch (e) {", "try { opts.store.write({ version: 1, players: Object.fromEntries(all) }); } catch (e) { throw e;"],
 ];

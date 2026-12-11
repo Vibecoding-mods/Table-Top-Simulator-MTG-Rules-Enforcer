@@ -232,6 +232,7 @@ function priority(c, p, g) {
     const perm = fieldOf(g, S.C);
     const me = playerOf(g, S.C);
     process.stdout.write(`C's turn ${g.turn} (${g.step}): ${perm.filter((x) => x.phasedOut).length} of ${perm.length} still phased out; keywords ${JSON.stringify(me.playerKeywords || [])}; life ${me.life}\n`);
+    check(S.attackers >= 3, `T attacked C in its extra turn (${S.attackers} attackers; no attack question for T means nothing was tested)`);
     check(perm.length >= 10 && perm.every((x) => !x.phasedOut), "in C's next turn everything C controls has phased back in");
     check(perm.filter((x) => /bird/i.test(cname(x))).length === 4, "the four Birds are back");
     check(!(me.playerKeywords || []).some((k) => /everything/i.test(String(k))), "C's protection from everything has ended");

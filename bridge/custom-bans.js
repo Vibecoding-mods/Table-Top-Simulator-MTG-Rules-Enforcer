@@ -29,12 +29,12 @@ const textNorm = (s) => String(s || "").replace(/[’‘`]/g, "'").replace(/[“
 const slugOf = (s) => normName(s).replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const colourOf = (s, letters) => {
   const w = String(s || "").trim().toLowerCase();
-  if (COLOUR_WORDS[w]) return COLOUR_WORDS[w];
+  if (Object.hasOwn(COLOUR_WORDS, w)) return COLOUR_WORDS[w];
   return letters && /^[wubrgc]$/.test(w) ? w.toUpperCase() : null;
 };
 const ruleKey = (r) => `${r.k}:${r.k === "card" ? normName(r.v) : r.k === "text" ? textNorm(r.v) : String(r.v).toLowerCase()}`;
 const validRule = (r) => !!r && typeof r === "object" && typeof r.v === "string" && r.v.trim() !== ""
-  && (r.k === "card" || r.k === "keyword" || r.k === "text" || (r.k === "colour" && !!COLOUR_NAMES[r.v]));
+  && (r.k === "card" || r.k === "keyword" || r.k === "text" || (r.k === "colour" && Object.hasOwn(COLOUR_NAMES, r.v)));
 // the Notebook's line for a rule (cards: how many cards the rule bans today, or null without the card text)
 function ruleLine(r, cards) {
   if (r.k === "card") return `Card: ${r.v}`;
@@ -177,7 +177,14 @@ function createCustomBans(opts = {}) {
     try { stamp = f ? fs.statSync(f).mtimeMs : null; } catch { stamp = null; }
     if (stamp === null) { text = { stamp: null, index: null }; return null; }
     if (stamp === text.stamp && text.index) return text.index;
-    try { text = { stamp, index: indexText(JSON.parse(fs.readFileSync(f, "utf8"))) }; } catch (e) {
+    let raw = null;
+    try { raw = fs.readFileSync(f, "utf8"); } catch (e) {
+      // (a read error such as EBUSY while the refresh renames the file says nothing about its content: keep it, ask again later)
+      o.log(`custom bans: the card text ${path.basename(f)} can't be read now (${e.code || e.message}), kept`);
+      text = { stamp: null, index: null };
+      return null;
+    }
+    try { text = { stamp, index: indexText(JSON.parse(raw)) }; } catch (e) {
       // (a download cache: deleted, so the refresh askText asks for sees it missing and downloads it again, rather than
       // "up to date" for ever and the 10 MB parsed again on every search)
       o.log(`custom bans: the card text ${path.basename(f)} unreadable (${e.message}), deleted to be downloaded again`);

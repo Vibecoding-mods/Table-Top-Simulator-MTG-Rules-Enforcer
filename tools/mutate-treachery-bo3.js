@@ -2,12 +2,13 @@
 // tests/test_bridge_match_bo3.js): each mutation switches one piece off (bridge/bridge.js, tools/engine-renderer.lua,
 // tools/make-engine-copy.js), runs both tests, lists the checks that failed by name, then puts the file back and checks
 // it by sha256. A mutation no check catches is printed as SURVIVED.
-//   node tools/mutate-treachery-bo3.js [label pattern]
+//   node tools/mutate-treachery-bo3.js [label pattern | --check (only check that every mutation applies)]
 require("./restore-on-interrupt"); // (a mutated source file is put back on exit or Ctrl+C)
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { spawnSync } = require("child_process");
+const { graded } = require("./mutate-golden-lib");
 
 const ROOT = path.join(__dirname, "..");
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
@@ -27,7 +28,7 @@ const MUTATIONS = [
   ["treachery: no word when no Leader is found", B, "  else if (t && treachery.on) chat(\"[MTG] Treachery: no Leader identity card was found", "  else if (false) chat(\"[MTG] Treachery: no Leader identity card was found"],
   ["table: a hand not looked in", R, "    if Player[c] ~= nil and engineHoldsCard(Player[c], o) then return c end", "    if false then return c end"],
   ["table: the farthest mat", R, "  if bestD == nil or d < bestD then return c, d end", "  if bestD == nil or d > bestD then return c, d end"],
-  ["table: any card named Leader", R, "  if name:find(\"Identity \\226\\128\\148\", 1, true) == nil then return end -- (\"Identity \", an em dash: not Identity Crisis)", "  if false then return end"],
+  ["table: any card named Leader", R, "  if name:find(\"Identity —\", 1, true) == nil then return end", "  if false then return end"],
   ["table: any identity card is the Leader's", R, "  if name:find(\"Leader\", 1, true) == nil then return end", "  if false then return end"],
   ["table: two Leader cards at two seats still pick one", R, "  elseif found.leader ~= seat then found.leader, found.twice = nil, true end", "  end"],
   ["table: no Treachery in the start", C, "  if engineTreacheryLeader ~= nil then start.treachery = engineTreacheryLeader() end\n", ""],
@@ -59,12 +60,19 @@ function runTests() {
       const m = line.match(/^\s*FAIL[: ]\s*(.+)$/);
       if (m && !/^test_/.test(m[1])) failed.push(m[1].split(": ").slice(0, 2).join(": ").slice(0, 100));
     }
-    if (r.status !== 0 && !failed.length) failed.push(`${t} exit ${r.status}: ${out.split("\n").slice(-3).join(" ").slice(0, 160)}`);
+    // (per test, and marked: a mutant that stops a test from running, or hangs it to the timeout, is no check catching it)
+    if (r.status !== 0 && !/^\s*FAIL/m.test(out)) failed.push(`CRASH: ${t} exit ${r.status}: ${out.split("\n").slice(-3).join(" ").slice(0, 160)}`);
   }
   return failed;
 }
 
-const only = process.argv[2] ? new RegExp(process.argv[2], "i") : null; // (a label pattern: just those mutations)
+const only = process.argv[2] && process.argv[2] !== "--check" ? new RegExp(process.argv[2], "i") : null; // (a label pattern: just those mutations)
+// Preflight: every mutation's text must be in its file exactly once. A stale one used to count as "survived" and fail the run for good,
+// after the whole baseline; now it is named at once and stops the run (exit 2). --check does only this (tests/test_swarm1209_tools3.js).
+const stale = MUTATIONS.filter(([, rel, from]) => fs.readFileSync(path.join(ROOT, rel), "utf8").split(from).length !== 2);
+for (const [label] of stale) console.log(`STALE  ${label}: its text is not in the file exactly once`);
+if (stale.length) { console.log(`${stale.length} of ${MUTATIONS.length} mutations can't be run as written: repair them`); process.exit(2); }
+if (process.argv.includes("--check")) { console.log(`all ${MUTATIONS.length} mutations apply exactly once`); process.exit(0); }
 const base = runTests();
 console.log(base.length ? `BASELINE FAILS: ${base.join(" | ")}` : "baseline: green");
 if (base.length) process.exit(1);
@@ -79,8 +87,9 @@ for (const [label, rel, from, to] of list) {
   let failed;
   try { failed = runTests(); } finally { fs.writeFileSync(file, text); }
   const ok = sha(file) === before;
-  if (!failed.length) survived++;
-  console.log(`${failed.length ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${[...new Set(failed)].slice(0, 2).join(" | ")}` : ""}${ok ? "" : "  RESTORE MISMATCH"}`);
+  const caught = graded(failed);
+  if (!caught) survived++;
+  console.log(`${caught ? "caught" : "SURVIVED"}: ${label}${failed.length ? ` -> ${[...new Set(failed)].slice(0, 2).join(" | ")}` : ""}${ok ? "" : "  RESTORE MISMATCH"}`);
 }
 console.log(survived ? `${survived} of ${list.length} survived` : `all ${list.length} caught, every file restored`);
 process.exit(survived ? 1 : 0);

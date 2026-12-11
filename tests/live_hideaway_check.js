@@ -40,7 +40,7 @@ const zone = (g, z, owner) => (g.zones || []).find((x) => x.zone === z && x.owne
 const empty = (g) => !(g.stack || []).length;
 const said = (c) => (c ? JSON.stringify({ id: c.id, n: cname(c), vis: c.visibility, fd: c.isFaceDown, ew: c.exiledWith, mayPlay: c.mayPlay, mayLook: c.canFaceDownBeShownTo }) : "nothing");
 
-// S.state: setup -> fix -> play -> hidden -> done
+// S.state: setup -> fix -> play -> wait -> done
 const S = { state: "setup", C: null, T: null, fixId: 900 };
 const clients = [];
 const by = (slot) => clients.find((x) => x.slot === slot);
@@ -155,6 +155,7 @@ function priority(c, p, g) {
       check(hidMine && cname(hidMine) && cname(hidMine) !== "?", `its controller sees its name (CR 702.75, 406.3): ${said(hidMine)}`);
       check(hidMine && hidMine.exiledWith === land?.id, `C's view links it to Mosswort Bridge: ${said(hidMine)}`);
       check(hidTheirs && !cname(hidTheirs), `the other seat doesn't see its name: ${said(hidTheirs)}`);
+      check(hidTheirs && hidTheirs.exiledWith === land?.id, `the other seat's view links it to Mosswort Bridge too (the link is public): ${said(hidTheirs)}`);
       if (DUMP) fs.writeFileSync(DUMP, JSON.stringify({ C: S.C, T: S.T, land: land?.id, hidden: hidMine?.id, views: { [S.C]: c.g, [S.T]: by(S.T).g } }, null, 1));
       S.state = "done";
       finish();

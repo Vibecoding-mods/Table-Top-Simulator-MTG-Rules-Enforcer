@@ -3,7 +3,7 @@
 // mid-turn in team turns (a design choice: 2HG teams leave together, CR 810.8b), CR 800.4m, and teams of three.
 // Each mutation reverts one fix or switches off one hunk the checks lean on, compiles only
 // the edited file over the harness jar, runs LongTailTest and requires every check it names to fail by name; the file
-// is put back and checked by sha256. Every LongTailTest check is named by at least one mutation (the script refuses to
+// is put back and checked by sha256. Every LongTailTest check (read from its CHECKS.put lines) is named by at least one mutation (the script refuses to
 // run otherwise). Needs a patched engine tree with its jar (engine/test-harness-local.sh builds both).
 //   node tools/mutate-long-tail.js <engine tree> [label pattern]
 require("./restore-on-interrupt"); // (a mutated source file is put back on exit or Ctrl+C)
@@ -60,6 +60,11 @@ const MUTATIONS = [
   ["a team is two players at most", PH, "        for (int i = 0; i < game.getPlayers().size(); i++) {\n            p = game.getNextPlayerAfter(p);", "        for (int i = 0; i < 1; i++) {\n            p = game.getNextPlayerAfter(p);", LT, [C.threeUntap, C.threeTurns, C.threePriority, C.threeAttacks]],
   ["the partners' turn is not theirs", PH, "        return player.equals(playerTurn) || isSharedTeamTurns() && playerTurn != null && !playerTurn.isOpponentOf(player);", "        return player.equals(playerTurn);", LT, [C.threeLands]],
 ];
+// (the names come from the test source itself, so a check added there but not to C is caught, as is a C entry the test no longer has)
+const testSrc = fs.readFileSync(path.join(TREE, "forge-harness", "src", "test", "java", "forge", "harness", "host", `${LT}.java`), "utf8");
+const inTest = [...testSrc.matchAll(/CHECKS\.put\("([^"]+)"/g)].map((m) => m[1]);
+const notInC = inTest.filter((n) => !Object.values(C).includes(n)), notInTest = Object.values(C).filter((n) => !inTest.includes(n));
+if (!inTest.length || notInC.length || notInTest.length) { console.log(`${LT} and C disagree: ${inTest.length ? "" : "no CHECKS.put found; "}only in the test: ${notInC.join(", ") || "-"}; only in C: ${notInTest.join(", ") || "-"}`); process.exit(1); }
 const unnamed = Object.values(C).filter((n) => !MUTATIONS.some((m) => m[5].includes(n)));
 if (unnamed.length) { console.log(`checks no mutation names: ${unnamed.join(", ")}`); process.exit(1); }
 
@@ -74,6 +79,7 @@ const NAMES = [...new Set(MUTATIONS.flatMap((m) => m[5]))];
 const runTest = (cls, extra) => {
   const r = spawnSync("java", ["-cp", [extra, tests, JAR].filter(Boolean).join(path.delimiter), `forge.harness.host.${cls}`], { cwd: TREE, encoding: "utf8", timeout: 900000 });
   const lines = `${r.stdout}${r.stderr}`.split("\n").filter((l) => l.startsWith("FAIL ") && !l.startsWith(`FAIL ${cls}`));
+  if (r.status !== 0 && !lines.length) return [`CRASH exit ${r.status}${r.error ? ` (${r.error.code})` : ""}`]; // (a class that cannot start, or times out, prints no FAIL line: the baseline is red and no mutant is caught by it)
   return lines.map((l) => NAMES.find((n) => l.startsWith(`FAIL ${n}:`) || l === `FAIL ${n}`) || l.slice(5, 80));
 };
 for (const cls of [LT]) {

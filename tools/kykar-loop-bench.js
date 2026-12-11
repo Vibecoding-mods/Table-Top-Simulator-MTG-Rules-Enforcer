@@ -6,7 +6,7 @@
 //   snap: one snapshot for Blue plus one for observers (the node builds both twice a question: at the new revision and
 //         with the question, java_backend.rs run_hosted_engine_game_inner),
 // and the game thread is sampled every 2 ms ("profile": idle / ai / harness:<method> / forge:*).
-//   node tools/kykar-loop-bench.js [--image mtg-harness-test:<tag>] [--tokens 150] [--token <script>] [--passes 10] [--held]
+//   node tools/kykar-loop-bench.js [--image mtg-harness-test:<tag>, default the newest eb-* tag] [--tokens 150] [--token <script>] [--passes 10] [--held]
 //     [--cards "Monastery Mentor,..."] [--opponent person]
 // --held: a priority with the stack's top items one run of the same trigger (or the whole stack a run of five or
 // more, as the stress driver did) is passed with exhaustStack, to time a held pass. --cards: more cards on Blue's
@@ -17,10 +17,13 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const readline = require("readline");
-const { spawn } = require("child_process");
+const { spawn, execFileSync } = require("child_process");
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
-const IMAGE = arg("image", "mtg-harness-test:eb-07211d1b4974");
+// the harness-test image: --image, else the newest mtg-harness-test:eb-* the local Docker has (a fixed tag went stale at every engine build)
+const newestImage = () => { try { const t = execFileSync("docker", ["image", "ls", "mtg-harness-test", "--format", "{{.Tag}}"], { encoding: "utf8" }).split(/\r?\n/).find((x) => /^eb-/.test(x)); return t ? `mtg-harness-test:${t}` : null; } catch { return null; } };
+const IMAGE = arg("image", newestImage());
+try { if (!IMAGE) throw new Error("none"); execFileSync("docker", ["image", "inspect", IMAGE], { stdio: "ignore" }); } catch { console.error(`no harness-test image ${IMAGE || "(no mtg-harness-test:eb-* found)"}: build one (tools/deploy.js --engine-tests builds it) or pass --image mtg-harness-test:<tag>`); process.exit(1); }
 const TOKENS = Number(arg("tokens", 150));
 const PASSES = Number(arg("passes", 10));
 const HELD = process.argv.includes("--held");
@@ -46,7 +49,7 @@ function server() {
     { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
   const lines = readline.createInterface({ input: p.stdout });
   const waiting = [];
-  lines.on("line", (l) => { const w = waiting.shift(); if (w) w(JSON.parse(l)); });
+  lines.on("line", (l) => { let v; try { v = JSON.parse(l); } catch { console.error(`server printed a line that is not JSON: ${l.slice(0, 200)}`); return; } const w = waiting.shift(); if (w) w(v); });
   let err = "";
   p.stderr.on("data", (d) => { err = (err + d).slice(-4000); });
   p.on("exit", (c) => { if (waiting.length) { console.error(`server exited ${c}: ${err}`); process.exit(1); } });
@@ -76,7 +79,8 @@ async function main() {
   const h = await s.ask(`start ${JSON.stringify({ gameId: "kykar-bench", variant: "Commander", startingLife: 40, seed: 7,
     players: [{ name: "Blue", ...deckOf("kykar_winds_fury") }, PERSON ? { name: "Yellow", ...deckOf("ashling_limitless_commander") } : { name: "AI", ...deckOf("ashling_limitless_commander"), ai: true, bot: true }] })}`);
   if (h.status !== "ok") throw new Error(`start: ${h.value}`);
-  const view = async () => { const v = await s.ask(`snapshot 0`); return v.status === "ok" && v.value ? JSON.parse(v.value) : null; };
+  // (an empty snapshot is asked for again a few times; still none is an error that says so, not a TypeError further on)
+  const view = async (strict = true) => { for (let k = 0; k < (strict ? 20 : 1); k++) { const v = await s.ask(`snapshot 0`); if (v.status === "ok" && v.value) return JSON.parse(v.value); await new Promise((r) => setTimeout(r, 50)); } if (strict) throw new Error("no snapshot from the engine after 20 tries"); return null; };
   let lastId = null, sentAt = 0;
   const next = async () => {
     for (;;) {
@@ -107,7 +111,7 @@ async function main() {
     ...Array.from({ length: TOKENS }, () => ({ op: "createToken", script: TOKEN, player: SLOT })),
   ];
   await s.ask(`submit ${JSON.stringify({ kind: "apply_state", fixId: 1, ops })}`);
-  for (let t = 0; t < 600; t++) { gv = await view(); if (gv?.stateFix?.fixId === 1) break; await new Promise((r) => setTimeout(r, 50)); }
+  for (let t = 0; t < 600; t++) { gv = await view(false); if (gv?.stateFix?.fixId === 1) break; await new Promise((r) => setTimeout(r, 50)); }
   if (!gv?.stateFix?.applied) throw new Error(`setup refused: ${JSON.stringify(gv?.stateFix)}`);
 
   const bf = () => (gv.zones || []).filter((z) => z.zone === "battlefield").flatMap((z) => z.cards || []).filter((c) => (c.controllerId || c.ownerId) === SLOT);
@@ -118,7 +122,7 @@ async function main() {
   const rows = [];
   let passes = -1, passStart = 0, held = 0;
   const passLog = [];
-  lastId = null;
+  lastId = null; sentAt = 0; // (so the first measured question's game time is not the setup's)
   for (;;) {
     p = await next();
     if (!p) break;

@@ -259,7 +259,8 @@ function bridge() {
   check("another bridge version: amber with a restart button", v.light === Light.Amber && v.fix === Fixes.BridgeRestart, v);
   v = L.decideBridge(L.httpOf("timeout"), null, true, null, true);
   check("slow is not down: a timeout is amber, never a start", v.light === Light.Amber && !v.action, v);
-  check("exit lines counted", L.countExits("x\n[bridge exited with code 1 at 1; restarting in 3 s]\n[bridge exited with code 1 at 2; restarting in 3 s]\n") === 2);
+  v = L.decideBridge({ ...L.httpOk("not found"), status: 404 }, null, true, null, true);
+  check("an HTTP answer other than 200 says the status, not '(ok)', and offers a restart", v.light === Light.Amber && v.text.includes("HTTP 404") && !v.text.includes("(ok)") && v.fix === Fixes.BridgeRestart, v);
 }
 
 function gameLock() {
@@ -536,7 +537,8 @@ function update() {
   check("keys file: comments and blank lines skipped", JSON.stringify(L.parseKeys(`# keys\r\n\r\n  ${nodeKey}  \r\n#x\n`)) === JSON.stringify([nodeKey]));
   const keysFile = path.join(__dirname, "..", "companion", "release-keys.txt");
   const shipped = fs.existsSync(path.join(__dirname, "release-keys.txt")) ? path.join(__dirname, "release-keys.txt") : keysFile;
-  if (fs.existsSync(shipped)) check("the project's release key file parses to at least one P-256 key", L.parseKeys(fs.readFileSync(shipped, "utf8")).some((k) => Buffer.from(k, "base64").length === 64));
+  // (the signature trust root: a package that lost it must fail here, not pass with the check absent)
+  check("the project's release key file is there and parses to at least one P-256 key", fs.existsSync(shipped) && L.parseKeys(fs.readFileSync(shipped, "utf8")).some((k) => Buffer.from(k, "base64").length === 64), shipped);
 }
 
 // ───────────────────────────── the status page: parser, guards, API ─────────────────────────────
@@ -555,6 +557,7 @@ function parser() {
     ["chunked bodies: 501", "POST / HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked", 501], ["Content-Length not a number: 400", "POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 1x", 400],
     ["a big body (1 MB announced): 413 before reading it", "POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 1048576", 413], ["a 9-digit-plus Content-Length: 400 (no overflow)", "POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 1234567890", 400],
     ["HTTP/1.1 without Host: 400", "GET / HTTP/1.1\r\nAccept: x", 400],
+    ["a bare LF inside a header line: 400 (parseHead's own guard)", "GET / HTTP/1.1\r\nHost: a\nX: b", 400], ["a bare CR inside a header line: 400", "GET / HTTP/1.1\r\nHost: a\rX: b", 400],
   ];
   for (const [name, head, want] of cases) { const r = parseHead(head, 16384); check(name, r.error === want, r); }
   check("two Accept headers are merged, not refused", parseHead("GET / HTTP/1.1\r\nHost: a\r\nAccept: x\r\nAccept: y", 16384).headers.accept === "x, y");
@@ -565,7 +568,8 @@ function parser() {
     feed("").then((r) => check("an empty connection: no request, no answer", r === null, r)),
     feed(null, ["GET / HT", "TP/1.1\r\nHo", "st: a\r\n\r\n"]).then((r) => check("a request in pieces is put together", r && r.path === "/" && !r.error, r)),
     feed(`GET / HTTP/1.1\r\nHost: a\r\nX: ${"y".repeat(9000)}\r\n\r\n`).then((r) => check("a head over 8 KB: 431", r && r.error === 431, r)),
-    feed("GET / HTTP/1.1\nHost: a\n\n").then((r) => check("bare LF line ends: 400", r && r.error === 400, r)),
+    feed("GET / HTTP/1.1\nHost: a\n\n").then((r) => check("bare LF line ends (no CRLF CRLF at all): 400", r && r.error === 400, r)),
+    feed("GET / HTTP/1.1\r\nHost: a\nX: b\r\n\r\n").then((r) => check("a head ended by CRLF CRLF with a bare LF inside a line: 400 for the bare LF", r && r.error === 400 && /bare/.test(r.why || ""), r)),
     feed("GET / HTTP/1.1\r\nHost: a\r\nX: \u00e9\r\n\r\n").then((r) => check("a non-ASCII byte in the head: 400", r && r.error === 400, r)),
     new Promise((done) => { const rd = reader(done); rd.data(Buffer.concat([Buffer.from("POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 2\r\n\r\n"), Buffer.from([0xc3, 0x28])])); }).then((r) => check("a body that isn't UTF-8: 400", r && r.error === 400, r)),
   ]);
@@ -911,7 +915,7 @@ async function notStartedStatus() {
     check("observe mode: Start engine refused, nothing queued, never gold", !ores.ok && ores.message === "Observe mode: nothing is changed." && o.c.work.length === 0 && !wo.status().menu[0].primary && !wo.status().menu[0].enabled, ores);
     const cs = path.join(__dirname, "..", "companion", "src", "WebPage.cs");
     const page = fs.existsSync(path.join(__dirname, "page.html")) ? fs.readFileSync(path.join(__dirname, "page.html"), "utf8") : fs.existsSync(cs) ? pageFromCs(fs.readFileSync(cs, "utf8")) : null;
-    if (page) check("the shared page draws start-engine: its tip, the play icon, primary drawn gold", page.includes("'start-engine': 'Start engine:") && page.includes("'start-engine': 'play'") && page.includes("v.kind === 'fix' || v.primary ? ' fix' : ''"));
+    check("the shared page draws start-engine: its tip, the play icon, primary drawn gold", !!page && page.includes("'start-engine': 'Start engine:") && page.includes("'start-engine': 'play'") && page.includes("v.kind === 'fix' || v.primary ? ' fix' : ''"), page ? "the page lacks them" : "neither page.html nor companion/src/WebPage.cs found");
   } catch (e) { check("not started: no exception", false, e.stack); } finally { fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(o.tmp, { recursive: true, force: true }); }
 }
 
@@ -1054,6 +1058,7 @@ async function server() {
     const json = (r) => { try { return JSON.parse(r.slice(r.indexOf("\r\n\r\n") + 4)); } catch { return null; } };
     check("the token: 32 hex characters", /^[0-9a-f]{32}$/.test(w.token));
     if (fs.existsSync(cs)) check("the page from WebPage.cs: no Windows-only 'MTG Companion.exe' left", !pageFromCs(fs.readFileSync(cs, "utf8")).includes(".exe") && pageFromCs(fs.readFileSync(cs, "utf8")).includes("start.sh"));
+    else out.push("SKIP the page from WebPage.cs: companion/src/WebPage.cs isn't in a package (the shipped page.html is checked above)");
     let r = await req("GET", "/", {});
     check("GET / (no token needed): the page, with this run's token in it", status(r) === 200 && r.includes(w.token) && !r.includes("{{TOKEN}}"), r.slice(0, 200));
     const nonce = (/script-src 'nonce-([0-9a-f]+)'/.exec(r) || [])[1];
@@ -1320,15 +1325,67 @@ async function deployedReread() {
     put('{"table": "t3", "bridge": "new33333"}', 3);
     c.refreshDeployed();
     check("deployed: ... and is read once it is whole", c.want("bridge") === "new33333", c.want("bridge"));
+    c.rewriteDeployedTable("t9");
+    check("deployed: the companion's own rewrite is written and its mtime taken, so the next turn doesn't read it as an outside change", c.want("table") === "t9" && c.deployedAt === c.deployedStamp() && JSON.parse(fs.readFileSync(layout.deployedFile, "utf8")).table === "t9", { at: c.deployedAt, stamp: c.deployedStamp() });
+    const before = c.deployed;
+    c.refreshDeployed();
+    check("deployed: ... and refreshDeployed after it re-reads nothing", c.deployed === before);
   } catch (e) { check("deployed: re-read ran", false, e.stack || e.message); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+// the status page's smaller rules: one-press-at-a-time, the log tail, the 500 line, the update strip's busy flag
+async function webSmall() {
+  section("status page: duplicate presses, log tail, status lines, update busy flag");
+  const { WebUi, writeResp } = require("./web");
+  const { Log } = require("./controller");
+  const { c, tmp } = fakeController(false);
+  const realFile = Log.file;
+  try {
+    c.game = L.Game.none("No game.");
+    const w = new WebUi(c, { page: "<html>{{TOKEN}}{{NONCE}}</html>" });
+    let started = 0;
+    w.updater = { checkInBackground() { started++; } };
+    let res = await w.route("start-engine", false);
+    check("start, update check, start: the first press is accepted", res.ok && res.message.startsWith("Starting the engine") && c.work.length === 1, res);
+    res = await w.route("update-check", false);
+    check("an update check in between is accepted on its own guard", res.ok && started === 1, res);
+    res = await w.route("start-engine", false);
+    check("... and the second Start engine still answers Already running, nothing more queued (the check must not take the one-press memory)", res.ok && res.message.startsWith("Already running") && c.work.length === 1, res);
+
+    check("a 500 answer's status line says Internal Server Error", writeResp({ status: 500, body: "x" }).toString("latin1").startsWith("HTTP/1.1 500 Internal Server Error\r\n"), writeResp({ status: 500, body: "x" }).toString("latin1").slice(0, 40));
+
+    Log.file = path.join(tmp, "tail.log");
+    const lines = (n, pad) => Array.from({ length: n }, (_, i) => `line${String(i).padStart(4, "0")}${"x".repeat(pad)}`).join("\n");
+    let t;
+    check("log tail: a file of 15 to 16 KB read whole keeps its real first line", (() => { fs.writeFileSync(Log.file, lines(11, 1400) + "\n"); return w.logTail(100)[0].startsWith("line0000"); })(), w.logTail(100)[0]);
+    fs.writeFileSync(Log.file, lines(30, 1400) + "\n"); // about 42 KB: cut
+    t = w.logTail(100);
+    check("log tail: a cut tail drops its partial first line", t.length > 0 && /^line\d{4}x+$/.test(t[0]) && t.every((s) => /^line\d{4}x+$/.test(s)), t[0]);
+    fs.writeFileSync(Log.file, ("\u00e9".repeat(100) + "\n").repeat(100)); // 2-byte characters: under 15000 characters though cut
+    t = w.logTail(100);
+    check("log tail: a multi-byte tail that was cut drops its partial first line", t.length > 0 && t.every((s) => s === "\u00e9".repeat(100)), t[0] && t[0].length);
+
+    const { Updater } = require("./update");
+    const u = Object.create(Updater.prototype);
+    let fires = 0;
+    const uc = { updateBusy: false, update: {}, fire() { fires++; } };
+    Object.assign(u, { c: uc, check: async () => ({ text: "Up to date." }), remember() { throw new Error("disk full"); } });
+    u.checkInBackground();
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    check("update check: a throw while the result is stored still clears the busy flag", uc.updateBusy === false, uc.updateBusy);
+    u.checkInBackground();
+    check("update check: ... so the next press starts a check", uc.updateBusy === true);
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  } catch (e) { check("web small rules: ran", false, e.stack || e.message); }
+  finally { Log.file = realFile; fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
 async function main(outFile) {
   out = []; fails = 0; passes = 0;
   modes(); sequence(); docker(); images(); stack(); ports(); bridge(); gameLock(); saves(); tts(); misc(); update();
   startEngineRules(); ownServer();
-  await parser(); await bridgeNote(); await wiring(); await launchStartsNothing(); await watcherBeforeStart(); await saveFiles(); await workshopTable(); await server(); await notStartedStatus(); await deployedReread();
+  await parser(); await bridgeNote(); await wiring(); await launchStartsNothing(); await watcherBeforeStart(); await saveFiles(); await workshopTable(); await server(); await notStartedStatus(); await deployedReread(); await webSmall();
   try { await serverWiring(); } catch (e) { check("own server wiring: ran to the end", false, e.stack || e.message); }
   shim();
   out.push(`${passes} passed, ${fails} failed`);

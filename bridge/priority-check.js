@@ -153,7 +153,8 @@ function finish() {
   if (notes.length) console.log("  notes:", notes.join("; "));
   console.log(`  details: ${OUT}`);
   for (const c of clients) { try { c.send({ type: "LeaveRoom" }); c.ws.close(); } catch {} }
-  setTimeout(() => process.exit(0), 300);
+  // (a FAIL or NOT REACHED verdict fails the run, so nothing reads green with the feature broken or never exercised)
+  setTimeout(() => process.exit(verdicts.some((v) => v.result !== "PASS") ? 1 : 0), 300);
 }
 
 for (let i = 0; i < SEATS; i++) setTimeout(() => clients.push(new Client(i)), i * 400);

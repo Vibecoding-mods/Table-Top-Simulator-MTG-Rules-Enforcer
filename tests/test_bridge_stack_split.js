@@ -80,12 +80,13 @@ const OPP = ["player-1", "player-2", "player-3"];
     const seat = setup(h, gv);
     const ids = tokens(gv, 500, "Scute Swarm", 1);
     for (const c of gv.zones.find((z) => z.zone === "battlefield" && z.ownerId === "player-0").cards) c.inf = true;
-    const t = Date.now();
+    const t = process.hrtime.bigint(); // the harness freezes Date.now, so time it with the real clock
     const q = await ask(h, seat, attackInput(gv, ids.map((id) => ({ id, targets: OPP }))));
     const step = q.toOutput(["__allattack"])?.__next;
     const out = step?.toOutput(["player|player-3"]);
     ok("infinite: 500 asked once, all at the player picked", JSON.stringify(shares(out)) === JSON.stringify({ "player-3": 500 }), JSON.stringify(shares(out)));
-    ok("infinite: quickly", Date.now() - t < 5000, `${Date.now() - t} ms`);
+    const ms = Number(process.hrtime.bigint() - t) / 1e6;
+    ok("infinite: quickly", ms < 5000, `${ms} ms`);
   });
   // ── kept ──
   await run(async (h) => {

@@ -1,7 +1,7 @@
 // Planned attack lines on the table (the user 2026-11-16: "add targeting lines used for defenders to show who you're
 // targeting before attacks"). tools/engine-renderer.lua: enginePlannedAttacks reads the turn player's open attack
 // question's picks, an answered one's held picks and the bridge's plan on the steps after it (p.plan,
-// test_bridge_attack_lines.js); engineDrawLines draws each as one solid line like a block line (thickness 0.1651, the user 2026-11-19; before it ten dashes at 0.2601, and before live check 1 five at 0.1201) in a light shade of the
+// test_bridge_attack_lines.js); engineDrawLines draws each as one solid line (thickness 0.1651, a block line is 0.1601; the user 2026-11-19; before it ten dashes at 0.2601, and before live check 1 five at 0.1201) in a light shade of the
 // attacker's seat colour, one per stack and target, until the board has them attacking. The checks:
 //  - the attack question open, nothing picked: no planned lines
 //  - a creature picked at a player: one solid line, light blue, its end on the player's life counter

@@ -1092,9 +1092,9 @@
   "result": {
    "color": "White",
    "life": null,
-   "hand": 0,
-   "draw": 0,
-   "land": 1,
+   "hand": 10,
+   "draw": 1,
+   "land": 0,
    "cmd": 21,
    "order": "first"
   }

@@ -54,6 +54,13 @@ namespace MtgCompanion
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
 
+        // the KEY after --probe-login URL, wherever --probe-login stands among the arguments; none (or another flag): the default key (c14-2)
+        internal static string ProbeKey(string[] args)
+        {
+            int i = Array.IndexOf(args, "--probe-login");
+            return i >= 0 && i + 2 < args.Length && !args[i + 2].StartsWith("--") ? args[i + 2] : "tts-local";
+        }
+
         static void Out(string text, string file)
         {
             if (file != null) try { File.WriteAllText(file, text, new UTF8Encoding(false)); } catch { }
@@ -174,7 +181,7 @@ namespace MtgCompanion
             }
             if (args.Contains("--probe-login"))
             {
-                var r = Probes.RelayLogin(Arg(args, "--probe-login"), args.Length > 2 ? args[2] : "tts-local", Logic.Room, 3000);
+                var r = Probes.RelayLogin(Arg(args, "--probe-login"), ProbeKey(args), Logic.Room, 3000);
                 Out("login: " + r.Kind + ", room " + (r.RoomFound ? r.RoomStatus : "not listed") + ", " + r.Ms + " ms" + (r.Detail != null ? " (" + r.Detail + ")" : "") + Environment.NewLine, Arg(args, "--out"));
                 return r.Kind == LoginKind.Ok ? 0 : 1;
             }
@@ -389,8 +396,7 @@ namespace MtgCompanion
                         if (fi.Exists && fi.Length > 20L * 1024 * 1024)
                         {
                             var old = l.BridgeLog + ".1";
-                            if (File.Exists(old)) File.Delete(old);
-                            File.Move(l.BridgeLog, old);
+                            Probes.ReplaceFile(l.BridgeLog, old);
                         }
                     }
                     catch { }
@@ -398,7 +404,7 @@ namespace MtgCompanion
                     string inner = "\"" + l.NodeExe + "\" --report-on-fatalerror --report-uncaught-exception --report-directory=\"" + reports + "\" \"" + l.BridgeJs + "\" >> \"" + l.BridgeLog + "\" 2>&1";
                     var psi = new ProcessStartInfo("cmd.exe", "/d /s /c \"" + inner + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(l.BridgeJs) };
                     psi.EnvironmentVariables["MTG_HOME"] = l.Home;
-                    psi.EnvironmentVariables["MTG_LOG_DIR"] = l.LogsDir; // (its logs and resume file in logs\, as README-FRIEND says)
+                    psi.EnvironmentVariables["MTG_LOG_DIR"] = l.LogsDir; // (its logs and resume file in logs\, as README-COMPANION says)
                     // (the GIPHY key and GIF favourites are in %APPDATA%\MTG-TTS: never a bridge without APPDATA)
                     var appData = Logic.AppDataFor(psi.EnvironmentVariables["APPDATA"], Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
                     if (appData != null) psi.EnvironmentVariables["APPDATA"] = appData;

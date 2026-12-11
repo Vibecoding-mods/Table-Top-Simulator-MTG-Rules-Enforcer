@@ -53,10 +53,11 @@ function board({ winner = null, conceded = null, over = false } = {}) {
     players: Object.keys(SLOTS).map((id) => ({ id, life: over && winner && id !== winner && !conceded ? 0 : 20, manaPool: {}, status: over ? (id === winner ? "playing" : id === conceded ? "conceded" : "lost") : "playing" })),
     zones: Object.keys(SLOTS).flatMap((ownerId) => ZONES.map((zone) => ({ zone, ownerId, cards: [], count: zone === "library" ? 40 : 0 }))) };
 }
+let endPid = 900;
 async function ends(h, seat, opts) {
   seat.board = { state: { gameView: board({ ...opts, over: true }) }, fingerprint: null };
   h.B.sendTable(); await h.flush();
-  h.B.onPrompt(seat, { promptId: 900 + Math.floor(Math.random() * 99), decidingPlayerId: seat.slot, input: { type: "gameOver" } });
+  h.B.onPrompt(seat, { promptId: ++endPid, decidingPlayerId: seat.slot, input: { type: "gameOver" } });
   await h.flush();
 }
 const playing = async (h, seat) => { seat.board = { state: { gameView: board() }, fingerprint: null }; h.B.sendTable(); await h.flush(); };

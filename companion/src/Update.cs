@@ -176,7 +176,7 @@ namespace MtgCompanion
         // what each part replaces in the package (make-friend-package.js RELEASE_PARTS)
         public static readonly Dictionary<string, string[]> Holds = new Dictionary<string, string[]>
         {
-            { "app", new[] { "bridge", "decks", "manabrew", "scenarios", "stack/compose.yml", "stack/deployed.json", "README-FRIEND.txt", "LICENSES", "version.json" } },
+            { "app", new[] { "bridge", "decks", "manabrew", "scenarios", "stack/compose.yml", "stack/deployed.json", "README-COMPANION.txt", "README-FRIEND.txt", "LICENSES", "version.json" } },
             { "table", new[] { "table" } },
             { "runtime", new[] { "runtime" } },
             { "images", new[] { "images" } },

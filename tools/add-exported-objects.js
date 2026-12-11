@@ -1,5 +1,5 @@
 // Builds a save from a base save plus objects exported from the live table (tmp/export/<guid>.json, each from
-// obj.getJSON()). Card-image numbers of 1,000,000 and up are renumbered from 2000 (TTS snapshot cost grows with the
+// obj.getJSON()). Card-image numbers of 1,000,000 and up are renumbered from the first free number at or above 2000 (TTS snapshot cost grows with the
 // number). Objects found under the table are lifted back on top, spread out so decks don't land on each other.
 // usage: node tools/add-exported-objects.js <base.json> <export dir> <out.json>
 const fs = require("fs"), path = require("path");
@@ -28,7 +28,7 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
   if (have.has(o.GUID)) continue;
   fix(o);
   if (o.Transform.posY < -5) { o.Transform.posY = 2 + lifted * 0.5; o.Transform.posX += 6 * (lifted % 3); lifted++; }
-  save.ObjectStates.push(o);
+  save.ObjectStates.push(o); have.add(o.GUID);
   names.push(`${o.Name} '${String(o.Nickname || "").split("\n")[0]}'${o.Name === "Deck" ? ` (${o.ContainedObjects.length})` : ""}`);
 }
 save.SaveName = "MTG 4 player table - ENGINE MODE + your decks";

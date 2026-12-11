@@ -1,7 +1,8 @@
 // The turn timer on the table (tools/engine-renderer.lua engineOnClock, engineClockTag, engineClockVoteDraw;
 // docs/turn-timer-spec.md): on the fake TTS, the recorded 4-player game up to its first boards, then the bridge's
-// "clock" messages. The phase bar shows the turn player's m:ss after whose turn it is (grey stopped, white running,
-// yellow from 0:30, red from 0:10; PAUSED, TIME UP, +1 MIN? while voting) and each responder's 10 s; the extra-minute
+// "clock" messages. The phase bar shows the turn player's m:ss after whose turn it is (grey stopped, white running, in
+// the last minute red and white swapping each second while it runs and red while it waits; PAUSED, TIME UP, +1 MIN?
+// while voting) and each responder's clock (yellow, red from 0:10); the extra-minute
 // vote borrows the rewind vote's pop-up: buttons for the players asked, a line for the one who ran out; none: all gone.
 //   node tests/test_table_turn_timer.js
 const { simulate } = require("./lua/run-sim");
@@ -19,7 +20,7 @@ local cs = {}
 for c in pairs(enginePhaseParts) do cs[#cs + 1] = c end
 table.sort(cs)
 local a = cs[1] or "Blue" -- (none after a game over clears them)
-local b = a
+local b = a -- (the same seat: the recording seats one person, so fields 3-5 and 6-10 read one seat's vote line twice; kept as two groups so the indices the checks use stay put)
 local function v(id) return tostring(UI.getValue(id)) end
 local function at(id, k) return tostring(UI.getAttribute(id, k)) end
 return table.concat({ tostring(a), tostring(b), v("eng_phase_" .. a),
@@ -38,7 +39,7 @@ const steps = base.concat([
   clock({ turn: { color: A, left: 102, running: true } }), look("running"),
   base[11], look("board"), // (a board drawn while the clock shows: engineUpdateCorner puts it in the same place)
   clock({ turn: { color: A, left: 102, running: false } }), look("stopped"),
-  clock({ turn: { color: A, left: 25, running: true } }), look("yellow"), clock({ turn: { color: A, left: 45, running: false } }), look("waitlast"),
+  clock({ turn: { color: A, left: 25, running: true } }), look("25"), clock({ turn: { color: A, left: 45, running: false } }), look("waitlast"),
   clock({ turn: { color: A, left: 8, running: true } }), look("red"),
   // (both sides of the last minute's edge: 1:01 white, 1:00 red, 0:59 white, 0:58 red, flickering a swap a second; a
   // responder red from 0:10)
@@ -64,9 +65,9 @@ const bar = (m) => (got(m)[2] || "").replace(/<textcolor color="(#[0-9A-Fa-f]+)"
 ok("timer: no clock before one is sent", !/\d:\d\d/.test(bar("before").replace(/TURN \d+/g, "")), bar("before"));
 ok("timer: running shows 1:42 in white", /<b><color=#FFFFFF>1:42<\/color><\/b>/.test(bar("running")), bar("running"));
 ok("timer: stopped shows 1:42 in grey", /<b><color=#B8C0CC>1:42<\/color><\/b>/.test(bar("stopped")), bar("stopped"));
-ok("timer: 0:25 running is white (the flicker's odd second)", /<b><color=#FFFFFF>0:25<\/color><\/b>/.test(bar("yellow")), bar("yellow"));
+ok("timer: 0:25 running is white (the flicker's odd second)", /<b><color=#FFFFFF>0:25<\/color><\/b>/.test(bar("25")), bar("25"));
 ok("timer: the last minute waiting (a choice open) is red, not flickering", /<b><color=#FF6B6B>0:45<\/color><\/b>/.test(bar("waitlast")), bar("waitlast"));
-ok("timer: 0:08 is red", /<b><color=#FF6B6B>0:08<\/color><\/b>/.test(bar("red")), bar("red"));
+ok("timer: 0:08 is red (an even second of the last minute's flicker)", /<b><color=#FF6B6B>0:08<\/color><\/b>/.test(bar("red")), bar("red"));
 ok("timer: the last minute flickers: 1:01 white, 1:00 red, 0:59 white, 0:58 red", /<color=#FFFFFF>1:01</.test(bar("31")) && /<color=#FF6B6B>1:00</.test(bar("30")) && /<color=#FFFFFF>0:59</.test(bar("11")) && /<color=#FF6B6B>0:58</.test(bar("10")), ["31", "30", "11", "10"].map(bar).join(" / "));
 ok("timer: above the last minute no flicker: 1:02 running white, 1:01 waiting grey", /<color=#FFFFFF>1:02</.test(bar("62")) && /<color=#B8C0CC>1:01</.test(bar("61 waiting")), bar("62") + " / " + bar("61 waiting"));
 ok("timer: a responder is red from 0:10", /<color=#FFD27A>0:11</.test(bar("resp4")) && /<color=#FF6B6B>0:10</.test(bar("resp3")), bar("resp4") + " / " + bar("resp3"));

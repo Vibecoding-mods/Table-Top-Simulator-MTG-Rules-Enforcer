@@ -71,7 +71,7 @@ async function main(opts = {}) {
   let rel = await gh(fetch, token, API + "/releases/tags/" + encodeURIComponent(tag));
   if (rel.status === 404) {
     rel = await gh(fetch, token, API + "/releases", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tag_name: tag, name: "MTG Table " + tag, body: notes, draft: false, prerelease: false,
+      body: JSON.stringify({ tag_name: tag, name: "MTG Companion app " + tag, body: notes, draft: false, prerelease: false,
         make_latest: "true" }) });
     if (rel.status !== 201) throw new Error("creating the release failed: HTTP " + rel.status);
     log("created release " + tag);

@@ -134,6 +134,13 @@ reasons say so.
 - **Recovered field**: the dump omits `is_mana_needed_an_accurate_minimum`. The dump's `bracketTag` is Spellbook's
   estimate of the combo alone, so the build runs the ported ladder on each combo with the flag true and false and keeps
   the value that reproduces it. This doubles as a check on the port: see §4.
+- **Drift check** (added 2026-12-10): every refresh counts the combos whose tag our port can't reproduce. Above 0.5%
+  (`PORT_DRIFT_MAX`; 0.02-0.03% on 2026-12-09/10, all card-data differences) Spellbook's rules have probably changed
+  under the port: the refresh logs `bracket data: warning: ...`, returns it as `portDrift` and records it in
+  `refresh-state.json` (null when fine). The new index is still used. For the code itself,
+  `node tools/spellbook-upstream-check.js` lists Spellbook commits to `estimate_bracket.py`, `variant.py` and
+  `card.py` since the last one reviewed (exit 1 when there are some). Last reviewed: a4e2ec40a2 (2026-12-10, `id` ->
+  `pk` renames only; the 2026-10-27 must-be-commander change is already in the port).
 
 ## 3. Limits
 

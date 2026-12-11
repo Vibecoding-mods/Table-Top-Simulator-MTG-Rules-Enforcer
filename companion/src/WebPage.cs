@@ -485,7 +485,7 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
       </details>
       <details class='tt-help' id='help-update'>
         <summary id='help-update-sum'>How do I update?</summary>
-        <ul><li>The strip at the top turns gold and says <b>Update available</b> when a release is out: press <b>Update now</b>. It checks by itself every hour and when this page opens; <b>Check now</b> checks right away; <b>Revert</b> goes back one version.</li>
+        <ul><li>The strip at the top turns gold and says <b>Update available</b> when a release is out: press <b>Update now</b>. It checks by itself every hour, and when this page opens (if the last check is over 10 minutes old); <b>Check now</b> checks right away; <b>Revert</b> goes back one version.</li>
         <li>It never installs during a game. The project’s own PC (home mode) updates with git instead.</li></ul>
       </details>
       <details class='tt-help' id='help-stuck'>
@@ -530,10 +530,10 @@ var MtgPage = (function () {
     'restart-engine': 'Restart engine: stops the bridge, restarts the rules engine (the relay and the Forge room), then runs the start steps again from step 1 and starts the bridge: under a minute, and it asks first. Locked while a game is on, or while the companion can’t tell whether one is: wait for the game to end (a game that is set up or finished unlocks after mtg reset in TTS chat). After Stop everything, this (or Start engine) starts it all again. It never overwrites a table save you have saved over.',
     'stop-everything': 'Stop everything: stops the bridge and the engine containers; Docker Desktop and TTS keep running. It asks first, and during a game it warns you, because stopping ends that game for everyone. Start engine starts it all again.',
     'open-logs': 'Open logs folder: opens the folder with companion.log and the bridge’s log. It changes nothing and works at any time, even during a game.',
-    'wsl-limits': 'Limit Docker’s CPU use: optional, and it asks first. It writes processors=2 and memory=8GB into the [wsl2] section of .wslconfig in your user folder (other lines are kept, and a copy of the old file is saved beside it), so the engine’s Linux VM leaves CPU for TTS; the engine thinks a little slower. It affects every WSL program on this PC and takes effect only after WSL restarts: nothing restarts now. A game doesn’t lock it.',
+    'wsl-cores': 'Limit Docker’s CPU use: optional, and it asks first. One button for each core count: it writes processors=N (the number on the button) and memory=8GB into the [wsl2] section of .wslconfig in your user folder (other lines are kept, and a copy of the old file is saved beside it), so the engine’s Linux VM leaves CPU for TTS; the engine thinks a little slower. It affects every WSL program on this PC and takes effect only after WSL restarts: nothing restarts now. A game doesn’t lock it.',
     'update-now': 'Update now: downloads and installs this update (it asks first). The bridge stops for about a minute while it installs. During a game it only downloads, and installs 2 minutes after the game ends.',
     'update-later': 'Later: no reminder for this update until you press Check now. Nothing is downloaded; the strip stays gold so you can still install it.',
-    'update-check': 'Check now: asks the project’s releases whether a newer package is out, and says what it changes (the table, the app, the engine). Nothing is installed until you press Update now. The companion also checks by itself every hour, and when this page opens. A release you went back from with Revert is offered again.',
+    'update-check': 'Check now: asks the project’s releases whether a newer package is out, and says what it changes (the table, the app, the engine). Nothing is installed until you press Update now. The companion also checks by itself every hour, and when this page opens (if the last check is over 10 minutes old). A release you went back from with Revert is offered again.',
     'update-revert': 'Revert: goes back to the version before the last update, from the copy the update kept (it asks first). It puts back what that update changed: the table, the app, the engine. The bridge stops for about a minute; during a game it waits, and goes back 2 minutes after the game ends. The automatic check then skips the release you went back from; Check now offers it again. Greyed out when no earlier version is kept.',
     'update-news': 'What’s new: shows or hides the list of what this release changes, under the strip. It changes nothing.'
   };
@@ -584,7 +584,7 @@ var MtgPage = (function () {
   function menuButton(m, b) {
     var busy = !!b.inflight[m.id], locked = !m.enabled, lockText = m.title ? String(m.title) : 'Not available now.';
     var upd = /^update-/.test(str(m.id));
-    var base = MENU_TIPS[m.id] || str(m.label) + (m.title ? ': ' + str(m.title) : '');
+    var base = MENU_TIPS[m.id] || (/^wsl-(cores-\d+|limits)$/.test(str(m.id)) ? MENU_TIPS['wsl-cores'] : '') || str(m.label) + (m.title ? ': ' + str(m.title) : '');
     var extra = m.id === 'open-logs' && m.title ? '\nFolder: ' + str(m.title) : (m.id === 'update-check' || m.id === 'update-now' || m.id === 'update-revert') && m.title ? '\n' + clip(m.title, 240) : '';
     return {
       id: m.id, kind: 'menu', label: str(m.label), locked: locked, lockText: lockText, confirm: m.confirm || null, confirmLocked: !!m.confirmLocked,
@@ -1005,7 +1005,11 @@ var MtgPage = (function () {
       t.style.setProperty('--ax', Math.round(Math.max(14, Math.min(w - 14, r.left + r.width / 2 - x))) + 'px');
     }
     doc.addEventListener('keydown', function (ev) { if (ev && (ev.key === 'Escape' || ev.key === 'Esc')) tipHide(); });
-    doc.addEventListener('scroll', function () { if (tips.shown) tipHide(); }, true);
+    doc.addEventListener('scroll', function (ev) {
+      // (the page's own scroll only: the log box scrolls itself whenever a line arrives, and that must not close a tip, c16-2)
+      var tg = ev && ev.target;
+      if (tips.shown && (!tg || tg === doc || tg === doc.documentElement || tg === doc.body)) tipHide();
+    }, true);
 
     function paint(e, v) {
       e.className = 'btn' + (v.kind === 'fix' || v.primary ? ' fix' : '') + (v.danger ? ' danger' : '') + (v.sub ? ' sub' : '');

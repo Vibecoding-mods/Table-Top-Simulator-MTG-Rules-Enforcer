@@ -132,7 +132,7 @@ async function replay(name, r, h, seat) {
   const out = [];
   out.chatLines = []; // (what the bridge itself said to the table while replaying: the recorded chats are only what the engine game made it say then; 2026-11-27)
   for (const st of r.steps.filter((s) => s.kind === "bridge")) {
-    if (!st.board) { out.push({ st, shown: st.shown, sent: st.sent, msg: null, chats: [] }); continue; } // (a key recording's step without its board: as recorded)
+    if (!st.board) { ok(`${name}: every recorded question has its board (a boardless step would compare the recording with itself)`, false, JSON.stringify(st.prompt?.promptId)); continue; }
     const got = await ask(h, seat, st);
     let sent = got.sent;
     if (st.click) {
@@ -214,7 +214,7 @@ async function replay(name, r, h, seat) {
       turns.push({ turn: gv.turn, life: gv.players[0].life, faeries: bf.filter((c) => /^Faerie Rogue/.test(c.identity?.name || "")).length, counters: bf.reduce((n, c) => n + ((c.counters || {}).P1P1 || 0), 0) });
     }
     same("live-rewind: Blue's turns 2, 4, 6 and 8 seen", turns.map((t) => t.turn), [2, 4, 6, 8]);
-    ok("live-rewind: each of Blue's turns changes the board: life down, a Faerie more, a +1/+1 counter more", turns.slice(2).every((t, i) => t.life < turns[i + 1].life && t.faeries > turns[i + 1].faeries && t.counters > turns[i + 1].counters), JSON.stringify(turns));
+    ok("live-rewind: Blue's turns 6 and 8 each change the board from the turn before (turn 4 only gains a counter): life down, a Faerie more, a +1/+1 counter more", turns.slice(2).every((t, i) => t.life < turns[i + 1].life && t.faeries > turns[i + 1].faeries && t.counters > turns[i + 1].counters), JSON.stringify(turns));
     const end = r.steps.filter((x) => x.board).at(-1).board.gameView;
     ok("live-rewind: the engine recorded restore points, past the first turns", (end.checkpoints || []).length >= 20, (end.checkpoints || []).length);
     const { t } = await tableOf(h, seat, end);
@@ -228,11 +228,10 @@ async function replay(name, r, h, seat) {
     const ev = (applied.events || []).find((e) => e.how === "setInMotion");
     ok("live-archenemy: the engine set a scheme in motion on turn 1, at White's first main phase", ev && applied.turn === 1, JSON.stringify(ev));
     const sb = (r.schemeBoards || [])[0]?.gameView;
-    const { t, stat } = await tableOf(h, seat, sb || applied);
+    const { t } = await tableOf(h, seat, sb || applied);
     ok("live-archenemy: the table gets it as the scheme set in motion (schemeNow, seq 1), the scheme the engine set in motion", t?.schemeNow?.seq === 1 && t.schemeNow.card?.id === ev?.cardId, JSON.stringify(t?.schemeNow).slice(0, 200));
     ok("live-archenemy: the table's teams name White the archenemy", t?.teams?.archenemy === "White", JSON.stringify(t?.teams));
     ok("live-archenemy: White's row says archenemy, with the scheme deck", t?.players.find((p) => p.color === "White")?.arch === true && typeof t.players.find((p) => p.color === "White").schemeDeck === "number");
-    void stat;
   }, "arch4");
   // (c) art and effects: a double-faced card on the battlefield and in hand, a Treasure, and Raise the Alarm's two tokens
   await scenario("live-art", async (r, h, seat, applied) => {

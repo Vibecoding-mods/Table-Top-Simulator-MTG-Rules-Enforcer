@@ -453,7 +453,7 @@ const blockP = prompt("chooseBlockers", { error: "", attackers: [
   { attackerId: "engine-card-134", validBlockerIds: ["engine-card-35", "engine-card-75"], minBlockers: 1 },
   { attackerId: "engine-card-200", validBlockerIds: ["engine-card-75"], minBlockers: 2, mustBeBlocked: true }] });
 add(promptCase("block: shown", D2.board, blockP, []));
-add(promptCase("block: one blocker picked twice keeps the last", D2.board, blockP, [["engine-card-75|engine-card-134", "engine-card-75|engine-card-200"]]));
+add(promptCase("block: one blocker picked on two attackers declares both", D2.board, blockP, [["engine-card-75|engine-card-134", "engine-card-75|engine-card-200"]]));
 add(promptCase("block: no blocks", D2.board, blockP, [[]]));
 const cards3 = [H(43), H(35), H(75)];
 add(promptCase("scry 3: bottom one, order the other two", D2.board, prompt("scry", { zones: ["libraryTop", "libraryBottom"], cards: cards3, presentation: { title: "Scry 3" } }), [["engine-card-35"], ["engine-card-75"]]));

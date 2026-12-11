@@ -156,7 +156,8 @@ const opt = (p, id) => (p?.options || []).find((o) => o.id === id);
       const h = harness.load();
       const { seat } = setup(h, bf);
       h.B.onPrompt(seat, pay(620, cost, acts(bf))); await h.flush();
-      ok(`none: ${what}`, !ids(shown(h).pop()).includes("__sacx"), labels(shown(h).pop()));
+      const last = shown(h).pop();
+      ok(`none: ${what}`, !!last && (last.options || []).length > 0 && !ids(last).includes("__sacx"), last ? labels(last) : "no payment question was shown");
       harness.restore();
     }
   }

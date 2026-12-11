@@ -1,5 +1,7 @@
 // Plays debug scenarios (scenarios/*.json) on the real engine, headless, with the sandboxed bridge in the loop, and
 // records what happened for tests/test_bridge_scenario_checks.js (tests/golden/fixtures/scenario-checks.json).
+// (A plan with a `table` starts a four-seat game instead, White as the host: 2hg is shared team turns, arch4 is Archenemy with a
+// schemes list. The rest of this describes the two-player game.)
 // A two-player Commander game through ManaBrewEngineAdapter (engine/checks/HeadlessGameServer.java): Blue (player-0,
 // the host) against one Forge AI. At Blue's first main phase with nothing on the stack, the engine's board and question
 // go into the bridge (tests/bridge-harness.js), Blue types "mtg debug <name>", and the bridge's own applyState goes to
@@ -92,7 +94,8 @@ async function play(s, name) {
   const rec = { scenario: name, scenarioFile: JSON.parse(fs.readFileSync(path.join(ROOT, "scenarios", `${name}.json`), "utf8")), steps: [], problems: [] };
   const T2 = plan.table === "2hg", A4 = plan.table === "arch4";
   const HOST = T2 || A4 ? "White" : "Blue";
-  const SCHEMES = (() => { const j = require(path.join(ROOT, "bridge", "forge-schemes.json")); return [...j.schemes, ...(j.ongoing || [])].slice(0, 20); })();
+  // (only the Archenemy table uses the list, so a scenario that never needs it is not stopped by a missing file)
+  const SCHEMES = !A4 ? [] : (() => { const j = require(path.join(ROOT, "bridge", "forge-schemes.json")); return [...j.schemes, ...(j.ongoing || [])].slice(0, 20); })();
   const players = T2 || A4
     ? [["White", "neheb_minotaur_commander", false, 1], ["Red", "ashling_limitless_commander", true, T2 ? 1 : 2], ["Yellow", "ramses_commander", true, 2], ["Blue", "real_teval_commander", true, 2]]
       .map(([n, d, ai, team]) => ({ name: n, ...deckOf(d), team, ...(ai ? { ai: true, bot: true } : {}),

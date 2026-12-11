@@ -266,7 +266,7 @@ namespace MtgCompanion
             tray.Text = "MTG: starting";
             tray.Visible = true;
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowMe(); };
-            tray.BalloonTipClicked += (s, e) => { if (OpenStatus != null) ShowMe(); };
+            tray.BalloonTipClicked += (s, e) => ShowMe(); // (ShowMe falls back to this window when no page hook is set, c15-1)
 
             c.Changed += () => { try { if (IsHandleCreated) BeginInvoke((Action)Render); } catch { } };
             c.UpdateOffered += r => { try { if (IsHandleCreated) BeginInvoke((Action)(() => OfferUpdate(r))); } catch { } };
@@ -390,7 +390,7 @@ namespace MtgCompanion
             object ra = rb == null ? null : ((List<object>)rb["actions"]).FirstOrDefault(a => J.Str(a, "id") == "update-revert");
             string rl = ra == null ? "Revert update" : J.Str(ra, "label");
             if (miRevert.Text != rl) miRevert.Text = rl;
-            miRevert.Enabled = ra != null && J.Get(ra, "enabled") is bool && (bool)J.Get(ra, "enabled");
+            miRevert.Enabled = ra != null && J.Bool(ra, "enabled");
             miRevert.ToolTipText = ra == null ? "" : J.Str(ra, "title");
             restartBtn.Enabled = miRestart.Enabled = !locked && !c.Observe;
             tips.SetToolTip(restartBtn, locked ? Logic.LockText(g) : "Stops the bridge, restarts relay and room, then starts the bridge again.");
@@ -403,7 +403,7 @@ namespace MtgCompanion
             var worst = Logic.Overall(c.Rows.Select(r => r.V.Light), c.EverythingStopped || needsStart);
             // (a gold dot in the corner while an update is offered or waits to install: Updates.TrayDotTag)
             string updTag = Updates.TrayDotTag(u, c.L.Friend, c.Observe);
-            var icon = Icons.Tray(worst == Light.Grey ? Light.Grey : worst, updTag != null);
+            var icon = Icons.Tray(worst, updTag != null);
             if (tray.Icon != icon) { tray.Icon = icon; Icon = icon; }
             var red = c.Rows.FirstOrDefault(r => r.V.Light == Light.Red);
             string tip = red != null ? "MTG: " + red.Name + " problem"
@@ -447,7 +447,7 @@ namespace MtgCompanion
         {
             using (var d = new Form { Text = "MTG Companion", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, ClientSize = new Size(460, 170), Font = Font, ShowInTaskbar = true, TopMost = true })
             {
-                var text = new Label { Text = r.Text + "\r\n\r\nThe update waits until no game is on. It stops the bridge for a moment, keeps a copy of the old files, and goes back to them if anything fails.", Location = new Point(14, 12), Size = new Size(432, 100) };
+                var text = new Label { Text = r.Text + "\r\n\r\nDuring a game it only downloads, and installs 2 minutes after the game ends. It stops the bridge for a moment, keeps a copy of the old files, and goes back to them if anything fails.", Location = new Point(14, 12), Size = new Size(432, 100) };
                 var now = new Button { Text = "Update now", DialogResult = DialogResult.OK, AutoSize = true, Location = new Point(250, 126) };
                 var later = new Button { Text = "Later", DialogResult = DialogResult.Cancel, AutoSize = true, Location = new Point(360, 126) };
                 d.Controls.AddRange(new Control[] { text, now, later });
@@ -539,7 +539,7 @@ namespace MtgCompanion
             if (MessageBox.Show(this, msg, "Limit Docker's CPU use", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             try
             {
-                Logic.WriteWslLimits(file, now, 2, "8GB");
+                Probes.WriteWslLimits(file, now, 2, "8GB");
                 Log.Write("wrote " + file + " (processors=2, memory=8GB), on the user's click");
                 MessageBox.Show(this, "Saved. It takes effect after WSL restarts (restart the PC, or quit Docker Desktop and run \"wsl --shutdown\" yourself).", "MTG Companion");
             }

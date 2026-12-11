@@ -44,22 +44,6 @@ function readFormat(text) {
   return { name: kv.name, sets: list(kv.sets, ","), banned: list(kv.banned, ";"), restricted: list(kv.restricted, ";"),
     additional: list(kv.additional, ";"), rarities: list(kv.rarities, ",") };
 }
-// set code (upper case) -> the card names of its printings
-function readEditions(dir) {
-  const bySet = new Map();
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".txt"))) {
-    const s = sections(fs.readFileSync(path.join(dir, f), "utf8"));
-    const code = (s.metadata || []).map((l) => /^Code=(.+)$/i.exec(l)?.[1]).find(Boolean);
-    if (!code) continue;
-    const names = bySet.get(code.trim().toUpperCase()) || new Set();
-    for (const [sec, lines] of Object.entries(s)) {
-      if (!PRINTING_SECTIONS.has(sec)) continue;
-      for (const l of lines) { const m = CARD_LINE.exec(l); if (m && m[3].trim()) names.add(m[3].trim()); }
-    }
-    bySet.set(code.trim().toUpperCase(), names);
-  }
-  return bySet;
-}
 // The legal names of format `fmt` as the bridge looks them up (forge-cards.json's names: a back face or a split half
 // typed in an edition file maps to the card), plus what Forge's file says. A card in a listed set and not banned is
 // legal (GameFormat.buildFilter: printed in an allowed set, then the ban list); rarities are left to the reader.
@@ -68,7 +52,7 @@ function legalNames(fmt, bySet, index) {
   const banned = new Set(fmt.banned.map(canon));
   const legal = new Set();
   const missing = fmt.sets.filter((c) => !bySet.has(c.toUpperCase()));
-  for (const code of fmt.sets) for (const n of bySet.get(code.toUpperCase()) || []) { const c = canon(n); if (!banned.has(c)) legal.add(c); }
+  for (const code of fmt.sets) for (const n of bySet.get(code.toUpperCase())?.keys() || []) { const c = canon(n); if (!banned.has(c)) legal.add(c); }
   for (const n of fmt.additional) legal.add(canon(n));
   return { sets: fmt.sets, missingSets: missing, banned: [...banned].sort(), restricted: fmt.restricted.map(canon).sort(),
     rarities: fmt.rarities, legal: [...legal].sort((a, b) => a.localeCompare(b)) };
@@ -100,7 +84,7 @@ function buildFormats() {
   const res = path.resolve(option("res", path.join(root, "manabrew", "forge", "forge-gui", "res")));
   const only = option("only", "Standard").split(",").map((x) => x.trim()).filter(Boolean);
   const index = JSON.parse(fs.readFileSync(path.join(root, "bridge", "forge-cards.json"), "utf8")).index;
-  const bySet = readEditions(path.join(res, "editions"));
+  const bySet = readPrintings(path.join(res, "editions"));
   let commit = null;
   try { commit = execFileSync("git", ["-C", res, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(); } catch { /* not a git checkout */ }
   const formats = {};
@@ -134,7 +118,7 @@ const FORGE_LISTS = { standard: "Sanctioned/Standard.txt", pioneer: "Sanctioned/
   legacy: "Sanctioned/Legacy.txt", vintage: "Sanctioned/Vintage.txt", pauper: "Sanctioned/Pauper.txt", historic: "Sanctioned/Historic.txt",
   commander: "Casual/Commander.txt", predh: "Casual/PreDH.txt", premodern: "Casual/Premodern.txt",
   timeless: "Archived/Timeless/", alchemy: "Archived/Alchemy/" };
-// set code -> Map(card name -> Set of rarity letters), the printing sections only (as readEditions)
+// set code (upper case) -> Map(card name -> Set of rarity letters), the printing sections only
 function readPrintings(dir) {
   const bySet = new Map();
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".txt"))) {

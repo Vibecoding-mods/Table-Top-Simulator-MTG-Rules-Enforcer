@@ -29,7 +29,7 @@ for (const d of decks) {
 }
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : "-");
 const out = [`# Hand-play sweep (${new Date().toISOString().slice(0, 16).replace("T", " ")})`, "",
-  `${games} of ${decks.length} decks played. A gesture counts as **got it** when the engine did what the gesture meant within 4 s; **refused** when it didn't but the table told the player why (no mana, no legal target...); **missed** otherwise.`, "",
+  `${games} of ${decks.length} decks played. A gesture counts as **got it** when the engine did what the gesture meant within a few seconds; **refused** when it didn't but the table told the player why (no mana, no legal target...); **missed** otherwise.`, "",
   "| Gesture | Tried | Got it | Refused (said why) | Missed |", "|---|---|---|---|---|"];
 for (const [k, s] of Object.entries(kinds).sort()) out.push(`| ${k} | ${s.tried} | ${s.ok} (${pct(s.ok, s.tried)}) | ${s.refused} | ${s.tried - s.ok - s.refused} |`);
 const realMiss = missed.filter((m) => !m.refused);

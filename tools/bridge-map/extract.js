@@ -1,4 +1,6 @@
 // Lists every function in a JS file with its line, size, leading comment, calls and callers: node extract.js <file> <out.json>
+// Calls and callers are matched by name (a call counts when the name is followed by "(" and not preceded by "."), so they are approximate:
+// same-named locals and calls inside strings are not told apart, and class methods are not tracked as callees.
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[2], "utf8").split(/\r?\n/);
 const defs = [];
@@ -20,9 +22,10 @@ for (let i = 0; i < src.length; i++) {
 }
 for (let d = 0; d < defs.length; d++) defs[d].end = (defs[d + 1]?.line || src.length + 1) - 1;
 const names = new Set(defs.filter((d) => d.kind === "function").map((d) => d.short));
+const callRe = new Map([...names].map((n) => [n, new RegExp(`(?<![.\\w])${n}\\s*\\(`)]));
 for (const d of defs) {
   const body = src.slice(d.line, d.end).filter((l) => !/^\s*\/\//.test(l)).join("\n");
-  d.calls = [...names].filter((n) => n !== d.short && new RegExp(`\\b${n}\\b\\s*\\(`).test(body));
+  d.calls = [...names].filter((n) => n !== d.short && callRe.get(n).test(body));
   d.size = d.end - d.line + 1;
 }
 for (const d of defs) d.callers = defs.filter((x) => x.calls.includes(d.short)).map((x) => x.name);

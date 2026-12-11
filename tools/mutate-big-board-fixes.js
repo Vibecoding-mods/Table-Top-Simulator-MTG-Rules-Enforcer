@@ -47,7 +47,8 @@ const NAMES = [...new Set(MUTATIONS.map((m) => m[4]))];
 const runTest = (extra) => {
   const r = spawnSync("java", ["-cp", [extra, tests, JAR].filter(Boolean).join(path.delimiter), "forge.harness.host.BigBoardFixesTest"], { cwd: TREE, encoding: "utf8", timeout: 600000 });
   const lines = `${r.stdout}${r.stderr}`.split("\n").filter((l) => l.startsWith("FAIL ") && !l.startsWith("FAIL BigBoardFixesTest"));
-  return lines.map((l) => NAMES.find((n) => l.startsWith(`FAIL ${n}:`)) || l.slice(5, 80));
+  if (r.status !== 0 && !lines.length) return [`CRASH exit ${r.status}${r.error ? ` (${r.error.code})` : ""}`]; // (a class that cannot start, or times out, prints no FAIL line: the baseline is red and no mutant is caught by it)
+  return lines.map((l) => NAMES.find((n) => l.startsWith(`FAIL ${n}:`) || l === `FAIL ${n}`) || l.slice(5, 80));
 };
 const base = runTest(null);
 if (base.length) { console.log(`BASELINE FAILS: ${base.join(", ")}`); process.exit(1); }
@@ -63,7 +64,7 @@ try {
     fs.mkdirSync(out);
     let failed = null;
     try {
-      const next = src.replace(from, to);
+      const next = src.replace(from, () => to);
       fs.writeFileSync(f, crlf ? next.replace(/\n/g, "\r\n") : next);
       const c = javac(out, [f]);
       failed = c.status === 0 ? runTest(out) : [`COMPILE ERROR ${c.stderr.split("\n")[0]}`];

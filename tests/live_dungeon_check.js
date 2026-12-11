@@ -56,7 +56,7 @@ const keep = (what, g) => saved.push({ what, turn: g.turn, step: g.step, dungeon
   command: zoneCards(g, "command", S.H).map((c) => ({ id: c.id, name: cname(c), types: c.types, text: c.text })) });
 const sameList = (a, b) => JSON.stringify([...(a || [])].map(String)) === JSON.stringify([...(b || [])].map(String));
 
-// S.state: setup -> v1 .. v4 (Veteran Dungeoneer each) -> init (Seasoned Dungeoneer) -> upkeep -> steal -> attack -> end
+// S.state: setup -> v (S.step 0..3 indexes LOST_STEPS: Veteran Dungeoneer each) -> init (Seasoned Dungeoneer) -> upkeep -> steal -> attack -> end
 // S.want: the room to answer the next room question with
 const S = { state: "setup", H: null, AI: [], fixId: 400, asked: [], want: null, cast: null, castTries: 0, turn0: null, pre: null, payTries: 0 };
 
@@ -163,12 +163,13 @@ function choose(c, p, g, input) {
     return pick(/./);
   }
   if (labels.some((l) => l === LOST)) {
-    check(labels.includes(LOST) && labels.includes("Tomb of Annihilation") && labels.includes("Dungeon of the Mad Mage") && !labels.includes(UNDER),
+    check(labels.includes("Tomb of Annihilation") && labels.includes("Dungeon of the Mad Mage") && !labels.includes(UNDER),
       `the first venture asks which dungeon: the three, not Undercity (${labels.join(", ")})`);
     return pick(new RegExp(`^${LOST}$`));
   }
   const names = labels.map((l) => l.split(" — ")[0].trim());
   const here = room(g), from = here ? roomOf(g, here) : null;
+  check(!!from, `the state names the current room at a room question (room ${here}, ${names.join(", ")})`);
   if (from) check(sameList(names, from.next), `the room question in ${here} lists the state's next rooms (${names.join(", ")} vs ${(from.next || []).join(", ")})`);
   if (S.want && names.includes(S.want)) return pick(new RegExp(`^${S.want.replace(/[!?.]/g, "\\$&")}\\b`));
   note(`room question not planned for: ${JSON.stringify(labels)}`);
