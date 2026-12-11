@@ -602,7 +602,7 @@ async function main() {
     "source/build-images.sh": path.join(repo, "engine", "build-images.sh"),
   };
   for (const [to, from] of Object.entries(licences)) if (!fs.existsSync(from)) stop(`LICENSES/${to} would come from ${from}, which is missing`);
-  // (all six data files, as the Windows builder: a missing forge-formats/legality/schemes.json was shipped without a word)
+  // (all seven data files, as the Windows builder: a missing forge-formats/legality/schemes.json was shipped without a word)
   for (const f of pack.BRIDGE_DATA) if (!fs.existsSync(path.join(repo, "bridge", f))) stop(`bridge/${f} is missing`);
   const pinned = (name) => (fs.readFileSync(licences["source/build-images.sh"], "utf8").match(new RegExp(`^${name}=(\\w+)`, "m")) || [])[1] || "?";
 

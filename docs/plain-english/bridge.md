@@ -25,6 +25,28 @@ deck still passed the new list. The game log's last line names the format ("Game
 The format's name is read the same way everywhere: "Pauper Commander", "pauper commander" and "paupercommander" are one
 format, both for the deck check and for the ban-list count the table's Banned list button shows.
 
+### Commander deck rules (2026-12-10)
+
+In the four named Commander formats (Commander, Duel Commander, Pauper Commander, PreDH) the bridge now also checks the
+commander and the deck's colours, and a deck that breaks them can't start the game:
+
+- **Colours.** Every card must fit inside the commander's colour identity (both commanders' together for a pair). A
+  Killian deck (white and black) with Counterspell and an Island is told "Not in Killian's colours (white/black):
+  Counterspell, Island". Basic lands count by their colour; Wastes and other colourless cards fit any deck.
+- **Who can be the commander.** A legendary creature, a legendary Vehicle or Spacecraft that becomes a creature, or a
+  card that says it can be your commander. In Pauper Commander instead: a creature, Vehicle or Spacecraft that was
+  printed at uncommon in a paper or Magic Online set (MTG Arena-only printings don't count).
+- **Two commanders** only as a real pair: both with Partner, two cards that "Partner with" each other, the same
+  "Partner—" kind (Friends forever, for one), Choose a Background with a Background, or Doctor's companion with a Doctor.
+  Three or more commanders is never allowed.
+
+In Casual Commander (the table's default) the same things are said under "Check:" as advice, and the deck is still ready,
+just as its 100-card and one-copy checks already were.
+
+What the bridge knows about each card comes from Scryfall's card text, downloaded with the daily ban list. Until that
+download has happened, the named formats say these checks were not made (the deck isn't stopped for it). Which cards
+were printed at uncommon comes from Forge's own set lists, kept in `bridge/forge-uncommons.json`.
+
 ## Custom bans (2026-12-01, bridge/custom-bans.js)
 
 The host can keep a house ban list on top of any format's own, Casual Commander included: single cards, a colour (by

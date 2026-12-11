@@ -5,6 +5,7 @@
 // card names, ban list and restricted list, from a local Forge checkout's own format and edition files (no container).
 //   node build-forge-card-index.js --formats [--res <forge>/forge-gui/res] [--only Standard,Pioneer]
 // With --legality, builds bridge/forge-legality.json, the offline ban list fallback (see buildLegality).
+// With --uncommons, builds bridge/forge-uncommons.json, Pauper Commander's commanders by rarity (see buildUncommons).
 const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -193,6 +194,56 @@ function buildLegality() {
   console.log(`${Object.keys(cards).length} names -> ${out}`);
 }
 
+// ───────── Pauper Commander's commanders (--uncommons) ─────────
+// bridge/forge-uncommons.json: the cards that may be a Pauper Commander commander by rarity, a creature, Vehicle,
+// Spacecraft or Background
+// (the front face's Types line) printed at uncommon in a paper or Magic Online set. Forge's edition files mark the rarity
+// per printing (CARD_LINE); Magic Online and MTG Arena sets are both Type=Online, told apart by date: every Online set
+// before Arena (2018-07) is Magic Online's, every later one Arena's (checked 2026-12-10 on Forge's 59 Online sets).
+// Type=Funny sets (silver border, acorn) don't count. Names are the engine's (forge-cards.json).
+//   node build-forge-card-index.js --uncommons [--res <forge>/forge-gui/res]
+const ARENA_FROM = "2018-07-01";
+function buildUncommons() {
+  const root = path.join(__dirname, "..");
+  const res = path.resolve(option("res", path.join(root, "manabrew", "forge", "forge-gui", "res")));
+  const index = JSON.parse(fs.readFileSync(path.join(root, "bridge", "forge-cards.json"), "utf8")).index;
+  const canon = (n) => index[norm(n)] || null;
+  const printed = new Set();
+  let sets = 0;
+  for (const f of fs.readdirSync(path.join(res, "editions")).filter((x) => x.endsWith(".txt"))) {
+    const s = sections(fs.readFileSync(path.join(res, "editions", f), "utf8"));
+    const meta = Object.fromEntries((s.metadata || []).map((l) => [l.slice(0, l.indexOf("=")).trim().toLowerCase(), l.slice(l.indexOf("=") + 1).trim()]));
+    const type = String(meta.type || "").toLowerCase();
+    if (type === "funny" || (type === "online" && String(meta.date || "") >= ARENA_FROM)) continue;
+    sets++;
+    for (const [sec, lines] of Object.entries(s)) {
+      if (!PRINTING_SECTIONS.has(sec)) continue;
+      for (const l of lines) { const m = CARD_LINE.exec(l); if (m && m[2] === "U" && m[3].trim()) { const c = canon(m[3].trim()); if (c) printed.add(c); } }
+    }
+  }
+  // the creatures, Vehicles, Spacecraft and Backgrounds among them, by the script's first Types line (the front face)
+  const kinds = new Map();
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(p); continue; }
+      if (!e.name.endsWith(".txt")) continue;
+      const t = fs.readFileSync(p, "utf8");
+      const name = /^Name:(.+)$/m.exec(t)?.[1].trim();
+      const types = /^Types:(.+)$/m.exec(t)?.[1] || "";
+      const c = name ? canon(name) : null;
+      if (c && !kinds.has(c)) kinds.set(c, /\b(Creature|Vehicle|Spacecraft|Background)\b/.test(types));
+    }
+  };
+  walk(path.join(res, "cardsfolder"));
+  const names = [...printed].filter((n) => kinds.get(n)).sort((a, b) => a.localeCompare(b));
+  let date = option("date", null);
+  if (!date) try { date = execFileSync("git", ["-C", res, "log", "-1", "--format=%cs"], { encoding: "utf8" }).trim(); } catch { /* not a git checkout */ }
+  const out = path.join(root, "bridge", "forge-uncommons.json");
+  fs.writeFileSync(out, JSON.stringify({ source: "forge", date, built: new Date().toISOString(), arenaFrom: ARENA_FROM, names }) + "\n");
+  console.log(`${sets} paper and Magic Online sets, ${printed.size} names printed at uncommon, ${names.length} creatures, Vehicles, Spacecraft or Backgrounds -> ${out}`);
+}
+
 // ───────── card names (the default) ─────────
 function buildIndex() {
   const CONTAINER = process.argv[2] || "stack-forge-room-1";
@@ -228,5 +279,5 @@ END{if(n)print s "\\t" out}`;
   console.log(`${cards} cards, ${Object.keys(index).length} lookup names → ${out}`);
 }
 
-if (require.main === module) { if (process.argv.includes("--legality")) buildLegality(); else if (process.argv.includes("--formats")) buildFormats(); else buildIndex(); }
+if (require.main === module) { if (process.argv.includes("--uncommons")) buildUncommons(); else if (process.argv.includes("--legality")) buildLegality(); else if (process.argv.includes("--formats")) buildFormats(); else buildIndex(); }
 module.exports = { sections, readFormat, legalNames, CARD_LINE, PRINTING_SECTIONS };

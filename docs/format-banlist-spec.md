@@ -1,6 +1,7 @@
 # Formats and ban lists spec: a Format button, ban and restricted switches, an always-current ban list
 
-Status: written 2026-11-18 as a spec. **Built since** (checked 2026-11-27): `bridge/legality.js` and `legality-worker.js` (the ban-list cache and its refresh), `format-rules.js`, and the table's Format button. Where the build differs from the text below: the refresh timer ticks **hourly** and a check is due **a day after the last one** (not every 12 hours, §4.2); **Old School is left out** of the bridge's format list (`KEYS` in `legality.js`: Forge has no list for it, so `has("oldschool")` is false and the table skips it, although `ENGINE_FORMATS` in the renderer still names it). Code lines are from main at `e24696a` (2026-11-18); other
+Status: written 2026-11-18 as a spec. **2026-12-10:** colour identity and commander eligibility built (§5.4: problems in
+the named Commander formats, warnings in Casual Commander). **Built since** (checked 2026-11-27): `bridge/legality.js` and `legality-worker.js` (the ban-list cache and its refresh), `format-rules.js`, and the table's Format button. Where the build differs from the text below: the refresh timer ticks **hourly** and a check is due **a day after the last one** (not every 12 hours, §4.2); **Old School is left out** of the bridge's format list (`KEYS` in `legality.js`: Forge has no list for it, so `has("oldschool")` is false and the table skips it, although `ENGINE_FORMATS` in the renderer still names it). Code lines are from main at `e24696a` (2026-11-18); other
 work moves them.
 
 ## What the owner wants
@@ -167,9 +168,7 @@ So everything keyed on `ENGINE_GAME_MODE` / `gameMode.mode` keeps working: life,
 - **Life totals other than 40 / 20.** Duel Commander and Pauper Commander have their own starting life. In v1 they
   start at the Commander 40 (the format's own rule is said in its tooltip). Changing it needs a life override in the
   relay/node, because the harness takes life from `forVariants` (game-modes-spec §1).
-- **Colour identity and commander eligibility** (legendary creature, Pauper Commander's uncommon commander). Neither
-  the bridge nor Forge's harness checks them today. Scryfall's bulk file has `color_identity` and `type_line`, so the
-  builder keeps them (§4.3), and a later slice can add the check cheaply.
+- ~~**Colour identity and commander eligibility**~~ **Built 2026-12-10: §5.4.**
 - **Brawl, Standard Brawl, Oathbreaker** as playable formats (§9).
 - **AI decks** are not checked against the format's lists. The host chose them. Start says so once: "AI decks are
   not checked against Modern's ban list." Our own presets are still filtered for 60-card legality, as `presetsFor`
@@ -313,6 +312,48 @@ could change.
   Modern (banned cards allowed by the host: Up the Beanstalk)", so nobody is surprised.
 - **Restricted off:** the restricted line goes. The cards count against the normal limit (4, or 1 in a singleton
   format).
+
+### 5.4 The commanders and the colour identity (built 2026-12-10)
+
+`formatRules.commanderChecks(format, cards, commanders, { facts, uncommon })` (`bridge/format-rules.js`). It is called by
+`formatProblems` for the four named Commander formats (its lines are **problems**, right after the shape lines), and by
+`checkDeck` for Casual Commander (its lines are **warnings**, "Check: ...", as the 100-card and singleton ones, §12.3).
+
+| Check | Rule | Line |
+|---|---|---|
+| Colour identity | every card of the 99 (basic lands too: an Island is `U`; Wastes and other colourless cards fit any deck) within the union of the commanders' `color_identity` (hybrid and Phyrexian symbols as Scryfall counts them) | `Not in Killian's colours (white/black): Counterspell, Island` (a pair: "Kraum and Tymna the Weaver's colours") |
+| Eligible | a legendary creature; a legendary Vehicle, or a legendary Spacecraft whose text makes it an artifact creature (it has a P/T box: Hearthhull, the Worldseed leads a 2025 precon); a card that says "can be your commander"; Grist's "isn't on the battlefield, it's a ... creature"; a Background only beside a commander with Choose a Background | `can't be your commander: Llanowar Elves (not legendary)` |
+| Pauper Commander | instead of legendary: a creature, Vehicle or Spacecraft printed at uncommon in a paper or Magic Online set, not legendary-bound (pdhhomebase.com/rules, read 2026-12-10). Its 99 stay Scryfall's `paupercommander` status (§5.3) | `can't be your commander: Kykar, Wind's Fury (never printed at uncommon); a Pauper Commander commander is a creature, Vehicle or Spacecraft printed at uncommon` |
+| Pairs | two commanders: Partner + Partner; Partner with each other (both directions); the same "Partner—<kind>" (Friends forever, Survivors, Character select, ...; the older "Friends forever" line too); Choose a Background + a Background; Doctor's companion + a Time Lord Doctor | `Kraum, Ludevic's Opus and Urza, Lord High Artificer can't be your commanders together: two commanders need ...` |
+| Count | at most two commanders (checked with no card data too) | `more than two commanders: ...` |
+
+The data:
+- **facts(name)** (`cardFacts` in `bridge.js`): the front face's type line and oracle text (one ability a line) and the
+  card's `color_identity`, from `card-text.json` (`customBans.cardFacts`, the same parsed file the custom bans read, by
+  full, slashed or front-face name). Without the card text, the identity alone from the cache's `identity`
+  (`loadLegality().identity(name)`, full names only); the commander is then "not checked". No card data at all: the
+  named formats warn "colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh
+  downloads it)"; Casual Commander says nothing. A name the data lacks: "not in the card text, so their colour identity
+  or commander rules weren't checked: ...". Neither stops the deck.
+- **uncommon(name)**: `bridge/forge-uncommons.json`, built by `node tools/build-forge-card-index.js --uncommons` from the
+  pinned Forge's edition files (rarity per printing) and card scripts (front-face Types: Creature, Vehicle, Spacecraft
+  or Background). Magic Online and MTG Arena sets are both `Type=Online` in Forge: those dated before 2018-07 (Arena's
+  launch) count as Magic Online, later ones as Arena and don't count. `Type=Funny` sets don't count. Committed (Forge
+  data, GPL), shipped in friend packages (`BRIDGE_DATA`). Missing: the commander's rarity is "not checked".
+- The checks look at the commanders' **front face** (a double-faced commander's back face doesn't make it eligible).
+
+Not checked (accepted): the Doctor's companion rule's "the Doctor has no other partner ability"; colour choices of The
+Prismatic Piper / Faceless One (their identity is colourless, as the rules say); companions.
+
+Presets: `presetsFor` filters a named Commander format's presets with the whole `deckFormatCheck`, so these checks too.
+With the live card text (2026-12-10), of the 42 Commander presets two test decks fail identity (`ai_bigboard`: Errant
+with off-colour mana rocks; `test_rules_sac`: Rograkh with Phyrexian Tower) and are hidden in the named formats only.
+Casual Commander's presets, AI decks at Start ("AI decks are not checked", §3.3) and Commander AI deck lists are unchanged.
+
+Tests: `tests/test_bridge_commander_rules.js` (a gate: the rules, each named format end to end through READY, Casual's
+warnings, the data fallbacks, and every named format's shape: 100/singleton with Relentless Rats, Shadowborn Apostle,
+Persistent Petitioners, Dragon's Approach, Seven Dwarves 7, Nazgûl 9; 60+, 15 sideboard, 4 copies, restricted 1). Break-it:
+`tools/mutate-commander-rules.js` (39 mutations, all caught, 2026-12-10).
 
 ## 6. Table and bridge pieces
 
@@ -548,7 +589,7 @@ does not read the list from the bridge.
   Standard Brawl.
 - **Oathbreaker:** a signature-spell zone on the table and the Oathbreaker variant end to end.
 - **Starting life per format** (Duel Commander, Pauper Commander), via a node/relay life override.
-- **Colour identity and commander eligibility** from the cache's `identity` and type line (§3.3).
+- ~~Colour identity and commander eligibility~~: built 2026-12-10 (§5.4).
 
 ## 10. Open questions for the owner
 
@@ -560,6 +601,10 @@ does not read the list from the bridge.
    Is that what you want, or should Banned off also let not-legal cards through?
 3. **Commander deck shape.** In the named Commander formats, should a deck that isn't exactly 100 cards, or has two
    of a non-basic card, **stop** the game (proposed), or stay a warning as it is now?
+
+4. **(2026-12-10) Casual Commander and the commander checks.** Colour identity, commander eligibility and partner pairs
+   (§5.4) stop the deck in the four named Commander formats, and are only warnings in Casual Commander, the default, as
+   its 100 cards and singleton are (§12.3). Should Casual Commander block them too? Not changed until you say.
 
 ## 11. Effort (estimate, tests included)
 
