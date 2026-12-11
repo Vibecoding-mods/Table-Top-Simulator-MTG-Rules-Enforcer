@@ -57,6 +57,9 @@ const TABLES = [
 const ENCODER_MODULES = [/Easy Modules Unified/, /^πKeywords$/, /^Morphin' Time$/, /^πNotepad$/, /^Auto Player Promoter$/,
   /^Sticker Encoder$/, /^Color Module$/, /^πCounter$/, /^Phasing$/];
 const BAGS = [/^Drafting tools$/, /^Pie's MTG Enablers$/];
+// (modules the table's author may have taken out already: nothing to remove then. The Auto Player Promoter was gone from
+// the Workshop table's 2026-12-11 update; the engine copy promotes every seated player itself, make-engine-copy.js)
+const MAY_BE_GONE = [/^Auto Player Promoter$/];
 
 const nameOf = (o) => String(o.Nickname || "").replace(/\[\/?[a-z0-9]*\]/gi, "").replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean).join(" ");
 const r3 = (n) => { const v = Math.round(Number(n) * 1000) / 1000; return Object.is(v, -0) ? 0 : v; };
@@ -188,7 +191,7 @@ function extract(save) {
   const under = top.filter((o) => o.Transform.posY < 0);
   for (const re of ENCODER_MODULES) {
     const hit = under.filter((o) => /^PiecePack_/.test(o.Name) && re.test(nameOf(o)));
-    if (!hit.length) errors.push(`remove: no Encoder module matching ${re}`);
+    if (!hit.length && !MAY_BE_GONE.some((g) => g.source === re.source)) errors.push(`remove: no Encoder module matching ${re}`);
     remove.push(...hit.map((o) => o.GUID));
   }
   const importers = named(/^rikrassen's MTG Deck\/Draft\/Cube Importer$/).sort((a, b) => a.Transform.posX - b.Transform.posX);
