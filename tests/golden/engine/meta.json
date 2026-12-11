@@ -1,0 +1,32 @@
+{
+ "capturedFrom": {
+  "tag": "deployed",
+  "harness": "mtg-harness-test:eb-469287f366d4",
+  "node": "sha256:d9eb0e5fdb45ae2fcdb59c07bd75bdfc546c18ac8fcee5e062e4f1b39f68e14b",
+  "relay": "sha256:26c9944116e4cc73d0122c0c19a23da3e6a79ed66f24405d21c352a01583df1b",
+  "build": "eb-469287f366d4"
+ },
+ "at": "2026-12-10",
+ "files": {
+  "java-edge.json": 756204,
+  "java-game-2hg-shared-turns.json": 621871,
+  "java-game-2p-cmddmg-vs-tax.json": 432485,
+  "java-game-2p-kykar-vs-niv.json": 844763,
+  "java-game-2p-mairsil-vs-miles.json": 975539,
+  "java-game-2v2-teams.json": 303233,
+  "java-game-4p-commander.json": 432307,
+  "java-game-archenemy.json": 445611,
+  "java-game-passive-ai-lands.json": 198772,
+  "java-game-planechase.json": 716852,
+  "java-game-standard-1v1.json": 553338,
+  "java-game-standard-seed3.json": 785618,
+  "java-rule.json": 2050242,
+  "java-scenario-kw.json": 5459647,
+  "java-scenario-live.json": 5668337,
+  "java-scenario-mech.json": 6332182,
+  "java-scenario-other.json": 10353708,
+  "wire.json": 713062
+ },
+ "runSeconds": 576,
+ "unstable": []
+}

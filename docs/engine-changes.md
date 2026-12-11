@@ -57,6 +57,40 @@ outer repo's `engine/manabrew.patch` history (`git -C mtg-tts log -- engine/mana
 6. The stack (`stack/compose.yml`) runs `mtg-relay:exile` and `mtg-forge-node:exile`. Stock digests are kept as comments
    there for rollback.
 
+### Comparing a new build with the deployed one (engine golden master, 2026-12-10)
+
+Before a deploy, a build that should play exactly like the deployed engine (a port onto a new upstream, a refactor)
+is compared with the golden master recorded from the deployed images (TESTING.md, "Engine golden master"):
+
+1. Build `mtg-harness-test:<tag>` (`--target java-builder`), `mtg-forge-node:<tag>` and `mtg-relay:<tag>` from the tree.
+2. `ENGINE_TAG=<tag> node C:/Users/bruhm/mtg-tts/tmp/slot.js node tests/test_engine_golden.js` (`--layer java` alone
+   needs only the harness image). Every case that differs is named with its first differing step.
+3. A difference that is a wanted change: say it in the change's entry below, then re-capture from the new build
+   (`tools/capture-engine-golden.js --tag <tag>`) when it is deployed.
+
+It cannot see Forge AI decisions, timing, the native image's own differences on the java layer, or cards no case plays.
+Graded with `tools/mutate-engine-golden.js` (careless edits of forge-harness copies compiled over the image's jar).
+Grade 2026-12-10: 22 mutations, 18 caught by name, 4 escaped (18%, SOUND). The first pass let 11 through; 9 cases were
+added or fixed for them (the Time Walk case never paid for its spells, the commander-damage cases passed a player
+where the op wants the commander card, the damaged-blocker case shot its own controller). Still escaping: `>` for
+`>=` in the trample all-blockers-lethal check and the dropped game-over check after a concede (both invisible at the
+protocol: a refused assignment falls back to the same lethal-then-rest split, and the next state check ends the game),
+autopay's sacrifice-itself ordering and mana abilities offered at priority (no case where the order or the extra
+action changes a choice the policy makes).
+
+First compare against the upstream port `up1209` (2026-12-10, 192 cases then, `ENGINE_RETRIES=0`, 1128 s): 188 differ.
+Most are representation: new card fields (`isSolved`, `isSuspended`, `isOnAdventure`, `isPrototyped`, `keywordLabels`,
+`grantedKeywords`, `faceIndex`, `zone`), a new view field `decidingPlayerId`, `activePlaneNames` gone, newest-printing
+defaults (TRK -> MDD), `isClassLevelUp` gone from actions, stack items carry `sourceCard` and lose `isDoubleFaced`, ability
+costs ordered `{4}, {T}` instead of `{T}, {4}`, stack text and target oracle now the card's rules text instead of Forge's
+resolved sentence. With those taken out 49 cases match; the rest: Foretell/suspend/adventure/morph offered as cast actions
+with a mode (live-1113, kw-14, mech-hp02/04, live-timer ...), autopay choosing other lands (all long games diverge from
+there), the Planar Dice as a card in the command zone, `events.*.how`, player-choice prompts now hostile, card text and
+type updates (Station, Soldier -> Bard, Arena of Glory), mairsil-7's choose becoming optional (min 1 -> 0), the
+Archenemy scheme's "may pay X" asked as a number, bug-citadel's pay-0-life question gone, the passive AI seat
+keeping 5 cards (a mulligan, apparently), and on the wire the room staying "Game has already started" after a game ends, so only the first wire case
+runs. The upstream `chooseStartingPlayer` question never came (the start names the first player).
+
 ### Rules
 
 - No comments in Manabrew Java (`manabrew/AGENTS.md`). The patch history shows one reviewer fix for a Java comment (`75844bc`).
