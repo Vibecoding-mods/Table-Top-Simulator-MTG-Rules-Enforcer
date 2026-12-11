@@ -94,6 +94,31 @@ const SRC = (id, name, text = "") => ({ id, identity: { name }, text });
   ok("an X with no \"may pay\" gets no such words", !plain?.text, plain?.text);
 }
 
+// ── a refused attack: "Attack declaration invalid" then the question again (today) / the question again with Forge's
+// reason in `error` (ported; live-b1-a, Crawlspace) ──
+const ATTACKERS = ["engine-card-22", "engine-card-64", "engine-card-65"];
+const CRAWL_ERROR = "The maximum number of attacking creatures is 2 (Crawlspace (126): No more than two creatures can attack you each combat.), but you declared 3.\nThe maximum number of creatures that can attack AI 1 is 2 (Crawlspace (126): No more than two creatures can attack you each combat.), but you declared 3.";
+async function refusedAttack(shape, limiter = ["Crawlspace", "No more than two creatures can attack you each combat."]) {
+  const h = harness.load();
+  try {
+    const b = board();
+    const all = b.gameView.zones.flatMap((z) => z.cards || []);
+    for (const id of ATTACKERS) Object.assign(all.find((c) => c.id === id), { identity: { name: `Bear ${id.slice(-2)}` }, types: ["Creature"], text: "" });
+    Object.assign(all.find((c) => c.id === "engine-card-126"), { identity: { name: limiter[0] }, types: ["Enchantment"], text: limiter[1] });
+    const seat = seated(h, b);
+    const ask = (extra = {}) => ({ type: "chooseAttackers", attackers: ATTACKERS.map((id) => ({ attackerId: id, validTargetIds: ["player-1"], mustAttack: false })), ...extra });
+    h.B.onPrompt(seat, { promptId: 900, decidingPlayerId: "player-0", input: ask() }); await h.flush();
+    seat.prompt.toOutput(ATTACKERS.map((id) => `${id}|player-1`));
+    const from = h.effects.length;
+    if (shape === "today") { h.B.onPrompt(seat, { promptId: 901, decidingPlayerId: "player-0", input: { type: "revealCards", presentation: { title: "Attack declaration invalid" }, cards: [] } }); await h.flush(); }
+    h.B.onPrompt(seat, { promptId: 902, decidingPlayerId: "player-0", input: ask(shape === "today" ? {} : { error: CRAWL_ERROR }) }); await h.flush();
+    const chat = h.effects.slice(from).filter((e) => e.tts?.t === "chat").map((e) => e.tts.text).join(" | ");
+    const note = seat.prompt?.ui?.note;
+    seat.prompt.toOutput(["__noattack"]);
+    return { chat, note, after: seat.attackRefused };
+  } finally { harness.restore(); }
+}
+
 // ── Planechase: the "Planar Dice" effect card in the command zones ──
 const PLANE = { id: "engine-card-400", identity: { name: "Akoum" }, types: ["Plane"], ownerId: "player-1", controllerId: "player-1", text: "Akoum's text\nWhenever chaos ensues, something happens." };
 const DIE = (n, owner) => ({ id: `engine-card-${n}`, identity: { name: "Planar Dice", setCode: "???", cardNumber: "", isToken: false }, color: "", manaCost: "no cost", cmc: 0, types: [], subtypes: [], supertypes: [], text: "", controllerId: owner, ownerId: owner, zone: "command", mayPlay: owner === "player-0" });
@@ -125,6 +150,18 @@ async function shownOf(b) {
 }
 
 (async () => {
+  {
+    const want = "That attack isn't legal. Crawlspace (AI 1): no more than 2 creatures can attack AI 1 each combat. You chose 3.";
+    for (const shape of ["today", "ported"]) {
+      const r = await refusedAttack(shape);
+      same(`refused attack (${shape}): said in chat`, r.chat, `[MTG] ${want}`);
+      same(`refused attack (${shape}): kept on the question asked again`, r.note, want);
+      ok(`refused attack (${shape}): forgotten once answered`, r.after == null, r.after);
+    }
+    // (a limit the bridge doesn't read: Forge's own reason, without its card numbers)
+    const r = await refusedAttack("ported", ["Stormfront Riders", "Flying"]);
+    same("refused attack (ported), a limit the table can't read: Forge's reason", r.note, "That attack isn't legal. The maximum number of attacking creatures is 2 (Crawlspace: No more than two creatures can attack you each combat.), but you declared 3.");
+  }
   const today = await shownOf(planar(false)), ported = await shownOf(planar(true));
   ok("Planar Dice: the boards drawn (White's commander in its command zone)", (today.command.White || []).length === 1 && today.text.length === 2, JSON.stringify(today));
   same("Planar Dice: each command zone on the table as today's", ported.command, today.command);

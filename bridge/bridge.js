@@ -8025,6 +8025,17 @@ const limitAt = (gv, input, l) => (String(l.at).startsWith("player-") ? nameOf(l
 // E: the attack question's engine data (engineAttackData), whose limits are used instead of the text's.
 // Returns { broken: sentences naming each limit the attack broke, limiters: "Cards on the table that limit attacks:
 // ..." when nothing was found broken but such cards are out, else "" }.
+// An attack Forge refused: why, in the table's words (else Forge's own, when it gave one, without its card numbers), on
+// the next declaration and in chat
+function attackRefused(seat, gv, forgeWhy = "") {
+  const names = seat.mustAttack || [];
+  const { broken, limiters } = attackRefusalReason(gv, seat.lastAttack || [], seat.attackData);
+  const why = broken.join(" ") || String(forgeWhy).replace(/ \(\d+\)/g, "").split(/\r?\n/)[0].trim();
+  seat.attackRefused = why ? `That attack isn't legal. ${why}` : null;
+  const rest = names.length ? `Must attack: ${names.join(", ")}. Any you don't choose are sent for you. Check the table too: an effect can also forbid attacking a player.`
+    : why ? "" : `Something on the table limits who can attack, or who they can attack.${limiters ? ` ${limiters}` : ""}`;
+  chat(`[MTG] That attack isn't legal. ${[why, rest].filter(Boolean).join(" ")}`, seat.color);
+}
 function attackRefusalReason(gv, attack, E = null) {
   const total = attack.length;
   const atTarget = {};
@@ -12588,6 +12599,9 @@ function onPrompt(seat, prompt) {
       // (who must attack, said on the question and again if the attack is refused: Kardur, Doomscourge sent four of Red's
       // Dragons in, and all they saw was "Attack declaration invalid", 15 times, game 2026-11-01)
       seat.mustAttack = must.map((m) => cname(m.attackerId));
+      // (upstream Forge asks a refused attack again with its reason in `error`, no "Attack declaration invalid" first,
+      // Crawlspace's limit, engine port 2026-12-10: refused as that was, before this declaration's own data replaces the last)
+      if (input.error && seat.lastAttack && !seat.attackRefused) attackRefused(seat, gv, input.error);
       // (the reason the last attack was refused stays on the question until it is answered: chat alone was missed)
       const refused = seat.attackRefused;
       const mustLine = must.length ? `Must attack: ${seat.mustAttack.join(", ")}.` : "";
@@ -12855,13 +12869,7 @@ function onPrompt(seat, prompt) {
         return;
       }
       if (/^Attack declaration invalid\b/i.test(title)) {
-        const names = seat.mustAttack || [];
-        const { broken, limiters } = attackRefusalReason(gv, seat.lastAttack || [], seat.attackData);
-        const why = broken.join(" ");
-        seat.attackRefused = why ? `That attack isn't legal. ${why}` : null;
-        const rest = names.length ? `Must attack: ${names.join(", ")}. Any you don't choose are sent for you. Check the table too: an effect can also forbid attacking a player.`
-          : why ? "" : `Something on the table limits who can attack, or who they can attack.${limiters ? ` ${limiters}` : ""}`;
-        chat(`[MTG] That attack isn't legal. ${[why, rest].filter(Boolean).join(" ")}`, seat.color);
+        attackRefused(seat, gv);
         seat.respond(prompt.promptId, type, { type: "revealCardsAcknowledged" });
         return;
       }
