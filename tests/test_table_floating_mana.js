@@ -6,7 +6,9 @@
 // bridge sends them (bridge.js: a row's `pool` is { W = n, ... } without the empty colours, or null for another
 // player's empty pool); the geometry check puts six chips on all four trackers of the save.
 // (The chips are what a table without the original's mana counters shows: the built table has them since 2026-11-24,
-// tests/test_table_mana_counters.js, so every run here sets ENGINE_MANA_PIECES to nil first, as an older save has it.)
+// tests/test_table_mana_counters.js, so every chip run here sets ENGINE_MANA_PIECES to nil first, as an older save has
+// it. The "tokens" and "fit four seats" / "fit six seats" parts at the end run the built table as it is: the counters
+// as mana tokens off each mat, 2026-12-11; the six-seat part needs the Workshop tables, else it says SKIP.)
 //   node tests/test_table_floating_mana.js
 const { simulate } = require("./lua/run-sim");
 const { buildSave } = require("./golden/table-run");
@@ -192,6 +194,139 @@ const labels = (list) => (Array.isArray(list) ? list.map((c) => c.label).join(" 
   const clash = [];
   for (let i = 0; i < every.length; i++) for (let j = i + 1; j < every.length; j++) if (meets(every[i].box, every[j].box)) clash.push(`${every[i].who} / ${every[j].who}`);
   ok("fit: no two chips meet on the table, one seat's or two seats'", every.length === 24 && clash.length === 0, clash.slice(0, 4).join(" | "));
+}
+
+// ───────── mana tokens (2026-12-11, the user: "we need to show tap floating as object as mana tokens") ─────────
+// On the built table (ENGINE_MANA_PIECES: the original's W U B R G C mana counters, one per seat, parked under it) a
+// pool shows as those counters, now laid as 1.5-wide tokens on the table in a row just off the seat's mat on the middle
+// side (engineManaSpot), not chip-sized on the life counter. Here: a token comes out with the mana, is changed in place
+// (never moved again, nothing at all on an unchanged board), goes when the pool empties and when the game's counters go,
+// a big pool stays readable, and every seat's row on the four- and the six-seat table lies clear of the mats, the life
+// counters, the commander-damage icons, the middle (planes, the die) and the other rows.
+// (the counters are moved, never spawned: live-spawning many objects crashed TTS, pinned by test_table_mana_counters)
+const TOKENS = (color, mark) => q(`local out = {} for _, k in ipairs({ "W", "U", "B", "R", "G", "C" }) do local e = engineManaObj(k, "${color}") local o = e and getObjectFromGUID(e.g)
+  if o ~= nil then local p, s, t = o.getPosition(), o.getScale(), o.getColorTint() local b = {} for _, x in ipairs(o.getButtons() or {}) do
+  b[#b + 1] = { label = x.label, tip = x.tooltip, w = x.width, h = x.height, f = x.font_size, s = x.scale and (x.scale[1] or x.scale.x) or 1 } end
+  out[#out + 1] = { k = k, g = e.g, x = p.x, y = p.y, z = p.z, s = s.x, a = t.a or 1, hidden = #(o.__d.invisibleTo or {}), inter = o.interactable, lock = o.getLock(), ry = o.getRotation().y, b = b } end end return JSON.encode(out)`, mark);
+const tokOf = (list, k) => (list || []).find((c) => c.k === k) || {};
+const shown = (c) => c.a === 1 && c.hidden === 0;
+const gone = (c) => c.a === 0 && c.hidden > 0 && (c.b || []).length === 0;
+const numbers = (c) => (c.b || []).filter((b) => b.label !== "").map((b) => b.label).join(",");
+const hover = (c) => ((c.b || []).find((b) => b.tip) || {}).tip || "";
+{
+  const PRE = 'engineAutoPace.Blue = false engineChat("mtg start ai 1", Player.Blue) return "ok"';
+  const r = simulate({ save, steps: [q(PRE, "prelude"), { msg: { t: "started", json: STARTED } },
+    board({}, null), TOKENS("Blue", "tok empty"),
+    board({ G: 2 }, { R: 1 }), TOKENS("Blue", "tok green"), TOKENS("White", "tok white"), CHIPS("Blue", "tok chips"),
+    { ...board({ G: 2 }, { R: 1 }), mark: "tok same" },
+    { ...board({ G: 5, U: 1 }, { R: 1 }), mark: "tok more" }, TOKENS("Blue", "tok more read"),
+    board({ G: 150 }, { R: 1 }), TOKENS("Blue", "tok 150"),
+    board({ G: 123456789 }, { R: 1 }), TOKENS("Blue", "tok huge"),
+    { ...board({}, null), mark: "tok emptied" }, TOKENS("Blue", "tok emptied read"), TOKENS("White", "tok white emptied"),
+    board({ W: 3 }, null), TOKENS("Blue", "tok again"),
+    q("engineCountersReset() return 'reset'", "tok reset"), TOKENS("Blue", "tok after reset"),
+  ] });
+  ok("tokens: no script errors", !r.errors.length, r.errors.slice(0, 3).join(" | "));
+  const empty = json(r, "tok empty") || [];
+  ok("tokens: an empty pool shows no token (all six out of sight)", empty.length === 6 && empty.every(gone), JSON.stringify(empty.map((c) => [c.k, c.a, c.hidden])));
+  const green = json(r, "tok green") || [], g = tokOf(green, "G");
+  ok("tokens: G 2 brings out the green token, seen by everyone, with 2 on it", shown(g) && numbers(g) === "2,2", JSON.stringify(g));
+  ok("tokens: only the green one; the other five stay out of sight", green.filter((c) => c.k !== "G").every(gone), JSON.stringify(green.map((c) => [c.k, c.a])));
+  ok("tokens: nobody can pick it up or click it (locked, not interactable)", g.lock === true && g.inter === false, JSON.stringify([g.lock, g.inter]));
+  ok("tokens: its hover names the player and the amounts", hover(g).startsWith("Floating mana in Blue's pool: 2 green.") && /Everyone sees every pool/.test(hover(g)), hover(g));
+  ok("tokens: a 1.5-wide token lying on the table (the sim's model is 2 x 2 at scale 1)", Math.abs(2 * g.s - 1.5) < 1e-9 && g.y > 1.1 && g.y < 1.5, JSON.stringify([g.s, g.y]));
+  const w = tokOf(json(r, "tok white"), "R");
+  ok("tokens: the AI's pool too, on its own side, its hover naming it", shown(w) && numbers(w) === "1,1" && hover(w).startsWith("Floating mana in AI 1's pool: 1 red.") && w.z < 0 && g.z > 0, JSON.stringify([w.z, hover(w)]));
+  ok("tokens: no chips on the life counter beside them", Array.isArray(json(r, "tok chips")) && json(r, "tok chips").length === 0, valueOf(r, "tok chips"));
+  const same = fxOf(r, "tok same").filter((l) => green.some((c) => l.includes(c.g)));
+  ok("update in place: an unchanged pool changes no token at all", same.length === 0, same.slice(0, 3).join(" | "));
+  const more = fxOf(r, "tok more").filter((l) => green.some((c) => l.includes(c.g)));
+  ok("update in place: G 2 -> 5 and a U 1 move no token (no flicker: nothing destroyed, spawned, moved, scaled or turned)",
+    more.length > 0 && !more.some((l) => /"(setPosition|setScale|setRotation|destruct|destroy)/.test(l)) && !fxOf(r, "tok more").some((l) => /spawnObject/.test(l)), more.slice(0, 4).join(" | "));
+  const mr = json(r, "tok more read") || [];
+  ok("update in place: the green token says 5 where it lay, the blue one came out in its own slot", numbers(tokOf(mr, "G")) === "5,5" && tokOf(mr, "G").x === g.x && tokOf(mr, "G").z === g.z
+    && shown(tokOf(mr, "U")) && numbers(tokOf(mr, "U")) === "1,1" && hover(tokOf(mr, "U")).startsWith("Floating mana in Blue's pool: 1 blue, 5 green."), JSON.stringify(mr.map((c) => [c.k, numbers(c)])));
+  // (big pools: Gaea's Cradle's 150, stress catalog #6, and a nine-digit one. The black box with the real number, the
+  // number at least 0.35 world units high, inside the token, and fitting its box: TTS's letters about 0.583 of the font)
+  for (const [mark, want] of [["tok 150", "150"], ["tok huge", "123456789"]]) {
+    const t = tokOf(json(r, mark), "G"), box = (t.b || []).find((b) => b.label !== "") || {};
+    const high = (box.f || 0) * t.s / 480, wide = (box.w || 0) * t.s / 480;
+    ok(`big pool ${want}: one black box with the real number, its hover the same`, (t.b || []).length === 1 && box.label === want && String(box.tip).includes(`${want} green`), JSON.stringify(t.b));
+    ok(`big pool ${want}: readable, the number ${want.length > 3 ? "0.2" : "0.35"}+ world units high, fitting its box, inside the 1.5 token`,
+      high >= (want.length > 3 ? 0.2 : 0.35) && box.label.length * 0.583 * box.f <= box.w && box.f <= box.h && wide <= 1.5 + 1e-9, JSON.stringify({ high, wide, f: box.f, w: box.w, h: box.h }));
+  }
+  const emptied = json(r, "tok emptied read") || [];
+  ok("pool emptied (end of step): every token out of sight, no number, left where it lay", emptied.length === 6 && emptied.every(gone) && tokOf(emptied, "G").x === g.x, JSON.stringify(emptied.map((c) => [c.k, c.a, c.hidden, (c.b || []).length])));
+  ok("pool emptied: the AI's too", tokOf(json(r, "tok white emptied"), "R").a === 0 && gone(tokOf(json(r, "tok white emptied"), "R")), JSON.stringify(tokOf(json(r, "tok white emptied"), "R")));
+  ok("pool emptied: nothing was destroyed", !fxOf(r, "tok emptied").some((l) => /"(destruct|destroy)/.test(l)), "");
+  ok("again: W 3 brings the white token out", shown(tokOf(json(r, "tok again"), "W")) && numbers(tokOf(json(r, "tok again"), "W")) === "3,3", JSON.stringify(tokOf(json(r, "tok again"), "W")));
+  const reset = json(r, "tok after reset") || [];
+  ok("game reset (engineCountersReset): every token back under the table, out of sight, no number", reset.length === 6 && reset.every((c) => c.y < -20 && gone(c) && c.inter === false), JSON.stringify(reset.map((c) => [c.k, c.y, c.a])));
+}
+
+// every seat's row, on the four-seat table and (with the Workshop files) the six-seat one: a full pool for every seat,
+// then each token's world square (1.5) checked against the table's mats (the battlefield), the life counters (3.2
+// square), the commander-damage icons (1.2 square, as the chips' fit), the middle (planes lie at |z| < 1.65, the die on
+// x 0), each other; W nearest its life counter; turned as its life counter
+function tokenFit(name, tsave) {
+  const SIX = JSON.stringify({ W: 12, U: 3, B: 10, R: 150, G: 7, C: 20 });
+  const lua = `ENGINE_MODE = true local out = { seats = {}, mats = {}, trackers = {}, icons = {} }
+    for _, c in ipairs(TABLE_PROFILE.seats) do local o = getObjectFromGUID(TABLE_PROFILE.life[c]) engineManaCounters(o, { name = c, color = c, pool = JSON.decode([==[${SIX}]==]) })
+      local p, r = o.getPosition(), o.getRotation() out.trackers[#out.trackers + 1] = { c = c, x = p.x, z = p.z, ry = r.y }
+      local m = data[c].playmat local mp, ms = m.getPosition(), m.getScale() out.mats[#out.mats + 1] = { c = c, x = mp.x, z = mp.z, w = ms.x, d = ms.z }
+      local row = {} for _, k in ipairs({ "W", "U", "B", "R", "G", "C" }) do local e = engineManaObj(k, c) local t = e and getObjectFromGUID(e.g)
+        if t ~= nil then local tp, tt = t.getPosition(), t.getColorTint() row[#row + 1] = { k = k, x = tp.x, z = tp.z, s = t.getScale().x, ry = t.getRotation().y, a = tt.a, n = #(t.getButtons() or {}) } end end
+      out.seats[c] = row
+      for _, g in pairs(TABLE_PROFILE.cmdDamage[c] or {}) do local i = getObjectFromGUID(g) if i then local ip = i.getPosition() out.icons[#out.icons + 1] = { x = ip.x, z = ip.z } end end
+    end return JSON.encode(out)`;
+  const r = simulate({ save: tsave, steps: [q(lua, "fit")] });
+  ok(`fit ${name}: precondition, no script error`, !r.errors.length, r.errors.slice(0, 2).join(" | "));
+  const d = json(r, "fit") || { seats: {}, mats: [], trackers: [], icons: [] };
+  const seats = Object.keys(d.seats);
+  ok(`fit ${name}: precondition, every seat (${seats.length}) has its six tokens out with their numbers`, seats.length === d.trackers.length && seats.length >= 4
+    && seats.every((c) => d.seats[c].length === 6 && d.seats[c].every((t) => t.a === 1 && t.n > 0)), JSON.stringify(Object.entries(d.seats).map(([c, l]) => [c, l.length])));
+  const sq = (x, z, h) => [x - h, x + h, z - h, z + h];
+  const meets = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+  const all = [];
+  for (const c of seats) {
+    const row = d.seats[c], tr = d.trackers.find((t) => t.c === c);
+    const boxes = row.map((t) => ({ who: `${c} ${t.k}`, box: sq(t.x, t.z, 0.75 * (2 * t.s) / 1.5) }));
+    all.push(...boxes);
+    const onMat = boxes.filter((b) => d.mats.some((m) => meets(b.box, [m.x - m.w / 2, m.x + m.w / 2, m.z - m.d / 2, m.z + m.d / 2])));
+    ok(`fit ${name}, ${c}: no token on any mat (the cards' place)`, onMat.length === 0, onMat.map((b) => `${b.who} ${b.box.map((n) => n.toFixed(2))}`).join(" | "));
+    const onLife = boxes.filter((b) => d.trackers.some((t) => meets(b.box, sq(t.x, t.z, 1.6))));
+    ok(`fit ${name}, ${c}: clear of every life counter`, onLife.length === 0, onLife.map((b) => b.who).join(" "));
+    const onIcon = boxes.filter((b) => d.icons.some((i) => meets(b.box, sq(i.x, i.z, 0.6))));
+    ok(`fit ${name}, ${c}: clear of every commander-damage icon`, d.icons.length > 0 && onIcon.length === 0, onIcon.map((b) => b.who).join(" "));
+    const mid = boxes.filter((b) => b.box[2] < 1.65 && b.box[3] > -1.65);
+    ok(`fit ${name}, ${c}: clear of the middle (planes, the die)`, mid.length === 0, mid.map((b) => `${b.who} z ${b.box[2].toFixed(2)}..${b.box[3].toFixed(2)}`).join(" | "));
+    ok(`fit ${name}, ${c}: on its own half of the table`, row.every((t) => Math.sign(t.z) === Math.sign(tr.z)), JSON.stringify(row.map((t) => t.z)));
+    const dist = row.map((t) => Math.hypot(t.x - tr.x, t.z - tr.z));
+    ok(`fit ${name}, ${c}: W U B R G C in a row going away from its life counter, W within 8 of it`, dist.every((v, i) => i === 0 || v > dist[i - 1]) && dist[0] < 8, JSON.stringify(dist.map((v) => v.toFixed(2))));
+    const own = d.mats.find((m) => m.c === c);
+    ok(`fit ${name}, ${c}: in front of its own mat (along it, nearer it than any other mat)`, row.every((t) => Math.abs(t.x - own.x) < own.w / 2
+      && d.mats.every((m) => Math.hypot(t.x - m.x, t.z - m.z) >= Math.hypot(t.x - own.x, t.z - own.z))), JSON.stringify(row.map((t) => t.x.toFixed(2))));
+    const turn = (a, b) => { const v = (((a - b) % 360) + 360) % 360; return Math.min(v, 360 - v) < 1e-3; };
+    ok(`fit ${name}, ${c}: turned as its life counter (its number reads as the life does)`, row.every((t) => turn(t.ry, tr.ry)), JSON.stringify(row.map((t) => t.ry)) + " vs " + tr.ry);
+  }
+  const clash = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (meets(all[i].box, all[j].box)) clash.push(`${all[i].who} / ${all[j].who}`);
+  ok(`fit ${name}: no two tokens meet, one seat's or two seats'`, all.length === 6 * seats.length && clash.length === 0, clash.slice(0, 4).join(" | "));
+}
+tokenFit("four seats", save);
+{
+  const fs = require("fs"), os = require("os"), path = require("path"), { spawnSync } = require("child_process");
+  const WS = process.env.MTG_WORKSHOP_DIR || path.join(process.env.USERPROFILE || process.env.HOME || "", "Documents", "My Games", "Tabletop Simulator", "Mods", "Workshop");
+  const FOUR = path.join(WS, "2296042369.json"), SIXT = path.join(WS, "2293586471.json");
+  if (!fs.existsSync(FOUR) || !fs.existsSync(SIXT)) console.log(`SKIP fit six seats: the Workshop tables aren't in ${WS}`);
+  else {
+    const ROOT = path.join(__dirname, "..");
+    const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "mtg-six-mana-")), "six.json");
+    const profile = require(path.join(ROOT, "tools", "table-profile.js")).profilePath("2293586471");
+    const b = spawnSync(process.execPath, [path.join(ROOT, "tools", "make-engine-copy.js"), SIXT, out, "--profile", profile, "--tracker-source", FOUR], { encoding: "utf8", maxBuffer: 1 << 26 });
+    ok("fit six seats: precondition, the six-seat table builds", b.status === 0 && fs.existsSync(out), (b.stdout || "").split("\n").filter((l) => /^FAIL/.test(l)).join(" | "));
+    if (b.status === 0) tokenFit("six seats", JSON.parse(fs.readFileSync(out, "utf8")));
+  }
 }
 
 console.log(`${failed ? failed + " failed, " : ""}${failed ? "" : "all "}${passed} passed`);
