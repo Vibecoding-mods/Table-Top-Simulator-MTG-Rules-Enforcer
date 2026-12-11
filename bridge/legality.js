@@ -3,7 +3,7 @@
 // bridge/legality-worker.js; else Forge's own format files (bridge/forge-legality.json, tools/build-forge-card-index.js
 // --legality); else nothing. Pure apart from reading those two files: the download runs in the worker, and the tests
 // swap the worker, the fetch, the files and the clock through configure().
-//   loadLegality()              -> { source, date, hash, status(format, name), list(format), has(format) }
+//   loadLegality()              -> { source, date, hash, status(format, name), identity(name), list(format), has(format) }
 //   refreshLegality({ force })  -> Promise<{ changed, summary }>
 //   onLegalityChanged(cb)       cb(loadLegality(), summary) after a refresh that changed the hash
 // A download also writes the card text (docs/custom-bans-spec.md "Data the bridge needs"): textFile(), beside the cache,
@@ -161,6 +161,14 @@ function view(data, source) {
         const s = Object.hasOwn(data.cards, n) ? data.cards[n] : null;
         if (s) return s[i];
       }
+      return null;
+    },
+    // a card's colour identity ("WU", "" colourless) from the cache's identity (Scryfall's color_identity, by full
+    // name), or null: no Scryfall data, or a name it doesn't hold (a double-faced card's face: card-text.json has those)
+    identity(name) {
+      const id = data && data.identity && typeof data.identity === "object" ? data.identity : null;
+      if (!id) return null;
+      for (const n of [normName(name), normName(slashes(name))]) if (Object.hasOwn(id, n) && typeof id[n] === "string") return id[n];
       return null;
     },
     list(format) {

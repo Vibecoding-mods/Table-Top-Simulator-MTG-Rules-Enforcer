@@ -265,11 +265,17 @@ async function check(h, e, extra = {}) {
     ok("ready: banned off names the banned card it let through", r.ready && /^\[MTG\] Blue \(Rakdos\): ready for Modern \(banned cards allowed by the host: Hired Claw\)\. 60 cards; every card is known to the engine and legal in Modern\. Sideboard: 15 cards/.test(r.said), r.said);
     same("ready: the deck's rules", r.deck?.rules, "modern|false|true|h1");
     same("deckReport: ready", r.report, { t: "deckReport", request: 7, ready: ["Blue"], checked: ["Blue"] });
+    // (the card text the commander checks read, hand-made: Kykar a legendary creature, the rest colourless; without it the
+    // ready line says those checks weren't made, and no "legal in")
+    const text = { cards: {} };
+    for (const c of KYKAR.cards) text.cards[c.name.toLowerCase()] = { n: c.name, t: c.name === KYKAR_CMD ? "Legendary Creature — Bird Wizard" : "Artifact", o: "", k: [], ci: c.name === KYKAR_CMD ? "URW" : "" };
+    h.B._customBans._setText(text);
     r = await check(h, entry(KYKAR_99, [KYKAR_CMD], "Kykar"), { format: "commander", mode: "commander" });
     ok("ready: a Commander deck under Commander", r.ready && /^\[MTG\] Blue \(Kykar\): ready for Commander\. 99 cards \+ commander Kykar, Wind's Fury; every card is known to the engine and legal in Commander\.$/.test(r.said) && r.deck?.rules === "commander|true|true|h1" && r.deck?.mode === "commander", r.said);
     h.B._setLegality(stub({}, { formats: [] }));
     r = await check(h, entry(KYKAR_99, [KYKAR_CMD], "Kykar"), { format: "predh", mode: "commander" });
     ok("ready: no data for the format is said, and not 'legal'", r.ready && /ready for PreDH\. 99 cards \+ commander Kykar, Wind's Fury; every card is known to the engine\.\nCheck: no ban list data for PreDH yet: only the deck's shape was checked/.test(r.said) && r.deck?.rules === "predh|true|true|", r.said);
+    h.B._customBans._setText(null);
     h.B._setLegality(null);
     r = await check(h, entry(RAKDOS, [], "Rakdos"), { format: "standard", mode: "standard" });
     ok("ready: Standard with no ban list data falls back to Forge's list", r.ready && /ready for Standard\. 60 cards; every card is known to the engine and legal in Standard\./.test(r.said) && r.deck?.rules === "standard|true|true|forge", r.said);
