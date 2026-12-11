@@ -187,7 +187,9 @@ add(promptCase("pay: shown", myMain(D2.board), payP, []));
   add(promptCase("hp-17: auto-pay goes on with a Plains, not a Forest the hand needs", hp17, payScav("{4}", lands.filter((l) => l.cardId !== "engine-card-990")), [], going));
   add(promptCase("hp-17: auto-pay with only Forests left uses them", hp17, payScav("{1}", lands.slice(0, 5)), [], going));
   add(promptCase("hp-17: after its taps the pool covers it: confirmed by itself", hp17, { ...payScav("{4}{B}", lands), input: { ...payScav("{4}{B}", lands).input, canConfirmFromPool: true } }, [], going));
-  add(promptCase("hp-17: a hybrid cost goes to Forge's auto-pay", hp17, payScav("{1}{W/B}", lands), [["__auto"]]));
+  // (a hybrid and a monohybrid {2/B} are planned by the bridge since Reaper King, 2026-12-11: payPlan)
+  add(promptCase("hp-17: a hybrid cost is planned by the bridge", hp17, payScav("{1}{W/B}", lands), [["__auto"]]));
+  add(promptCase("hp-17: a monohybrid {2/B} is planned by the bridge, with its colour", hp17, payScav("{2/W}{2/B}", lands), [["__auto"]]));
   add(promptCase("hp-17: not enough plain sources: Forge's auto-pay", hp17, payScav("{4}{B}", [...lands.slice(0, 3), src(990, "B")]), [["__auto"]]));
   add(promptCase("hp-17: a source with a cost beyond {T} is left to Forge", hp17, payScav("{B}", [{ ...src(990, "B"), cost: "{T}, Pay 1 life" }]), [["__auto"]]));
   // (suite review 2026-11-05: each rule of the plan, one case each)
