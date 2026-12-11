@@ -1175,11 +1175,34 @@ function copyLimitsByName() {
   if (!copyLimitMap) copyLimitMap = new Map(Object.entries(forgeFormat("Standard")?.limits || {}).map(([n, v]) => [normName(n), v]));
   return copyLimitMap;
 }
+// The card data of the commander checks (formatRules.commanderChecks, format-banlist-spec §5.4): a card's front type
+// line, oracle text and colour identity from Scryfall's card text (legality.js's card-text.json, read by the custom
+// bans); without it, the identity alone from the ban list cache. undefined: no card data at all; null: not this card.
+function cardFacts(name) {
+  const e = customBans.cardFacts(name);
+  if (e) return { type: e.t, text: e.o, ci: typeof e.ci === "string" ? e.ci : null };
+  let ci = null;
+  try { ci = legalityNow()?.identity?.(name) ?? null; } catch { ci = null; }
+  if (typeof ci === "string") return { type: null, text: null, ci };
+  return e === undefined ? undefined : null;
+}
+// Pauper Commander's commanders by rarity: bridge/forge-uncommons.json (tools/build-forge-card-index.js --uncommons),
+// the creatures and Backgrounds printed at uncommon, by normName; null when the file is missing (not checked, said)
+let uncommonSet;
+function printedUncommon(name) {
+  if (uncommonSet === undefined) {
+    uncommonSet = null;
+    try { uncommonSet = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "forge-uncommons.json"), "utf8")).names.map(normName)); }
+    catch { log("forge-uncommons.json missing: run node tools/build-forge-card-index.js --uncommons"); }
+  }
+  if (!uncommonSet) return null;
+  return [normName(name), normName(String(name).split(" // ")[0])].some((n) => uncommonSet.has(n));
+}
 function deckFormatCheck(r, cards, commanders = [], sideboard = []) {
   const L = listFor(r.format);
   const limits = copyLimitsByName();
   const opts = { banned: r.banned, restricted: r.restricted, status: L?.status, source: L?.source, date: L?.date,
-    isBasic: (n) => BASICS.has(normName(n)), limit: (n) => limits.get(normName(n)) };
+    isBasic: (n) => BASICS.has(normName(n)), limit: (n) => limits.get(normName(n)), facts: cardFacts, uncommon: printedUncommon };
   return { ...formatRules.formatProblems(r.format, opts, cards, commanders, sideboard), hash: L?.hash ?? "" };
 }
 // the rules a deck is checked under, in one string: "<format>|<banned>|<restricted>|<hash>" (a Casual format's hash
@@ -1544,6 +1567,9 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
   const warnings = [...(fc?.warnings || [])];
   if (!std && !fr && asList(entry.library).length && total !== 100) warnings.push(`${total} cards (Commander decks are 100 including the commander)`);
   if (!std && !fr && extras.length) warnings.push(`more than one copy of: ${extras.slice(0, 5).join(", ")}${extras.length > 5 ? " ..." : ""} (fine only if the card allows it)`);
+  // (Casual Commander: the commanders and the colour identity are warnings, as its 100 cards and singleton (§12.3); what
+  // the card data can't check is left unsaid here)
+  if (!std && !fr && asList(entry.library).length) warnings.push(...formatRules.commanderChecks(formatRules.DEFAULT_FORMAT, cards, commanders, { facts: cardFacts }).lines);
 
   const label = `${color}${entry.deckName ? ` (${entry.deckName})` : ""}`;
   const names = [...translated].map(([p, n]) => `${p} → ${n}`);

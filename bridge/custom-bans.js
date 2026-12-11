@@ -8,6 +8,7 @@
 //   await cb.handle({ host, body, search })  -> { rules, cards, body, said, changed }
 //   cb.deckProblems(names)                   -> [problem lines] (empty: none)
 //   cb.hash()                                -> "" with no rules, else a short hash of them
+//   cb.cardFacts(name)                       -> the card's text entry { n, t, o, k, ci }, null, or undefined (no text)
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -209,6 +210,17 @@ function createCustomBans(opts = {}) {
     }
     return null;
   };
+  // a deck card's text as card-text.json holds it ({ n, t, o, k, ci }, as printed: not lower-cased), by any of its
+  // names; null for a name it doesn't hold; undefined when there is no card text at all (not downloaded yet)
+  function cardFacts(name) {
+    const T = cardText();
+    if (!T) return undefined;
+    for (const k of [normName(name), normName(slashes(name)), normName(frontFace(slashes(name)))]) {
+      const e = Object.hasOwn(T.cards, k) ? T.cards[k] : null;
+      if (e && typeof e.n === "string") return e;
+    }
+    return null;
+  }
   // a typed name exactly (any face, either half): the card's name as Scryfall prints it, else the engine's, else null
   function exactName(q) {
     const T = cardText();
@@ -495,7 +507,7 @@ function createCustomBans(opts = {}) {
     return out;
   }
 
-  return { handle, message, body, hash, deckProblems, rules: () => list().map((r) => ({ ...r })), resolve, applyBody, _search: () => search,
+  return { handle, message, body, hash, deckProblems, cardFacts, rules: () => list().map((r) => ({ ...r })), resolve, applyBody, _search: () => search,
     _setText: (d) => { fixed = d ? indexText(d) : null; countCache = { key: null, n: 0, perRule: [] }; } };
 }
 

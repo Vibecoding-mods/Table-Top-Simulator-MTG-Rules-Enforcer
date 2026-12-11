@@ -29,7 +29,7 @@
  },
  "commander": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for Commander.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Commander decks are singleton; basic lands excepted)\n- banned in Commander: Arcane Signet\n- not legal in Commander (not a tournament card): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button).",
+  "said": "[MTG] Blue (Kykar): not ready for Commander.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Commander decks are singleton; basic lands excepted)\n- banned in Commander: Arcane Signet\n- not legal in Commander (not a tournament card): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button).\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -41,7 +41,7 @@
  },
  "commander (switches off)": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for Commander.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Commander decks are singleton; basic lands excepted)\n- not legal in Commander (not a tournament card): Akroma's Will",
+  "said": "[MTG] Blue (Kykar): not ready for Commander.\n- 101 cards: Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Commander decks are singleton; basic lands excepted)\n- not legal in Commander (not a tournament card): Akroma's Will\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -53,7 +53,7 @@
  },
  "duel": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for Duel Commander.\n- 101 cards: Duel Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Duel Commander decks are singleton; basic lands excepted)\n- banned in Duel Commander: Arcane Signet\n- restricted in Duel Commander (not as your commander): Kykar, Wind's Fury\n- not legal in Duel Commander (not a tournament card): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button), or turn restricted cards off (Restricted cards button).",
+  "said": "[MTG] Blue (Kykar): not ready for Duel Commander.\n- 101 cards: Duel Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Duel Commander decks are singleton; basic lands excepted)\n- banned in Duel Commander: Arcane Signet\n- restricted in Duel Commander (not as your commander): Kykar, Wind's Fury\n- not legal in Duel Commander (not a tournament card): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button), or turn restricted cards off (Restricted cards button).\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -65,7 +65,7 @@
  },
  "duel (switches off)": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for Duel Commander.\n- 101 cards: Duel Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Duel Commander decks are singleton; basic lands excepted)\n- not legal in Duel Commander (not a tournament card): Akroma's Will",
+  "said": "[MTG] Blue (Kykar): not ready for Duel Commander.\n- 101 cards: Duel Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Duel Commander decks are singleton; basic lands excepted)\n- not legal in Duel Commander (not a tournament card): Akroma's Will\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -77,7 +77,7 @@
  },
  "paupercommander": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for Pauper Commander.\n- 101 cards: Pauper Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Pauper Commander decks are singleton; basic lands excepted)\n- banned in Pauper Commander: Arcane Signet\n- not legal in Pauper Commander (not printed at common): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button).",
+  "said": "[MTG] Blue (Kykar): not ready for Pauper Commander.\n- 101 cards: Pauper Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Pauper Commander decks are singleton; basic lands excepted)\n- banned in Pauper Commander: Arcane Signet\n- not legal in Pauper Commander (not printed at common): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button).\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -89,7 +89,7 @@
  },
  "paupercommander (switches off)": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for Pauper Commander.\n- 101 cards: Pauper Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Pauper Commander decks are singleton; basic lands excepted)\n- not legal in Pauper Commander (not printed at common): Akroma's Will",
+  "said": "[MTG] Blue (Kykar): not ready for Pauper Commander.\n- 101 cards: Pauper Commander decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (Pauper Commander decks are singleton; basic lands excepted)\n- not legal in Pauper Commander (not printed at common): Akroma's Will\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -101,7 +101,7 @@
  },
  "predh": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for PreDH.\n- 101 cards: PreDH decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (PreDH decks are singleton; basic lands excepted)\n- banned in PreDH: Arcane Signet\n- not legal in PreDH (not from its sets): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button).",
+  "said": "[MTG] Blue (Kykar): not ready for PreDH.\n- 101 cards: PreDH decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (PreDH decks are singleton; basic lands excepted)\n- banned in PreDH: Arcane Signet\n- not legal in PreDH (not from its sets): Akroma's Will\nBan list: Scryfall, 2026-11-18. The host can allow banned cards (Banned cards button).\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
@@ -113,7 +113,7 @@
  },
  "predh (switches off)": {
   "ready": false,
-  "said": "[MTG] Blue (Kykar): not ready for PreDH.\n- 101 cards: PreDH decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (PreDH decks are singleton; basic lands excepted)\n- not legal in PreDH (not from its sets): Akroma's Will",
+  "said": "[MTG] Blue (Kykar): not ready for PreDH.\n- 101 cards: PreDH decks are exactly 100 cards, the commander included\n- more than one copy of: 2× Arcane Signet (PreDH decks are singleton; basic lands excepted)\n- not legal in PreDH (not from its sets): Akroma's Will\nAlso: colour identity and commanders not checked: the bridge has no card text yet (mtg banlist refresh downloads it)",
   "report": {
    "t": "deckReport",
    "request": 7,
