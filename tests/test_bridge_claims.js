@@ -4889,6 +4889,51 @@ const sent = (h, t) => h.effects.filter((e) => e.tts && e.tts.t === t).map((e) =
     ok("outbox: a newer board replaces the one waiting, after the question", JSON.stringify(order2) === JSON.stringify(["table 3", "prompt 8", "table 5"]), JSON.stringify(order2));
     harness.restore();
   }
+  // The turn timer's clocks in the outbox (toTTS, QUESTION_PASSES): "a newer clock message replaces one still waiting in
+  // line" and a question goes ahead of a waiting clock. (The clock is sent each second one runs: a question stopped at
+  // the newest clock and waited behind every board before it, and while TTS was busy the clocks piled up, one a frame.)
+  {
+    const h = harness.load();
+    setup(h, F.board);
+    const q = (t, extra = {}) => h.B.toTTS({ t, ...extra });
+    q("table", { n: 1, players: [] }); // (in flight)
+    q("clock", { s: 1 }); q("table", { n: 2, players: [] }); q("gamelog", { lines: ["l1"] }); q("clock", { s: 2 }); q("chat", { text: "c" }); q("clock", { s: 3 });
+    q("table", { n: 3, players: [] }); q("prompt", { color: "Blue", promptId: 5 });
+    await h.flush();
+    const order = h.effects.filter((e) => e.tts).map((e) => e.tts).map((m) => m.t === "prompt" ? `prompt ${m.promptId}` : m.t === "table" ? `table ${m.n}` : m.t === "clock" ? `clock ${m.s}` : m.t === "gamelog" ? `gamelog ${m.lines[0]}` : m.t);
+    const want = ["table 1", "gamelog l1", "chat", "prompt 5", "clock 3", "table 3"]; // (board 2 waits as board 3, toTTS)
+    ok("outbox: only the newest waiting clock is sent, and a question goes ahead of it", JSON.stringify(order) === JSON.stringify(want), JSON.stringify(order));
+    harness.restore();
+  }
+  // "the same question asked again right after its passive answer, PLAYOUT_REPEATS times, is the engine refusing that
+  // answer ... It is left to the player then, on a choice clock" (armTimer, playOutRepeat). Blue's turn ran out; the
+  // engine refuses the attack Blue's passive answer declares and asks again each time (a goaded creature).
+  {
+    const h = harness.load();
+    const b = clone(F.board); Object.assign(b.gameView, { activePlayerId: "player-0", priorityPlayerId: "player-0", step: "combatDeclareAttackers", stack: [] });
+    const seat = setup(h, b);
+    const G = h.B._getGame();
+    G.timer = { on: true, seconds: 120 };
+    G.clockTurn = { turn: b.gameView.turn, active: "player-0", over: false };
+    G.clock = { key: `${b.gameView.turn}|player-0`, left: 0, out: true, extras: 0, autoGiven: true, vote: null };
+    const ask = (id) => ({ promptId: id, decidingPlayerId: "player-0", input: { type: "chooseAttackers", attackers: [{ attackerId: "engine-card-22", validTargetIds: ["player-1"], mustAttack: false }],
+      attackTargets: [{ id: "player-1", label: "AI 1", kind: "player" }], error: "Attack declaration invalid" } });
+    const t0 = Date.now(), at = [];
+    let id = 900;
+    seat.respond = () => { at.push(Math.round((Date.now() - t0) / 1000)); if (at.length < 5) setTimeout(() => h.B.onPrompt(seat, ask(++id)), 50); };
+    h.B.onPrompt(seat, ask(id));
+    await h.flush(400);
+    ok("played out: a question the engine asks again is answered twice at once, then waits for the player (2:00 each)", JSON.stringify(at) === JSON.stringify([0, 0, 120, 240, 360]), JSON.stringify(at));
+    ok("played out: said once that the question is the player's", sent(h, "chat").filter((m) => /refused the passive answer/.test(m.text)).length === 1, JSON.stringify(sent(h, "chat").map((m) => m.text)));
+    // (another question of the turn is played out at once again)
+    at.length = 0;
+    seat.respond = () => { at.push(Math.round((Date.now() - t0) / 1000)); };
+    h.B.onPrompt(seat, { promptId: 990, decidingPlayerId: "player-0", input: { type: "chooseBoolean", presentation: { title: "Draw a card?" } } });
+    await h.flush(20);
+    ok("played out: another question after it is answered unseen again", at.length === 1 && !seat.prompt, JSON.stringify({ at, open: seat.prompt?.promptId }));
+    h.B._stopTimer(seat, true);
+    harness.restore();
+  }
   // GET /stats: "wait" per message kind, "engine" per question type, "trips" per question shown after an answer
   {
     const h = harness.load();

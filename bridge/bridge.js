@@ -150,6 +150,12 @@ function toTTS(customMessage) {
       outbox.splice(i, 1);
     }
   }
+  // (the clocks: only what they show now matters, so a newer clock message replaces one still waiting in line; while
+  // TTS was busy they piled up, one a second, each a message TTS takes on a frame of its own ahead of the next question)
+  if (customMessage.t === "clock") {
+    const i = outbox.findIndex((m) => m.t === "clock");
+    if (i >= 0) outbox.splice(i, 1);
+  }
   const entry = { t: customMessage.t, msg: customMessage, queuedAt: performance.now() };
   // A question (or its close) goes ahead of the boards, log lines and rules texts waiting in line: TTS takes one
   // message at a time (a board 50-120 ms, slow-tail doc), and the player waits for the question, not for a board
@@ -162,8 +168,9 @@ function toTTS(customMessage) {
   } else outbox.push(entry);
   if (!sending) pump();
 }
-// what a question may go ahead of in the outbox (see toTTS)
-const QUESTION_PASSES = new Set(["table", "gamelog", "texts"]);
+// what a question may go ahead of in the outbox (see toTTS); a clock too: the turn timer's, sent each second a clock
+// runs, held every question behind it
+const QUESTION_PASSES = new Set(["table", "gamelog", "texts", "clock"]);
 function pump() {
   const next = outbox.shift();
   if (!next) { sending = false; return; }
@@ -13336,7 +13343,7 @@ function onPrompt(seat, prompt) {
 // stacked spell with a limited")
 const STACK_GRACE = [30, 15, 7, 3, 0];
 const TIMER_DEFAULT = 300, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
-const timerSetting = { on: false, seconds: TIMER_DEFAULT }; // (off by default since the 2026-12-10 hotfix: the host turns it on with mtg timer)
+const timerSetting = { on: true, seconds: TIMER_DEFAULT }; // (on by default again: the 2026-12-10 hotfix had it off while the freeze was found)
 const clockKey = (turn, active) => `${turn}|${active}`;
 // this turn's clock (a new turn, or a turn number the rewind went back to, starts a fresh one: game.clock = null there)
 function turnClock(gv) {
@@ -13406,8 +13413,12 @@ function armTimer(seat) {
   let ms = (kind === "choice" ? CHOICE_SECONDS : QUICK_SECONDS) * 1000, hold = false, chain = null;
   if (own) {
     const c = turnClock(gv);
-    // (this turn ran out: every question of it takes the passive answer, unseen)
-    if (c.out) { setTimeout(() => guarded("turn played out", () => playOut(seat, promptId)), 0); return; }
+    // (this turn ran out: every question of it takes the passive answer, unseen; but the same question asked again
+    // right after its passive answer, PLAYOUT_REPEATS times, is the engine refusing that answer (an attack a goad or a
+    // requirement makes illegal): answered at once it went back and forth for ever, the table flooded with the question
+    // and its close and the player on "Thinking...". It is left to the player then, on a choice clock: playOutRepeat)
+    if (c.out && !playOutRepeat(seat, c)) { setTimeout(() => guarded("turn played out", () => playOut(seat, promptId)), 0); return; }
+    if (c.out) { kind = "choice"; ms = CHOICE_SECONDS * 1000; }
     if (c.vote) return clockSend(); // (a vote on time is open: this player's clock waits for it)
     // (the turn player's Resolve: the turn clock held for the stack's grace, then it runs)
     const ch = stackChainOf(gv);
@@ -13605,6 +13616,24 @@ function timerVoteEnd(v, yes, why) {
   }
   chat(`[MTG] No extra minute for ${v.color} (${why}).`);
   if (seat) playOut(seat, seat.prompt?.promptId); else clockSend();
+}
+// The same question (type, title and answers) asked of seat again and again in a played-out turn c (kept on the turn
+// clock, c.seen: colour -> { sig, n, said }, so a new turn or a rewind starts afresh): true once it has
+// come PLAYOUT_REPEATS times in a row, the engine refusing its passive answer (said once). Another question starts the
+// count again. (A run of identical questions that is not a refusal, four copies' "may" triggers, then gets its choice
+// clock from the third: the same answer, only later.)
+const PLAYOUT_REPEATS = 2;
+function playOutRepeat(seat, c) {
+  const p = seat.prompt;
+  const sig = JSON.stringify([p.type, p.ui?.title, (p.ui?.options || []).map((o) => o.id)]);
+  const seen = (c.seen ??= {}), r = seen[seat.color];
+  const now = seen[seat.color] = r && r.sig === sig ? { ...r, n: r.n + 1 } : { sig, n: 1, said: false };
+  if (now.n <= PLAYOUT_REPEATS) return false;
+  if (!now.said) {
+    now.said = true;
+    chat(`[MTG] ${seat.color}: the engine refused the passive answer to "${p.ui?.title || "this question"}", so it is yours to answer (${clockWords(CHOICE_SECONDS)}).`);
+  }
+  return true;
 }
 // the turn ran out: said once, then the open question (and each one after it this turn, armTimer) gets the passive answer
 function playOut(seat, promptId) {

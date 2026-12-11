@@ -196,6 +196,17 @@ had left, anyone else with a question open gets that question's clock afresh whe
 timer` to see the settings and the time left. The bridge counts the time and the table only shows it, so every screen
 shows the same clock. This replaces the old opt-in timer, which gave seconds per decision plus a time bank.
 
+The freeze (2026-12-10). The owner found games freezing on "Thinking..." with the timer on, so for a day the timer was
+off unless the host turned it on. Two things were wrong and are fixed, and the timer is on again by default. First, once
+a turn had run out the bridge answered each of that player's questions at once with the passive answer; when the
+engine refused that answer (for example an attack a goaded creature isn't allowed to make) it asked again, and the
+bridge answered again, forever, flooding the table. Now, when the same question comes back twice in a row like that,
+it is shown to the player with the usual two minutes for a choice, and chat says so. Second, the clock is sent to the
+table every second, and a question could not get ahead of a waiting clock message in the bridge's queue, so it waited
+behind the boards queued before it; now a question goes first and only the newest clock waits. Test games against the
+real engine with several players, short clocks and slow or missing answers never left anyone stuck. Whether these were
+exactly what the owner met is not certain: their freezing games were not in the logs.
+
 ## A game the engine stopped (2026-12-06)
 
 Sometimes the engine's game ends without the usual "game over" question: the relay puts the room back in its lobby, or
