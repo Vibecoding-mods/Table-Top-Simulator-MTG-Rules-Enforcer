@@ -1,5 +1,5 @@
 // Captures the engine golden master (tests/golden/engine-run.js drives it) into tests/golden/engine/.
-//   node C:/Users/bruhm/mtg-tts/tmp/slot.js node tools/capture-engine-golden.js [--tag deployed|<tag>] [--layer java|wire|all] [--only <text>]
+//   node tmp/slot.js node tools/capture-engine-golden.js [--tag deployed|<tag>] [--layer java|wire|all] [--only <text>]
 // --tag: the engine build (default "deployed": the images stack/deployed.json names, what :exile is; else
 // mtg-harness-test:<tag>, mtg-forge-node:<tag>, mtg-relay:<tag or ENGINE_RELAY>). Runs the whole drive TWICE (fresh
 // engine containers each time, the second in reverse order); a case whose two runs are not byte-identical is not a behaviour: it is left out, named

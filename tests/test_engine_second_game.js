@@ -2,7 +2,7 @@
 // (one seat concedes, the other gets "game over"), both seats leave, and two seats join again and start a new game.
 // up1209 (upstream's rematch flow) left the room "Finished" after the game and refused the join ("Game has already
 // started") until the relay's humanless cleanup, a minute later.
-//   ENGINE_TAG=<tag> node C:/Users/bruhm/mtg-tts/tmp/slot.js node tests/test_engine_second_game.js   (default: deployed)
+//   ENGINE_TAG=<tag> node tmp/slot.js node tests/test_engine_second_game.js   (default: deployed)
 // Needs mtg-forge-node:<tag> and mtg-relay:<tag> (or ENGINE_RELAY=<tag>); the containers are removed at the end.
 require("./no-live-ports");
 const R = require("./golden/engine-run");

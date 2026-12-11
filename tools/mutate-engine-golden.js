@@ -1,7 +1,7 @@
 // Break-it grade (§2b) for the engine golden master: careless mutations of forge-harness, each in its own COPY of the
 // harness sources (the engine tree is never edited), compiled over the harness image's jar by tests/test_engine_golden.js
 // (ENGINE_HARNESS_SRC) and run against the recorded golden on the java layer. Caught = the golden fails.
-//   node C:/Users/bruhm/mtg-tts/tmp/slot.js node tools/mutate-engine-golden.js [--tree <engine tree>] [--only <label regex>] [--cases <case regex>] [--all-cases]
+//   node tmp/slot.js node tools/mutate-engine-golden.js [--tree <engine tree>] [--only <label regex>] [--cases <case regex>] [--all-cases]
 // --tree: the deployed engine's source (default <main checkout>/tmp/eb-1136, whose jar is in mtg-harness-test:<build>).
 // --cases: the case subset each mutant runs (default MUTANT_CASES below; --all-cases: every java case, ~25 min each).
 // A baseline (the unmutated copy, compiled from source) must pass first: that proves the copy compiles to the jar's behaviour.

@@ -63,7 +63,7 @@ Before a deploy, a build that should play exactly like the deployed engine (a po
 is compared with the golden master recorded from the deployed images (TESTING.md, "Engine golden master"):
 
 1. Build `mtg-harness-test:<tag>` (`--target java-builder`), `mtg-forge-node:<tag>` and `mtg-relay:<tag>` from the tree.
-2. `ENGINE_TAG=<tag> node C:/Users/bruhm/mtg-tts/tmp/slot.js node tests/test_engine_golden.js` (`--layer java` alone
+2. `ENGINE_TAG=<tag> node tmp/slot.js node tests/test_engine_golden.js` (`--layer java` alone
    needs only the harness image). Every case that differs is named with its first differing step.
 3. A difference that is a wanted change: say it in the change's entry below, then re-capture from the new build
    (`tools/capture-engine-golden.js --tag <tag>`) when it is deployed.

@@ -1,5 +1,5 @@
 // Engine golden master: drives an engine build (tests/golden/engine-run.js) and compares with tests/golden/engine/.
-//   ENGINE_TAG=<tag> node C:/Users/bruhm/mtg-tts/tmp/slot.js node tests/test_engine_golden.js [--layer java|wire|all] [--only <text>]
+//   ENGINE_TAG=<tag> node tmp/slot.js node tests/test_engine_golden.js [--layer java|wire|all] [--only <text>]
 // ENGINE_TAG (or --tag): default "deployed" (stack/deployed.json's images). A tag needs mtg-harness-test:<tag> (the java
 // layer: docker build --target java-builder of the node's Dockerfile) and mtg-forge-node:<tag> + mtg-relay:<tag> (the
 // wire layer; ENGINE_RELAY=<tag> picks another relay). ENGINE_HARNESS_SRC=<forge-harness dir>: compile that harness
