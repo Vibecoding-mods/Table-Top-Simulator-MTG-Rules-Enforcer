@@ -7,6 +7,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
@@ -27,11 +28,14 @@ class WindowRec
         if (hwnd == IntPtr.Zero) { Console.Error.WriteLine("Tabletop Simulator window not found"); return 1; }
         RECT r; GetClientRect(hwnd, out r);
         int w = r.R & ~1, h = r.B & ~1;
+        if (w < 2 || h < 2) { Console.Error.WriteLine("Tabletop Simulator window is minimized or has no client area (" + r.R + "x" + r.B + "): restore it and run again"); return 1; }
         var psi = new ProcessStartInfo(args[0],
             "-hide_banner -loglevel error -y -f rawvideo -pix_fmt bgra -s " + w + "x" + h + " -r " + fps +
             " -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \"" + args[1] + "\"");
         psi.UseShellExecute = false; psi.RedirectStandardInput = true;
-        var ff = Process.Start(psi);
+        Process ff;
+        try { ff = Process.Start(psi); }
+        catch (Exception e) { Console.Error.WriteLine("could not start " + args[0] + ": " + e.Message); return 1; }
         var stdin = ff.StandardInput.BaseStream;
         var bmp = new Bitmap(r.R, r.B, PixelFormat.Format32bppArgb);
         byte[] frame = new byte[w * h * 4];
@@ -48,7 +52,8 @@ class WindowRec
             for (int y = 0; y < h; y++) Marshal.Copy(bd.Scan0 + y * bd.Stride, frame, y * w * 4, w * 4);
             bmp.UnlockBits(bd);
             long due = Math.Min(total, (long)(clock.Elapsed.TotalSeconds * fps) + 1);
-            do { stdin.Write(frame, 0, frame.Length); sent++; } while (sent < due); // (a slow grab: its frame repeated)
+            try { do { stdin.Write(frame, 0, frame.Length); sent++; } while (sent < due); } // (a slow grab: its frame repeated)
+            catch (IOException) { Console.Error.WriteLine("ffmpeg stopped early (exit code " + (ff.WaitForExit(2000) ? ff.ExitCode.ToString() : "?") + ") after " + sent + " frames"); return 1; }
         }
         stdin.Close();
         ff.WaitForExit();

@@ -4,6 +4,9 @@
 // dump2 (Blue, Neheb, the Worthy: B and R, vs AI White).
 //   node tests/test_bridge_ai_tools.js
 const harness = require("./bridge-harness");
+// (a free port for this run: the bridge fixes its Host check to the port it loads with, so listen(0) can't be used; two
+// runs side by side each ask the OS for one)
+const freePort = () => new Promise((resolve) => { const s = require("net").createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 
 let failed = 0, passed = 0;
 const ok = (name, cond, why) => { if (cond) passed++; else { failed++; process.stdout.write(`FAIL ${name}${why ? `: ${why}` : ""}\n`); } };
@@ -538,16 +541,17 @@ const LIST = "Commander\n1 Neheb, the Worthy\n\nDeck\n1x Lightning Bolt (M10) 14
 
   // ── the HTTP routes on the debug port, over a real socket ──
   {
-    process.env.MTG_DEBUG_PORT = "48992";
+    const port = await freePort();
+    process.env.MTG_DEBUG_PORT = String(port);
     // (the chat that debug-mode says goes to the harness's decoy TTS port, refused there: never to a running TTS)
     const guard = require("./no-live-ports");
     const tried0 = harness.liveAttempts().length, wrote0 = guard.fileAttempts().length;
     const h = harness.load();
     harness.restore(); // (real network for the requests below)
-    await new Promise((r) => h.B.debugServer.listen(48992, "127.0.0.1", r));
+    await new Promise((r) => h.B.debugServer.listen(port, "127.0.0.1", r));
     const http = require("http");
     const call = (method, body, headers = {}) => new Promise((resolve) => {
-      const r = http.request({ host: "127.0.0.1", port: 48992, path: "/tools", method, headers: { "Content-Type": "application/json", ...headers } }, (res) => {
+      const r = http.request({ host: "127.0.0.1", port, path: "/tools", method, headers: { "Content-Type": "application/json", ...headers } }, (res) => {
         let t = ""; res.setEncoding("utf8"); res.on("data", (d) => { t += d; }); res.on("end", () => resolve({ status: res.statusCode, body: t }));
       });
       r.on("error", (e) => resolve({ status: 0, body: e.message })); if (body != null) r.write(body); r.end();

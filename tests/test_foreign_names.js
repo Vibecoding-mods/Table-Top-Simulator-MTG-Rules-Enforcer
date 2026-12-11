@@ -168,7 +168,7 @@ const reports = (h) => toTTS(h).filter((m) => m.t === "deckReport");
     const qs = sf.map((c) => new URL(c.url).searchParams.get("q"));
     ok("search: each name once, exact, any language", JSON.stringify(qs) === JSON.stringify([`!"Voluntad de Akroma" lang:any`, `!"${RAL}" lang:any`, `!"Notacard Atall" lang:any`]), JSON.stringify(qs));
     ok("search: foreign printings included", sf.every((c) => new URL(c.url).searchParams.get("include_multilingual") === "true"));
-    ok("search: at least 100 ms apart", sf.every((c, i) => i === 0 || c.at - sf[i - 1].at >= 100), JSON.stringify(sf.map((c) => c.at)));
+    ok("search: at least 120 ms apart (about 8 a second at most)", sf.every((c, i) => i === 0 || c.at - sf[i - 1].at >= 120), JSON.stringify(sf.map((c) => c.at)));
     const said = chats(h).find((t) => /Red \(ES\)/.test(t)) || "";
     ok("search: the found ones translated, the unknown one still unknown", said.includes("Voluntad de Akroma → Akroma's Will") && said.includes(`${RAL} → Ral, Storm Conduit`) && said.includes("the engine doesn't know 1 card(s): Notacard Atall"), said);
     calls.length = 0;

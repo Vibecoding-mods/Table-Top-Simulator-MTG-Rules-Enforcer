@@ -71,7 +71,10 @@ function drainWeb() {
   const r = run("return __sim.takeWeb()", "=web");
   for (const w of JSON.parse(r.value || "[]")) {
     const u = new URL(w.url);
-    const req = http.request({ host: "127.0.0.1", port: Number(u.port) || 80, path: u.pathname, method: w.method || "POST",
+    // (only the table's messages to the bridge are sent, to a local port; any other request, Scryfall or DeckCheck, is
+    // answered as failed here, never put on the network or on whatever listens on port 80)
+    if (u.hostname !== "127.0.0.1" && u.hostname !== "localhost") { queue.push(() => run(`__sim.webDone(${w.id}, true)`, "=webDone")); continue; }
+    const req = http.request({ host: "127.0.0.1", port: Number(u.port) || 80, path: u.pathname + u.search, method: w.method || "POST",
       headers: { "Content-Type": "application/json", Host: `127.0.0.1:${u.port}` } }, (res) => {
       res.resume();
       res.on("end", () => queue.push(() => run(`__sim.webDone(${w.id}, ${res.statusCode >= 400})`, "=webDone")));

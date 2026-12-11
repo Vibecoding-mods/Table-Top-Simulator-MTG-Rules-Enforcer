@@ -109,7 +109,7 @@ async function smartPayRelations() {
   // the family: generic n and one {B}, Forests (the hand's colour), Plains (not needed), one or two Swamps
   const family = [];
   for (const n of [1, 2, 3, 4]) for (const f of [1, 3, 5]) for (const p of [0, 1, 2, 4]) for (const s of [1, 2]) if (f + p + s >= n + 1) family.push({ n, f, p, s });
-  let checked = 0;
+  let checked = 0, r6Ran = 0;
   for (const { n, f, p, s } of family) {
     const cost = `{${n}}{B}`, acts = lands(f, p, s);
     const tag = `{${n}}{B} with ${f} Forest, ${p} Plains, ${s} Swamp`;
@@ -144,6 +144,7 @@ async function smartPayRelations() {
     // R6: two routes to the same owed cost: {B} floating with {n}{B} owed, or {n} owed and an empty pool
     const floated = await payPlan({ cost, acts: acts.filter((a) => colourOf(a) !== "B"), pool: { B: 1 } });
     const plainN = await payPlan({ cost: `{${n}}`, acts: acts.filter((a) => colourOf(a) !== "B") });
+    if (plainN.how === "own") r6Ran++;
     if (plainN.how === "own") ok(`pay R6: {B} floating pays as if {${n}} were owed (${tag})`, J(floated.taps) === J(plainN.taps) && floated.how === "own", `${J(floated)} vs ${J(plainN.taps)}`);
     // R8: a colour said by the action's id suffix (no producedMana) is the same colour
     const byIdOnly = acts.map((a) => ({ ...a, id: `${a.id}:${colourOf(a)}`, producedMana: undefined }));
@@ -151,6 +152,8 @@ async function smartPayRelations() {
     ok(`pay R8: the colour from the id suffix taps the same lands (${tag})`, J(viaId.taps.map((x) => x.replace(/:[WUBRGC]$/, ""))) === J(base.taps) && viaId.how === "own", `${J(base.taps)} vs ${J(viaId)}`);
   }
   ok("pay: the family had cases the bridge planned", checked >= 20, `only ${checked}`);
+  // (R6 is skipped for a case where the plain {n} cost is Forge's auto-pay: it must still have run for most of the family)
+  ok("pay R6: the family had cases where the plain cost is planned too", r6Ran >= 10, `only ${r6Ran} of ${checked}`);
 
   // R7 (Subset): too few sources is Forge's auto-pay, and taking a source away never makes it plannable
   for (const [f, p, s, n] of [[1, 0, 1, 2], [2, 1, 0, 1], [0, 2, 1, 3]]) {

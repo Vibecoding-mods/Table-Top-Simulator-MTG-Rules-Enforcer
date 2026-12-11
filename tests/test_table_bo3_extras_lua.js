@@ -39,7 +39,7 @@ const check = (name, f) => { let got; try { got = f(); } catch (e) { return ok(n
 const TAG = ["engineMatchTag"];
 check("phase bar: the game number after the turn", () => { const t = run(`return engineMatchTag({ match = "GAME 2 OF 3" })`, TAG); return { pass: t === "      <b><color=#FFD27A>GAME 2 OF 3</color></b>", why: t }; });
 check("phase bar: nothing outside a match", () => { const t = run(`return engineMatchTag({}) .. "|" .. engineMatchTag(nil)`, TAG); return { pass: t === "|", why: t }; });
-check("phase bar: the tag is put on the bar", () => ({ pass: /day = day \.\. engineMatchTag\(t\)/.test(SRC.slice(SRC.indexOf("function engineUpdateCorner("), SRC.indexOf("function engineUpdateCorner(") + 6000)), why: "engineUpdateCorner" }));
+check("phase bar: the tag is put on the bar", () => ({ pass: /day = day \.\. engineMatchTag\(t\)/.test(fn("engineUpdateCorner")), why: "engineUpdateCorner" }));
 const ROLL = ["engineMatchRollBanner"];
 check("roll: on every seat's banner", () => {
   const t = run(`engineMatchRollBanner({ matchRoll = { seq = 1, text = "BLUE WINS THE ROLL (14–7)" } }) return table.concat(sets, ",")`, ROLL);
@@ -50,7 +50,7 @@ check("roll: once (the next board with the same roll shows nothing)", () => {
   return { pass: t === "0", why: t };
 });
 check("roll: a jump board (a rewind, a reload) only records it", () => { const t = run(`engineMatchRollBanner({ jump = true, matchRoll = { seq = 2, text = "X" } }) return #sets .. "|" .. tostring(engineMatchRollSeen)`, ROLL); return { pass: t === "0|2", why: t }; });
-check("roll: called with the board", () => ({ pass: /pcall\(engineMatchRollBanner, m\)/.test(SRC), why: "engineRender" }));
+check("roll: called with the board", () => ({ pass: /enginePcallLog\("match roll banner", engineMatchRollBanner, m\)/.test(SRC), why: "engineRender" }));
 // the chat: mtg match concede for anyone, the settings for the host
 const branch = COPY.slice(COPY.indexOf('elseif cmd == "match" then'), COPY.indexOf('elseif cmd == "treachery" then'));
 ok("chat: anyone may type mtg match concede, the settings stay the host's", /if not isHost and rest ~= "" and rest ~= "concede" then pl\.broadcast\("\[MTG\] Only the host can set best of three\."\)/.test(branch), branch.slice(0, 300));

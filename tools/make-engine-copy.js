@@ -327,8 +327,10 @@ function scryfallGet(url, cb) return WebRequest.custom(url, "GET", true, nil, SC
     }
   }
   report.push(`${n >= 1 ? "OK  " : "FAIL"} Card Importer: DeckCheck functions added (${n} script${n === 1 ? "" : "s"})`);
-  report.push(`${nb >= 1 ? "OK  " : "FAIL"} Card Importer: Moxfield/Archidekt bracket functions added (${nb} script${nb === 1 ? "" : "s"})`);
-  if (n < 1 || nb < 1) process.exitCode = 1;
+  // every importer that got the DeckCheck functions has had fetchMoxfieldDeck renamed, so each one needs the bracket
+  // functions (and its Archidekt patch whole), or its Moxfield links would fail at runtime
+  report.push(`${nb >= 1 && nb === n ? "OK  " : "FAIL"} Card Importer: Moxfield/Archidekt bracket functions added (${nb} script${nb === 1 ? "" : "s"}) for the ${n} importer${n === 1 ? "" : "s"} with the DeckCheck functions`);
+  if (n < 1 || nb < 1 || nb !== n) process.exitCode = 1;
 }
 
 save.SaveName = PROFILE.saveName;
@@ -1340,7 +1342,8 @@ const MANA_SOURCE = Object.fromEntries(Object.entries(MANA_BAGS).map(([k, g]) =>
   if (manaProblems.length) process.exitCode = 1;
 }
 
-// Leftover check: nothing that downloads-and-runs code should remain reachable.
+// Leftover check: no script still tests the one hard-coded Steam ID (the other force-update and self-update patches are
+// checked by their own patchScripts expect counts above).
 const leftovers = [];
 for (const o of [save, ...allObjects(save.ObjectStates)]) {
   const s = o.LuaScript || "";

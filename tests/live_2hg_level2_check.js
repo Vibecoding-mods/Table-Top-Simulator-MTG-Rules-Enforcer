@@ -55,7 +55,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const pairs = (list) => (list || []).map((a) => `${a.blockerId}|${a.attackerId}`).sort();
 const findCard = (g, id) => { for (const z of g.zones || []) { const x = (z.cards || []).find((y) => y.id === id); if (x) return x; } return null; };
 
-// S.state: setup -> t1 -> t2 -> fix3 -> combat -> t4 -> rewind -> voted -> pressed -> restored -> replay -> kill -> over
+// S.state: setup -> t1 -> t2 -> fix3 -> fixing3 -> combat -> t4 -> rewind -> voted -> pressed -> restored -> replay -> kill -> over
 // L, M: the starting team (L its first seat); O1, O2: the other team (O1 its first seat, the primary player)
 const S = { state: "setup", fixId: 950, epoch: 0, seen: {}, hand: {}, landTurn: {}, landFixed: {}, cr: {}, atk: [], blk: [], notices: [] };
 const clients = [];

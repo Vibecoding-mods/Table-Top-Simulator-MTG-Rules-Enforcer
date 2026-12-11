@@ -183,7 +183,7 @@ const labelOf = (p, id) => (p?.options || []).find((o) => o.id === id)?.label;
     stackOf(seat, [tithe(3), tithe(2)]);
     seat.board.state.gameView.step = "main1";
     h.B.onPrompt(seat, priority(501)); await h.flush();
-    ok("new step: the priority is asked", !calls.some((c) => c.promptId === 501), JSON.stringify(calls));
+    ok("new step: the priority is asked", shown(h).some((p) => p.promptId === 501) && !calls.some((c) => c.promptId === 501), JSON.stringify(calls));
     ok("new step: said with why", chats(h).some((t) => /once\. Stopped early \(the step changed\)/.test(t)), JSON.stringify(chats(h)));
     harness.restore();
   }

@@ -292,6 +292,8 @@ const intent = (h, m) => h.B.onTTS({ t: "intent", json: JSON.stringify({ color: 
     // (Scryfall's batch lookup misses "Fire // Ice"; its exact-name answer names the halves, so Ice cast later is known)
     seat.board.state.gameView.stack = [{ id: "stack-1", sourceId: ID, controllerId: "player-0", ownerId: "player-0", identity: { name: "Ice" }, text: "Tap target permanent.", targets: [] }];
     h.B.sendTable(); await h.flush();
+    const iceMsgs = h.effects.filter((e) => e.tts && e.tts.t === "table" && (e.tts.stack || []).length);
+    ok("layout split: the stack card (Ice) was sent to the table with a picture, so the lookup really ran for it", iceMsgs.length > 0 && typeof iceMsgs.at(-1).tts.stack[0].f === "string" && iceMsgs.at(-1).tts.stack[0].f !== "", JSON.stringify(iceMsgs.at(-1)?.tts.stack?.[0]));
     same("layout split: its halves are known from Scryfall's answer for the whole card, Ice never asked for", asked(h, "Ice"), 0);
   });
   await withBridge({ scryfallCards: SF, imageCache: { "bonecrusher giant": { face: "https://img.example/old-entry.webp", back: null } } }, async (h) => {

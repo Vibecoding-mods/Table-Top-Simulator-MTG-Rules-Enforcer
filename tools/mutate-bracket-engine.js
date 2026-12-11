@@ -68,6 +68,15 @@ const only = process.argv[2] ? new RegExp(process.argv[2], "i") : null;
 const files = [E, D];
 const before = Object.fromEntries(files.map((f) => [f, sha(path.join(ROOT, f))]));
 const rows = [];
+const ENGINE_REQ = 'require("./bracket-engine.js")', ENGINE_REQ_MUT = 'require("./bracket-engine.mutant.js")';
+// the test must be green on unchanged copies first, or every red below means nothing (a test that cannot start would
+// otherwise read as 'caught' on every row)
+{
+  for (const f of files) fs.writeFileSync(path.join(ROOT, MUT[f]), fs.readFileSync(path.join(ROOT, f), "utf8").replace(ENGINE_REQ, ENGINE_REQ_MUT));
+  const b = spawnSync(process.execPath, [TEST], { cwd: ROOT, encoding: "utf8", timeout: 900000, maxBuffer: 1 << 26, env: { ...process.env, LIVE: "0", BRACKET_ENGINE_PATH: MUT[E], BRACKET_DATA_PATH: MUT[D] } });
+  for (const f of files) try { fs.rmSync(path.join(ROOT, MUT[f]), { force: true }); } catch (_) { /* gone */ }
+  if (b.status !== 0) { console.error(`the test is red on unchanged copies (status ${b.status}); nothing below would mean anything:\n${((b.stdout || "") + (b.stderr || "")).slice(0, 1500)}`); process.exit(2); }
+}
 try {
   for (const [label, file, from, to, mustFail, note] of MUTATIONS) {
     if (only && !only.test(label)) continue;
@@ -81,12 +90,15 @@ try {
     fs.writeFileSync(path.join(ROOT, MUT[file]), mutated);
     const dataCopy = path.join(ROOT, MUT[D]);
     fs.writeFileSync(dataCopy, fs.readFileSync(dataCopy, "utf8").replace('require("./bracket-engine.js")', 'require("./bracket-engine.mutant.js")'));
-    const r = spawnSync(process.execPath, [TEST], { cwd: ROOT, encoding: "utf8", env: { ...process.env, LIVE: "0", BRACKET_ENGINE_PATH: MUT[E], BRACKET_DATA_PATH: MUT[D] } });
+    const r = spawnSync(process.execPath, [TEST], { cwd: ROOT, encoding: "utf8", timeout: 900000, maxBuffer: 1 << 26, env: { ...process.env, LIVE: "0", BRACKET_ENGINE_PATH: MUT[E], BRACKET_DATA_PATH: MUT[D] } });
     const out = (r.stdout || "") + (r.stderr || "");
     const caughtByName = out.split("\n").some((l) => l.startsWith("FAIL " + mustFail));
-    const anyFail = /^FAIL /m.test(out) || r.status !== 0;
-    rows.push([label, caughtByName ? "caught" : anyFail ? "caught (other check)" : "ESCAPED", note || ""]);
-    process.stdout.write(`${caughtByName ? "caught " : anyFail ? "caught*" : "ESCAPED"}  ${label}\n`);
+    const anyFail = /^FAIL /m.test(out);
+    // a crash, a timeout or an exit with no FAIL line is no check catching the mutant
+    const crashed = !anyFail && r.status !== 0;
+    const verdict = caughtByName ? "caught" : anyFail ? "caught (other check)" : crashed ? "CRASHED" : "ESCAPED";
+    rows.push([label, verdict, note || ""]);
+    process.stdout.write(`${caughtByName ? "caught " : anyFail ? "caught*" : crashed ? "CRASHED" : "ESCAPED"}  ${label}\n`);
   }
 } finally {
   for (const f of files) try { fs.rmSync(path.join(ROOT, MUT[f]), { force: true }); } catch (_) { /* gone */ }
@@ -102,4 +114,5 @@ const pct = realRows ? Math.round((100 * caught) / realRows) : 0;
 const grade = pct >= 95 ? "A" : pct >= 85 ? "B" : pct >= 70 ? "C" : "D";
 console.log(`\n${caught}/${rows.length} caught (${expectedEscapes} expected escapes: equivalent or redundant); ${caught}/${realRows} of the rest = ${pct}% -> grade ${grade}`);
 console.log(`live files ${intact ? "unchanged (sha256 checked)" : "CHANGED: restore them from git"}`);
-process.exit(intact && caught === realRows ? 0 : 1);
+const crashedRows = rows.filter((r) => r[1] === "CRASHED" || r[1] === "BAD").length;
+process.exit(intact && caught === realRows && !crashedRows ? 0 : 1);

@@ -5,7 +5,12 @@
 //   node tools/keyword-sweep/pick.js
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
-const CARDS = path.join(ROOT, "manabrew", "forge", "forge-gui", "res", "cardsfolder");
+const CARDS = path.join(process.env.MTG_MANABREW ? path.resolve(ROOT, process.env.MTG_MANABREW) : path.join(ROOT, "manabrew"), "forge", "forge-gui", "res", "cardsfolder");
+// the keyword's own cost is the first field after its name ("K:Flashback:1 R"); where Forge puts something else first, the entry names the cost:
+// the second field after a number or a type ("K:Awaken:3:4 U", "K:Impending:3:2 U U", "K:Reinforce:2:1 G", "K:TypeCycling:Basic:1 B"), or none
+// (casualty's field is a power threshold, no mana)
+const SECOND = (k) => new RegExp(`^K:${k}:[^:\n]*:([^:\n]*)`, "m");
+const NO_COST = /(?!)/;
 
 // key: the step's name; k: the keyword as Forge's K: line starts; how: "cast" from the hand, or the action to pick by
 // its label; from: where the card is put first; word: what the log must say for the keyword to have been named
@@ -22,14 +27,14 @@ const KEYWORDS = [
   // Lift had no creature to enchant, and Forge offered no disturb at all, sweep on :proto 2026-11-05)
   { key: "disturb", k: "Disturb", how: "Disturb", from: "graveyard", word: "disturb", dfc: true, backNot: /^Types:.*\bAura\b/m },
   { key: "encore", k: "Encore", how: "Encore", from: "graveyard", word: "encore" },
-  { key: "landcycling", k: "TypeCycling", how: "\\w*cycling", word: "cycl" },
+  { key: "landcycling", k: "TypeCycling", how: "\\w*cycling", word: "cycl", cost: SECOND("TypeCycling") },
   { key: "evoke", k: "Evoke", how: "Evoke", word: "evoke" },
   { key: "dash", k: "Dash", how: "Dash", word: "dash" },
   { key: "blitz", k: "Blitz", how: "Blitz", word: "blitz" },
   { key: "cascade", k: "Cascade", how: "cast", word: "cascade" },
   { key: "rebound", k: "Rebound", how: "cast", word: "rebound" },
   { key: "buyback", k: "Buyback", how: "cast", word: "buyback|returns to" },
-  { key: "casualty", k: "Casualty", how: "cast", word: "casualty|sacrificed", token: true },
+  { key: "casualty", k: "Casualty", how: "cast", word: "casualty|sacrificed", token: true, cost: NO_COST },
   { key: "transmute", k: "Transmute", how: "Transmute", word: "transmute|discards" },
   // (the second batch, 2026-11-03)
   { key: "cycling", k: "Cycling", how: "Cycling", word: "cycl" },
@@ -40,13 +45,13 @@ const KEYWORDS = [
   { key: "bestow", k: "Bestow", how: "Bestow", word: "bestow", token: true },
   { key: "emerge", k: "Emerge", how: "Emerge", word: "emerge", token: true },
   { key: "levelup", k: "Level up", how: "Level up", from: "battlefield", word: "levels up" },
-  { key: "reinforce", k: "Reinforce", how: "Reinforce", word: "reinforce", token: true },
+  { key: "reinforce", k: "Reinforce", how: "Reinforce", word: "reinforce", token: true, cost: SECOND("Reinforce") },
   { key: "storm", k: "Storm", how: "cast", word: "storm|copies" },
   { key: "entwine", k: "Entwine", how: "cast", word: "entwine" },
-  { key: "awaken", k: "Awaken", how: "Awaken", word: "awaken", needs: "Mountain" },
+  { key: "awaken", k: "Awaken", how: "Awaken", word: "awaken", needs: "Mountain", cost: SECOND("Awaken") },
   // (cast face down for {3}, whatever the card costs)
   { key: "morph", k: "Morph", how: "face down", word: "face-down", mana: "C C C" },
-  { key: "impending", k: "Impending", how: "Impending", word: "impending" },
+  { key: "impending", k: "Impending", how: "Impending", word: "impending", cost: SECOND("Impending") },
   { key: "prototype", k: "Prototype", how: "Prototype", word: "prototype" },
   { key: "offspring", k: "Offspring", how: "cast", word: "offspring" },
   // (cleave is no K: line in Forge's scripts: a second spell, "A:SP$ ... | Cost$ 4 U U R | ... | PrecostDesc$ Cleave")
@@ -60,7 +65,7 @@ function parse(file) {
   const get = (k) => (new RegExp(`^${k}:(.*)$`, "m").exec(t) || [])[1]?.trim();
   return { name: get("Name"), cost: get("ManaCost") || "", types: get("Types") || "", text: t, size: t.length, faces: (t.match(/^ALTERNATE/m) ? 2 : 1) };
 }
-// "2 U U" -> its mana value and the mana the test pays it with (generic as that colour)
+// "2 U U" -> its mana value and the mana the test pays it with (generic as that colour, or C when the cost has no colour)
 function costOf(cost) {
   const parts = cost.split(/\s+/).filter(Boolean);
   if (!parts.length || parts.some((p) => !/^(\d+|[WUBRGC])$/.test(p))) return null;
@@ -71,7 +76,7 @@ function costOf(cost) {
   return { mv: pips.length, mana: pips.join(" ") };
 }
 
-// "4 U U R" -> the mana that pays it, generic as the card's own colour: "R R R R U U R"
+// "4 U U R" -> the mana that pays it, generic as the given colour (a cost of two colours, which costOf refuses; pick passes the card's own colour): "R R R R U U R"
 function pipsOf(cost, generic = "C") {
   const parts = cost.split(/\s+/).filter(Boolean);
   if (!parts.length) return null;
@@ -105,4 +110,4 @@ for (const kw of KEYWORDS) {
     ...(kw.token ? { token: true } : {}), ...(kw.graveFill ? { graveFill: kw.graveFill } : {}), ...(kw.needs ? { needs: kw.needs, needsZone: "battlefield" } : {}) });
   process.stdout.write(`${kw.key.padEnd(12)} ${pick.name} (${pick.mana}), ${found.length} with the keyword\n`);
 }
-fs.writeFileSync(path.join(ROOT, "tests", "keyword-sweep.json"), JSON.stringify({ steps: out }, null, 2) + "\n");
+fs.writeFileSync(process.env.KW_SWEEP_OUT || path.join(ROOT, "tests", "keyword-sweep.json"), JSON.stringify({ steps: out }, null, 2) + "\n");

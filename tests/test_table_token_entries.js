@@ -252,7 +252,21 @@ function firstDiff(x, y) {
     const { scenarios } = TABLE_RUN;
     const NO_BUNDLE = "engineFxBundle = { fx = nil, sounds = nil }";
     let packed = 0;
-    for (const sc of scenarios()) {
+    // (the recorded games hold no tokens, so a made-up one is added: the first scenario with eight alike tokens on its first
+    // seat's battlefield in every board, so the runs below are really packed and the check can fail)
+    const withTokens = (sc) => ({ ...sc, name: sc.name + " + 8 Insect tokens", steps: sc.steps.map((st) => {
+      if (st.msg?.t !== "table") return st;
+      const m = JSON.parse(st.msg.json);
+      const pl = (m.players || []).find((x) => Array.isArray(x.battlefield));
+      if (!pl) return st;
+      const ids = Array.from({ length: 8 }, (_, i) => `engine-card-${9001 + i}`);
+      m.cards = { ...(m.cards || {}) };
+      for (const id of ids) m.cards[id] = { n: "Insect", tok: true, ty: ["Creature"], p: 1, t: 1 };
+      pl.battlefield = [...pl.battlefield, ...ids.map((id) => ({ id, s: 1 }))];
+      return { ...st, msg: { ...st.msg, json: JSON.stringify(m) } };
+    }) });
+    const games = scenarios();
+    for (const sc of [...games, withTokens(games[0])]) {
       const statics = {};
       const steps = sc.steps.map((st) => {
         if (st.msg?.t !== "table") return st;
@@ -281,7 +295,8 @@ function firstDiff(x, y) {
       ok(`fake TTS: ${sc.name} draws the same with token runs`, k < 0 && a.steps.length === b.steps.length && JSON.stringify(a.errors) === JSON.stringify(b.errors),
         k < 0 ? "errors differ" : `step ${k}: ${JSON.stringify(a.steps[k]).slice(0, 200)} vs ${JSON.stringify(b.steps[k]).slice(0, 200)}`);
     }
-    console.log(`fake TTS: ${packed} token runs packed in the table golden's games`);
+    console.log(`fake TTS: ${packed} token runs packed in the table golden's games (and the made-up token board)`);
+    ok("fake TTS: token runs were really packed (else every 'draws the same' above compares a stream with itself)", packed > 0, `${packed} runs`);
   }
 
   // ── what it costs: bytes, and the table's decode + mergeStatic on fengari ──

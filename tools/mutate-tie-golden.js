@@ -1,7 +1,7 @@
 // Break-it for the tie offer's golden scenarios (tests/test_bridge_golden.js, the "tie offer: ..." cases in
 // tests/golden/bridge-cases.js): each mutation switches one piece of bridge.js's tie code off in a COPY
 // (bridge/bridge.mutant.js, loaded through BRIDGE_PATH), runs the bridge golden and requires the named scenario to
-// fail. bridge.js is never written: its sha256 is checked before and after each run, and the copy is removed.
+// fail. bridge.js is never written: its sha256 is checked after each mutant run, and the copy is removed.
 //   node tools/mutate-tie-golden.js [label pattern]
 require("./restore-on-interrupt"); // (a mutated source file is put back on exit or Ctrl+C)
 const fs = require("fs");
@@ -42,7 +42,6 @@ const runGolden = (mutant) => {
   const env = { ...process.env };
   if (mutant) env.BRIDGE_PATH = COPY; else delete env.BRIDGE_PATH;
   const r = spawnSync(process.execPath, ["--max-old-space-size=8192", TEST], { encoding: "utf8", timeout: 1800000, maxBuffer: 1 << 28, env });
-  const failed = String(r.stdout).split("\n").filter((l) => l.startsWith("FAIL ")).map((l) => l.slice(5).split(":")[0] + (l.slice(5).includes(": ") ? "" : ""));
   const names = String(r.stdout).split("\n").filter((l) => l.startsWith("FAIL ")).map((l) => l.slice(5));
   if (r.status !== 0 && !names.length) names.push(`exit ${r.status} ${String(r.stderr).slice(0, 200)}`);
   return names;

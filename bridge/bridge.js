@@ -4,6 +4,7 @@
 // Node 22+ (built-in WebSocket). No dependencies.
 // What it does, in plain English: docs/plain-english/bridge.md; technical reference: docs/our-code-reference.md §3.
 const net = require("net");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { execFile } = require("child_process");
@@ -815,6 +816,7 @@ function matchGameOver(gv) {
   match.first = null;
   match.asked = null;
   const winner = gv?.winnerId ? game.slotColor[gv.winnerId] || null : null;
+  match.lastWinner = winner; // (the play-or-draw question asked again after "Concede match" -> No keeps its wording)
   if (winner) match.wins[winner] = (match.wins[winner] || 0) + 1;
   const why = gameEndWords(gv);
   const n = match.games;
@@ -874,7 +876,7 @@ function onMatchAnswer(color, choice) {
     return back();
   }
   if (match.asked === color) {
-    if (pick === "__concede") return askConcede(color, () => askPlayDraw(color));
+    if (pick === "__concede") return askConcede(color, () => askPlayDraw(color, match.lastWinner));
     if (pick === "__play" || pick === "__draw") matchChoice(color, pick === "__play");
     return;
   }
@@ -900,10 +902,12 @@ function firstColorOf() {
 function startConfig() {
   const first = firstColorOf();
   const idx = first ? (game.seatColors || []).indexOf(first) : -1;
+  game.firstNamed = idx >= 0; // (onGameStarted says a dice roll decides only when no first player was named)
   if (first && idx < 0) chat(`[MTG] ${first} is not a seat in this game, so the engine picks who goes first.`); // (a Leader's card by an empty seat)
   if (game.teams) {
     const cfg = teams2hg.gameConfig(game.teams, game.startOrder, game.seatColors, game.teamMode, game.jugg, game.mode === "standard", game.teamTurns || null, game.arch || null);
     if (idx >= 0 && !cfg.players.some((p) => p.goesFirst)) cfg.firstPlayer = idx;
+    if (cfg.players.some((p) => p.goesFirst)) game.firstNamed = true;
     for (const o of openingCardsConfig()) {
       const p = cfg.players.find((x) => x.username === o.username);
       if (p) p.openingCards = o.openingCards; else cfg.players.push(o);
@@ -1504,10 +1508,11 @@ function checkDeck(color, entry, mode = gameMode.mode, g = gameMode) {
       const a = (art[name] ??= { links: [], bad: null });
       const why = artProblem(face);
       if (why) { a.bad ??= why; addOtherFace(images, other, null); return name; } // (left out: the card shows its normal picture)
-      if (!a.links.includes(face)) a.links.push(face);
+      const fresh = !a.links.includes(face);
+      if (fresh) a.links.push(face);
       const basic = BASICS.has(normName(name));
       if (basic && !list.some((i) => i.face === face)) list.push({ face, back: c.b || null, custom: true, ...other?.on });
-      else if (!basic && a.links.length === 1) { list.unshift({ face, back: c.b || null, custom: true, every: true, ...other?.on }); addOtherFace(images, other, { face, custom: true }); }
+      else if (!basic && fresh && a.links.length === 1) { list.unshift({ face, back: c.b || null, custom: true, every: true, ...other?.on }); addOtherFace(images, other, { face, custom: true }); }
       return name;
     }
     if (!list.some((i) => i.face === face)) { list.push({ face, back: c.b || null, ...other?.on }); addOtherFace(images, other, { face, custom: false }); }
@@ -2377,6 +2382,7 @@ function harmlessAnswer(input) {
     case "chooseColor": return (i.validColors || []).length ? { type: "colorDecision", chosenColors: { [i.validColors[0]]: i.amount } } : null;
     case "revealCards": return { type: "revealCardsAcknowledged" };
     case "diceRolled": return { type: "diceRolledAcknowledged" };
+    case "chooseStartingPlayer": return (i.playerIds || []).length ? { type: "chooseStartingPlayerDecision", playerId: i.playerIds[0] } : null;
     case "reorder": return { type: "reorderDecision", orderedIds: (i.items || []).map((x) => x.id) };
     case "chooseDamageAssignmentOrder": return { type: "damageAssignmentOrderDecision", orderedBlockerIds: i.blockerIds || [] };
     case "chooseCombatDamageAssignment": {
@@ -2839,7 +2845,7 @@ function onGameStarted(msg) {
   // Ask Scryfall now for every deck card whose picture isn\'t cached yet (the links arrive with the board). TTS itself
   // doesn\'t preload them (2026-10-19, PresentMon: each destroyed preload card cost a ~370 ms asset clean-up).
   for (const n of game.deckNames || []) pictureOf(n);
-  chat(`[MTG] Game started! Seats in turn order: ${msg.player_order.map((_, i) => game.slotNames[`player-${i}`]).join(" → ")}. Life ${msg.starting_life}. A dice roll decides who goes first.`);
+  chat(`[MTG] Game started! Seats in turn order: ${msg.player_order.map((_, i) => game.slotNames[`player-${i}`]).join(" → ")}. Life ${msg.starting_life}.${game.firstNamed ? "" : " A dice roll decides who goes first."}`);
   log(`game started ${msg.game_id}: ${Object.values(game.slotNames).join(", ")}`);
   if (game.friendly) friendlySay(`Free mulligans this game: ${game.friendly} each${rulesFreeMulligans() ? " (the rules' free one included)" : ""}.`);
   saveResume();
@@ -3039,13 +3045,18 @@ function actionSide(a, card) {
 // When Scryfall says "too many requests" (429), fails, or can't be reached, wait before asking again (5 s, doubling
 // up to 2 min); retrying at once hammered it many times a second. Only a definite "not found" is remembered as
 // "no picture"; a failed request is asked again later.
-let imageBackoff = 0, imageRetryAt = 0;
-function imageFailure(what) {
-  imageBackoff = Math.min(120000, imageBackoff ? imageBackoff * 2 : 5000);
-  imageRetryAt = Date.now() + imageBackoff;
-  log(`Scryfall images: ${what}, retrying in ${imageBackoff / 1000} s`);
-  setTimeout(fetchImages, imageBackoff + 50);
+// (one backoff per fetcher: 5 s doubling to 2 min; fail() logs, sets blocked-until and schedules the retry)
+function makeBackoff(label, retry) {
+  const b = { ms: 0, at: 0, reset() { b.ms = 0; }, fail(what) {
+    b.ms = Math.min(120000, b.ms ? b.ms * 2 : 5000);
+    b.at = Date.now() + b.ms;
+    log(`Scryfall ${label}: ${what}, retrying in ${b.ms / 1000} s`);
+    setTimeout(retry, b.ms + 50);
+  } };
+  return b;
 }
+const imageRetry = makeBackoff("images", () => fetchImages());
+const imageFailure = (what) => imageRetry.fail(what);
 // { card } when found, "notfound" when Scryfall says so, "error" when it couldn't be asked
 async function fetchNamed(name) {
   await new Promise((r) => setTimeout(r, 120));
@@ -3057,7 +3068,7 @@ async function fetchNamed(name) {
 
 async function fetchImages() {
   if (imageFetching || !imageWanted.size) return;
-  if (Date.now() < imageRetryAt) return;
+  if (Date.now() < imageRetry.at) return;
   imageFetching = true;
   let failed = false;
   try {
@@ -3075,7 +3086,7 @@ async function fetchImages() {
         failed = true;
         break;
       }
-      imageBackoff = 0;
+      imageRetry.reset();
       const body = await res.json();
       // (Same image server the table's Card Importer uses (TTS-friendly); Scryfall's own CDN fails to load in TTS when
       // many pictures are requested at once. Every name a card may go by: scryEntries.)
@@ -3092,15 +3103,17 @@ async function fetchImages() {
         if (r !== "notfound") for (const [k, e] of scryEntries(r.card)) putImage(k, e);
       }
       // Scryfall's batch lookup misses split and Room cards ("Alive // Well"); its exact-name lookup finds them
+      const exactFailed = [];
       for (const miss of body.not_found || []) {
         const r = miss.name && miss.name.includes(" // ") ? await fetchNamed(miss.name) : "notfound";
-        if (r === "error") { imageWanted.add(miss.name); continue; } // asked again on the next round
+        if (r === "error") { exactFailed.push(miss.name); continue; } // asked again after the backoff, not at once
         const entries = scryEntries(r.card);
         for (const [n, e] of entries) putImage(n, e);
         if (entries.length) putImage(miss.name, entries[0][1]);
         else imageCache[normName(miss.name)] = { face: null, back: null };
       }
       saveImageCache();
+      if (exactFailed.length) { exactFailed.forEach((n) => imageWanted.add(n)); imageFailure("exact-name lookup failed"); failed = true; break; }
       await new Promise((r) => setTimeout(r, 120)); // Scryfall asks for ~10 requests/second at most
     }
   } catch (e) { log(`Scryfall images: ${e.message}`); }
@@ -3120,9 +3133,10 @@ const SCRYFALL_CDN = /^https?:\/\/cards\.scryfall\.io\/[a-z_]+\/(front|back)\/([
 const ttsImage = (u) => (u && SCRYFALL_CDN.test(u) ? u.replace(SCRYFALL_CDN, "https://img.klrmngr.com/display/$1/$2/$3/$4.webp") : u);
 
 // A card's picture from a deck put on the table: its OWNER's deck first (ownerColor: a stolen card or a token copy keeps
-// its owner's printing; every player's Plains showed the first-readied deck's, live 2026-11-08), then another deck
-// with the card (an AI seat plays a deck from a colour it may not sit at); null when no deck has it (the lookup by name,
-// cachedImage). A deck with several printings gives each engine card one of them by the number in its id: the same one
+// its owner's printing; every player's Plains showed the first-readied deck's, live 2026-11-08) and ONLY that deck: no
+// other deck's picture stands in for it (the owner's deck lacking the card is the lookup by name, cachedImage). With the
+// owner unknown, any deck with the card (an AI seat plays a deck from a colour it may not sit at); null when no deck has
+// it (the lookup by name, cachedImage). A deck with several printings gives each engine card one of them by the number in its id: the same one
 // on every board (the table replaces a card whose picture changes) and after a bridge restart, with nothing stored.
 // The number picks from the deck's whole list, and a printing with no usable picture passes to the next one in the
 // list: a dead link found mid-game (checkDeckImages) moves only the cards that showed it. (Picking from the usable ones
@@ -3207,9 +3221,9 @@ function tokenImage(c) {
 // Searches for the wanted tokens' pictures. A search with no result tries the next query, and "no picture" is
 // remembered only when every query answered; a failed request (429, 5xx, no network) keeps the token wanted and
 // waits (5 s doubling to 2 min) instead of remembering a miss forever.
-let tokenBackoff = 0, tokenRetryAt = 0;
+const tokenRetry = makeBackoff("tokens", () => fetchTokens());
 async function fetchTokens() {
-  if (tokenFetching || !tokenWanted.size || Date.now() < tokenRetryAt) return;
+  if (tokenFetching || !tokenWanted.size || Date.now() < tokenRetry.at) return;
   tokenFetching = true;
   let failed = false;
   try {
@@ -3220,7 +3234,8 @@ async function fetchTokens() {
           { headers: { Accept: "application/json", "User-Agent": "mtg-tts-bridge/0.1" } }).catch(() => null);
         await new Promise((r) => setTimeout(r, 120));
         if (!res || res.status === 429 || res.status >= 500) { transient = true; break; }
-        if (!res.ok) continue; // 404: nothing for this query; try the next
+        if (res.status === 404) continue; // nothing for this query (Scryfall answers 404 for no result); try the next
+        if (!res.ok) { transient = true; break; } // 400/401/403 (a rejected User-Agent): not a miss, asked again later
         const card = (await res.json()).data?.[0];
         // (the P/T printed on the picture, kept only from the search that asked for this token's P/T: the name-only
         // searches found one Dinosaur Beast picture for the 4/4, 6/6 and 18/18 alike, live 2026-11-08; tableCard's bp/bt)
@@ -3238,13 +3253,10 @@ async function fetchTokens() {
   } catch (e) { log(`Scryfall tokens: ${e.message}`); failed = true; }
   tokenFetching = false;
   if (failed) {
-    tokenBackoff = Math.min(120000, tokenBackoff ? tokenBackoff * 2 : 5000);
-    tokenRetryAt = Date.now() + tokenBackoff;
-    log(`Scryfall tokens: failed, retrying in ${tokenBackoff / 1000} s`);
-    setTimeout(fetchTokens, tokenBackoff + 50);
+    tokenRetry.fail("failed");
     return;
   }
-  tokenBackoff = 0;
+  tokenRetry.reset();
   scheduleTable();
 }
 
@@ -3983,14 +3995,6 @@ function choiceWords(c, views) {
 }
 
 
-// Keywords a card has now that its own text doesn't give it: granted by another card (Skrelv's toxic 1 and hexproof
-// from a colour on Kenrith showed nowhere, hp-07 #31). Forge's keyword strings read as words (as it sent them live):
-// "Toxic:1" -> "Toxic 1", "Hexproof:Red" -> "Hexproof from red", "Landwalk:Swamp" -> "Swampwalk",
-// "Protection:Card.Black:black" -> "Protection from black". Its internal ones are left out: "ETBReplacement:...", and
-// the run-together names ("MayFlashSac", "AlternateAdditionalCost") and the few plain words that aren't keywords
-// ("Chapter:3:DBSacrifice,..." read "Chapter from DBSacrifice,..." on a Saga, Ur-Dragon game 2026-11-01; a dungeon's
-// "Dungeon:DBEntrance,..." boxed its room list, live check batch 2 2026-11-12).
-// Its own keywords are returned too, those that are always on: Equip or Cycling on a permanent is no status.
 const escapeRe = teams2hg.escapeRe; // (one copy, teams.js jointBlockLines escapes names too, 2026-11-27)
 // The ids of one kind in a player's target picks ("card|engine-card-5", "player|player-1": the boardTargets answer's)
 const pickedIds = (ids, kind) => (ids || []).filter((t) => t.startsWith(`${kind}|`)).map((t) => t.slice(kind.length + 1));
@@ -3998,8 +4002,6 @@ const pickedIds = (ids, kind) => (ids || []).filter((t) => t.startsWith(`${kind}
 // source " or its zone headings): titled so, and never offered as a library search. Seat.respond's own looser test of
 // the raw words only adds the "chooses" line.
 const isSourceChoice = (input) => !!input.sourceHeadings || /^Choose a source\b/i.test(String(input.presentation?.description || "").trim());
-const NOT_KEYWORD = /Replacement|^ETB|^Hidden|^Static|^Trigger|^[A-Z][a-z]+[A-Z]|^(Chapter|Class|Visit|Prize|Piracy|Dungeon)$/;
-const ALWAYS_ON = /^(Flying|First Strike|Double Strike|Deathtouch|Lifelink|Trample|Vigilance|Haste|Reach|Menace|Hexproof|Indestructible|Defender|Shroud|Ward|Protection|Fear|Intimidate|Skulk|Shadow|Horsemanship|Flanking|Banding|Infect|Wither|Toxic|Afflict|Annihilator|Exalted|Prowess|Bushido|Rampage|Battle Cry|Dethrone|Undying|Persist|Absorb|Melee|Mentor|Training|Riot|Backup|Changeling|\w+walk)\b/i;
 // Whether a card has a keyword: Forge's keyword string starts with it and no more letters follow ("Suspend 1—{R}",
 // "Suspend:3:..." are Suspend; Flashback is not Flash). One reader for every such check: "/flash/i" matched Flashback,
 // and a flashback sorcery read as castable at instant speed.
@@ -4008,6 +4010,16 @@ function hasKeyword(c, word) {
   return (c?.keywords || []).some((k) => { const s = String(k).toLowerCase(); return s.startsWith(w) && !/^[a-z-]/.test(s.slice(w.length)); });
 }
 
+// Keywords a card has now that its own text doesn't give it: granted by another card (Skrelv's toxic 1 and hexproof
+// from a colour on Kenrith showed nowhere, hp-07 #31). Forge's keyword strings read as words (as it sent them live):
+// "Toxic:1" -> "Toxic 1", "Hexproof:Red" -> "Hexproof from red", "Landwalk:Swamp" -> "Swampwalk",
+// "Protection:Card.Black:black" -> "Protection from black". Its internal ones are left out: "ETBReplacement:...", and
+// the run-together names ("MayFlashSac", "AlternateAdditionalCost") and the few plain words that aren't keywords
+// ("Chapter:3:DBSacrifice,..." read "Chapter from DBSacrifice,..." on a Saga, Ur-Dragon game 2026-11-01; a dungeon's
+// "Dungeon:DBEntrance,..." boxed its room list, live check batch 2 2026-11-12).
+// Its own keywords are returned too, those that are always on: Equip or Cycling on a permanent is no status.
+const NOT_KEYWORD = /Replacement|^ETB|^Hidden|^Static|^Trigger|^[A-Z][a-z]+[A-Z]|^(Chapter|Class|Visit|Prize|Piracy|Dungeon)$/;
+const ALWAYS_ON = /^(Flying|First Strike|Double Strike|Deathtouch|Lifelink|Trample|Vigilance|Haste|Reach|Menace|Hexproof|Indestructible|Defender|Shroud|Ward|Protection|Fear|Intimidate|Skulk|Shadow|Horsemanship|Flanking|Banding|Infect|Wither|Toxic|Afflict|Annihilator|Exalted|Prowess|Bushido|Rampage|Battle Cry|Dethrone|Undying|Persist|Absorb|Melee|Mentor|Training|Riot|Backup|Changeling|\w+walk)\b/i;
 function cardKeywords(c) {
   const granted = [], own = [];
   // (its text as changed when it was: Mind Bend's islandwalk is its own text, not a grant, hp-25)
@@ -4617,7 +4629,11 @@ function notePlay(seat, act, name, promptId) {
   // (a foretell hides the card: "White uses Delayed Blast Fireball's ability" named it to the whole table, hp-06 2026-10-28)
   // (and a suspend is said as one: "White uses Profane Tutor's ability", hp-06 #14; an embalm read "White uses Vizier of Many Faces's ability", hp-16 gap)
   const way = String(act.label || act.description || "");
-  const kind = act.type === "cast" ? "cast" : keywordKind(way);
+  // (upstream Forge 2026-12 sends a foretell and a suspend as a "cast" with a mode, labelled "Activate <card>": by the type
+  // alone a foretell read "White casts Saw It Coming", naming the hidden card, port notes 2026-12-10)
+  const kind = act.mode?.type === "foretellExile" ? "foretell"
+    : act.mode?.type === "alternative" && /^suspend$/i.test(String(act.mode.cost || "")) ? "suspend"
+    : act.type === "cast" ? "cast" : keywordKind(way);
   // (a swap with the hand is seen a board or more later, its record said by then: see handRoom in logEvents)
   if (kind === "ninjutsu" || kind === "aura swap") seat.note("handSwap", act.cardId);
   // (a face-down cast is said unnamed: the log is the whole table's, and Morph's "Cast Grim Haruspex (face down)" read
@@ -4845,7 +4861,6 @@ function sacrificeWords(m, was) {
 // (cut to FEW_NAMES after the counting: a Living Death's 40 names read "... and 32 more", stress catalog #11)
 const byCount = (names) => fewNames(countedNames(names));
 const listOf = (names) => (names.length > 6 ? byCount(names) : fewNames(names));
-// (the same, keeping the order: only a run of one card next to itself counted, for cards whose order is told)
 // The trigger lines of one board, each line alike said once and counted (the owner, 2026-11-15: "if 20 pop up at once,
 // cut it down to 2"): 18 Soul Wardens' "Soul Warden's ability triggers (Blue): you gain 1 life" read
 // "Soul Warden's ability triggers ×18 (Blue): you gain 1 life", in the place of the first. The count goes after
@@ -4854,6 +4869,7 @@ function countedTriggers(lines) {
   const counts = lines.reduce((m, l) => m.set(l, (m.get(l) || 0) + 1), new Map());
   return [...counts].map(([l, k]) => (k < 2 ? l : / triggers \(/.test(l) ? l.replace(" triggers (", ` triggers ×${k} (`) : `${l} ×${k}`));
 }
+// (the same, keeping the order: only a run of one card next to itself counted, for cards whose order is told)
 const byRuns = (names) => fewNames(names.reduce((runs, n) => (runs.at(-1)?.[0] === n ? runs.at(-1)[1]++ : runs.push([n, 1]), runs), []).map(([n, k]) => (k > 1 ? `${n} ×${k}` : n)));
 const listInOrder = (names) => (names.length > 6 ? byRuns(names) : fewNames(names));
 // each kind's line, for the cards one player had moved that way at once (w: who, k: the kind and what it names)
@@ -7933,10 +7949,11 @@ function attackXWorked(cost, rest, mine) {
 function attackCostSum(costs) {
   let generic = 0, life = 0;
   const other = [];
-  for (const cost of costs) {
-    const l = /^(\d+) life$/i.exec(cost);
+  // (a cost may be a sum already, "{2} and 2 life": each part on its own, so the function accepts its own output)
+  for (const cost of costs) for (const part of String(cost).split(" and ")) {
+    const l = /^\s*(\d+) life\s*$/i.exec(part);
     if (l) { life += Number(l[1]); continue; }
-    for (const s of String(cost).match(/\{[^}]+\}/g) || []) { if (/^\{\d+\}$/.test(s)) generic += Number(s.slice(1, -1)); else other.push(s); }
+    for (const s of part.match(/\{[^}]+\}/g) || []) { if (/^\{\d+\}$/.test(s)) generic += Number(s.slice(1, -1)); else other.push(s); }
   }
   const mana = `${generic ? `{${generic}}` : ""}${other.join("")}`;
   return [mana, life ? `${life} life` : ""].filter(Boolean).join(" and ") || "{0}";
@@ -9507,20 +9524,13 @@ const STEP_WORDS = { untap: "untap step", upkeep: "upkeep", draw: "draw step", m
   combatDamage: "combat damage step", combatEnd: "end of combat", main2: "second main phase", end: "end step", endOfTurn: "end step", cleanup: "cleanup step" };
 const SKIP_ORDER = ["untap", "upkeep", "draw", "main1", "combatBegin", "combatDeclareAttackers", "combatDeclareBlockers", "combatFirstStrikeDamage",
   "combatDamage", "combatEnd", "main2", "end", "endOfTurn", "cleanup"];
-// whether a skip set at (turn, step) has reached its phase: that phase's step, or one past it, in a later turn or later in
-// the same turn (Forge gives no priority in some steps: a combat with no attackers has no blockers step); "mine" in the
-// player's own next turn
-function skipReached(skip, gv, slot) {
-  const at = SKIP_ORDER.indexOf(gv.step), first = SKIP_ORDER.indexOf(SKIP_PHASES[skip.phase][0]);
-  if (skip.phase === "mine") return turnOf(gv, slot) && gv.turn > skip.turn;
-  return at >= first && (gv.turn > skip.turn || SKIP_ORDER.indexOf(skip.step) < first);
-}
 // whether a skip stops at this step. "Until <phase>" stays on and stops at that phase in every turn, yours and the
 // others' (the user, 2026-11-09 item 3: "the button is undone when a new phase pops up", "'Until combat' stops at my
 // combat and my opponents'"); a phase Forge gives no priority in that turn (no attackers: no blockers step) is passed.
 // "Until my turn" ends at the player's own next turn (an opponent's spell on the stack only stops it, see onPrompt).
 function skipStopsHere(skip, gv, slot) {
-  return skip.phase === "mine" ? skipReached(skip, gv, slot) : SKIP_PHASES[skip.phase].includes(gv.step);
+  // ("Until my turn": the player's own next turn, a later turn than the one it was set in)
+  return skip.phase === "mine" ? !!turnOf(gv, slot) && gv.turn > skip.turn : SKIP_PHASES[skip.phase].includes(gv.step);
 }
 // tells the table what this player's Auto-resolve list is set to: a skip's phase, or on / off (the bridge passes, so the
 // table only shows it; a skip ends here, not there)
@@ -9675,15 +9685,12 @@ function manaButtonLabel(name, acts) {
   return `Mana: ${costs.every(taps) ? "tap " : ""}${name}`;
 }
 
-// How much a payment button helps the cost still to pay: 2 = it makes a colour a coloured symbol needs, 1 = it can
-// only go toward the generic part, 0 = no use (turning City of Brass for {W} while {B} is due just asked again: the
-// table used a land's first button, so it re-asked hundreds of times in the hand-play sweep, 2026-10-21).
 // The colours a mana cost asks for, by name ("{1}{B}" -> Black; hybrid "{W/U}" -> White and Blue).
 const COLOR_NAMES = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green" };
 // The mixes of n mana from these colours, in the colours' order: with repeats {W,W},{W,B},{B,B}; without, n different
 // ones. A chooseColor of two or more mana offers each as a button (COMBO_MAX at most).
 const COMBO_MAX = 21;
-const COLOR_WORD = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green", C: "Colorless" };
+const COLOR_WORD = { ...COLOR_NAMES, C: "Colorless" };
 function colorCombos(colors, n, repeat) {
   const out = [];
   const walk = (from, picked) => {
@@ -9930,6 +9937,9 @@ function producedColours(a, keep = () => true) {
   return set;
 }
 
+// How much a payment button helps the cost still to pay: 2 = it makes a colour a coloured symbol needs, 1 = it can
+// only go toward the generic part, 0 = no use (turning City of Brass for {W} while {B} is due just asked again: the
+// table used a land's first button, so it re-asked hundreds of times in the hand-play sweep, 2026-10-21).
 function manaRank(cost, a) {
   const made = producedColours(a);
   if (!made.size || made.has("ANY")) return 1;
@@ -10001,10 +10011,11 @@ const stackRunKey = (s) => `${s.controllerId}\u0001${s.identity?.name || "?"}\u0
 // a spell is one press each, and a spell's targets may not all be listed)
 function stackRun(stack, who, gv) {
   const top = stack[stack.length - 1];
-  const alike = (s) => s && s.controllerId === who && !(s.targets || []).length && isAbilityOnStack(s, gv) && stackRunKey(s) === stackRunKey(top);
+  const topKey = top ? stackRunKey(top) : null; // (once: the run key runs stackText, and a run is thousands of items long)
+  const alike = (s) => s && s.controllerId === who && !(s.targets || []).length && isAbilityOnStack(s, gv) && stackRunKey(s) === topKey;
   let n = 0;
   while (alike(stack[stack.length - 1 - n])) n++;
-  return { n, key: n ? stackRunKey(top) : null, name: top?.identity?.name || "?" };
+  return { n, key: n ? topKey : null, name: top?.identity?.name || "?" };
 }
 // The table's stack items (sendTable's `stack`), each made by toItem from Forge's, with each run of the same trigger
 // alike (stackRunKey: the same controller, source name and words; an ability with no targets) sent as one item: the
@@ -10052,7 +10063,8 @@ function resolvingStops(seat, gv) {
     if (rs.left <= 0 || stackRunKey(stack[stack.length - 1]) !== rs.group || (stack[stack.length - 1].targets || []).length) return "";
   }
   if (rs.passes >= RESOLVE_ALL_CAP) return `${rs.label} stopped after passing ${RESOLVE_ALL_CAP} times by itself. Press it again to go on.`;
-  const sig = stack.map(stackRunKey).join("\u0002");
+  // (a digest of the stack's run keys, not the keys: up to RESOLVE_ALL_CAP signatures are kept, each of thousands of items)
+  const sig = `${stack.length}:${crypto.createHash("md5").update(stack.map(stackRunKey).join("\u0002")).digest("hex")}`;
   const seen = (rs.seen.get(sig) || 0) + 1;
   rs.seen.set(sig, seen);
   if (seen >= RESOLVE_LOOP_REPEATS) return `${rs.label} stopped: the same stack came back ${seen} times (a loop?). Press it again to go on.`;
@@ -10625,8 +10637,8 @@ function loopPicker(seat, offer) {
 // that many happens without doing it manually. Give the opponents a button to accept x amount within the total or all
 // triggers"). Seen live the same day: each pass of Sanguine Bond + Exquisite Blood asked White "Sanguine Bond: choose a
 // player to lose life" again (one choice, AI 1), and an opponent who could respond is asked at each trigger.
-// The same trigger (its card and ability text) going on the stack TLOOP_AT times in one step, the loop's triggers all one
-// player's, is a loop (tloopFound), unless a trigger is on a player's action (a cast, a draw: Rhystic Study) or the loop
+// The same trigger (its card and ability text) going on the stack TLOOP_AT times in one step, the loop's triggers the lead's
+// controller's (another player's triggers don't join it, and end a run when they go on the stack), is a loop (tloopFound), unless a trigger is on a player's action (a cast, a draw: Rhystic Study) or the loop
 // draws cards (decking): TLOOP_ACTION, TLOOP_DRAW (2026-12-06). Then:
 //  - its controller's next question from a loop card first asks "Run the loop how many times?" (×10, ×100, ×1000, All,
 //    How many…, or answer as usual); a number starts the run (tloopBegin): that question is asked once more, and its
@@ -10693,7 +10705,8 @@ const TLOOP_ACTION = /^(?:[^—,.]*— )?(?:When|Whenever)\b[^,.]*?\b(?:cast|cas
 const TLOOP_DRAW = /\bdraws?\b/i;
 const TLOOP_NOT = new Set(["Rhystic Study", "Mystic Remora", "Esper Sentinel", "Smothering Tithe"]);
 const tloopText = (k) => k.slice(k.indexOf("|") + 1);
-// The loop on this board: the triggers that went on TLOOP_AT - 1 times or more this step, all one player's, one of them
+// The loop on this board: the triggers that went on TLOOP_AT - 1 times or more this step and are the lead's controller's (other players' triggers are left out of
+// the loop, not a reason against it), one of them
 // TLOOP_AT times, none a player's action's (TLOOP_ACTION) and none drawing (TLOOP_DRAW); null when there is none
 function tloopFound(gv) {
   const seen = game?.tloopSeen;
@@ -10862,6 +10875,8 @@ function tloopPriorityOffer(seat, gv, ui, toOutput, forP) {
   ui.options.splice(at >= 0 ? at + 1 : ui.options.length, 0, { id: "__tlaccept", label });
   return (a) => {
     if (a[0] !== "__tlaccept") return toOutput(a);
+    // (the run ended between the offer and this press: tloopEnd leaves the question and its button in place)
+    if (!game.tloop && !found) { chat("[MTG] That loop has ended; nothing to accept.", seat.color); if (seat.prompt) showPrompt(seat); return ASKED; }
     const ask = tloopAcceptUi(seat, game.tloop, found);
     return askUnder(seat, ask, (b) => {
       const v = tloopPick(b[0]);
@@ -10913,6 +10928,8 @@ function actingFor(seat, prompt, gv) {
   const a = seat.actingFor, card = prompt.sourceCard?.id || prompt.input?.cardId;
   return a && card && a.card === card ? a.p : null;
 }
+// (chooseFromSelection: the picked option indices, as the engine's selectionDecision)
+const selectionOf = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
 function onPrompt(seat, prompt) {
   // (a new engine question while a sub-question was open, the engine asking again after a reconnect: that question is
   // gone, its card goes back now, and it is taken off the panel even when the bridge answers the new one itself, End
@@ -12302,7 +12319,7 @@ function onPrompt(seat, prompt) {
         ui = { title: `${src ? `${src}: ` : ""}${where === "choose" ? "choose which pile?" : "put which pile into your hand?"}`, mode: "single",
           options: piles.map((p, i) => ({ id: i, label: `Pile ${p.n}: ${!p.count ? "no cards" : p.names.length ? joinNames(p.names) : `${countWords(p.count, p.count, "face-down card")}`}` })),
           show: piles.flatMap((p) => p.names.map((n) => ({ n: `Pile ${p.n}: ${n}`, img: pictureOf(n) || undefined }))).filter((x) => x.img) };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       // nor the order of one card's own enter effects, which all apply ("enters tapped", "Graft 1 (... enters with a
@@ -12354,21 +12371,21 @@ function onPrompt(seat, prompt) {
           return { id: i, label: same.length === 1 ? cardLabel(same[0]) : `${same[0].identity.name}`, ...(helps.every(Boolean) ? { on: true } : {}) };
         });
         ui = { title: `${src ? `${src}: ` : ""}give which another counter (proliferate)?`, mode: "multi", min: 0, max: input.maxTotal, options, text: PROLIFERATE_NOTE, note: PROLIFERATE_NOTE };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       const councilVote = String(prompt.sourceAbilityText || "").match(/\beach player votes for an? ([^.]+?)(?:\.|$)/i)?.[1];
       if (src && councilVote) {
         ui = { title: `${src}: vote for which ${councilVote}?`, mode: "multi", min: input.minTotal, max: input.maxTotal,
           options: input.options.map((o, i) => ({ id: i, label: String(o.label ?? "").replace(/ \(\d+\)$/, "") })) };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       const costs = input.options.map((o) => /\(Additional cost: ([^()]+)\)\s*$/.exec(String(o.label ?? ""))?.[1]);
       if (src && costs.length > 1 && costs.every(Boolean)) {
         ui = { title: `${src}: pay which additional cost?`, mode: "multi", min: input.minTotal, max: input.maxTotal,
           options: costs.map((c, i) => ({ id: i, label: /^\{/.test(c) ? `Pay ${c}` : `${c[0].toUpperCase()}${c.slice(1)}` })) };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       // the order of replacement effects (Forge's "Choose" over each replacer's text, no card ids): titled as that, each
@@ -12415,7 +12432,7 @@ function onPrompt(seat, prompt) {
           text: "They defend it: only their creatures can block for it. You and the other players can attack it. Each 1 damage takes off a defense counter."
             + ` When the last one is gone, ${end}.`,
           options: input.options.map((o, i) => ({ id: i, label: displayText(String(o.label ?? "")) })) };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       // players and permanents to choose from, no target (see entityChoiceIds): asked as a target question, so a life
@@ -12456,7 +12473,7 @@ function onPrompt(seat, prompt) {
           : /^Choose an? (?:opponent|player)$/i.test(desc) ? desc[0].toLowerCase() + desc.slice(1) : `choose which ${words.labels.includes(nameOf(seat.slot)) ? "player" : "opponent"}?`;
         ui = { title: `${src ? `${src}: ` : ""}${said}`, mode: "multi", min: input.minTotal ?? 1, max: input.maxTotal ?? 1,
           options: opts(words.labels.map((label, i) => ({ id: i, label }))) };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       if (words) {
@@ -12467,7 +12484,7 @@ function onPrompt(seat, prompt) {
         ui = { title: `${src ? `${src}: ` : ""}${who ? `${who} attacks whom?` : token ? "the token attacks whom?" : attacks ? "attack whom?" : `choose which ${what}?`}`, mode: "multi",
           min: input.minTotal ?? 1, max: input.maxTotal ?? 1, options: opts(words.labels.map((label, i) => ({ id: i, label }))),
           ...(attacker ? { attacker: attacker.id } : {}) };
-        toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+        toOutput = selectionOf;
         break;
       }
       const how = input.maxTotal === 1 && input.minTotal === 1 ? "one" : input.minTotal === 0 ? "any you want" : input.minTotal === input.maxTotal ? String(input.maxTotal) : `${input.minTotal} to ${input.maxTotal}`;
@@ -12533,7 +12550,7 @@ function onPrompt(seat, prompt) {
         ui.options = ui.options.map((o, i) => ({ ...o, label: extra[i][1] === "Promise Gift" ? "Promise the gift" : extra[i][2] ? `Pay ${extra[i][1]}: ${extra[i][2]}` : extra[i][1] }));
       }
     }
-      toOutput = (a) => ({ type: "selectionDecision", chosenIndices: a.map(Number) });
+      toOutput = selectionOf;
       {
         const said = textChangeQuestion(seat, ui, src, prompt, gv, byId);
         if (said) { const inner = toOutput; toOutput = (a) => { said(a.map((i) => ui.options.find((o) => String(o.id) === String(i))?.label ?? String(i))); return inner(a); }; }
@@ -12693,9 +12710,9 @@ function onPrompt(seat, prompt) {
       }
       toOutput = (a) => {
         if (jb?.agree && a.includes("__agree")) return { type: "declareBlockers", assignments: JSON.parse(JSON.stringify(jb.agree)) };
-        const byBlocker = {};
-        for (const v of a) { const [b, at] = v.split("|"); byBlocker[b] = at; }
-        return { type: "declareBlockers", assignments: Object.entries(byBlocker).map(([blockerId, attackerId]) => ({ blockerId, attackerId })) };
+        // (one assignment per picked pair: a blocker that may block several attackers is declared on each; the engine's own
+        // check (CombatUtil.validateBlocks) refuses a bad double block and the question comes back with its words)
+        return { type: "declareBlockers", assignments: a.filter((v) => v !== "__agree").map((v) => { const [blockerId, attackerId] = v.split("|"); return { blockerId, attackerId }; }) };
       };
       break;
     }
@@ -13036,6 +13053,13 @@ function onPrompt(seat, prompt) {
       seat.respond(prompt.promptId, type, { type: "diceRolledAcknowledged" });
       return;
     }
+    // (upstream Forge 2026-12 asks the roll's winner who starts: the winner plays, as the table always had it; the engine
+    // returns before this question when gameConfig names a first player. Without an answer every game stalled at the start.)
+    case "chooseStartingPlayer": {
+      const ids = asList(input.playerIds);
+      seat.respond(prompt.promptId, type, { type: "chooseStartingPlayerDecision", playerId: ids.includes(seat.slot) ? seat.slot : ids[0] });
+      return;
+    }
     case "reorder": {
       const src = prompt.sourceCard?.identity?.name;
       // the cards just chosen for this same card (Sylvan Library's two): their order only decides which "pay 4 life?"
@@ -13331,7 +13355,7 @@ function onPrompt(seat, prompt) {
 // stacked spell with a limited")
 const STACK_GRACE = [30, 15, 7, 3, 0];
 const TIMER_DEFAULT = 300, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
-const timerSetting = { on: true, seconds: TIMER_DEFAULT };
+const timerSetting = { on: false, seconds: TIMER_DEFAULT }; // (off by default since the 2026-12-10 hotfix: the host turns it on with mtg timer)
 const clockKey = (turn, active) => `${turn}|${active}`;
 // this turn's clock (a new turn, or a turn number the rewind went back to, starts a fresh one: game.clock = null there)
 function turnClock(gv) {
@@ -13641,7 +13665,8 @@ function setTimer(m) {
   if (s >= 10 && s <= 600) timerSetting.seconds = s;
   if (game) {
     for (const seat of game.seats.values()) stopTimer(seat, true);
-    game.timer = { ...timerSetting };
+    const wasPaused = !!game.timer?.paused && timerSetting.on; // (a new setting doesn't lift a pause: mtg timer resume does)
+    game.timer = { ...timerSetting, ...(wasPaused ? { paused: true } : {}) };
     clearTimeout(game.clock?.vote?.timer); // (an open vote ends unsaid: the turn starts again on the new setting)
     game.clock = null;
     for (const seat of game.seats.values()) armTimer(seat);
@@ -13785,7 +13810,7 @@ function describesCard(words, card) {
   const has = (w) => w in COLOR_LETTER ? color.includes(COLOR_LETTER[w]) : w === "multicolored" ? color.length > 1 : w === "colorless" ? !color
     : w === "monocolored" ? color.length === 1 : types.includes(w) || supers.includes(w) ? true
     : /^(creature|artifact|enchantment|instant|sorcery|planeswalker|land|battle|kindred|legendary)$/.test(w) ? false : null;
-  const list = String(words).toLowerCase().split(/[\s,]+/).map((w) => w.replace(/(?<=[a-z])(?:s|ies)$/, (m) => (m === "ies" ? "y" : ""))).filter((w) => w && !/^(and|or|a|an)$/.test(w));
+  const list = String(words).toLowerCase().split(/[\s,]+/).map((w) => (w === "colorless" ? w : w.replace(/(?<=[a-z])(?:s|ies)$/, (m) => (m === "ies" ? "y" : "")))).filter((w) => w && !/^(and|or|a|an)$/.test(w)); // (not "colorless": its s is no plural)
   const pos = [];
   for (const w of list) {
     const neg = w.startsWith("non") ? w.slice(3).replace(/^-/, "") : null;
@@ -15399,8 +15424,9 @@ function debugList(scenario, color, pub, midGame = false) {
 function onDebug(m) {
   const color = m.color;
   const name = String(m.scenario || "").trim();
-  if (name === "" || name === "list") return chat(`[MTG] Debug scenarios: ${listScenarios().join(", ") || "none"}. Use  mtg debug <name>  (mtg debug off).`, color);
-  if (name === "off") { delete debugChoice[color]; return chat("[MTG] Debug setup off.", color); }
+  const word = name.toLowerCase(); // ("Off" and "List" are the keywords too, not a scenario to look up)
+  if (word === "" || word === "list") return chat(`[MTG] Debug scenarios: ${listScenarios().join(", ") || "none"}. Use  mtg debug <name>  (mtg debug off).`, color);
+  if (word === "off") { delete debugChoice[color]; return chat("[MTG] Debug setup off.", color); }
   const r = loadScenario(name);
   if (r.error) return chat(`[MTG] ${r.error}`, color);
   const seat = game?.seats.get(color);
@@ -15587,10 +15613,9 @@ function handWords(color, names, deck) {
   const rest = HAND_MAX - names.length;
   return `${names.join(", ")}${rest > 0 ? `, and ${rest} more dealt at random from the deck` : ""}.`
     + (plan?.added.length ? ` Not in ${deck.name} (the deck ${color} plays), so added to the game: ${plan.added.join(", ")}.` : "")
-    + (plan && plan.fromDeck.length ? ` A deck card not dealt is added as an extra copy.` : "")
     + (deck ? "" : " (The deck for that seat can't be read, so whether these are in it is told when the game starts.)");
 }
-const HAND_WHEN = "The engine deals them as the opening hand, before the keep-or-mulligan question (a mulligan deals again as usual). An engine without that deals at random, and then they come at the first priority, in turn 1.";
+const HAND_WHEN = "The engine deals them as the opening hand, before the keep-or-mulligan question (a mulligan deals again as usual). An engine without that deals at random, and then they come at the first priority, in turn 1 (a picked deck card that wasn't dealt is added as an extra copy).";
 // m: { color, names } or { color, off: true } -> { ok, message }; a hand set or cleared is said to the whole table
 function setPickedHand(m) {
   const color = TABLE_COLORS.find((c) => c.toLowerCase() === String(m?.color || "").toLowerCase());
@@ -15624,8 +15649,9 @@ function onHandChat(m) {
     return chat(h ? `[MTG] Picked hand waiting for your next game: ${handWords(m.color, h.names, nextDeckOf(m.color))} (mtg hand off clears it.)`
       : `[MTG] No picked hand. Debug tools on, against the AI:  mtg hand <card>, <card> ...  (up to ${HAND_MAX}; the rest dealt at random), mtg hand off.`, m.color);
   }
-  const r = setPickedHand(text === "off" ? { color: m.color, off: true } : { color: m.color, names: splitHandText(text) });
-  if (!r.ok || text === "off") chat(`[MTG] ${r.message}`, m.color);
+  const off = text.toLowerCase() === "off";
+  const r = setPickedHand(off ? { color: m.color, off: true } : { color: m.color, names: splitHandText(text) });
+  if (!r.ok || off) chat(`[MTG] ${r.message}`, m.color);
 }
 function dropPickedHands(why) {
   const waiting = [...new Set([...Object.keys(handChoice), ...Object.keys(game?.handPick || {})])];
@@ -16002,6 +16028,8 @@ function onCompanionUpdate(b) {
   return { ok: true };
 }
 // No game on: none, or the last one is over (won, conceded, stopped, aborted at setup). A game being set up counts as on.
+// (one meaning of "a game is on" for the ban-list refresh, the custom-bans re-check and the bracket data: started and not over)
+const gameIsOn = () => !!game?.started && !game.over;
 const noGameOn = () => !game || !!game.over || !!game.abortSaid;
 // tells the host if a tag is waiting and this is a moment to: see above
 function companionNote() {
@@ -16205,13 +16233,17 @@ function onCustomBans(m) {
     }
     toTTS({ t: "customBans", rules: r.rules, cards: r.cards, body: r.body, ...(r.list ? { list: r.list } : {}), ...(r.write === false ? { write: false } : {}),
       ...(r.said ? { said: r.said } : {}), ...(m.color ? { color: m.color } : {}), changed: r.changed });
-  }).catch((e) => log(`custom bans: ${e.stack || e.message}`));
+  }).catch((e) => {
+    log(`custom bans: ${e.stack || e.message}`);
+    chat(`[MTG] Custom bans: that failed (${e.message}).`, m.color || null); // (the tab hears an answer: it would wait on one)
+    try { toTTS({ t: "customBans", ...customBans.message(), said: `That failed: ${e.message}`, ...(m.color ? { color: m.color } : {}), changed: false }); } catch (e2) { log(`custom bans: no reply (${e2.message})`); }
+  });
   return customBansQueue;
 }
 // the READY decks against the new custom bans (between games only): one that fails is dropped with its alert, one that
 // passes carries the new hash
 function recheckCustomBans() {
-  if (game?.started) return;
+  if (gameIsOn()) return;
   const dropped = [];
   for (const c of Object.keys(readyDecks)) {
     const d = readyDecks[c];
@@ -16226,7 +16258,7 @@ function recheckCustomBans() {
   if (dropped.length) toTTS({ t: "deckReport", request: -1, ready: [], checked: dropped });
 }
 function startBanlists() {
-  legality.configure({ log, busy: () => !!game?.started });
+  legality.configure({ log, busy: gameIsOn });
   const l = legality.loadLegality();
   log(`ban lists: ${legality.sourceWords(l)}${l.source ? `, ${legality.KEYS.length - l.missing().length} formats` : ""}`);
   legality.startLegalityTimer();
@@ -16241,13 +16273,13 @@ if (require.main === module) {
   setInterval(() => { guarded("save game", saveResume); guarded("fix watchdog", fixWatchdog); }, 5000);
   startBanlists();
   // (the bracket data: now, then daily, never mid-game; a finished game left on the table isn't one, as in /state)
-  bracketLocal.start({ log, busy: () => !!game?.started && !game.over });
+  bracketLocal.start({ log, busy: gameIsOn });
 } else {
   // Loaded by a test (tests/bridge-harness.js): the logic without servers. `game` is set through _setGame.
   module.exports = {
     alignment, tableCard, costNow, versionsNow, warnOutOfStep, Seat, onTTS, onTTSDebug, onPrompt, onRoomUpdate, onGameStarted, toTTS, fixWatchdog, debugServer, answerProblem, onIntent, onAnswer, whyNot, refuse, cardLabel, imgOf, displayText, shortUrl, ttsImage, payManaText, manaRank, otherwiseText, distinctLabels, saveResume, resumeGame,
     summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, sendView, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
-    _setGame: (g) => { game = g; }, _getGame: () => game, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _clockKindOf: clockKindOf, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
+    _setGame: (g) => { game = g; }, _getGame: () => game, _describesCard: describesCard, _skipStopsHere: skipStopsHere, _attackCostSum: attackCostSum, _gameIsOn: gameIsOn, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _clockKindOf: clockKindOf, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
     _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
     _archenemy: archenemy, _onArchenemy: onArchenemy, _onSchemes: onSchemes, _withArchenemy: withArchenemy, _forgeSchemes: forgeSchemes, ARCH_NO_UNDO, ARCH_SWITCH_OFF,
     _engineSetting: () => ({ RELAY, KEY, REMOTE_ENGINE }), _readBody: readBody, _execInTTS: execInTTS, _editorForward: editorForward, _ttsServer: server,

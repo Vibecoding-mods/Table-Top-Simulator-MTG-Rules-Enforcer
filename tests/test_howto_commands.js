@@ -17,7 +17,7 @@ const ok = (name, cond, why) => { if (cond) passed++; else { failed++; console.l
 const at = helpSource.indexOf("[MTG] Commands:");
 const end = at < 0 ? -1 : helpSource.indexOf("].join", at);
 const help = at < 0 || end < 0 ? "" : helpSource.slice(at, end);
-const helpWords = [...new Set([...help.matchAll(/\bmtg ([a-z]+)/g)].map((m) => m[1]))].sort();
+const helpWords = [...new Set([...help.matchAll(/\bmtg ([a-z0-9]+)/g)].map((m) => m[1]))].sort();
 ok("precondition: the mtg help text found, with 30 or more commands", helpWords.length >= 30, `${helpWords.length}: ${helpWords.join(" ")}`);
 
 // the guide's table: the rows of "## Chat commands" (lines starting "|"), the command cell only (the first column)
@@ -26,11 +26,15 @@ const rows = section.split("\n").filter((l) => /^\|\s*`/.test(l));
 const tableWords = new Set();
 for (const row of rows) {
   const cell = row.replace(/\\\|/g, "\u0000").split("|")[1] || "";
-  for (const m of cell.matchAll(/`mtg ([a-z]+)/g)) tableWords.add(m[1]);
+  for (const m of cell.matchAll(/`mtg ([a-z0-9]+)/g)) tableWords.add(m[1]);
 }
 ok("precondition: HOW-TO-PLAY.md's Chat commands table found, with 30 or more rows", rows.length >= 30, `${rows.length} rows`);
 
+// (the team-turn commands are described in the 2HG / 3HG mode sections, not in a row of their own: the guide must still name them there)
+const MODE_SECTION = new Set(["2hg", "3hg"]);
+for (const word of MODE_SECTION) ok(`HOW-TO-PLAY names mtg ${word} turns in its mode section`, howTo.includes(`\`mtg ${word} turns `), `no "mtg ${word} turns" in the guide`);
 for (const word of helpWords) {
+  if (MODE_SECTION.has(word)) continue;
   ok(`HOW-TO-PLAY's command table has mtg ${word}`, tableWords.has(word), `mtg help lists "mtg ${word}", the guide's table has no row for it`);
 }
 console.log(failed ? `${failed} failed (${passed} passed)` : `all ${passed} help command checks pass`);

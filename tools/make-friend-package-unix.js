@@ -16,6 +16,7 @@
 //     --no-images           images/ left empty (no docker save): quick runs
 //     --images-tar <file>   use a docker save tar made before (checked against the deploy record like a fresh one)
 //     --allow-undeployed-bridge   as tools/make-friend-package.js
+//     --allow-unchecked-node      build with a Node archive that has no SHASUMS256.txt beside it (its sha256 is only recorded)
 // It refuses, saying why, when the deploy record disagrees with the images, the running containers or the table the
 // sources make from this PC's Workshop copy (the repo's own refusals()). Like the Windows package it ships NO table,
 // only our patcher in table/ (the companion makes the table from the host's own subscribed copy), and it never
@@ -28,7 +29,7 @@
 //   companion/                                companion-node/ byte for byte, plus page.html (the status page, from
 //                                             companion/src/WebPage.cs) and release-keys.txt (the public key)
 //   bridge/ decks/ manabrew/public/preset_decks/ scenarios/ stack/ images/ table/ (the patcher) logs/ LICENSES/   as on Windows
-//   README-FRIEND-LINUX.txt or README-FRIEND-MAC.txt
+//   README-COMPANION-LINUX.txt or README-COMPANION-MAC.txt
 "use strict";
 const crypto = require("crypto");
 const fs = require("fs");
@@ -48,9 +49,9 @@ const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const sha256File = async (file) => { const h = crypto.createHash("sha256"); for await (const c of fs.createReadStream(file)) h.update(c); return h.digest("hex"); };
 
 const PLATFORMS = {
-  "linux-x64": { os: "linux", arch: "x64", node: "linux-x64", readme: "README-FRIEND-LINUX.txt" },
-  "macos-arm64": { os: "darwin", arch: "arm64", node: "darwin-arm64", readme: "README-FRIEND-MAC.txt" },
-  "macos-x64": { os: "darwin", arch: "x64", node: "darwin-x64", readme: "README-FRIEND-MAC.txt" },
+  "linux-x64": { os: "linux", arch: "x64", node: "linux-x64", readme: "README-COMPANION-LINUX.txt" },
+  "macos-arm64": { os: "darwin", arch: "arm64", node: "darwin-arm64", readme: "README-COMPANION-MAC.txt" },
+  "macos-x64": { os: "darwin", arch: "x64", node: "darwin-x64", readme: "README-COMPANION-MAC.txt" },
 };
 
 // ───────── pure parts (tests/test_friend_package_unix.js) ─────────
@@ -134,8 +135,9 @@ async function writeTarGz(entries, out, { mtime = Math.floor(Date.now() / 1000),
   await done;
 }
 
-// Reads a gzipped tar back (the test, and the check after a build): [{ name, mode, size, type, data? }]. wanted(name):
-// keep that entry's bytes.
+// Reads a gzipped tar back (the test, and main()'s check of each finished archive before it is renamed into place):
+// [{ name, mode, size, type, data? }]. wanted(name): keep that entry's bytes. Throws on a bad header checksum or a
+// truncated archive.
 async function readTarGz(stream, wanted = () => true) {
   const out = [];
   let head = Buffer.alloc(0), cur = null, left = 0, padLeft = 0, pax = null, sumBad = 0;
@@ -171,6 +173,7 @@ async function readTarGz(stream, wanted = () => true) {
     }
   }
   if (sumBad) throw new Error(`${sumBad} tar headers with a wrong checksum`);
+  if (cur || head.length) throw new Error("the tar ends inside an entry or a header (truncated)");
   return out;
 }
 
@@ -245,6 +248,17 @@ function findNodeArchive(dir, platform) {
   const re = new RegExp(`^node-(v\\d+\\.\\d+\\.\\d+)-${PLATFORMS[platform].node}\\.tar\\.(xz|gz)$`);
   const hits = fs.readdirSync(dir).map((f) => [f, re.exec(f)]).filter(([, m]) => m).sort((a, b) => b[1][1].localeCompare(a[1][1], undefined, { numeric: true }));
   return hits.length ? { file: path.join(dir, hits[0][0]), version: hits[0][1][1] } : null;
+}
+// What SHASUMS256.txt says about the Node archive we are about to ship (a runtime binary the friends execute): { listed } when
+// it lists the archive with this hash; { listed: null } only when there is no file and allowUnchecked; else { problem }.
+function nodeSumsVerdict({ name, hash, sumsText, allowUnchecked }) {
+  if (sumsText === null || sumsText === undefined) {
+    return allowUnchecked ? { listed: null } : { problem: `no SHASUMS256.txt beside ${name}: the Node binary would ship unchecked (download SHASUMS256.txt from nodejs.org next to it, or pass --allow-unchecked-node)` };
+  }
+  const listed = shasumFor(sumsText, name);
+  if (!listed) return { problem: `${name} isn't listed in SHASUMS256.txt` };
+  if (listed !== hash) return { problem: `${name} has sha256 ${hash}, but SHASUMS256.txt says ${listed}` };
+  return { listed };
 }
 // SHASUMS256.txt's line for a file name: the hex, or null
 function shasumFor(text, name) {
@@ -526,10 +540,10 @@ function nodeRuntime(input, platform, scratch) {
 // only bin/node and LICENSE, into a new empty folder; the archive's sha256 checked against SHASUMS256.txt beside it
 function fromArchive(file, version, platform, scratch, sums) {
   const hash = sha256(fs.readFileSync(file));
-  const listed = fs.existsSync(sums) ? shasumFor(fs.readFileSync(sums, "utf8"), path.basename(file)) : null;
-  if (fs.existsSync(sums) && !listed) stop(`${path.basename(file)} isn't listed in ${sums}`);
-  if (listed && listed !== hash) stop(`${path.basename(file)} has sha256 ${hash}, but ${sums} says ${listed}`);
-  if (!listed) console.log(`  (no SHASUMS256.txt beside ${path.basename(file)}: its sha256 ${hash} is recorded, not checked)`);
+  const v = nodeSumsVerdict({ name: path.basename(file), hash, sumsText: fs.existsSync(sums) ? fs.readFileSync(sums, "utf8") : null, allowUnchecked: flag("allow-unchecked-node") });
+  if (v.problem) stop(v.problem.replace("SHASUMS256.txt", sums));
+  const listed = v.listed;
+  if (!listed) console.log(`  (no SHASUMS256.txt beside ${path.basename(file)}: its sha256 ${hash} is recorded, not checked: --allow-unchecked-node)`);
   const top = `node-${version}-${PLATFORMS[platform].node}`;
   const dir = fs.mkdtempSync(path.join(scratch, `${top}-`));
   const tar = process.platform === "win32" ? path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
@@ -701,14 +715,19 @@ ${pack.composeYaml()}`) });
       const dup = entries.map((e) => e.name).find((n, i, all) => all.indexOf(n) !== i);
       if (dup) stop(`${dup} twice in the package`);
       // (the Windows package's key-file guard too: a stray server.json or .pem in companion-node/ is copied byte for byte)
-      const secrets = pack.secretFiles(tableCheckEntries(entries, name));
+      const checked = tableCheckEntries(entries, name);
+      const secrets = pack.secretFiles(checked);
       if (secrets.length) stop(`the package would hand out a file that holds a key: ${secrets.join(", ")}`);
-      const copies = pack.tableCopies(tableCheckEntries(entries, name));
+      const copies = pack.tableCopies(checked);
       if (copies.length) stop(`the package would hand out a copy of a Workshop table (Steam lets subscribers use it, not distribute it): ${copies.join(", ")}`);
       const target = path.join(out, `${name}.tar.gz`);
       const tmp = `${target}.part`;
       console.log(`  writing ${target}`);
       await writeTarGz(entries, fs.createWriteStream(tmp), { mtime: Math.floor(Date.parse(built) / 1000) });
+      // read the finished archive back (headers, checksums, entry count) before it takes its final name
+      const back = await readTarGz(fs.createReadStream(tmp), () => false);
+      const nFiles = back.filter((e) => e.type === "0").length, wantFiles = entries.filter((e) => !e.dir).length;
+      if (nFiles !== wantFiles) stop(`${tmp} reads back ${nFiles} files, not the ${wantFiles} written`);
       fs.renameSync(tmp, target);
       made.push(target);
     }
@@ -718,4 +737,4 @@ ${pack.composeYaml()}`) });
 }
 
 if (require.main === module) main().catch((e) => stop(e.stack || e.message));
-module.exports = { writeTarGz, readTarGz, splitName, paxRecord, launchers, companionEntries, tableCheckEntries, unreadable, binaryKind, findNodeArchive, shasumFor, readmeLinux, readmeMac, sourceText, PLATFORMS };
+module.exports = { writeTarGz, readTarGz, splitName, paxRecord, launchers, companionEntries, tableCheckEntries, unreadable, binaryKind, findNodeArchive, shasumFor, nodeSumsVerdict, readmeLinux, readmeMac, sourceText, PLATFORMS };

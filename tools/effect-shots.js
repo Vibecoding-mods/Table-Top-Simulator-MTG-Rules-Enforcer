@@ -28,6 +28,7 @@ async function flush() {
     shots[q.kind] = (shots[q.kind] || 0) + 1;
     const file = path.join(OUT, `${q.kind}-${shots[q.kind]}.jpg`);
     let taken = false;
+    fs.rmSync(file, { force: true }); // so existsSync below only sees a picture this call wrote
     try { execFileSync("powershell", ["-NoProfile", "-File", path.join(ROOT, "tools", "tts-shot.ps1"), file], { stdio: "ignore" }); taken = fs.existsSync(file); } catch { }
     // (no TTS window: not counted as a shot, so the kind is tried again at its next trigger, and not logged as one)
     if (!taken) { shots[q.kind]--; console.log(new Date().toISOString().slice(11, 19), q.kind, q.note, "-> NO SHOT (tts-shot.ps1 failed)"); continue; }

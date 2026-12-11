@@ -645,13 +645,6 @@ namespace MtgCompanion
                 .WithFix(Fixes.BridgeRestart, "Restart the bridge");
         }
 
-        // The hidden loop's restart line counts, from the bridge's log
-        public static int CountExits(string logTail)
-        {
-            if (logTail == null) return 0;
-            return Regex.Matches(logTail, @"\[bridge exited with code").Count;
-        }
-
         // ───────────────────────────── 6. TTS ─────────────────────────────
 
         public static string TtsHowTo(string saveName)
@@ -705,17 +698,37 @@ namespace MtgCompanion
             return null;
         }
 
-        // Writes the limits to the .wslconfig after a dated copy of the old file beside it (one place for the status form and the web page, 2026-11-27);
-        // `now` is the file's current text (null = none), already read by the caller
-        public static void WriteWslLimits(string file, string now, int cores, string memory)
+        // Whether a (lower-cased, backslashed) command line has this piece as a whole name: what follows it is the end, a quote,
+        // a space, a comma or a path separator, not more of a name. A home of C:\mtg would otherwise match C:\mtg-old\bridge\bridge.js (c14-3).
+        public static bool CommandHasPiece(string cmd, string piece)
         {
-            if (now != null)
+            if (string.IsNullOrEmpty(piece)) return true;
+            if (cmd == null) return false;
+            int at = 0;
+            while ((at = cmd.IndexOf(piece, at, StringComparison.Ordinal)) >= 0)
             {
-                // seconds in the name, and never over an existing copy: a second click in the same minute used to replace the original backup with the rewritten file
-                string bak = file + ".bak-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                if (!File.Exists(bak)) File.Copy(file, bak);
+                int end = at + piece.Length;
+                if (piece.EndsWith("\\") || end >= cmd.Length || "\\\" ,'".IndexOf(cmd[end]) >= 0) return true;
+                at++;
             }
-            File.WriteAllText(file, SetWslLimits(now, cores, memory));
+            return false;
+        }
+
+        // The last lines of a log's tail text; cut: the tail began inside the file, so its first line may be partial and is dropped
+        // (a log just under the tail size starts at its first complete line, and that one stays, c17-5)
+        public static List<string> TailLines(string t, bool cut, int lines)
+        {
+            var all = t.Replace("\r", "").Split('\n').ToList();
+            if (cut && all.Count > 1) all.RemoveAt(0);
+            return all.Where(s => s.Length > 0).Reverse().Take(lines).Reverse().ToList();
+        }
+
+        // A save backup's name is <save>-yyyyMMdd-HHmmss.json: the stamp sorts oldest to newest. The copy keeps the save's own
+        // last-write time on Windows, so that time says when the save was written, not when it was backed up (c13-15).
+        public static string BackupStamp(string fileName)
+        {
+            string n = Path.GetFileNameWithoutExtension(fileName ?? "");
+            return n.Length >= 15 ? n.Substring(n.Length - 15) : n;
         }
 
         // Sets processors= and memory= in the [wsl2] section, keeping every other line and the file's line ends

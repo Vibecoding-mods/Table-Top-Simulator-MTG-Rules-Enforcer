@@ -250,6 +250,7 @@ Wait = {
 Time = { delta_time = 1 / 60, time = 0, fixed_delta_time = 1 / 60 }
 __realclock = os.clock -- (the host's own CPU clock, for the tests that time the script)
 os.clock = function() return SIM.clock end
+-- (os.time and os.date are fixed stand-ins that ignore their arguments: the script only logs a clock, never builds a date)
 os.time = function(t) if t then return 1792500000 end return 1792500000 + math.floor(SIM.clock) end
 os.date = function(f) return "2026-10-20 12:00:00" end
 
@@ -675,8 +676,12 @@ local function landPut(o, x)
     d.Name = "Card"
     table.insert(o.__d.contained, 1, d)
   end
-  if type(_G.onObjectEnterContainer) == "function" then _G.onObjectEnterContainer(o, x) end
+  -- (the object is gone whatever the script's handler does: a handler that raises is logged, not left with the card
+  -- both inside the deck and alive)
+  local okh, herr = true, nil
+  if type(_G.onObjectEnterContainer) == "function" then okh, herr = pcall(_G.onObjectEnterContainer, o, x) end
   kill(x)
+  if not okh then fx("ERROR onObjectEnterContainer", tostring(herr)) end
 end
 function M.putObject(o, x)
   if not alive(x) then fx("putObject none", o) return nil end
@@ -765,6 +770,10 @@ function spawnObjectData(p)
   if d.Name == "Custom_Assetbundle" and d.Transform == nil then error("Object reference not set to an instance of an object", 2) end
   if SIM.spawnFail and SIM.spawnFail(d) then error("spawn failed (test)", 2) end
   -- (TTS keeps the data's GUID when no object has it, else gives a new one)
+  -- (the object gets its own copy of the data, as TTS copies it on spawn: a script that spawns twice from one cached
+  -- table must not see the first object's takeObject or rename in the second)
+  local function copyData(v) if type(v) ~= "table" then return v end local c = {} for k, x in pairs(v) do c[k] = copyData(x) end return c end
+  d = copyData(d)
   local keepGuid = d.GUID ~= nil and getObjectFromGUID(d.GUID) == nil and d.GUID or nil
   local o = makeObj({ GUID = keepGuid, Name = d.Name, Nickname = d.Nickname, Description = d.Description, GMNotes = d.GMNotes, Memo = d.Memo, ContainedObjects = d.ContainedObjects,
     CustomDeck = d.CustomDeck, CardID = d.CardID, Locked = d.Locked, CustomAssetbundle = d.CustomAssetbundle,
@@ -981,7 +990,14 @@ UI = {
 local COLORS = { "White", "Brown", "Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "Grey", "Black" }
 Player = setmetatable({}, { __index = function(t, color)
   if color == "getPlayers" then return function() local out = {} for c in pairs(SIM.seated) do out[#out + 1] = t[c] end for c in pairs(SIM.present or {}) do if not SIM.seated[c] then out[#out + 1] = t[c] end end table.sort(out, function(a, b) return a.color < b.color end) return out end end
-  if color == "getAvailableColors" then return function() return { "White", "Red", "Yellow", "Blue" } end end
+  -- (the colours of the loaded save's hand zones, in COLORS order, as the real call lists the table's seats; the four
+  -- of the Mock MTGA table when no save is loaded)
+  if color == "getAvailableColors" then return function()
+    local out = {}
+    for _, c in ipairs(COLORS) do if SIM.hands[c] and #SIM.hands[c] > 0 then out[#out + 1] = c end end
+    if #out == 0 then out = { "White", "Red", "Yellow", "Blue" } end
+    return out
+  end end
   if color == "getColors" then return function() return COLORS end end
   if color == "Action" then return { PickUp = 0, Select = 1, FlipOver = 2, RotateIncrementalLeft = 3, RotateIncrementalRight = 4, Copy = 5, Paste = 6, Delete = 7, Group = 8, Randomize = 9, Cut = 10 } end
   local p = { color = color, seated = SIM.seated[color] == true, steam_name = SIM.seated[color] and ("Player" .. color) or "", host = color == SIM.host,

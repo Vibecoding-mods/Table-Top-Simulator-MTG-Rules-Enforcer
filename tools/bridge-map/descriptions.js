@@ -71,7 +71,6 @@ module.exports = {
   nextChapter: "A Saga's next chapter and what it does.",
   nextLevel: "A Class's next level and its cost.",
   choiceWords: "The colour, type or name chosen for a card, when every seat can see it.",
-  escapeRe: "Escapes text for use in a regular expression.",
   cardKeywords: "Splits a card's keywords into its own and those granted by other cards.",
   playableOf: "The cards a seat may play from outside its hand right now (exile, graveyard).",
   trackTurns: "Counts each player's own turns (Forge numbers turns across all players).",

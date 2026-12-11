@@ -1,8 +1,9 @@
 // Brings the installed save's table script up to the source, without rebuilding the save: a rebuild would bring back
 // everything the save holds out on purpose, and a push wipes the table. It compares the save's script with a fresh build
 // line by line and takes every difference except those tools/deploy-holds.json keeps out, then stamps the script's version.
-// Only the script's text in the file is replaced: a script it can't find there as one exact string stops it. The one
-// other change: the status pieces and mana counters the built script moves (addPieces) are added when the save hasn't got them. TTS must
+// Only the script's text in the file is replaced: a script it can't find there as one exact string stops it. Two other
+// changes: the status pieces and mana counters the built script moves (addPieces) are added when the save hasn't got them,
+// and the Card Importers' own object scripts get the built DeckCheck code (importerScripts), as text. TTS must
 // be closed (a running TTS saves over the file).
 //   node tools/patch-save.js              what would change
 //   node tools/patch-save.js --write      change it (a copy goes to tmp/backup first)

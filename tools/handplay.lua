@@ -2,14 +2,14 @@
 -- life counter, turn a card with Q/E) through the table's own handlers, and read back what happened.
 -- Loaded once into the headless TTS (or a real one) through the bridge's /exec, after tools/tts-sim.lua.
 HP = HP or {}
-local TRACKERS = { White = "23e485", Red = "448880", Yellow = "37e533", Blue = "395037" }
 
 function HP.obj(id)
   for _, o in ipairs(getObjects()) do if o.getGMNotes() == "engine:" .. tostring(id) then return o end end
 end
+-- (the life counter comes from the table's own profile, TABLE_PROFILE.life, so the 4- and 6-seat tables both work)
 function HP.counterOf(slot)
   for _, pl in ipairs((debugTable and debugTable.players) or {}) do
-    if tostring(pl.slot) == tostring(slot) then return getObjectFromGUID(TRACKERS[pl.color] or "") end
+    if tostring(pl.slot) == tostring(slot) then return getObjectFromGUID(TABLE_PROFILE.life[pl.color] or "") end
   end
 end
 -- a click on a card (engine id) or on a player's life counter ("player|<slot>")

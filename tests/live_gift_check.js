@@ -37,7 +37,7 @@ const zone = (g, z, owner) => (g.zones || []).find((x) => x.zone === z && x.owne
 const empty = (g) => !(g.stack || []).length;
 const label = (a) => a.label || a.description || "";
 
-// S.state: setup -> fix -> cast -> respond -> gift -> target -> resolve -> done
+// S.state: setup -> fix -> cast -> respond -> wait -> gift -> target -> done
 const S = { state: "setup", C: null, T: null, fixId: 700, tHand: null, giftOffered: null };
 const clients = [];
 const by = (slot) => clients.find((x) => x.slot === slot);

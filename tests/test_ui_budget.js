@@ -1,9 +1,9 @@
 // The screen UI's size budget (M6, docs/m6-six-seat-spec.md §6.1): the table built from the sources, run on the fake TTS
-// with 1 to 6 seats, engine mode on (a game started) and off. TTS sends the whole screen XML to every player, and with
+// with 1 to 6 seats and engine mode on (a game started), and with 6 seats and it off. TTS sends the whole screen XML to every player, and with
 // two players at about 64 KB the second player's buttons stopped working (2026-10-23), so the code warns above 60,000.
 // Seats 5 and 6 (Green, Purple) borrow Blue's and Red's table data on the 4-player table: the panel builders use only
 // the colour's name, so their bytes are the 6-player table's. Each shrink has its own check, named, so a change that
-// undoes one fails by that name; tests/golden/ui-size.json holds the bytes per seat count (a ratchet: +200 fails).
+// undoes one fails by that name; tests/golden/ui-size.json holds the bytes per seat count (a ratchet: more than +200 fails).
 //   node tests/test_ui_budget.js            (--write records ui-size.json from this run)
 const fs = require("fs");
 const path = require("path");

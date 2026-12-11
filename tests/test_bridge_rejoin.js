@@ -138,6 +138,7 @@ async function until(h, cond, ms) {
   const started = (h, from = 0) => tts(h, from).filter((m) => m.t === "started").length;
   {
     const h = harness.load();
+    const t0 = Date.now(); // the harness's virtual clock starts at load
     await fs.promises.writeFile(process.env.MTG_RESUME_FILE, snap(SEATS));
     const mark = h.effects.length;
     await h.settle(); ok("resume: (resumed)", h.B.resumeGame() === true);
@@ -146,7 +147,7 @@ async function until(h, cond, ms) {
     boardTo(sb, "player-0");
     await h.settle(); ok("resume: one seat's board in: not sent yet", started(h, mark) === 0, started(h, mark));
     boardTo(sr, "player-1");
-    await h.settle(); ok("resume: every seat's board in: the game is sent to the table at once (no 3 s wait)", started(h, mark) === 1 && Date.now() - 1792500000000 < 3000, `${started(h, mark)} at ${Date.now() - 1792500000000} ms`);
+    await h.settle(); ok("resume: every seat's board in: the game is sent to the table at once (no 3 s wait)", started(h, mark) === 1 && Date.now() - t0 >= 0 && Date.now() - t0 < 3000, `${started(h, mark)} at ${Date.now() - t0} ms`);
     await h.settle();
     const back = tts(h, mark).filter((m) => m.t === "rejoin").map((m) => m.color).sort();
     await h.settle(); ok("resume: each seat is said back", JSON.stringify(back) === '["Blue","Red"]', JSON.stringify(back));
@@ -158,6 +159,7 @@ async function until(h, cond, ms) {
   }
   {
     const h = harness.load();
+    const t0 = Date.now(); // the harness's virtual clock starts at load
     await fs.promises.writeFile(process.env.MTG_RESUME_FILE, snap(SEATS));
     const mark = h.effects.length;
     h.B.resumeGame();
@@ -165,7 +167,7 @@ async function until(h, cond, ms) {
     login(h, 1);
     boardTo(sb, "player-0"); // Red's board never comes
     await until(h, () => started(h, mark) > 0, 3500);
-    await h.settle(); ok("resume: a seat's board missing: sent at 3 s, as before", started(h, mark) === 1 && Date.now() - 1792500000000 >= 3000, `${started(h, mark)} at ${Date.now() - 1792500000000} ms`);
+    await h.settle(); ok("resume: a seat's board missing: sent at 3 s, as before", started(h, mark) === 1 && Date.now() - t0 >= 3000, `${started(h, mark)} at ${Date.now() - t0} ms`);
     for (const s of h.B._getGame().seats.values()) s.close();
     await h.flush();
     harness.restore();

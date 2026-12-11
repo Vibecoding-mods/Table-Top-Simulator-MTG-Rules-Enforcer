@@ -22,14 +22,26 @@ function loadKit(obj, color) Global.call("engineLoadTestKit", { guid = self.getG
   const names = [...new Set(all.flatMap((p) => p.cards.map((e) => e.name)))];
   const img = {};
   for (let i = 0; i < names.length; i += 75) {
-    const r = await fetch("https://api.scryfall.com/cards/collection", { method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "mtg-tts-bridge/0.1" },
-      body: JSON.stringify({ identifiers: names.slice(i, i + 75).map((name) => ({ name: name.split(" // ")[0] })) }) }).then((r) => r.json());
+    // an error answer (429, 5xx: JSON with no `data`) is not "no pictures": retry once after a pause, then stop
+    let r = null;
+    for (let attempt = 0; attempt < 2 && !(r && Array.isArray(r.data)); attempt++) {
+      if (attempt) await new Promise((res) => setTimeout(res, 3000));
+      r = await fetch("https://api.scryfall.com/cards/collection", { method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "mtg-tts-bridge/0.1" },
+        body: JSON.stringify({ identifiers: names.slice(i, i + 75).map((name) => ({ name: name.split(" // ")[0] })) }) }).then((x) => x.json()).catch(() => null);
+    }
+    if (!r || !Array.isArray(r.data)) { console.error(`Scryfall answered batch ${i / 75 + 1} with an error (${r && r.object === "error" ? `${r.status} ${r.details}` : "no answer"}); nothing written`); process.exit(1); }
     for (const c of r.data || []) {
       const f = c.id ? `https://img.klrmngr.com/display/front/${c.id[0]}/${c.id[1]}/${c.id}.webp` : "";
       img[c.name] = f; img[c.name.split(" // ")[0]] = f;
     }
     await new Promise((r) => setTimeout(r, 150));
+  }
+  // a card with no picture is drawn as the card BACK: never overwrite a good Saved Object with those unless asked
+  const noPicture = names.filter((n) => !(img[n] || img[n.split(" // ")[0]]));
+  if (noPicture.length && !process.argv.includes("--allow-missing")) {
+    console.error(`${noPicture.length} card names have no picture (${noPicture.slice(0, 8).join(", ")}${noPicture.length > 8 ? ", ..." : ""}); nothing written. Pass --allow-missing to build with card backs.`);
+    process.exit(1);
   }
   let missing = 0;
   const kits = [];

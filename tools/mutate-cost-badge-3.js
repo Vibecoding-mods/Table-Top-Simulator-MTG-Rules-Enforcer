@@ -11,7 +11,7 @@ const { spawnSync } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const TEST = "tests/test_bridge_cost_badge_3.js";
-const B = "bridge/bridge.js", R = "tools/engine-renderer.lua";
+const B = "bridge/bridge.js";
 
 // [label, file, from, to, check that must fail]: `from` must occur exactly once
 const MUTATIONS = [

@@ -17,7 +17,7 @@ function check(name, fn) {
   n++;
   let why = null;
   try { why = fn(); } catch (e) { why = `threw: ${e.message.split("\n")[0]}`; }
-  if (why === true || why === undefined) console.log(`ok   ${name}`);
+  if (why === true) console.log(`ok   ${name}`);
   else { failed++; console.log(`FAIL ${name}: ${why}`); }
 }
 const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x));

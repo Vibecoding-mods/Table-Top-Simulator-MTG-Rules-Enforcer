@@ -164,6 +164,16 @@ const run = async (fn) => { const h = harness.load(); try { return await fn(h); 
     r = await prio(h, seat, scutes(5));
     ok("stop: forgotten, End turn passes the next run", r.passed, JSON.stringify(r));
   });
+  await run(async (h) => {
+    const seat = setup(h, blank(scutes(30)));
+    seat.loop = { steps: [], i: 1, done: 3, total: 10, sig: "x", name: "Pass", stackAt: new Set(), turn: 5, step: "main1", shownAt: null };
+    h.B.onTTS({ t: "stopchain", json: JSON.stringify({ color: "Blue" }) });
+    await h.flush();
+    ok("stop: a x N yes/no run ends at once", seat.loop === null && seat.stopChain === true, JSON.stringify({ loop: seat.loop, stop: seat.stopChain }));
+    ok("stop: and says where it stopped", h.effects.some((e) => e.tts?.t === "chat" && /stopped after 3 of 10/.test(e.tts.text || "")));
+    const r = await prio(h, seat, scutes(5));
+    ok("stop: the next priority with a stack is asked after the run", r.asked === "Your priority" && !r.passed, JSON.stringify(r));
+  });
   // ── the engine's runaway question ──
   await run(async (h) => {
     const seat = setup(h, blank(scutes(30)));

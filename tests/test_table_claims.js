@@ -11,9 +11,10 @@ const s1 = JSON.parse(fs.readFileSync(path.join(__dirname, "golden", "fixtures",
 const prefix = [{ lua: 'engineChat("mtg start ai 1", Player.Blue)' }, ...s1.slice(0, 40).map((m) => ({ msg: { t: m.t, json: m.json } }))];
 const ask = (p) => ({ msg: { t: "prompt", json: JSON.stringify({ t: "prompt", color: "Blue", ...p }) } });
 const q = (lua, mark) => ({ lua, mark });
-let failed = 0, passed = 0;
+let failed = 0, passed = 0, skipped = 0;
 const ok = (name, cond, why) => { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${why ? `: ${why}` : ""}`); } };
 const run = (steps) => simulate({ save, steps: [...prefix, ...steps] });
+const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
 const valueOf = (r, mark) => (r.steps.find((s) => s.step === mark) || {}).value;
 const fxOf = (r, mark) => (r.steps.find((s) => s.step === mark) || {}).fx || [];
 
@@ -34,7 +35,7 @@ for (const m of s1.slice(0, 40)) if (m.t === "table") { const pl = JSON.parse(m.
   const r = run([{ msg: { t: "prompt", json: JSON.stringify({ t: "prompt", promptId: 802, title: "x", mode: "single", options: [{ id: "a", label: "A" }] }) }, mark: "bad prompt" },
     ask({ promptId: 803, title: "Pick", mode: "single", options: [{ id: "a", label: "A" }] }),
     q('return enginePrompts["Blue"] and tostring(enginePrompts["Blue"].promptId) or "none"', "after")]);
-  ok("F3 barrier: the bad message raised no error out of onExternalMessage", !r.errors.some((e) => /bad prompt|msg/.test(e)) && r.errors.length === 0, r.errors.join(" | "));
+  ok("F3 barrier: the bad message raised no error out of onExternalMessage", r.errors.length === 0, r.errors.join(" | "));
   ok("F3 barrier: it was reported", fxOf(r, "bad prompt").some((l) => /table update failed/.test(l)), JSON.stringify(fxOf(r, "bad prompt").slice(0, 2)));
   ok("F3 barrier: the next message works", valueOf(r, "after") === "803", valueOf(r, "after"));
 }
@@ -62,13 +63,18 @@ for (const m of s1.slice(0, 40)) if (m.t === "table") { const pl = JSON.parse(m.
   const last = JSON.parse([...s1.slice(0, 40)].reverse().find((m) => m.t === "table").json);
   const blue = last.players.find((x) => x.color === "Blue");
   const tok = (id) => ({ id, s: 1 });
-  const cards = { "tok-1": { n: "Insect", tok: true, ty: ["Creature"] }, "tok-2": { n: "Insect", tok: true, ty: ["Creature"] }, "aura-1": { n: "Pacifism", ty: ["Enchantment"] } };
-  blue.battlefield = [...(blue.battlefield || []), tok("tok-1"), tok("tok-2"), { id: "aura-1", s: 1, att: "tok-2" }];
+  // (six alike: groupTokens folds a kind only from ENGINE_GROUP_MIN = 5, and the host leaves the count, so the other five fold)
+  const ids = ["tok-1", "tok-2", "tok-3", "tok-4", "tok-5", "tok-6"];
+  const cards = { "aura-1": { n: "Pacifism", ty: ["Enchantment"] } };
+  for (const id of ids) cards[id] = { n: "Insect", tok: true, ty: ["Creature"] };
+  blue.battlefield = [...(blue.battlefield || []), ...ids.map(tok), { id: "aura-1", s: 1, att: "tok-2" }];
   blue.keep = (blue.keep || []).filter((z) => z !== "battlefield");
   last.cards = { ...(last.cards || {}), ...cards };
   const r = run([{ msg: { t: "table", json: JSON.stringify(last) }, frames: 30, mark: "tokens" },
-    q('return tostring(engineGroupOf["tok-2"]) .. "," .. tostring(engineGroupOf["tok-1"])', "groups")]);
-  ok("F8 tokens: the enchanted token isn't folded into the other one", valueOf(r, "groups") === "nil,nil", `${valueOf(r, "groups")} ${r.errors.join(" | ")}`);
+    q('return tostring(engineGroupOf["tok-2"]) .. "," .. tostring(engineGroupOf["tok-3"]) .. "," .. tostring(engineGroupOf["tok-6"]) .. "," .. tostring(engineGroupOf["tok-1"])', "groups"),
+    q('local n = 0 for _, x in ipairs(getObjects()) do if x.getGMNotes() == "engine:tok-2" then n = n + 1 end end return tostring(n)', "host objects")]);
+  ok("F8 tokens: the enchanted token isn't folded into the others, the rest of the five are", valueOf(r, "groups") === "nil,tok-1,tok-1,nil", `${valueOf(r, "groups")} ${r.errors.join(" | ")}`);
+  ok("F8 tokens: the enchanted token keeps its own card on the table", valueOf(r, "host objects") === "1" && r.errors.length === 0, `${valueOf(r, "host objects")} ${r.errors.join(" | ")}`);
 }
 // by hand: questions with no card to click are answered with buttons in the centre row
 {
@@ -127,9 +133,9 @@ for (const m of s1.slice(0, 40)) if (m.t === "table") { const pl = JSON.parse(m.
   const seated = ["Blue", "White", "Red", "Yellow"];
   const r = simulate({ save, seated, steps: [...prefix,
     q('local x = UI.getXml() return ((x:find("SearchPanel", 1, true) or x:find("ListPanel", 1, true)) and "there" or "gone") .. " " .. ((x:find("<Defaults>", 1, true) and x:find(\' id="\' .. engineUiId("eng_opt_Blue_1") .. \'"\', 1, true)) and "kept" or "lost")', "dead panels"),
-    q('local x = UI.getXml() local a = x:find("<Defaults>", 1, true) local b = a and x:find("</Defaults>", a, true) local d = b and x:sub(a, b) or "" local n = 0 for k = 1, 40 do if x:find(\' id="\' .. engineUiId("eng_opt_Yellow_" .. k) .. \'"\', 1, true) then n = n + 1 end end return (d:find(" on%u%a*=") and "event" or "clean") .. " " .. n', "defaults")] });
+    q('local x = UI.getXml() local a = x:find("<Defaults>", 1, true) local b = a and x:find("</Defaults>", a, true) local d = b and x:sub(a, b) or "" local out = {} for _, c in ipairs({ "Blue", "White", "Red", "Yellow" }) do local n = 0 for k = 1, 40 do if x:find(\' id="\' .. engineUiId("eng_opt_" .. c .. "_" .. k) .. \'"\', 1, true) then n = n + 1 end end out[#out + 1] = n end return (d:find(" on%u%a*=") and "event" or "clean") .. " " .. table.concat(out, " ")', "defaults")] });
   ok("UI: the dead Scryfall panels are left out, the rest kept", valueOf(r, "dead panels") === "gone kept", valueOf(r, "dead panels"));
-  ok("UI: every seat built, no events in <Defaults>", valueOf(r, "defaults") === "clean 30", valueOf(r, "defaults"));
+  ok("UI: every seat built (30 option buttons each, Blue White Red Yellow), no events in <Defaults>", valueOf(r, "defaults") === "clean 30 30 30 30", valueOf(r, "defaults"));
 }
 // flick containment: a movable card nobody holds that ends up off its owner's mat goes back (2026-10-23)
 {
@@ -1154,7 +1160,7 @@ for (const kind of ["Land", "Creature"]) {
   ok("tabs: the window is shut at first, no tab gold", v("closed")[0] === "false" && [3, 4, 5].every((k) => white(v("closed")[k])), v("closed").join("|"));
   const s = v("settings");
   ok("tabs: Settings opens the window on its tab, gold", s[0] === "true" && s[1] === "settings" && s[2] === "Settings" && gold(s[5]) && white(s[3]) && white(s[4]), s.join("|"));
-  ok("tabs: Settings lists its switches in the window, no stops, no search", s[9] === "My effects: on" && /^My sounds/.test(s[10]) && s[7] === "false" && s[8] === "false", s.join("|"));
+  ok("tabs: Settings lists its switches in the window, no stops, no search", s[9] === "My effects: on" && /^Table sounds: on/.test(s[10]) && s[7] === "false" && s[8] === "false", s.join("|"));
   ok("tabs: a Settings line switches it and says so", valueOf(r, "fx flag") === "true" && v("effects off")[9] === "My effects: off", v("effects off").join("|"));
   ok("tabs: the held-moves switch (was Auto: off) is a Settings line", valueOf(r, "pace flag") === "false", String(valueOf(r, "pace flag")));
   ok("tabs: another colour's click changes nothing", v("after stranger")[1] === "settings", v("after stranger").join("|"));
@@ -1241,9 +1247,9 @@ for (const kind of ["Land", "Creature"]) {
 }
 // the engine's buttons are one row at the top left, under TTS's own menu (2026-10-31): at the top right they covered the
 // first items of the cards' right-click menus (2026-10-26, #35). Since batch B one dock of tabs, then Auto-resolve and
-// Fix, all at y -140 and right of TTS's left tool bar (82 px), the window under them. (The owner, 2026-12-06: the row
-// at y -166 and Fix at x 714, More time between, test_table_turn_timer.js.) (The fake TTS keeps no layout:
-// read from the built XML.)
+// Fix, all right of TTS's left tool bar (82 px), the window under them. (The owner, 2026-12-06: the row at y -166, the
+// window at y -202; Fix's x and More time between are test_table_turn_timer.js's.) What is pinned here: the dock's x,
+// y and tab order, and the window's offset. (The fake TTS keeps no layout: read from the built XML.)
 {
   const r = run([q('return __sim.longXml()', "xml")]);
   const xml = String(valueOf(r, "xml"));
@@ -1702,8 +1708,11 @@ for (const kind of ["Land", "Creature"]) {
   bl.battlefield = [...(bl.battlefield || []), ...ids.map((id) => ({ id, s: 1 }))];
   bl.keep = (bl.keep || []).filter((z) => z !== "battlefield");
   const r = run([{ msg: { t: "table", json: JSON.stringify(last) }, frames: 30 },
+    q('local f, o = 0, 0 for k = 0, 8 do if engineGroupOf["tok-" .. k] ~= nil then f = f + 1 end end for _, x in ipairs(getObjects()) do if tostring(x.getGMNotes()):find("^engine:tok%-") then o = o + 1 end end return f .. " folded, " .. o .. " objects"', "folded"),
     ask({ promptId: 996, kind: "cards", title: "Sacrifice a creature", mode: "multi", min: 1, max: 1, options: ids.map((id) => ({ id, label: "Insect", img })) }), { frames: 10 },
     q('return tostring(UI.getAttribute("eng_panel_Blue", "active"))', "panel")]);
+  // (the precondition: 8 of the 9 are folded into the first, so they have no object; the panel being shut is then a result)
+  ok("no object but not in a pile: precondition, 8 of the 9 tokens folded into one object", valueOf(r, "folded") === "8 folded, 1 objects", String(valueOf(r, "folded")));
   ok("no object but not in a pile: the panel stays shut", !r.errors.length && String(valueOf(r, "panel")) !== "true", String(valueOf(r, "panel")) + " " + r.errors.join(" | "));
   const lastK = [...s1.slice(0, 40)].reverse().find((m) => m.t === "table" && (JSON.parse(m.json).players.find((x) => x.color === "Blue") || {}).battlefield);
   const mk = (gy, extraBf) => { const tk = JSON.parse(lastK.json); const blue = tk.players.find((x) => x.color === "Blue");
@@ -2372,8 +2381,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // The 2026-11-08 20:23 game's own messages: Courser of Kruphix's revealed top card in both seated players' rows, and
 // Blue's scry of it (prompt #1003 as the bridge sent it).
 {
-  const { simulate } = require("./lua/run-sim");
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const scry1003 = { t: "prompt", color: "Blue", promptId: 1003, title: "Scry 1: choose cards to put on the bottom", mode: "multi", min: 0, max: 1, dest: "library", kind: "cards",
     scry: { move: "libraryBottom", keep: "libraryTop" }, text: "They are in your second hand zone.",
     options: [{ id: "engine-card-160", label: "Jugan Defends the Temple", img: "https://img.klrmngr.com/display/front/d/0/d07659ac-f4d2-4198-af81-44bc9e677c0b.webp" }] };
@@ -2417,8 +2424,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // Blue's hand on every board; White's row gets a stand-in (cast:White:<id>) that casts the real card when dragged; the
 // table check agrees. (The verifier's probe, 2026-11-09: the real card jumped onto White's mat from the second board.)
 {
-  const { simulate } = require("./lua/run-sim");
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const setup = (revealed) => 'local t = engineTable() local blue, white for _, p in ipairs(t.players) do if p.color == "Blue" then blue = p elseif p.color == "White" then white = p end end ' +
     'engineStoreStatic("engine-card-900", { n = "Lightning Bolt", f = "https://img.example/bolt.jpg", ty = { "Instant" } }) ' +
     'blue.hand = blue.hand or {} table.insert(blue.hand, { s = 1, id = "engine-card-900", ctl = "Blue" }) blue.handCount = #blue.hand ' +
@@ -2541,8 +2546,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // board (Sen Triplets' rule, enginePlayableRows); White's second hand zone gets a stand-in, cast:White:<id>, that plays
 // the real card when dragged; one stand-in also when White's playable list has the card too; the table check agrees.
 {
-  const { simulate } = require("./lua/run-sim");
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const setup = (alsoPlayable) => 'local t = engineTable() local blue, white for _, p in ipairs(t.players) do if p.color == "Blue" then blue = p elseif p.color == "White" then white = p end end ' +
     'engineStoreStatic("engine-card-905", { n = "Mind Rot", f = "https://img.example/mindrot.jpg", ty = { "Sorcery" } }) ' +
     'blue.hand = blue.hand or {} table.insert(blue.hand, { s = 1, id = "engine-card-905", ctl = "Blue" }) blue.handCount = #blue.hand ' +
@@ -2589,8 +2592,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // the real card in the other player's hand; the hand's owner's own "Cast" frames the real card. Each stand-in says
 // whose hand the card is in.
 {
-  const { simulate } = require("./lua/run-sim");
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const card = (id, name) => `engineStoreStatic("${id}", { n = "${name}", f = "https://img.example/${id}.jpg", ty = { "Instant" } }) `;
   const players = 'local t = engineTable() local blue, white for _, p in ipairs(t.players) do if p.color == "Blue" then blue = p elseif p.color == "White" then white = p end end ';
   const inBlueHand = (id) => `blue.hand = blue.hand or {} table.insert(blue.hand, { s = 1, id = "${id}", ctl = "Blue" }) blue.handCount = #blue.hand `;
@@ -3025,13 +3026,27 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
     q('engineStatusShown = {} engineStatusParkAll("unplaced") return "reloaded"', "reload"), q(at, "after the reload"),
     board({ Blue: ["MONARCH"] }), q(at, "redrawn"),
     q(`local o = getObjectFromGUID("${crown}") onPlayerAction(Player.Blue, Player.Action.Select, { o }) onPlayerAction(Player.Blue, Player.Action.PickUp, { o }) onPlayerAction(Player.White, Player.Action.Select, { o }) for _, b in ipairs(o.getButtons() or {}) do Global.call(b.click_function) end __sim.frames(30) return "clicked"`, "click"), q(at, "after the click"),
+    q(`return tostring(#(getObjectFromGUID("${crown}").getButtons() or {}))`, "crown buttons"),
+    // (a piece that DOES have buttons, a poison token's count: the click handlers really run on it, and still nothing moves or is sent)
+    board({ Blue: ["MONARCH", "POISON 3"] }),
+    q(`local p for _, row in ipairs(ENGINE_STATUS_PIECES) do if row.mark == "POISON" then for _, e in ipairs(row.objs) do if p == nil and (e.seat == nil or e.seat == "Blue") then p = getObjectFromGUID(e.g) end end end end
+      local pos = p.getPosition() local before = string.format("%.2f %.2f %.2f", pos.x, pos.y, pos.z) local n = #(p.getButtons() or {})
+      for _, b in ipairs(p.getButtons() or {}) do Global.call(b.click_function) end
+      onPlayerAction(Player.Blue, Player.Action.Select, { p }) onPlayerAction(Player.Blue, Player.Action.PickUp, { p }) __sim.frames(30)
+      pos = p.getPosition() return n .. "|" .. before .. "|" .. string.format("%.2f %.2f %.2f", pos.x, pos.y, pos.z)`, "poison click"),
     q('setEngineMode(false) return "off"', "engine off"), q(at, "after engine off")]);
   const v = (m) => String(valueOf(r, m));
   ok("status pieces, reload: precondition, the crown out on Blue's mat", !r.errors.length && /^[-\d.]+ 0\.98 [-\d.]+ true 0 1$/.test(v("shown")), `${v("shown")} ${r.errors.slice(0, 1).join("")}`);
   ok("status pieces, reload: the load parks a piece no board has put out yet", /^[-\d.]+ -30\.00 [-\d.]+ true \d+ 0$/.test(v("after the reload")), v("after the reload"));
   ok("status pieces, reload: the next board puts it back where the rows say", v("redrawn") === v("shown"), v("redrawn"));
-  ok("status pieces: clicking a shown piece changes nothing in the piece", v("after the click") === v("redrawn"), v("after the click"));
-  ok("status pieces: clicking a shown piece sends the engine nothing", sent(r, "click").length === 0, sent(r, "click").slice(0, 2).join(" | "));
+  // (the crown has no buttons, so for it the click is only a select and a pick up: said so, and the buttoned piece below is the click proper)
+  ok("status pieces: the crown has no buttons, so selecting or picking it up is all a player can do to it", v("crown buttons") === "0", v("crown buttons"));
+  ok("status pieces: selecting or picking up a shown piece changes nothing in the piece", v("after the click") === v("redrawn"), v("after the click"));
+  ok("status pieces: selecting or picking up a shown piece sends the engine nothing", sent(r, "click").length === 0, sent(r, "click").slice(0, 2).join(" | "));
+  const pk = v("poison click").split("|");
+  ok("status pieces: a counted piece has buttons to click (precondition)", Number(pk[0]) > 0 && pk.length === 3, v("poison click"));
+  ok("status pieces: clicking a counted piece's buttons changes nothing in the piece", pk[1] === pk[2], v("poison click"));
+  ok("status pieces: clicking a counted piece's buttons sends the engine nothing", sent(r, "poison click").length === 0 && !r.errors.length, sent(r, "poison click").slice(0, 2).join(" | ") + r.errors.join(" | "));
   ok("status pieces: engine mode off parks them", /^[-\d.]+ -30\.00 [-\d.]+ true \d+ 0$/.test(v("after engine off")), v("after engine off"));
   // (no game: a piece someone took out, that no board put there, goes back within the 2 s check; one a board put out
   // in a game that has ended stays with the final board)
@@ -3095,7 +3110,9 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
     ok("status pieces: each seat copy's GUID comes from its original's and its seat's alone", expect.length === 15 && expect.join() === copies.join(), `${expect.join()} / ${copies.join()}`);
     ok("status pieces: the original pieces keep their own GUIDs", ["8963ec", "197ab6", "2db63a", "cb418b", "d9fcbc", "94b67a", "da1b48", "576ccd", "4e8c7b"].every((g) => origGuids.has(g) && save.ObjectStates.some((o) => o.GUID === g)), "");
   } else {
-    // (said out loud, 2026-11-27: without the original table JSON this block ran nothing and the summary still said all passed)
+    // (said out loud, 2026-11-27, and counted since 2026-12-09: the closing line names what was skipped, so a log that
+    // is only grepped for its last line can't read a skipped block as a full pass)
+    skipped++;
     console.log("SKIP: status pieces in the copy (original table JSON not found; set MTG_TABLE_JSON)");
   }
 }
@@ -3193,7 +3210,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // permanent behind the priority question's ability options (engineAbilityWant), only for its controller. Option text as
 // the bridge sends it (an ability's "ab", "Mana: tap X" for a mana rock, "Untap X (mana back)").
 {
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const C = (n) => `engine-card-${n}`;
   // Blue: Prodigal Sorcerer, Jace Beleren, Mishra's Factory, Ghave (tapped), five Clue tokens (one stack), a phased-out
   // Tarmogoyf, Sol Ring, its Island; White: Royal Assassin, Blue's own card, stolen
@@ -3275,7 +3291,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // changes sides under the open question stops glowing for its old controller; a frame hidden before its build is never
 // built; a rebuild cuts out our panel whole (its bars as written, or written out in full) and keeps the rest
 {
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const C = (n) => `engine-card-${n}`;
   const find = (n) => `local o for _, x in ipairs(getObjects()) do if x.getGMNotes() == "engine:${C(n)}" then o = x end end `;
   const ids = [921, 922, 923, 924, 925, 926, 931, 932, 933, 934, 935, 936, 937, 938];
@@ -3320,7 +3335,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // Combat clarity (docs/next-features-2026-11-09.md item 2, docs/engine-ui-spec.md 9): the attack parts green, the block
 // parts red for the player being attacked; the word COMBAT in the phase bar likewise
 {
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const C = (n) => `engine-card-${n}`;
   // (target: whom the Hill Giant attacks, Blue or Blue's planeswalker Jace)
   const board = (active, step, attacking, target = '"Blue"') => 'local t = engineTable() local blue, white for _, p in ipairs(t.players) do if p.color == "Blue" then blue = p elseif p.color == "White" then white = p end end ' +
@@ -3419,16 +3433,17 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
   // two targets is one creature in its tab's count, picked or not; a tab clicked during a search ends the search
   const sp = (k, to) => ({ id: `${C(951 + k)}|${to}`, label: `Spirit Token 1/1 #${k + 1} → ${to === "player-1" ? "AI 1" : "AI 2"}` });
   const bears = { id: `${C(971)}|player-1`, label: "Grizzly Bears 2/2 → AI 1" };
+  // (nine first: the tabs come on, so the eight after it must turn them explicitly "false", not just have never touched the row)
   const r5 = run([q(statics([...spirits, ...others]), "statics"),
-    attack(1711, [...quick, ...[0, 1, 2, 3, 4, 5, 6].map((k) => sp(k, "player-1")), bears]), { frames: 10 }, q('return tostring(UI.getAttribute("eng_ctabs_Blue", "active"))', "eight"),
     attack(1712, [...quick, ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => sp(k, "player-1")), bears]), { frames: 10 }, q('return tostring(UI.getAttribute("eng_ctabs_Blue", "active"))', "nine"),
+    attack(1711, [...quick, ...[0, 1, 2, 3, 4, 5, 6].map((k) => sp(k, "player-1")), bears]), { frames: 10 }, q('return tostring(UI.getAttribute("eng_ctabs_Blue", "active"))', "eight"),
     attack(1713, [...quick, ...spirits.map((_, k) => sp(k, "player-1"))]), { frames: 10 }, q('return tostring(UI.getAttribute("eng_ctabs_Blue", "active"))', "one name"),
     attack(1714, [...quick, ...[0, 1, 2, 3, 4].flatMap((k) => [sp(k, "player-1"), sp(k, "player-2")]), bears]), { frames: 10 }, tabs("two targets"),
     q('onMtgSlot(Player.Blue, nil, "eng_opt_Blue_3") onMtgSlot(Player.Blue, nil, "eng_opt_Blue_4") return "both"', "pick both"), tabs("two targets picked"),
     q('onMtgSearch(Player.Blue, "bears", "eng_search_Blue") return "searched"', "search bears"),
     q('onMtgCTab(Player.Blue, nil, "eng_ctab_Blue_1") return "tab"', "tab in search"), q('return "[" .. tostring(UI.getValue("eng_search_Blue")) .. "]"', "filter after"), opts("list after"), gold("gold after")]);
   const v5 = (mark) => String(valueOf(r5, mark));
-  ok("combat tabs: exactly 8 lines get no tabs, 9 do", v5("eight") !== "true" && v5("nine") === "true", `${v5("eight")} / ${v5("nine")}`);
+  ok("combat tabs: exactly 8 lines get no tabs, 9 do", v5("eight") === "false" && v5("nine") === "true", `${v5("eight")} / ${v5("nine")}`);
   ok("combat tabs: one name alone gets no tabs", v5("one name") === "false", v5("one name"));
   ok("combat tabs: a creature with two targets counts once, picked or not", v5("two targets") === "Spirit Token (5)|Grizzly Bears (1)|-|-|-|-|-|-" && v5("two targets picked").startsWith("Spirit Token (1/5)|"), `${v5("two targets")} / ${v5("two targets picked")}`);
   ok("combat tabs: a tab clicked during a search ends it and opens the tab", v5("filter after") === "[]" && v5("list after").split("|")[2] === "[x] Spirit Token 1/1 #1 → AI 1" && v5("gold after") === "gold:1", `${v5("filter after")} ${v5("list after").split("|").slice(0, 3).join(" / ")} ${v5("gold after")}`);
@@ -3476,7 +3491,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // it did, a second blocker's "Now click the attacker" within 3 s included, and an attacker clicked after a block was
 // taken back sets the new block
 {
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const C = (n) => `engine-card-${n}`;
   const board = 'local t = engineTable() local blue, white for _, p in ipairs(t.players) do if p.color == "Blue" then blue = p elseif p.color == "White" then white = p end end ' +
     `for _, n in ipairs({ 981, 982 }) do engineStoreStatic("engine-card-" .. n, { n = "Wall of Omens", f = "https://img.example/w.jpg", ty = { "Creature" } }) table.insert(blue.battlefield, { s = 1, id = "engine-card-" .. n, ctl = "Blue" }) end ` +
@@ -3597,7 +3611,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 
   // Block: six Soldier tokens (2101..2106, Blue) against six attacking Zombie tokens (2111..2116, White). Option for
   // Soldier i blocking Zombie j is (i - 1) * 6 + j.
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const board = q('local t = engineTable() ' + seatOf("blue") + seatOf("white") + statics(2101, 2106, "Soldier Token", 1) + statics(2111, 2116, "Zombie Token", 2) +
     'for n = 2101, 2106 do table.insert(blue.battlefield, { s = 1, id = "engine-card-" .. n, ctl = "Blue" }) end ' +
     'for n = 2111, 2116 do table.insert(white.battlefield, { s = 1, id = "engine-card-" .. n, ctl = "White", atk = true, atkT = "Blue" }) end ' +
@@ -3751,7 +3764,6 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
 // colour list (which TTS would show to everyone) draws none; the overlay goes when pk does.
 {
   const C = (n) => `engine-card-${n}`;
-  const both = (steps) => simulate({ save, seated: ["Blue", "White"], steps: [...prefix, ...steps] });
   const add = (extra) => 'local t = engineTable() local blue for _, p in ipairs(t.players) do if p.color == "Blue" then blue = p end end ' +
     `blue.battlefield = blue.battlefield or {} local function fd(id, pk, more) local c = { id = id, fd = true, p = 2, t = 2, ty = { "Creature" }, bp = 2, bt = 2, ctl = "Blue", pk = pk } for k, v in pairs(more or {}) do c[k] = v end table.insert(blue.battlefield, c) end ${extra} ` +
     'engineRender(t) __sim.frames(90) return "x"';
@@ -3852,6 +3864,19 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
   ok("texts: precondition, the boards drew", !r.errors.length, r.errors.slice(0, 3).join(" | "));
   ok("texts after a face-down row card, then a kept exile: the stub never takes the text", v("stub tx") === "nil", v("stub tx"));
   ok("texts after a face-down row card, then a kept exile: no object's hover shows it", v("who") === "found:", v("who"));
+  // (that stub has no name, so engineOnTexts' own `c.n ~= nil` blocks it whatever `not c.fd` says: a NAMED face-down stub
+  // is what pins the fd guard, and a named face-up one shows the text does land when nothing guards it)
+  const namedStub = (fd) => {
+    const b = JSON.parse(JSON.stringify(b1)), bl = b.players.find((x) => x.color === "Blue");
+    bl.exile = [{ id: C(966), n: "Named stub", ew: host, rl: false, ...(fd ? { fd: true } : {}) }];
+    delete bl.playable;
+    return simulate({ save, seated: ["Blue", "White"], steps: [...prefix, { msg: { t: "table", json: JSON.stringify(b) }, frames: 60 },
+      { msg: { t: "texts", json: JSON.stringify({ t: "texts", texts: { [C(966)]: "SECRET RULES TEXT" } }) }, frames: 10 },
+      q('local t = engineTable() for _, p in ipairs(t.players) do if p.color == "Blue" then return tostring((p.exile or {})[1] and p.exile[1].tx) end end return "?"', "named tx")] });
+  };
+  const nameFd = namedStub(true), nameUp = namedStub(false);
+  ok("texts: a named face-up exile card takes the text (control for the guard below)", String(valueOf(nameUp, "named tx")) === "SECRET RULES TEXT" && !nameUp.errors.length, String(valueOf(nameUp, "named tx")) + " " + nameUp.errors.join(" | "));
+  ok("texts: a NAMED face-down stub never takes the text (the fd guard itself)", String(valueOf(nameFd, "named tx")) === "nil" && !nameFd.errors.length, String(valueOf(nameFd, "named tx")) + " " + nameFd.errors.join(" | "));
   ok("cost badge: none on a row card hidden from the others (fd, pv), one on a face-up card", /^[1-9]\d*\/0\/0\/0$/.test(v("cost parts")), v("cost parts"));
   // (3) where the library top lies: pv in Blue's second hand zone, without it not
   const lib = (pv) => {
@@ -3952,5 +3977,5 @@ const matZones = () => save.ObjectStates.filter((o) => o.Name === "ScriptingTrig
     ok("counter target: the '+2 more' card standing for one offered ability answers with it", sent(one, "click").includes('"choice":["spell|stack-w1"]'), sent(one, "click").slice(0, 300));
   }
 }
-console.log(failed ? `\n${failed} table checks failed (${passed} passed)` : `all ${passed} table checks pass`);
+console.log(failed ? `\n${failed} table checks failed (${passed} passed)` : skipped ? `${passed} table checks pass, ${skipped} block(s) SKIPPED (not all of them ran)` : `all ${passed} table checks pass`);
 process.exit(failed ? 1 : 0);

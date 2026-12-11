@@ -11948,7 +11948,7 @@
      "f5287 \"UI.setValue\" \"eng_title_Blue\" \"Settings\"",
      "f5287 \"UI.setValue\" \"eng_text_Blue\" \"My effects: banners, the stack pop-up and table effects, for you only. Sounds and animations are shared: the host's.\"",
      "f5287 \"UI.setAttributes\" \"eng_opt_Blue_1\" {active=\"true\",color=\"#262626\",text=\"My effects: on\",textColor=\"#fffffE\"}",
-     "f5287 \"UI.setAttributes\" \"eng_opt_Blue_2\" {active=\"true\",color=\"#262626\",text=\"My sounds: on\",textColor=\"#fffffE\"}",
+     "f5287 \"UI.setAttributes\" \"eng_opt_Blue_2\" {active=\"true\",color=\"#262626\",text=\"Table sounds: on\",textColor=\"#fffffE\"}",
      "f5287 \"UI.setAttributes\" \"eng_opt_Blue_3\" {active=\"true\",color=\"#262626\",text=\"Table animations: on\",textColor=\"#fffffE\"}",
      "f5287 \"UI.setAttributes\" \"eng_opt_Blue_4\" {active=\"true\",color=\"#262626\",text=\"Draw / mill / untap by itself: off\",textColor=\"#ffffff\"}"
     ]
@@ -12405,16 +12405,7 @@
    {
     "step": "click: onMtgFix(Player.Blue, nil, \"eng_fixbno_Blue\")",
     "fx": [
-     "f5504 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"accept\\\\\\\":false,\\\\\\\"action\\\\\\\":\\\\\\\"vote\\\\\\\",\\\\\\\"color\\\\\\\":\\\\\\\"Blue\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"fix\\\\\\\"}\\\",\\\"t\\\":\\\"fix\\\"}\"",
-     "f5506 \"spawnObjectData\" \"Deck\" obj:s00140 \"Exile\" V(40.777,1.35,-14.595) 3 0 \"3007\"",
-     "f5507 \"setGMNotes\" obj:s00140 \"enginetrash\"",
-     "f5507 \"highlightOff\" obj:s00140",
-     "f5507 \"setInvisibleTo\" obj:s00140 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f5507 \"setPosition\" obj:s00140 V(52,4.5,33)",
-     "f5507 \"setLock\" obj:s00016 false",
-     "f5507 \"setLock\" obj:s00140 false",
-     "f5507 \"putObject\" obj:s00016 obj:s00140",
-     "f5508 \"setLock\" obj:s00016 true"
+     "f5504 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"accept\\\\\\\":false,\\\\\\\"action\\\\\\\":\\\\\\\"vote\\\\\\\",\\\\\\\"color\\\\\\\":\\\\\\\"Blue\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"fix\\\\\\\"}\\\",\\\"t\\\":\\\"fix\\\"}\""
     ]
    },
    {
@@ -12453,8 +12444,8 @@
     "value": "Manual fix: waiting for a moment with nothing on the stack... | nil | Cancel",
     "fx": [
      "f5522 \"UI.setAttribute\" \"eng_banner_Blue\" \"active\" \"false\"",
-     "f5522 \"spawnObjectData\" \"Deck\" obj:s00141 \"Exile\" V(40.762,1.35,14.58) 2 0 \"3007\"",
-     "f5522 \"spawnObjectData\" \"Deck\" obj:s00142 \"Exile\" V(40.777,1.35,-14.595) 2 0 \"3007\""
+     "f5522 \"spawnObjectData\" \"Deck\" obj:s00140 \"Exile\" V(40.762,1.35,14.58) 2 0 \"3007\"",
+     "f5522 \"spawnObjectData\" \"Deck\" obj:s00141 \"Exile\" V(40.777,1.35,-14.595) 2 0 \"3007\""
     ]
    },
    {
@@ -12556,23 +12547,13 @@
    {
     "step": "click: onMtgFix(Player.Blue, nil, \"eng_fixbyes_Blue\")",
     "fx": [
-     "f5534 \"broadcastToColor\" \"Blue\" \"[MTG] Nothing was changed yet. Move some cards first (or press Cancel).\"",
-     "f5540 \"spawnObjectData\" \"Deck\" obj:s00143 \"Exile\" V(40.777,1.35,-14.595) 2 0 \"3007\""
+     "f5534 \"broadcastToColor\" \"Blue\" \"[MTG] Nothing was changed yet. Move some cards first (or press Cancel).\""
     ]
    },
    {
     "step": "click: local o for _, x in ipairs(getObjects()) do if x.getGMNotes() == \"engine:engine-card-1\" then o = x end end if o then return tostring(onPlayerAction(Player.Blue, Player.Action.PickUp, { o })) end return \"none\"",
     "value": "true",
-    "fx": [
-     "f5541 \"setGMNotes\" obj:s00142 \"enginetrash\"",
-     "f5541 \"highlightOff\" obj:s00142",
-     "f5541 \"setInvisibleTo\" obj:s00142 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f5541 \"setPosition\" obj:s00142 V(52,4.5,33)",
-     "f5541 \"setLock\" obj:s00016 false",
-     "f5541 \"setLock\" obj:s00142 false",
-     "f5541 \"putObject\" obj:s00016 obj:s00142",
-     "f5542 \"setLock\" obj:s00016 true"
-    ]
+    "fx": []
    },
    {
     "step": "click: local o for _, x in ipairs(getObjects()) do if x.getGMNotes() == \"engine:engine-card-1\" then o = x end end if o then o.setPosition(data.Blue.graveyard.getPosition() + Vector(0, 1, 0)) onObjectDrop(\"Blue\", o) end",
@@ -12616,9 +12597,9 @@
     "step": "click: local deck for _, x in ipairs(getObjects()) do if tostring(x.getGMNotes()):find(\"^engine:%a+:%a+$\") and x.type == \"Deck\" and not tostring(x.getGMNotes()):find(\"library\") then deck = x end end\n          local o for _, x in ipairs(getObjects()) do if x.getGMNotes() == \"engine:engine-card-4\" then o = x end end if not deck or not o then return \"no pile or card\" end\n          onPlayerAction(Player.Blue, Player.Action.PickUp, { o }) deck.setLock(false) o.setPosition(deck.getPosition() + Vector(0, 1, 0)) deck.putObject(o) onObjectDrop(\"Blue\", o) __sim.frames(3)\n          local n, loose = 0, nil for _, x in ipairs(getObjects()) do if x.getGMNotes() == \"engine:engine-card-4\" then n = n + 1 loose = x end end\n          local p = loose and loose.getPosition() return \"pops back out: \" .. n .. (loose and string.format(\" at %.1f %.1f, %s\", p.x, p.z, tostring(engineFixTouched[\"engine-card-4\"])) or \"\")",
     "value": "pops back out: 1 at 40.8 -14.6, true",
     "fx": [
-     "f5582 \"setLock\" obj:s00143 false",
+     "f5582 \"setLock\" obj:s00141 false",
      "f5582 \"setPosition\" obj:s00137 V(40.777,2.35,-14.595)",
-     "f5582 \"putObject refused (tryObjectEnterContainer)\" obj:s00143 obj:s00137"
+     "f5582 \"putObject refused (tryObjectEnterContainer)\" obj:s00141 obj:s00137"
     ]
    },
    {
@@ -13655,19 +13636,19 @@
      "f6085 \"setPosition\" obj:s00139 V(52,4.5,33)",
      "f6085 \"setLock\" obj:s00139 false",
      "f6085 \"putObject\" obj:s00016 obj:s00139",
+     "f6085 \"setGMNotes\" obj:s00140 \"enginetrash\"",
+     "f6085 \"highlightOff\" obj:s00140",
+     "f6085 \"setInvisibleTo\" obj:s00140 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f6085 \"setPosition\" obj:s00140 V(52,4.5,33)",
+     "f6085 \"setLock\" obj:s00140 false",
+     "f6085 \"putObject\" obj:s00016 obj:s00140",
      "f6085 \"setGMNotes\" obj:s00141 \"enginetrash\"",
      "f6085 \"highlightOff\" obj:s00141",
      "f6085 \"setInvisibleTo\" obj:s00141 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f6085 \"setLock\" obj:s00141 true",
      "f6085 \"setPosition\" obj:s00141 V(52,4.5,33)",
      "f6085 \"setLock\" obj:s00141 false",
      "f6085 \"putObject\" obj:s00016 obj:s00141",
-     "f6085 \"setGMNotes\" obj:s00143 \"enginetrash\"",
-     "f6085 \"highlightOff\" obj:s00143",
-     "f6085 \"setInvisibleTo\" obj:s00143 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
-     "f6085 \"setLock\" obj:s00143 true",
-     "f6085 \"setPosition\" obj:s00143 V(52,4.5,33)",
-     "f6085 \"setLock\" obj:s00143 false",
-     "f6085 \"putObject\" obj:s00016 obj:s00143",
      "f6085 \"UI.setAttributes\" \"eng_autores_Blue\" {active=\"false\"}",
      "f6085 \"UI.setAttributes\" \"eng_tax_Blue\" {active=\"false\"}",
      "f6085 \"UI.setAttributes\" \"eng_undo_Blue\" {active=\"false\"}",
@@ -13866,20 +13847,20 @@
    {
     "step": "notes: flashback in the graveyard, plotted in exile, player marks",
     "fx": [
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00144 \"Face-down card\" V(30.15,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00145 \"Face-down card\" V(27.75,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00146 \"Face-down card\" V(25.35,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00147 \"Face-down card\" V(22.95,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00148 \"Face-down card\" V(20.55,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00149 \"Face-down card\" V(18.15,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00150 \"Face-down card\" V(15.75,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00151 \"Face-down card\" V(13.35,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00152 \"Face-down card\" V(10.95,1.15,13.8) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00153 \"Island\\\nBasic Land — Island\\\n0CMC\" V(40.762,1.15,14.58) 0 300600 \"3006\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00154 \"Face-down card\" V(42.036,1.15,8.33) 0 300700 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Deck\" obj:s00155 \"Library\" V(40.762,1.45,18.74) 84 0 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Deck\" obj:s00156 \"Library\" V(40.777,1.45,-18.755) 88 0 \"3007\"",
-     "f6175 \"spawnObjectData\" \"Card\" obj:s00157 \"Dokuchi Silencer\\\nOn the stack\\\n0CMC\" V(17.4,3.4,15.4) 0 302200 \"3022\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00142 \"Face-down card\" V(30.15,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00143 \"Face-down card\" V(27.75,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00144 \"Face-down card\" V(25.35,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00145 \"Face-down card\" V(22.95,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00146 \"Face-down card\" V(20.55,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00147 \"Face-down card\" V(18.15,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00148 \"Face-down card\" V(15.75,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00149 \"Face-down card\" V(13.35,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00150 \"Face-down card\" V(10.95,1.15,13.8) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00151 \"Island\\\nBasic Land — Island\\\n0CMC\" V(40.762,1.15,14.58) 0 300600 \"3006\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00152 \"Face-down card\" V(42.036,1.15,8.33) 0 300700 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Deck\" obj:s00153 \"Library\" V(40.762,1.45,18.74) 84 0 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Deck\" obj:s00154 \"Library\" V(40.777,1.45,-18.755) 88 0 \"3007\"",
+     "f6175 \"spawnObjectData\" \"Card\" obj:s00155 \"Dokuchi Silencer\\\nOn the stack\\\n0CMC\" V(17.4,3.4,15.4) 0 302200 \"3022\"",
      "f6175 \"Global.setVectorLines\" 2 \"1.00,1.00,1.00 t0.500 n2 (0.0,0.0)->(1.0,1.0) mid y2.0 | 1.00,0.32,0.40 t0.220 n11 (13.3,13.8)->(3.5,-2.6) mid y1.8\"",
      "f6175 \"UI.setAttributes\" \"eng_autores_Blue\" {active=\"true\",color=\"#1A1A1A\",textColor=\"#fffffE\"}",
      "f6175 \"UI.setAttributes\" \"eng_autores_Blue\" {color=\"#1A1A1A\",text=\"Auto-resolve: off...\",textColor=\"#ffffff\"}",
@@ -13910,29 +13891,18 @@
      "f6175 \"createButton\" obj:s00001 \"Engine: off\" \"0.28,0.33,0.46\" \"at 0.00,0.60,0.00 scale 0.4545\"",
      "f6175 \"UI.setAttributes\" \"eng_fixcall_Blue\" {active=\"true\",color=\"#1A1A1A\",textColor=\"#ffffff\"}",
      "f6175 \"UI.setAttribute\" \"eng_fixp_Blue\" \"active\" \"false\"",
+     "f6176 \"setLock\" obj:s00142 false",
+     "f6176 \"setLock\" obj:s00143 false",
      "f6176 \"setLock\" obj:s00144 false",
      "f6176 \"setLock\" obj:s00145 false",
      "f6176 \"setLock\" obj:s00146 false",
      "f6176 \"setLock\" obj:s00147 false",
      "f6176 \"setLock\" obj:s00148 false",
+     "f6176 \"createButton\" obj:s00149 \"2/1\" \"0.00,0.00,0.00\" \"at 0.62,0.30,1.18\"",
      "f6176 \"setLock\" obj:s00149 false",
      "f6176 \"setLock\" obj:s00150 false",
-     "f6176 \"createButton\" obj:s00151 \"2/1\" \"0.00,0.00,0.00\" \"at 0.62,0.30,1.18\"",
-     "f6176 \"setLock\" obj:s00151 false",
      "f6176 \"setLock\" obj:s00152 false",
-     "f6176 \"setLock\" obj:s00154 false",
-     "f6181 \"UI.setValue\" \"eng_result_Blue\" \"DRAW\"",
-     "f6181 \"UI.setAttribute\" \"eng_result_Blue\" \"fontSize\" \"120\"",
-     "f6181 \"UI.setAttribute\" \"eng_result_Blue\" \"color\" \"#E8E2D0\"",
-     "f6181 \"UI.setAttribute\" \"eng_result_Blue\" \"outline\" \"#1a1a1aE0\"",
-     "f6181 \"UI.setAttribute\" \"eng_result_Blue\" \"active\" \"true\"",
-     "f6205 \"spawnObjectData\" \"Deck\" obj:s00158 \"Graveyard\" V(40.762,1.35,22.872) 3 0 \"3001,3004,3006\"",
-     "f6301 \"UI.setAttribute\" \"eng_result_Blue\" \"active\" \"false\"",
-     "f6301 \"UI.setValue\" \"eng_result_Blue\" \"THE GAME IS A DRAW\"",
-     "f6301 \"UI.setAttribute\" \"eng_result_Blue\" \"fontSize\" \"96\"",
-     "f6301 \"UI.setAttribute\" \"eng_result_Blue\" \"color\" \"#FFD27A\"",
-     "f6301 \"UI.setAttribute\" \"eng_result_Blue\" \"outline\" \"#2a1600E0\"",
-     "f6301 \"UI.setAttribute\" \"eng_result_Blue\" \"active\" \"true\""
+     "f6205 \"spawnObjectData\" \"Deck\" obj:s00156 \"Graveyard\" V(40.762,1.35,22.872) 3 0 \"3001,3004,3006\""
     ]
    },
    {
@@ -13953,7 +13923,7 @@
    {
     "step": "notes: rules text arrives",
     "fx": [
-     "f6393 \"setDescription\" obj:s00153 \"1584042844/135\""
+     "f6393 \"setDescription\" obj:s00151 \"1584042844/135\""
     ]
    },
    {
@@ -13964,12 +13934,12 @@
    {
     "step": "notes: only the notes changed",
     "fx": [
-     "f6405 \"setDescription\" obj:s00158 \"149389411/88\"",
-     "f6405 \"setDescription\" obj:s00153 \"904594286/38\"",
-     "f6405 \"highlightOn\" obj:s00151 {1=1,2=0.12,3=0.08}",
+     "f6405 \"setDescription\" obj:s00156 \"149389411/88\"",
+     "f6405 \"setDescription\" obj:s00151 \"904594286/38\"",
+     "f6405 \"highlightOn\" obj:s00149 {1=1,2=0.12,3=0.08}",
      "f6405 \"removeButton\" obj:395037 1",
      "f6405 \"removeButton\" obj:395037 0",
-     "f6541 \"UI.setAttribute\" \"eng_result_Blue\" \"active\" \"false\""
+     "f6475 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"ms\\\\\\\":0,\\\\\\\"problems\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"step\\\\\\\":\\\\\\\"combatDeclareBlockers\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"check\\\\\\\",\\\\\\\"turn\\\\\\\":10}\\\",\\\"t\\\":\\\"check\\\"}\""
     ]
    },
    {
@@ -17642,7 +17612,8 @@
      "f1258 \"spawnObjectData\" \"Deck\" obj:s00049 \"Library card\" V(40.762,3.45,18.74) 7 0 \"3007\"",
      "f1259 \"setLock\" obj:s00045 false",
      "f1259 \"putObject\" obj:s00045 obj:s00049",
-     "f1260 \"setLock\" obj:s00045 true"
+     "f1260 \"setLock\" obj:s00045 true",
+     "f1294 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"ms\\\\\\\":0,\\\\\\\"problems\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"step\\\\\\\":\\\\\\\"untap\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"check\\\\\\\",\\\\\\\"turn\\\\\\\":0}\\\",\\\"t\\\":\\\"check\\\"}\""
     ]
    },
    {

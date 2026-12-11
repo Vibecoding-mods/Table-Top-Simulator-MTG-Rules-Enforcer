@@ -1,7 +1,8 @@
 // Own-server mode, the pure part (docs/companion-app-spec.md §5.8): the engine (relay and Forge room) runs on another
 // computer, the host's, and this companion connects to it over the network instead of running Docker here. The same
-// rules as the Linux/Mac companion (companion-node/logic.js serverSetting, parseServer, decideServer), so one
-// server.json works for both. No I/O here: --selftest feeds canned inputs (SelfTest.cs OwnServerChecks).
+// settings and problems as the Linux/Mac companion (companion-node/logic.js serverSetting, parseServer, decideServer), so one
+// server.json works for both; only the JSON reader differs: this one (JavaScriptSerializer) also takes a few non-JSON forms
+// (single-quoted strings, leading-zero numbers) that JSON.parse refuses, so write server.json as strict JSON. No I/O here: --selftest feeds canned inputs (SelfTest.cs OwnServerChecks).
 // C# 5 only (csc 4.8): no $"", no ?., no => members, no nameof, no out var.
 using System;
 using System.Collections.Generic;
@@ -115,6 +116,18 @@ namespace MtgCompanion
             return x != null && y != null && x.Trim().ToLowerInvariant().TrimEnd('.') == y.Trim().ToLowerInvariant().TrimEnd('.');
         }
 
+        // server.json's text as a JSON value: the BOM (Notepad writes one) dropped, and a cut-off object ("{\"host\": ", which a lenient
+        // reader takes for an object) not valid. One place for SettingOf and OpenKey, so their rules can't drift apart (c14-6).
+        static object ParseText(string fileText, out string text, out bool valid)
+        {
+            text = fileText.TrimStart('\uFEFF');
+            object parsed = null;
+            valid = true;
+            try { parsed = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(text); } catch { valid = false; }
+            if (valid && parsed is Dictionary<string, object> && !text.Trim().EndsWith("}")) valid = false;
+            return parsed;
+        }
+
         // The server this run uses: null (the engine on this computer), or the setting, which must have a key.
         // fileText: server.json (null: no file); spec: --server (null: none); envKey: MTG_SERVER_KEY.
         public static ServerSetting SettingOf(string fileText, string spec, string envKey)
@@ -124,12 +137,8 @@ namespace MtgCompanion
             if (hasFile)
             {
                 // (a UTF-8 BOM, as Notepad writes one, isn't JSON; any JSON value counts, so false or 0 is an error, never "no file")
-                var text = fileText.TrimStart('﻿');
-                object parsed = null;
-                bool valid = true;
-                try { parsed = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(text); } catch { valid = false; }
-                // (a cut-off object, "{\"host\": ", which a lenient reader takes for an object, is no JSON either)
-                if (valid && parsed is Dictionary<string, object> && !text.Trim().EndsWith("}")) valid = false;
+                string text; bool valid;
+                object parsed = ParseText(fileText, out text, out valid);
                 if (!valid || text.Trim().Length == 0)
                     return ServerSetting.Bad(File + " isn't valid JSON. Write it like { \"host\": \"mtg.example.org\", \"port\": 9443, \"key\": \"...\" }, or delete it to run the engine on this computer.");
                 fromFile = parsed as Dictionary<string, object>;
@@ -261,10 +270,9 @@ namespace MtgCompanion
         {
             resave = null; problem = null;
             if (fileText == null) return null;
-            var text = fileText.TrimStart('\uFEFF');
-            Dictionary<string, object> d = null;
-            try { d = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(text) as Dictionary<string, object>; } catch { d = null; }
-            if (d == null || !text.Trim().EndsWith("}")) return fileText;
+            string text; bool valid;
+            var d = ParseText(fileText, out text, out valid) as Dictionary<string, object>;
+            if (d == null || !valid) return fileText;
             object plain, sealedKey;
             d.TryGetValue("key", out plain); d.TryGetValue(KeyVault.Field, out sealedKey);
             if (plain is string && ((string)plain).Trim().Length > 0)

@@ -194,5 +194,39 @@ const gotos = (src) => {
   ok("the table's setup draws no hidden label and sets no Button by value", r.errors.length === 0, JSON.stringify(r.errors.slice(0, 2)));
 }
 
+// ── 2. the fake's seats, spawns and puts (2026-12-09 sweep) ──
+{
+  const T2 = (x, z) => ({ posX: x, posY: 1, posZ: z, rotX: 0, rotY: 0, rotZ: 0, scaleX: 1, scaleY: 1, scaleZ: 1 });
+  const handZone = (color, i) => ({ GUID: `hand${i}`, Name: "HandTrigger", FogColor: color, Transform: T2(i * 5, 0) });
+  const sixSeats = { ObjectStates: ["White", "Red", "Orange", "Yellow", "Blue", "Purple"].map(handZone), XmlUI: "", LuaScript: "" };
+  const noSeats = { ObjectStates: [{ GUID: "blk001", Name: "BlockSquare", Transform: T2(0, 0) }], XmlUI: "", LuaScript: "" };
+  const one = (save, lua) => { const r = run([q(lua, "m")], save); return { v: value(r, "m"), fx: step(r, "m").fx || [] }; };
+  // (real TTS answers getAvailableColors with the table's seats: a six-seat save must show six)
+  const six = one(sixSeats, "return JSON.encode(Player.getAvailableColors())");
+  ok("sim: getAvailableColors follows a six-seat save, in colour order", JSON.stringify(six.v) === JSON.stringify(["White", "Red", "Orange", "Yellow", "Blue", "Purple"]), JSON.stringify(six.v));
+  const none = one(noSeats, "return JSON.encode(Player.getAvailableColors())");
+  ok("sim: with no hand zones getAvailableColors is the four-seat table", JSON.stringify(none.v) === JSON.stringify(["White", "Red", "Yellow", "Blue"]), JSON.stringify(none.v));
+  // (TTS copies the data on spawn: a script that spawns twice from one cached table must not see the first one's changes)
+  const spawn = one(noSeats, `
+    local data = { Name = "Deck", Nickname = "Template", ContainedObjects = { { Name = "Card", GUID = "c1", Nickname = "A" }, { Name = "Card", GUID = "c2", Nickname = "B" } }, CustomDeck = {} }
+    local d1 = spawnObjectData({ data = data, position = { 0, 1, 0 } })
+    d1.takeObject({ index = 0 })
+    d1.setName("Renamed")
+    local d2 = spawnObjectData({ data = data, position = { 5, 1, 0 } })
+    return JSON.encode({ template = #data.ContainedObjects, name = data.Nickname, second = #d2.getObjects(), secondName = d2.getName() })`);
+  ok("sim: spawnObjectData copies its data (the template keeps its cards and its name)", spawn.v.template === 2 && spawn.v.name === "Template", JSON.stringify(spawn.v));
+  ok("sim: a second spawn from the same table has every card", spawn.v.second === 2 && spawn.v.secondName === "Template", JSON.stringify(spawn.v));
+  // (real TTS removes the put object whatever the script's onObjectEnterContainer does)
+  const put = one(noSeats, `
+    local deck = spawnObjectData({ data = { Name = "Deck", Nickname = "D", ContainedObjects = { { Name = "Card", GUID = "k1" } }, CustomDeck = {} }, position = { 0, 1, 0 } })
+    local card = spawnObjectData({ data = { Name = "Card", Nickname = "X", CardID = 100, CustomDeck = {} }, position = { 5, 1, 0 } })
+    function onObjectEnterContainer(c, o) error("handler broke") end
+    deck.putObject(card)
+    __sim.frames(3)
+    return JSON.encode({ gone = card.__d.destroyed == true })`);
+  ok("sim: a card put into a deck is gone even if the script's handler raised", put.v.gone === true, JSON.stringify(put.v));
+  ok("sim: and the handler's error is logged", put.fx.some((e) => /ERROR onObjectEnterContainer/.test(JSON.stringify(e))), JSON.stringify(put.fx).slice(0, 300));
+}
+
 console.log(failed ? `\n${failed} failed, ${passed} passed` : `all ${passed} passed`);
 process.exit(failed ? 1 : 0);

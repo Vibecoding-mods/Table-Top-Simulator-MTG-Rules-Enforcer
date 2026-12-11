@@ -2,16 +2,21 @@
 -- recording (marketing). Run with no game on, through the bridge's debug exec:
 --   curl -X POST http://127.0.0.1:48787/exec --data-binary @tools/fx-reel.lua
 -- It moves the table's own effect rigs (engine:fx, engine:bolt) over White's playmat, plays their trigger effects and
--- parks them back under the table (y -30) when it ends; it touches nothing else. Returns the reel's length in seconds.
+-- parks them back under the table (y -30) when it ends; it moves White's camera to the playmat and touches no other object. Returns the reel's length in seconds.
 local S = { x = 20, y = 1.5, z = -12 }                       -- (White's playmat, above its card row, a little above it)
 local rigs, bolts = {}, {}
 for _, o in ipairs(getObjects()) do
   local g = o.getGMNotes()
   if g == "engine:fx" then rigs[#rigs + 1] = o elseif g == "engine:bolt" then bolts[#bolts + 1] = o end
 end
+if #rigs == 0 or #bolts == 0 then return "no effect rigs on this table (engine:fx x" .. #rigs .. ", engine:bolt x" .. #bolts .. "): nothing played" end
 local park = {}
 for _, o in ipairs(rigs) do park[o] = o.getPosition() end
 for _, o in ipairs(bolts) do park[o] = o.getPosition() end
+for o, p in pairs(park) do
+  -- (rigs rest under the table at y -30; one above it is still over the playmat from a reel that is running or died halfway)
+  if p.y > 0 then return "a rig is still out over the table (a reel is running, or the last one stopped early): not starting, so it can't be parked there for good" end
+end
 Player.White.lookAt({ position = { S.x, 0, S.z }, pitch = 50, yaw = 0, distance = 12 })
 local t, nextRig = 1.5, 0
 local function rig() nextRig = nextRig % #rigs + 1 return rigs[nextRig] end

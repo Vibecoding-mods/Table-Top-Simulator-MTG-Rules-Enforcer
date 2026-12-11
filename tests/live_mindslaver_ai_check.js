@@ -249,8 +249,7 @@ function judge(g) {
   const onShock = S.own.filter((x) => x.stack.some((s) => s.startsWith(`${SHOCK}:`)));
   check(onShock.length > 0 && onShock.some((x) => x.reflect), `${S.C} gets its own priority with ${S.T}'s ${SHOCK} on the stack and may cast ${REFLECT} (${JSON.stringify(onShock)})`);
   check(!S.tStack.length, `the harmless AI put nothing on the stack while nobody controlled it (${JSON.stringify(S.tStack)})`);
-  const tHand = zone(g, "hand", S.T);
-  check(!tHand.some((x) => x.visibility === "visible"), `${S.C} no longer sees ${S.T}'s hand afterwards`);
+  // (that C sees T's hand while it controls T, and no longer afterwards, is live_mindslaver_check.js, which also asserts it was seen)
   const tBattle = zone(g, "battlefield", S.T).map(cname);
   check(!tBattle.includes(ELVES), `the harmless AI never cast its ${ELVES} (battlefield: ${tBattle.filter((n) => !/^(Island|Mountain|Forest|Plains)$/.test(n)).join(", ")})`);
   // (not "Counterspell stayed out of the graveyard": with 10 cards in hand T discards at cleanup)

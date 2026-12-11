@@ -98,11 +98,14 @@ local function promptXml(color)
     local n = count(sel)
     local ok = n >= (p.min or 0) and n <= (p.max or 99)
     x[#x + 1] = button("confirm|" .. color, string.format("Confirm (%d selected, need %s)", n,
-      (p.min == p.max) and tostring(p.min) or (tostring(p.min) .. "-" .. tostring(p.max))), ok and "#1e6f5c" or "#555555", ok)
+      (p.min or 0) == (p.max or 99) and tostring(p.min or 0) or (tostring(p.min or 0) .. "-" .. tostring(p.max or 99))), ok and "#1e6f5c" or "#555555", ok)
     if p.cancel then x[#x + 1] = button("cancel|" .. color, "Cancel", "#8b1e1e") end
   elseif p.mode == "number" then
-    local hi = math.min(p.max or 0, (p.min or 0) + 20)
-    for n = p.min or 0, hi do x[#x + 1] = button("n|" .. color .. "|" .. n, tostring(n)) end
+    local lo = p.min or 0
+    local top = p.max or lo -- (no max: only the minimum can be chosen, not a prompt with no buttons)
+    local hi = math.min(top, lo + 20)
+    for n = lo, hi do x[#x + 1] = button("n|" .. color .. "|" .. n, tostring(n)) end
+    if hi < top then x[#x + 1] = button("noop|" .. color, string.format("(showing %d-%d of %d-%d)", lo, hi, lo, top), "#555555", false) end
   end
   return table.concat(x)
 end
@@ -197,7 +200,7 @@ function onExternalMessage(m)
       broadcastToAll(m.text, { 1, 0.85, 0.4 })
     end
   elseif m.t == "clear" then
-    views, prompts, selected = {}, {}, {}
+    views, prompts, selected, hidden = {}, {}, {}, {}
     render()
   end
 end

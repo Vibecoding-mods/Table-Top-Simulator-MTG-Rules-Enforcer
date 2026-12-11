@@ -86,7 +86,9 @@ const ids = (k, from) => Array.from({ length: k }, (_, i) => `engine-card-${from
     ok("ready: two links for one name are warned about", /Relentless Rats: 2 different picture links; every copy wears the first/.test(said), said);
     ok("ready: a bad link is named with why, and the normal picture is said", /Farseek: the picture link was not used \(the link must start with https:\/\/\); it shows its normal picture/.test(said), said);
     ok("ready: basics are said to mix", /Plains: your 2 pictures among its 4 copies/.test(said), said);
-    ok("ready: a deck without a player's picture says nothing about art", !/card art/.test(chats(h).find((t) => /White \(W\): ready/.test(t)) || "x"), JSON.stringify(chats(h)));
+    const whiteSaid = chats(h).find((t) => /White \(W\): ready/.test(t));
+    ok("ready: White's ready line is said", !!whiteSaid, JSON.stringify(chats(h)));
+    ok("ready: a deck without a player's picture says nothing about art", !!whiteSaid && !/card art/.test(whiteSaid), JSON.stringify(chats(h)));
 
     const sol = face(h, "engine-card-500", "Sol Ring", "player-0");
     ok("rule: the card wears the player's link exactly as given", sol === SOL, sol);

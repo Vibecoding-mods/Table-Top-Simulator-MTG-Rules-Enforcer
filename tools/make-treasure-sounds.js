@@ -117,6 +117,9 @@ function level(name, raw) {
     else if (gain >= cap - 0.005) break;
     else gain = cap;
   }
+  // the header promises a peak under PEAK_MAX: a loop that fell out without meeting it is an error, not a quiet success
+  // (a loudness miss stays a warning in the report: LIMIT_MAX can legitimately stop it)
+  if (!(m.peak < PEAK_MAX)) throw new Error(`${name}: the peak is still ${m.peak} dBFS after 12 tries (limit ${PEAK_MAX})`);
   const lev = path.join(work, `${name}.wav`);
   ff(["-i", rawWav, "-af", chain(), "-c:a", "pcm_f32le", lev]);
   return { samples: decode(lev), wav: lev, sound: d, gain, ceil, limited: Math.max(0, peakDb(raw) + gain - ceil), measured: m };
@@ -147,6 +150,7 @@ function burstMp3(name, s, out) {
     if (m.peak < PEAK_MAX) break;
     scale -= m.peak - PEAK_MAX + 0.05;
   }
+  if (!(m.peak < PEAK_MAX)) throw new Error(`${name}: the peak is still ${m.peak} dBFS after 10 tries (limit ${PEAK_MAX})`);
   return { sound: d, pad, scale, measured: m };
 }
 

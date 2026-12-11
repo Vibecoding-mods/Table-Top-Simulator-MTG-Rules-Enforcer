@@ -8,8 +8,19 @@ click your library, use the table's buttons), while the **Forge** rules engine r
 
 Think MTG Arena's rules on a free-form tabletop.
 
-> **To play: download the `MTG-Table-<date>-<hash>.zip` from the [Releases page](https://github.com/Vibecoding-mods/Table-Top-Simulator-MTG-Rules-Enforcer/releases/latest)**,
-> not the green **Code → Download ZIP** button (that is the source code, without the engine). Steps: [The easy way](#the-easy-way-the-one-click-package).
+## Download
+
+**[Download the latest companion app release](https://github.com/Vibecoding-mods/Table-Top-Simulator-MTG-Rules-Enforcer/releases/latest)**
+
+On the release page, under **Assets**, pick the file for your computer:
+
+| Your computer | Download |
+|---|---|
+| Windows 10 / 11 | `MTG-Table-<date>-<hash>.zip` |
+| Linux / Steam Deck | `MTG-Table-linux-x64-<date>.tar.gz` |
+
+Unzip it and start **MTG Companion**. Don't use "Source code" or the green **Code → Download ZIP** button: those
+have no engine. What you need first and the steps: [Installing the companion app](#installing-the-companion-app).
 
 Made with [Claude Code](https://claude.com/claude-code): the code, tests and docs in this repository were written with
 Anthropic's AI coding assistant, directed and play-tested by the project's owner.
@@ -83,7 +94,7 @@ Ports, all on localhost: 39998 and 39999 (TTS External Editor API), 9443 (relay)
 
 More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [SPEC.md](SPEC.md).
 
-## The easy way: the one-click package
+## Installing the companion app
 
 For playing rather than developing. Nothing to build, and no Node.
 
@@ -123,7 +134,7 @@ The PC that runs the engine (the host). Friends who only join need just Tabletop
      and installs it as a TTS save. The lights turn green when it's ready.
 5. In Tabletop Simulator, load **MTG Table (rules engine)** from your saves.
 
-`README-FRIEND.txt` in the zip has the details. A light stays red, or something else is wrong? See
+`README-COMPANION.txt` in the zip has the details. A light stays red, or something else is wrong? See
 **[Troubleshooting and FAQ](docs/TROUBLESHOOTING.md)** (the companion has a short version under **Help**). The rest of this page is for hosts
 who build and run everything themselves.
 

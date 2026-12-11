@@ -70,7 +70,7 @@ function makePkg(parts = BASE_PARTS, versionExtra = {}) {
   put("table/MTG Table.json", "old table");
   put("images/mtg-images.tar", "old tar");
   put("runtime/node/node.exe", "old node");
-  put("README-FRIEND.txt", "old readme");
+  put("README-COMPANION.txt", "old readme");
   fs.mkdirSync(path.join(pkg, "logs"), { recursive: true });
   fs.copyFileSync(EXE, path.join(pkg, "MTG Companion.exe"));
   return { pkg, state: path.join(pkg, "..", `state${pkgN}`), log: path.join(pkg, "logs", "companion.log"), fx: path.join(pkg, "..", `fx${pkgN}.txt`) };
@@ -216,7 +216,7 @@ const wait = async (cond, ms = 30000) => { for (const t0 = Date.now(); Date.now(
 
 const v1Manifest = { version: "v1", parts: Object.fromEntries(Object.entries(BASE_PARTS).map(([k, v]) => [k, { file: pack.RELEASE_PARTS[k].file, sha256: "f".repeat(64), size: 1, version: v, release: "v1" }])) };
 const unchanged = (k) => ({ version: BASE_PARTS[k], release: "v1" });
-const newApp = () => zipOf({ "bridge/bridge.js": "// new bridge\n", "decks/b.json": "{}", "stack/compose.yml": "name: mtg-table\n", "README-FRIEND.txt": "new readme" });
+const newApp = () => zipOf({ "bridge/bridge.js": "// new bridge\n", "decks/b.json": "{}", "stack/compose.yml": "name: mtg-table\n", "README-COMPANION.txt": "new readme" });
 
 // ── Revert update (docs/companion-app-spec.md §11.6): the newest backup put back with the update's journal and undo
 const revert = (p, extra = []) => run(p, ["--revert", "--fake-effects", p.fx, ...extra]);
@@ -1069,7 +1069,7 @@ async function main() {
     const r = await now(p);
     ok("oversized download: refused, exit 1", r.code === 1 && r.out.includes("didn't match the release's checksum"), JSON.stringify(r));
     const sent = server.floodSent["v12f/images.tar"] || 0;
-    ok("oversized download: the reading stopped near the part's size, not at 64 MB", sent > 0 && sent < 24 * 1048576, `server sent ${(sent / 1048576).toFixed(1)} MB`);
+    ok("oversized download: the reading stopped near the part's size, not at 64 MB", sent > 0 && sent < 4 * 1048576, `server sent ${(sent / 1048576).toFixed(1)} MB`);
     same("oversized download: nothing done", effects(p), []);
   }
 

@@ -129,6 +129,7 @@ class Client {
     const mine = T.step?.seat === this.slot;
     switch (type) {
       case "gameOver": return SWEEP ? sweepJudge() : finish("the game ended");
+      case "chooseStartingPlayer": return this.respond(p, type, { type: "chooseStartingPlayerDecision", playerId: input.playerIds[0] });
       case "diceRolled": return this.respond(p, type, { type: "diceRolledAcknowledged" });
       case "mulligan": return this.respond(p, type, { type: "mulliganDecision", keep: true });
       case "chooseAction": return priority(this, p, g, input);
@@ -235,7 +236,7 @@ function priority(c, p, g, input) {
     }
     const way = s.ability ? new RegExp(`\\b${s.ability}\\b`, "i") : null;
     // (a special action may have no label: its words are in its description or type)
-    const cast = (input.actions || []).find((a) => a.cardId === s.cardId && (way ? way.test(`${a.label || ""} ${a.description || ""} ${a.type}`) : a.type === "cast"));
+    const cast = (input.actions || []).find((a) => a.cardId === s.cardId && (way ? way.test(`${a.label || ""} ${a.description || ""} ${a.type} ${String(a.mode?.type || "").replace("foretellExile", "foretell")}`) : a.type === "cast"));
     if (!cast) {
       const why = `no ${s.ability || "cast"} action for ${s.cast}: ${JSON.stringify((input.actions || []).filter((a) => a.cardId === s.cardId)).slice(0, 600)}`;
       if (!SWEEP) return finish(why);

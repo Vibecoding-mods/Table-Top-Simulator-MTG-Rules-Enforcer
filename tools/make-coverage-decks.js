@@ -37,8 +37,8 @@ for (let d = 0; d < N; d++) {
   const spells = [];
   const lands = [];
   // 1. one of each rare layout (while the layout lasts)
-  for (const [layout, q] of Object.entries(layoutQueues)) {
-    for (let k = 0; k < 1; k++) { const e = take(q, (v) => !isLand(v) || layout !== "normal"); if (e) spells.push(e); }
+  for (const q of Object.values(layoutQueues)) {
+    const e = take(q); if (e) spells.push(e); // (a queue holds only non-normal layouts, so no land filter)
   }
   // 2. four popular non-basic lands
   for (let k = 0; k < 4; k++) { const e = take(byRank, isLand); if (e) lands.push(e); }

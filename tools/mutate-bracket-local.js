@@ -85,6 +85,12 @@ const MUT = { [L]: "bridge/bracket-local.mutant.js", [W]: "bridge/bracket-worker
 const before = Object.fromEntries(SOURCES.map((f) => [f, sha(path.join(ROOT, f))]));
 let save = null; // the built table, once (tests/golden/table-run.js buildSave)
 const rows = [];
+// every test must be green on the live files first, or every red below means nothing (a test that cannot start would
+// otherwise read as 'caught' on every row)
+for (const t of [...new Set(MUTATIONS.map((m) => m[4]))]) {
+  const b = spawnSync(process.execPath, [t], { cwd: ROOT, encoding: "utf8", timeout: 900000, maxBuffer: 1 << 26, env: { ...process.env, LIVE: "0" } });
+  if (b.status !== 0) { console.error(`${t} is red on the live files (status ${b.status}); nothing below would mean anything:\n${((b.stdout || "") + (b.stderr || "")).slice(0, 1500)}`); process.exit(2); }
+}
 try {
   for (const [label, file, from, to, test, mustFail, note] of MUTATIONS) {
     if (only && !only.test(label)) continue;
@@ -108,13 +114,15 @@ try {
       if (file === W) env.BRACKET_WORKER_PATH = MUT[W];
       if (file === B) env.BRIDGE_PATH = MUT[B];
     }
-    const r = spawnSync(process.execPath, [test], { cwd: ROOT, encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnSync(process.execPath, [test], { cwd: ROOT, encoding: "utf8", env, maxBuffer: 64 * 1024 * 1024, timeout: 900000 });
     for (const m of Object.values(MUT)) fs.rmSync(path.join(ROOT, m), { force: true });
     const out = (r.stdout || "") + (r.stderr || "");
     const caughtByName = out.split("\n").some((l) => l.startsWith("FAIL " + mustFail));
-    const anyFail = /^FAIL/m.test(out) || r.status !== 0;
-    rows.push([label, caughtByName ? "caught" : anyFail ? "caught (other check)" : "ESCAPED", note || ""]);
-    process.stdout.write(`${caughtByName ? "caught " : anyFail ? "caught*" : "ESCAPED"}  ${label}\n`);
+    const anyFail = /^FAIL/m.test(out);
+    // a crash, a timeout or an exit with no FAIL line is no check catching the mutant
+    const crashed = !anyFail && r.status !== 0;
+    rows.push([label, caughtByName ? "caught" : anyFail ? "caught (other check)" : crashed ? "CRASHED" : "ESCAPED", note || ""]);
+    process.stdout.write(`${caughtByName ? "caught " : anyFail ? "caught*" : crashed ? "CRASHED" : "ESCAPED"}  ${label}\n`);
   }
 } finally {
   for (const m of Object.values(MUT)) try { fs.rmSync(path.join(ROOT, m), { force: true }); } catch (_) { /* gone */ }

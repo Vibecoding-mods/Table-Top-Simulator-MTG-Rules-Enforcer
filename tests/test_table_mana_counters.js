@@ -113,7 +113,12 @@ ok("precondition: the chips' six spots on Blue's counter, read with the counters
   // (the sim's model is 2 x 2 at scale 1, getBoundsNormalized)
   const wide = green.filter((c) => 2 * c.s > chipSpots[0].w + 1e-9);
   ok("slots: each counter scaled down to fit its slot (no wider than a chip)", green.length === 6 && wide.length === 0, JSON.stringify(green.map((c) => [c.k, c.s])));
-  ok("slots: turned with the tracker, as the chips read", green.every((c) => Math.abs(c.ry - 0) < 1e-6), JSON.stringify(green.map((c) => c.ry)));
+  // (against each tracker's own turn from the save, not a literal 0: a seat whose tracker is turned, White's, would fail a counter that never rotates)
+  const turn = (seat) => save.ObjectStates.find((o) => o.GUID === TRACKER[seat]).Transform.rotY;
+  const sameTurn = (a, b) => { const d = (((a - b) % 360) + 360) % 360; return Math.min(d, 360 - d) < 1e-3; };
+  ok("slots: turned with the tracker, as the chips read", green.every((c) => sameTurn(c.ry, turn("Blue"))), JSON.stringify(green.map((c) => c.ry)) + " vs " + turn("Blue"));
+  const whiteRed = json(r, "white red") || [];
+  ok("slots: a seat whose tracker is turned: White's counters turn with White's tracker", turn("White") !== turn("Blue") && whiteRed.length === 6 && whiteRed.every((c) => sameTurn(c.ry, turn("White"))), JSON.stringify(whiteRed.map((c) => c.ry)) + " vs " + turn("White"));
   const tracker = save.ObjectStates.find((o) => o.GUID === TRACKER.Blue).Transform;
   ok("slots: lying on the tracker's top face, not under the table", green.every((c) => c.y > tracker.posY && c.y < tracker.posY + 1), JSON.stringify(green.map((c) => c.y)));
   ok("another seat: the AI's counters are out too, all at opacity 0 with its empty pool", (json(r, "white none") || []).length === 6 && (json(r, "white none") || []).every((c) => c.a === 0 && c.b.length === 0), valueOf(r, "white none"));

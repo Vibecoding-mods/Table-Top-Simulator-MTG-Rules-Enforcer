@@ -7,7 +7,7 @@
 #   bash engine/engine-build-id.sh [engine folder]      prints eb-<12 hex>
 set -euo pipefail
 dir="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
-mb="$(sed -n 's/^MANABREW_COMMIT=//p' "$dir/build-images.sh")"
-fg="$(sed -n 's/^FORGE_COMMIT=//p' "$dir/build-images.sh")"
+mb="$(tr -d '\r' < "$dir/build-images.sh" | sed -n 's/^MANABREW_COMMIT=//p')"
+fg="$(tr -d '\r' < "$dir/build-images.sh" | sed -n 's/^FORGE_COMMIT=//p')"
 hash="$( { printf 'manabrew %s\nforge %s\n' "$mb" "$fg"; tr -d '\r' < "$dir/manabrew.patch"; printf '\0'; tr -d '\r' < "$dir/forge.patch"; } | sha256sum | cut -c1-12)"
 echo "eb-$hash"

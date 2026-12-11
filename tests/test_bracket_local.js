@@ -14,7 +14,7 @@ const WORKER = path.resolve(process.env.BRACKET_WORKER_PATH || path.join(__dirna
 
 let failed = 0, passed = 0;
 function report(name, why) {
-  if (why === true || why === undefined) { passed++; console.log(`ok   ${name}`); }
+  if (why === true) { passed++; console.log(`ok   ${name}`); }
   else { failed++; console.log(`FAIL ${name}: ${String(why).slice(0, 700)}`); }
 }
 async function check(name, fn) {
@@ -191,8 +191,13 @@ const site = (bracket, source = "Moxfield") => ({ bracket, source });
   await check("refresh: start() looks now and then every hour", async () => {
     BL.reset(); let n = 0;
     const p = BL.start({ dir: "D", runWorker: async () => { n++; return { ok: true, skipped: "fresh" }; }, index: null });
-    await p; BL.stop();
-    return eq([n, p !== null], [1, true]);
+    await p; const first = n; BL.stop();
+    // (the hourly part: the default period is an hour, and a short one makes the ticker fire again and again)
+    BL.reset(); const dflt = BL.configure({}).everyMs; let m = 0;
+    BL.start({ dir: "D", everyMs: 20, runWorker: async () => { m++; return { ok: true, skipped: "fresh" }; }, index: null });
+    await new Promise((r) => setTimeout(r, 120)); BL.stop();
+    const after = m; await new Promise((r) => setTimeout(r, 80));
+    return eq([first, p !== null, dflt, after >= 3, m === after], [1, true, 3600000, true, true]);
   });
   await check("refresh: after it, the index is read and prepared (the first READY doesn't wait)", async () => {
     BL.reset(); let read = 0;

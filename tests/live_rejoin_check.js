@@ -136,7 +136,6 @@ function priority(c, p, g) {
     return setTimeout(pass, 500);
   }
   if (S.state === "back" && c.slot === S.X) {
-    S.xAsked = true;
     if (g.activePlayerId === S.X) {
       check(true, `${S.X} is asked to act again, on their own turn ${g.turn} (${g.step})`);
       S.state = "done";

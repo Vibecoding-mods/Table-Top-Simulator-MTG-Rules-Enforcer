@@ -53,8 +53,6 @@ async function tables(boards) {
   } finally { harness.restore(); }
 }
 const lastOf = (msgs) => msgs.filter((m) => m.t === "table").at(-1);
-// (the last board message, for drawing after its texts arrived: drawn() reads the table's own copy)
-const lastM_ = () => null;
 const rowOf = (m, color) => m.players.find((p) => p.color === color);
 
 // ── the table, on fengari ──
@@ -72,13 +70,17 @@ const line = (start) => {
 const LUA = [
   line("ENGINE_SCHEME = {"), line("ENGINE_ARCH_SETUP = nil"), line("ENGINE_ARCH_SEATS = {"),
   ...["engineZoneScale", "engineExpandUrl", "engineStoreStatic", "engineFillStatic", "engineArchColor", "engineSchemeSpot", "engineSchemes", "engineSchemeDeckCard",
-    "engineSchemeDeckOf", "engineSchemeBanner", "engineArchLabel", "engineSixSeats", "engineArchSeats", "engineArchNext", "onMtgSetupArch", "engineArchNoted", "engineOnTexts", "engineTextInto"].map(fn),
+    "engineSchemeDeckOf", "engineSchemeBanner", "engineArchLabel", "engineSixSeats", "engineArchSeats", "engineArchNext", "onMtgSetupArch", "engineArchNoted", "engineOnTexts", "engineTextInto", "engineClear"].map(fn),
 ].join("\n");
 const STUBS = `
 ENGINE_BACK = "https://back"
 ATTACH_SCALE = 0.5
 ENGINE_TABLE_SEATS = nil
 engineStatic = {}
+engineGen = 0
+function sweepEngineCards() end
+function restoreStash() end
+function engineRenderPanels() end
 local vmt = {}
 function Vector(x, y, z) return setmetatable({ x = x, y = y, z = z }, vmt) end
 GEO = { Blue = { mat = Vector(0, 1, 20), right = Vector(-1, 0, 0), rotY = 0 }, White = { mat = Vector(0, 1, -20), right = Vector(1, 0, 0), rotY = 180 } }
@@ -172,15 +174,16 @@ const banner = (m) => q("local json = ... takeBoard(json) engineSchemeBanner(las
   // the table, fed the bridge's boards in order
   const feed = (msgs) => { for (const m of msgs) q(m.t === "texts" ? "local json = ... takeTexts(json) return nil" : "local json = ... takeBoard(json) return nil", JSON.stringify(m)); };
   feed(first);
-  let d = draw(lastM_(first)).split("\n");
+  // (draw() with no board draws the last one fed, as the table's own copy has it after its texts arrived)
+  let d = draw().split("\n");
   same("table: the scheme set in motion, large, by the archenemy's seat", d[0], "schemenow|A Display of My Dark Power|Blue|0.00,2.40,8.40|0|nil");
   same("table: the scheme deck beside it, with ARCHENEMY and the count", d[1], "schemedeck|Scheme deck|Blue|4.60,2.40,8.40|0|ARCHENEMY/17 SCHEMES");
   ok("table: the scheme's text in its hover", /something happens/.test(q("return tostring(placed[1].tx)") || ""), q("return tostring(placed[1].tx)"));
   feed(second);
-  d = draw(lastM_(second)).split("\n");
+  d = draw().split("\n");
   same("table: the newest set in motion takes the large spot, the other goes in the row", d.slice(0, 2), ["schemenow|Nothing Can Stop Me Now|Blue|0.00,2.40,8.40|0|nil", "scheme|A Display of My Dark Power|Blue|-4.40,2.40,8.40|0|nil"]);
   feed(fourth);
-  d = draw(lastM_(fourth)).split("\n");
+  d = draw().split("\n");
   same("table: the row in order, the deck's count down", d, ["schemenow|Behold the Power of Destruction|Blue|0.00,2.40,8.40|0|nil", "scheme|Nothing Can Stop Me Now|Blue|-4.40,2.40,8.40|0|nil", "schemedeck|Scheme deck|Blue|4.60,2.40,8.40|0|ARCHENEMY/14 SCHEMES"]);
   same("table: one scheme left says SCHEME", q('local c = engineSchemeDeckCard({ players = { { color = "Blue", schemeDeck = 1 } } }, "Blue") return c.dg .. "|" .. c.id'), "ARCHENEMY\n1 SCHEME|schemedeck:Blue");
   same("table: the archenemy from the row's arch", q('return engineArchColor({ players = { { color = "White" }, { color = "Blue", arch = true } } })'), "Blue");
@@ -248,7 +251,7 @@ const banner = (m) => q("local json = ... takeBoard(json) engineSchemeBanner(las
 
   // the board's own path
   ok("board: the schemes' details filled in (mergeStatic)", /for _, c in ipairs\(m\.schemes or \{\}\) do engineFillStatic\(c\) end\n\s+if m\.schemeNow ~= nil then engineFillStatic\(m\.schemeNow\.card\) end/.test(SRC), "mergeStatic");
-  ok("board: each board draws the schemes", /pcall\(engineSchemes, m, seen\)/.test(SRC) && /pcall\(engineSchemeBanner, m\)/.test(SRC), "engineRender");
+  ok("board: each board draws the schemes", /pcall\(engineSchemes, m, seen\)/.test(SRC) && /enginePcallLog\("scheme banner", engineSchemeBanner, m\)/.test(SRC), "engineRender");
   // the scheme shape (table-polish): scheme cards are oversized, upright; every scheme zone at that size, planes as before
   same("shape: the scheme set in motion, the ongoing row and the deck at the oversized card's size; planes 1.5; others as before",
     q('local o = {} for _, z in ipairs({ "schemenow", "scheme", "schemedeck", "plane", "battlefield", "attached", "suspended" }) do o[#o + 1] = tostring(engineZoneScale(z)) end return table.concat(o, ",")'),
@@ -264,7 +267,14 @@ const banner = (m) => q("local json = ... takeBoard(json) engineSchemeBanner(las
   ok("shape: the row and the deck stay clear of the scheme set in motion", rowStart - w > 0.5 && Math.abs(deckAt) - w > 0.5, `rowStart ${rowStart}, deck ${deckAt}, card ${w}`);
   ok("shape: clear of a plane at the centre (a mat 20 from it)", toward * 20 - h / 2 > 1.5 * 2.25 / 2 + 0.5, `scheme from ${toward * 20 - h / 2}, plane to ${1.5 * 2.25 / 2}`);
   ok("shape: clear of the stack over the archenemy's own mat", 20 - (toward * 20 + h / 2) > 3.1 / 2 + 0.5, `scheme to ${toward * 20 + h / 2}, the stack from ${20 - 3.1 / 2}`);
-  ok("board: a new game's schemes count from 1 again", /engineSchemeSeen = nil -- \(and its schemes set in motion\)/.test(SRC), "the reset");
+  // (driven: the real engineClear on the banner's state, not the text of a comment beside the reset)
+  q("engineSchemeSeen = nil ui = {} return nil");
+  banner(m1);
+  same("board: a scheme set in motion is recorded", q("return tostring(engineSchemeSeen)"), String(m1.schemeNow.seq));
+  q("engineClear() return nil");
+  same("board: a new game's schemes count from 1 again (engineClear forgets the last one)", q("return tostring(engineSchemeSeen)"), "nil");
+  q("ui = {} return nil");
+  same("board: the first scheme of the next game is announced again", banner(m1), "SET IN MOTION: A DISPLAY OF MY DARK POWER|true|#FFD27A");
 
   console.log(`${failed ? "FAIL" : "PASS"} test_table_archenemy_view: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

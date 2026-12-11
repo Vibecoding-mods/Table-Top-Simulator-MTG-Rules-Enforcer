@@ -43,6 +43,11 @@ Commander legality), Scryfall's community card tags (land denial, extra turns, t
 list. It squeezes them into one 10 MB file in the host's own app-data folder, never in this project's files. If a
 download fails, the last good file is kept. A refresh takes about 20 seconds.
 
+Each refresh also checks that our copy of Commander Spellbook's formula still gives the same answers as Spellbook does
+on its own combos. If more than 1 in 200 disagree, Spellbook has probably changed its rules, and the refresh writes a
+warning so we know to update our copy. A small tool, `tools/spellbook-upstream-check.js`, lists any changes to
+Spellbook's code since we last looked.
+
 ## On the table
 
 When a player presses READY and their Commander deck passes the check, the host's bridge works out the deck's bracket

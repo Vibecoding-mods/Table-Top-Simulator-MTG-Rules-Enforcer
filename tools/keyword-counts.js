@@ -22,7 +22,9 @@ const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, "utf8")) 
   const kinds = { "keyword-abilities": "Keyword ability", "keyword-actions": "Keyword action", "ability-words": "Ability word" };
   const rows = [];
   for (const [cat, label] of Object.entries(kinds)) {
-    const c = await get(`https://api.scryfall.com/catalog/${cat}`);
+    let c = null;
+    for (let tries = 0; !c?.data && tries < 4; tries++) { await sleep(tries * 4000); c = await get(`https://api.scryfall.com/catalog/${cat}`).catch(() => null); }
+    if (!c?.data) throw new Error(`the ${cat} catalog did not load (rate-limited?)`);
     for (const kw of c.data) {
       const q = cat === "ability-words" ? `o:"${kw.toLowerCase()} —"` : `keyword:"${kw}"`;
       const hit = cache[q];
@@ -37,9 +39,9 @@ const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, "utf8")) 
   rows.sort((a, b) => b.n - a.n);
   const out = ["# Magic keywords by number of cards", "", `Source: Scryfall search totals (distinct cards by Oracle text), ${new Date().toISOString().slice(0, 10)}. "Commander" counts only cards legal in Commander.`, "",
     "| # | Keyword | Kind | Cards | Commander-legal |", "|---|---|---|---|---|",
-    ...rows.filter((r) => r.n > 0).map((r, i) => `| ${i + 1} | ${r.kw} | ${r.label} | ${r.n} | ${r.commander} |`),
-    "", `Lookups that failed: ${rows.filter((r) => r.n < 0).map((r) => r.kw).join(", ") || "none"}`, `Keywords with no cards found: ${rows.filter((r) => r.n === 0).map((r) => r.kw).join(", ") || "none"}`];
+    ...rows.filter((r) => r.n > 0).map((r, i) => `| ${i + 1} | ${r.kw} | ${r.label} | ${r.n} | ${r.commander < 0 ? "?" : r.commander} |`),
+    "", `Lookups that failed: ${rows.filter((r) => r.n < 0 || r.commander < 0).map((r) => r.kw).join(", ") || "none"}`, `Keywords with no cards found: ${rows.filter((r) => r.n === 0).map((r) => r.kw).join(", ") || "none"}`];
   fs.mkdirSync("docs", { recursive: true });
   fs.writeFileSync("docs/keywords-by-card-count.md", out.join("\n") + "\n");
   console.log(`\n${rows.length} keywords; top: ${rows.slice(0, 10).map((r) => `${r.kw} ${r.n}`).join(", ")}`);
-})();
+})().catch((e) => { console.error(`\nkeyword-counts failed: ${e.message}`); process.exit(1); });
