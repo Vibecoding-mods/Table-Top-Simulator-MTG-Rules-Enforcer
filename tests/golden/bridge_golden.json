@@ -382816,12 +382816,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -383080,7 +383080,7 @@
   "result": {
    "dflt": {
     "on": true,
-    "seconds": 300
+    "seconds": 240
    },
    "set1": {
     "on": true,
@@ -383100,7 +383100,7 @@
     }
    },
    "said": [
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Timer: no turn timer is running.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
@@ -391240,14 +391240,14 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "clock",
      "turn": {
       "color": "White",
-      "left": 300,
+      "left": 240,
       "running": false
      }
     }
@@ -391255,7 +391255,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -391277,7 +391277,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 300,
+      "left": 240,
       "running": false
      }
     }
@@ -391356,7 +391356,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 300,
+      "left": 240,
       "running": true
      }
     }
@@ -391367,12 +391367,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:40 left.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left.",
+     "text": "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:40 left.",
      "color": null
     }
    },
@@ -391381,7 +391381,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 300,
+      "left": 240,
       "running": false
      }
     }
@@ -391391,14 +391391,14 @@
    "onAgain": {
     "turn": {
      "color": "White",
-     "left": 300,
+     "left": 240,
      "running": false
     }
    },
    "said": [
     "[MTG] Turn timer off.",
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left."
+    "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:40 left."
    ]
   }
  },

@@ -168,7 +168,7 @@ still asked. Once sent, chat says the split, for example "Split evenly: 6 at Blu
 ## Turn timer (2026-12-06)
 
 Every game now has a turn timer, unless the host switches it off with `mtg timer off`. Each turn gives its player five
-minutes (5:00 since 2026-12-08; it was 3:30, and 2:00 before that). The turn clock only runs while the turn player has
+minutes (4:00 since 2026-12-11; it was 5:00 from 2026-12-08, 3:30 and 2:00 before that). The turn clock only runs while the turn player has
 an ordinary turn question open: their priority with nothing on the stack, and declaring attackers.
 
 Since 2026-12-08 (the owner, after Arena's timer) every other question works one of two ways, and the turn clock stops
@@ -212,7 +212,7 @@ someone answering on another player's turn has a vote open, the turn player's cl
 asked something meanwhile, or their clock reaches 0 meanwhile, their clock is started again (or their time-up vote is
 opened) as soon as that vote ends, and the responder's vote is never replaced by theirs.
 
-A new turn always starts at 5:00, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
+A new turn always starts at 4:00, and so does a turn the game was rewound to; a rewind also ends an open extra-minute
 vote. A manual fix or a rewind vote stops every clock the moment the table sees it: the turn player keeps the time they
 had left, anyone else with a question open gets that question's clock afresh when it ends (30 seconds, or two minutes for a choice), and a Resolve holding the turn clock keeps what was left of its hold. The host can type `mtg timer
 90` for 1:30 turns (from 10 seconds up to 10 minutes), `mtg timer pause` and `mtg timer resume`. Anyone can type `mtg

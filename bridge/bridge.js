@@ -13403,7 +13403,7 @@ function onPrompt(seat, prompt) {
 // then it's pause for 15 then 7 then 3 then 0"; then "No it adds 15 s, then 7, then 3, then 0. So more time is given per
 // stacked spell with a limited")
 const STACK_GRACE = [30, 15, 7, 3, 0];
-const TIMER_DEFAULT = 300, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
+const TIMER_DEFAULT = 240, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
 const timerSetting = { on: true, seconds: TIMER_DEFAULT }; // (on by default again: the 2026-12-10 hotfix had it off while the freeze was found)
 const clockKey = (turn, active) => `${turn}|${active}`;
 // this turn's clock (a new turn, or a turn number the rewind went back to, starts a fresh one: game.clock = null there)
