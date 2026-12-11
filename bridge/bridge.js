@@ -13336,7 +13336,7 @@ function onPrompt(seat, prompt) {
 // stacked spell with a limited")
 const STACK_GRACE = [30, 15, 7, 3, 0];
 const TIMER_DEFAULT = 300, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
-const timerSetting = { on: true, seconds: TIMER_DEFAULT };
+const timerSetting = { on: false, seconds: TIMER_DEFAULT }; // (off by default since the 2026-12-10 hotfix: the host turns it on with mtg timer)
 const clockKey = (turn, active) => `${turn}|${active}`;
 // this turn's clock (a new turn, or a turn number the rewind went back to, starts a fresh one: game.clock = null there)
 function turnClock(gv) {

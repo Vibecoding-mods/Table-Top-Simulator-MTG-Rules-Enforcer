@@ -178562,7 +178562,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 579
+    "bytes": 580
    },
    {
     "rename": [
@@ -178660,7 +178660,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 579
+    "bytes": 580
    },
    {
     "rename": [
@@ -382816,12 +382816,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer off.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer off.",
      "color": null
     }
    },
@@ -383079,7 +383079,7 @@
   ],
   "result": {
    "dflt": {
-    "on": true,
+    "on": false,
     "seconds": 300
    },
    "set1": {
@@ -383100,7 +383100,7 @@
     }
    },
    "said": [
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer off.",
     "[MTG] Timer: no turn timer is running.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
@@ -928368,7 +928368,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 6788
+    "bytes": 6789
    },
    {
     "rename": [
