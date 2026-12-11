@@ -218,3 +218,50 @@ What changed (bridge.js clockKindOf, armTimer; engine-renderer.lua engineClockTa
   the turn player's OK over a stack runs its own 30 s, not the hold; an OK with Back is quick, an OK beside another
   answer is a choice. Known gap: the table shows More time on a hold at 0:20 or less (it is in the clock's `resp`
   list), and the bridge refuses it in chat.
+
+## 10. The freeze (2026-12-10) and the timer on by default again
+
+The owner, 2026-12-10: with the timer on, games "freeze a lot", with "a lot of Thinking..."; `mtg timer off` fixed it,
+and a hotfix release turned the timer off by default (main 2d4de8d). Investigated 2026-12-10; the timer is on by
+default again (`timerSetting.on`), with these two fixes.
+
+- **A played-out turn could loop for ever** (armTimer, `playOutRepeat`). Once a turn has run out, every question of
+  that turn is answered unseen with its passive answer, at once (`playOut`). When the engine refuses that answer it
+  asks the same question again (an attack the passive answer declares that a goad or another requirement makes
+  illegal, Forge's "Attack declaration invalid"), and the bridge answered it again at once: an endless bridge-engine
+  ping-pong, the table flooded with the question and its close and the player on "Thinking...". Proven on the harness
+  (tests/test_bridge_claims.js: the old bridge sent 50 answers at the same instant until the check stopped it). Now the
+  same question (type, title and answers) asked `PLAYOUT_REPEATS` (2) times in a row in a played-out turn is the
+  player's: shown, on a choice clock (2:00), said once in chat. Its timeout answer is still the passive one, so a
+  refusal now costs one round every 2:00 instead of every few milliseconds, and the player can answer it meanwhile.
+  The count is kept on the turn clock (`c.seen`), so a new turn or a rewind starts afresh; another question resets it.
+- **The clock messages held the questions back** (toTTS). The clock is sent each second a clock runs (and on every
+  arm and stop), and a question could pass waiting boards, log lines and rules texts but not a clock, so it stopped at
+  the newest clock and waited behind every board queued before it (undoing the 2026-11 slow-tail fix whenever a clock
+  ran), and while TTS was busy the clocks piled up, each a message TTS takes on a frame of its own. Now a newer clock
+  replaces a waiting one, and a question goes ahead of a waiting clock. In a live run (below) clocks were 35-40% of
+  every message sent to TTS.
+
+**What was checked and found sound** (code read in full, the paths below, and the live runs): a timer of a stopped or
+replaced run, of a closed or replaced question, of a replaced seat, after a game over or a new game does nothing (each
+timer checks its run and question id); a player's answer and the timeout's for the same question can't both go (the
+first closes it, stopping the other's timer; a late table answer to a closed question is dropped by its id); the time-up
+and More time votes re-show the asker's question on every refused click and end by themselves after 15 s with nobody
+voting; a manual fix or rewind vote's hold ends with the board; the stack hold has no hold of its own to release; AI
+seats have no clock. A timeout answer the bridge's own checks refuse (a count out of range) leaves the question open
+for the player (no clock until the next question), not hidden.
+
+**Live runs** (a private relay and Forge node, a copy of the bridge with 8 s OKs, 15 s choices and a 20 s turn, a fake
+table that answers after 0.3-18 s or never, votes yes or no, asks for more time, and takes 16 ms a message and 60-120
+ms a board like TTS): two humans and an AI for 6.5 min and three humans and an AI for 5.5 min, every kind of clock
+running out, votes and More time; no seat was ever left on "Thinking..." for more than 6 s.
+
+**Not settled:** the owner's freezing games were not in the logs here (tmp/bridge-live.log and tmp/tts-stream.jsonl have
+no game with the timer on after 2026-12-06 but tests), so which of the two the owner met, or whether TTS's own cost of
+the per-second clock redraw in a four-human game (a Global UI text per seat each second, sent to every client) was part
+of it, is not known. The table's Lua work per clock message is one UI call per seated person's phase bar (fake TTS).
+
+Golden record (2026-12-10): scenarios 356, 357, 551 and 1113 changed only by the default; 18 "turn timer: ..."
+scenarios and 1082 ("fix from hand: a free play's question ...") changed only by clocks still in line being replaced by
+a newer one (every other effect the same and in the same order, the last clock the same). Checks:
+tests/test_bridge_claims.js, "outbox: only the newest waiting clock ..." and "played out: ...".

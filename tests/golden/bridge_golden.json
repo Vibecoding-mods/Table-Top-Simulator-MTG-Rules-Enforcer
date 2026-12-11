@@ -178562,7 +178562,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 580
+    "bytes": 579
    },
    {
     "rename": [
@@ -178660,7 +178660,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 580
+    "bytes": 579
    },
    {
     "rename": [
@@ -382816,12 +382816,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer off.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer off.",
+     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -383079,7 +383079,7 @@
   ],
   "result": {
    "dflt": {
-    "on": false,
+    "on": true,
     "seconds": 300
    },
    "set1": {
@@ -383100,7 +383100,7 @@
     }
    },
    "said": [
-    "[MTG] Turn timer off.",
+    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Timer: no turn timer is running.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
@@ -383203,16 +383203,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
     }
    },
    {
@@ -384441,19 +384431,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 90,
       "running": false
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "White",
-     "promptId": null
     }
    },
    {
@@ -384855,16 +384845,6 @@
      "turn": {
       "color": "Blue",
       "left": 120,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
       "running": true
      }
     }
@@ -384900,16 +384880,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 100,
-      "running": false
-     }
     }
    },
    {
@@ -384969,19 +384939,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 100,
       "running": false
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -386163,19 +386133,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 100,
       "running": false
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -386465,16 +386435,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
     }
    },
    {
@@ -387564,19 +387524,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 119,
       "running": false
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -387765,16 +387725,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 119,
-      "running": false
-     }
     }
    },
    {
@@ -388143,16 +388093,6 @@
      "turn": {
       "color": "Blue",
       "left": 1,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
       "running": true
      }
     }
@@ -388297,17 +388237,6 @@
      "turn": {
       "color": "Blue",
       "left": 60,
-      "running": false,
-      "extras": 1
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 60,
       "running": true,
       "extras": 1
      }
@@ -388412,6 +388341,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -388420,13 +388356,6 @@
       "out": true,
       "extras": 1
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -388665,16 +388594,6 @@
      "turn": {
       "color": "Blue",
       "left": 1,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
       "running": true
      }
     }
@@ -388745,17 +388664,6 @@
      "t": "chat",
      "text": "[MTG] One more minute for Blue (vote 2-0).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 60,
-      "running": false,
-      "extras": 1
-     }
     }
    },
    {
@@ -388850,6 +388758,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -388858,13 +388773,6 @@
       "out": true,
       "extras": 1
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    }
   ],
@@ -389003,16 +388911,6 @@
      "turn": {
       "color": "Blue",
       "left": 1,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
       "running": true
      }
     }
@@ -389085,6 +388983,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -389092,13 +388997,6 @@
       "running": false,
       "out": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    }
   ],
@@ -389219,16 +389117,6 @@
      "turn": {
       "color": "Blue",
       "left": 1,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
       "running": true
      }
     }
@@ -389245,16 +389133,6 @@
      "t": "chat",
      "text": "[MTG] Blue's time ran out: one more minute (nobody else to ask).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 60,
-      "running": false
-     }
     }
    },
    {
@@ -389307,6 +389185,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -389314,13 +389199,6 @@
       "running": false,
       "out": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -389403,16 +389281,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
     }
    },
    {
@@ -389673,16 +389541,6 @@
      "turn": {
       "color": "Blue",
       "left": 120,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
       "running": true
      }
     }
@@ -389790,16 +389648,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
     }
    },
    {
@@ -391142,19 +390990,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 82,
       "running": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "White",
-     "promptId": null
     }
    },
    {
@@ -391236,6 +391084,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -391243,13 +391098,6 @@
       "running": false,
       "out": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    }
   ],
@@ -391651,16 +391499,6 @@
      "turn": {
       "color": "Blue",
       "left": 1,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
       "running": true
      }
     }
@@ -391744,16 +391582,6 @@
      "t": "chat",
      "text": "[MTG] Rewound to turn 11 (main phase).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
     }
    },
    {
@@ -391908,8 +391736,15 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 120,
+      "left": 0,
       "running": false
+     },
+     "vote": {
+      "color": "Blue",
+      "waiting": [
+       "White"
+      ],
+      "yes": 0
      }
     },
     {
@@ -392020,16 +391855,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
-      "running": false
-     }
     }
    },
    {
@@ -392230,6 +392055,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -392237,13 +392069,6 @@
       "running": false,
       "out": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -392326,16 +392151,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
-      "running": false
-     }
     }
    },
    {
@@ -392464,6 +392279,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -392471,13 +392293,6 @@
       "running": false,
       "out": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -392560,16 +392375,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
-      "running": false
-     }
     }
    },
    {
@@ -392800,16 +392605,6 @@
      "turn": {
       "color": "Blue",
       "left": 15,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
       "running": true
      }
     }
@@ -392873,16 +392668,6 @@
      "t": "chat",
      "text": "[MTG] 1 more minute for Blue (vote 1-0).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 73,
-      "running": false
-     }
     }
    },
    {
@@ -393061,16 +392846,6 @@
      "turn": {
       "color": "Blue",
       "left": 15,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
       "running": true
      }
     }
@@ -393134,16 +392909,6 @@
      "t": "chat",
      "text": "[MTG] No more time for Blue (White said no): their clock goes on.",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 13,
-      "running": false
-     }
     }
    },
    {
@@ -393291,16 +393056,6 @@
      "turn": {
       "color": "Blue",
       "left": 15,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
       "running": true
      }
     }
@@ -393360,16 +393115,6 @@
      "t": "chat",
      "text": "[MTG] No more time for Blue (not everyone answered): their clock goes on.",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 13,
-      "running": false
-     }
     }
    },
    {
@@ -393519,16 +393264,6 @@
      "turn": {
       "color": "Blue",
       "left": 15,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
       "running": true
      }
     }
@@ -393557,29 +393292,9 @@
    },
    {
     "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 10,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
      "t": "chat",
      "text": "[MTG] 2 more minutes for Blue (nobody else to ask).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 130,
-      "running": false
-     }
     }
    },
    {
@@ -393633,26 +393348,6 @@
      "t": "chat",
      "text": "[MTG] 3 more minutes for Blue (nobody else to ask).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 199,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 199,
-      "running": true
-     }
     }
    },
    {
@@ -393764,16 +393459,6 @@
      "kind": "reveal",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
     }
    },
    {
@@ -394969,16 +394654,6 @@
       "color": "Blue",
       "left": 120,
       "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
      },
      "resp": [
       {
@@ -395028,19 +394703,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "White",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 120,
       "running": false
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "White",
-     "promptId": null
     }
    }
   ],
@@ -395214,16 +394889,6 @@
      "turn": {
       "color": "Blue",
       "left": 120,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
       "running": true
      }
     }
@@ -395303,16 +394968,6 @@
    },
    {
     "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 120,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
      "t": "prompt",
      "color": "Blue",
      "promptId": 901,
@@ -395378,16 +395033,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
-      "running": false
-     }
     }
    },
    {
@@ -395472,26 +395117,6 @@
      "t": "chat",
      "text": "[MTG] More time: the turn timer is paused.",
      "color": "Blue"
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
-      "running": true
-     }
     }
    },
    {
@@ -395586,30 +395211,6 @@
      "t": "chat",
      "text": "[MTG] Blue asks for 1 more minute. Everyone must say yes: vote in the pop-up or type  mtg vote yes / mtg vote no  (15 s).",
      "color": null
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 15,
-      "running": false
-     },
-     "vote": {
-      "color": "Blue",
-      "waiting": [
-       "White"
-      ],
-      "yes": 0,
-      "ask": 1
-     },
-     "resp": [
-      {
-       "color": "White",
-       "left": 30
-      }
-     ]
     }
    },
    {
@@ -395756,16 +395357,6 @@
      "turn": {
       "color": "Blue",
       "left": 1,
-      "running": false
-     }
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
       "running": true
      }
     }
@@ -395859,16 +395450,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
-      "running": false
-     }
     }
    },
    {
@@ -396000,16 +395581,6 @@
      "text": "",
      "min": 1,
      "max": 1
-    }
-   },
-   {
-    "tts": {
-     "t": "clock",
-     "turn": {
-      "color": "Blue",
-      "left": 1,
-      "running": false
-     }
     }
    },
    {
@@ -396156,6 +395727,13 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
@@ -396163,13 +395741,6 @@
       "running": false,
       "out": true
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    },
    {
@@ -878291,19 +877862,19 @@
    },
    {
     "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   },
+   {
+    "tts": {
      "t": "clock",
      "turn": {
       "color": "Blue",
       "left": 90,
       "running": false
      }
-    }
-   },
-   {
-    "tts": {
-     "t": "prompt",
-     "color": "Blue",
-     "promptId": null
     }
    }
   ],
@@ -928368,7 +927939,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 6789
+    "bytes": 6788
    },
    {
     "rename": [
