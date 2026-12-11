@@ -146,11 +146,18 @@ async function liveRun() {
     const h0 = await health();
     ok("health: answers in well under a second", h0.ms < 500, `${h0.ms} ms`);
     same("health: no game, the table not heard", h0.body, { phase: "none", started: false, seats: false, bridge: want, table: { stamp: null, lastHeardMs: null }, ttsConnected: null });
+    // (a TTS that takes messages from here on: the hello makes the bridge send to TTS, and with nothing on that port the
+    // refused send marked TTS down again, a race the check lost about 1 run in 8 on a busy PC, 2026-12-11)
+    const fakeTTS = net.createServer((s) => { s.on("error", () => {}); s.resume(); });
+    await new Promise((done) => fakeTTS.listen(ttsOut, "127.0.0.1", done));
+    try {
     await fetch(`http://127.0.0.1:${debug}/msg`, { method: "POST", body: JSON.stringify({ t: "hello", stamp: "abcd1234", again: true }) });
+    await new Promise((done) => setTimeout(done, 300)); // (the sends the hello set off, taken)
     const h1 = (await health()).body;
     same("health: the table's stamp, after its hello", h1.table.stamp, "abcd1234");
     ok("health: heard just now", typeof h1.table.lastHeardMs === "number" && h1.table.lastHeardMs < 5000, JSON.stringify(h1.table));
     same("health: TTS spoke, so it is up", h1.ttsConnected, true);
+    } finally { fakeTTS.close(); }
   } finally {
     // (a bridge that died at start-up already fired its exit: a listener added now never hears it, so look first and cap the wait; 2026-11-27)
     if (child.exitCode === null && child.signalCode === null) {
