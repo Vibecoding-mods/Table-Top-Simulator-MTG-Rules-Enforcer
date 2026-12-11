@@ -148,8 +148,9 @@ function runGatesParallel(gates, lanes) {
     const take = (b) => { out += b.toString(); };
     p.stdout.on("data", take);
     p.stderr.on("data", take);
-    // (15 min: test_table_claims alone took 9 min 18 s on a busy PC, 2026-12-08, and ran out of a 10 min limit beside the other lanes)
-    const timer = setTimeout(() => { out += "\n(timed out after 15 min)\n"; p.kill(); }, 900000);
+    // (25 min: test_table_claims alone took 9 min 18 s on a busy PC, 2026-12-08, and ran out of a 10 min limit beside the other
+    // lanes; 12 min 13 s alone on 2026-12-11, and past 15 min beside them)
+    const timer = setTimeout(() => { out += "\n(timed out after 25 min)\n"; p.kill(); }, 25 * 60 * 1000);
     p.on("close", (code) => {
       clearTimeout(timer);
       kids.delete(p);
