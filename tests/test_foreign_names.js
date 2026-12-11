@@ -24,7 +24,9 @@ const asBytes = (s) => Buffer.from(s, "utf8").toString("latin1");
 const AKROMA_ID = "03166c80-3b42-4e87-9210-e737cb8d33f9", RAL_ID = "3aaf86e6-c171-4c9a-a64b-d01a42883928";
 const pic = (id) => `https://img.klrmngr.com/display/front/${id[0]}/${id[1]}/${id}.webp`;
 const NEHEB = { n: "Neheb, the Eternal", f: "https://img.klrmngr.com/display/front/4/4/44444444-0000-4000-8000-00000000000d.webp" };
-const deck = (library, deckName = "JP") => ({ deckName, commander: [NEHEB], library });
+// (padded to 99 + the commander with pictureless Mountains: Casual Commander stops a deck that isn't 100 since 2026-12-10)
+const PAD = (n) => Array.from({ length: Math.max(0, 99 - n) }, () => ({ n: "Mountain", f: null }));
+const deck = (library, deckName = "JP") => ({ deckName, commander: [NEHEB], library: [...library, ...PAD(library.length)] });
 
 // Scryfall as it answered on 2026-11-12 (read-only probes): /cards/collection by id gives the English `name`;
 // /cards/search?q=!"<printed>" lang:any finds the printing, 404 when nothing matches
@@ -101,7 +103,7 @@ const reports = (h) => toTTS(h).filter((m) => m.t === "deckReport");
     ok("chat: the translations are named", ready.includes(`${AKROMA} → Akroma's Will`) && ready.includes(`${RAL} → Ral, Storm Conduit`), ready);
     ok("chat: no mojibake", !said.some((t) => /[Â-ô][\u0080-¿]/.test(t)), JSON.stringify(said));
     const deckNow = h.B._readyDecks.White;
-    ok("the engine deck holds the English names", deckNow && deckNow.cards.includes("Akroma's Will") && deckNow.cards.includes("Ral, Storm Conduit") && deckNow.cards.length === 3, JSON.stringify(deckNow?.cards));
+    ok("the engine deck holds the English names", deckNow && deckNow.cards.includes("Akroma's Will") && deckNow.cards.includes("Ral, Storm Conduit") && deckNow.cards.length === 99 && deckNow.cards.filter((n) => n !== "Mountain").length === 3, JSON.stringify(deckNow?.cards));
     ok("the printing's own picture is kept", deckNow?.images["Akroma's Will"]?.[0]?.face === pic(AKROMA_ID), JSON.stringify(deckNow?.images));
     const sf = calls.filter((c) => c.url.includes("api.scryfall.com"));
     ok("Scryfall: one request, by id, for both cards", sf.length === 1 && sf[0].url.endsWith("/cards/collection") && JSON.stringify(sf[0].body) === JSON.stringify({ identifiers: [{ id: AKROMA_ID }, { id: RAL_ID }] }), JSON.stringify(sf));
