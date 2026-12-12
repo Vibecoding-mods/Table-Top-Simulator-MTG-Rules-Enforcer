@@ -10603,18 +10603,13 @@
    {
     "step": "the double-faced card cast",
     "fx": [
-     "f3306 \"setGMNotes\" obj:s00060 \"enginetrash\"",
+     "f3306 \"setGMNotes\" obj:s00060 \"engineretired\"",
      "f3306 \"highlightOff\" obj:s00060",
      "f3306 \"setInvisibleTo\" obj:s00060 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f3306 \"setLock\" obj:s00060 true",
-     "f3306 \"setPosition\" obj:s00060 V(52,4.5,33)",
-     "f3306 \"setLock\" obj:s00016 false",
-     "f3306 \"setLock\" obj:s00060 false",
-     "f3306 \"putObject\" obj:s00016 obj:s00060",
+     "f3306 \"setPosition\" obj:s00060 V(52,7.5,33)",
      "f3306 \"spawnObjectData\" \"Card\" obj:s00061 \"Delver of Secrets\\\nCreature — Human Wizard\\\n1CMC\" V(27.75,1.15,7.4) 0 302100 \"3021\"",
      "f3306 \"spawnObjectData\" \"Card\" obj:s00062 \"Dokuchi Silencer\\\nOn the stack\\\n0CMC\" V(17.4,3.4,15.4) 0 302200 \"3022\"",
-     "f3307 \"setHiddenFrom\" obj:s00060 {}",
-     "f3307 \"setLock\" obj:s00016 true",
      "f3307 \"setLock\" obj:s00061 false"
     ]
    },
@@ -10693,6 +10688,15 @@
      "f3391 \"setHiddenFrom\" obj:s00063 {}",
      "f3391 \"setHiddenFrom\" obj:s00064 {}",
      "f3391 \"setLock\" obj:s00016 true",
+     "f3428 \"setGMNotes\" obj:s00060 \"enginetrash\"",
+     "f3428 \"highlightOff\" obj:s00060",
+     "f3428 \"setInvisibleTo\" obj:s00060 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
+     "f3428 \"setPosition\" obj:s00060 V(52,4.5,33)",
+     "f3428 \"setLock\" obj:s00016 false",
+     "f3428 \"setLock\" obj:s00060 false",
+     "f3428 \"putObject\" obj:s00016 obj:s00060",
+     "f3429 \"setHiddenFrom\" obj:s00060 {}",
+     "f3429 \"setLock\" obj:s00016 true",
      "f3528 \"UI.setAttribute\" \"eng_pop\" \"active\" \"false\"",
      "f3558 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/9/1/9138d11a-d55f-4c46-bb27-7e8e15a44e8c.jpg\""
     ]
