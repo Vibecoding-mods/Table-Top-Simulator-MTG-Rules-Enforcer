@@ -9781,40 +9781,98 @@ function costLeft(cost, pool) {
 }
 
 // Auto-pay that keeps the colours the hand needs (Arena's auto-tapper does; Forge's took 4 of 5 Forests for a scavenge
-// {4}{B} with 4 Plains untapped, so Bear Umbra's {2}{G}{G} was lost, mechanic run hp-17). owed: the cost still owed;
-// acts: the payment's actions; hand: the other cards in hand; cards: the card index. Returns the action to tap next, or
-// null when the whole cost can't be planned from plain {T} sources (then Forge's own auto-pay does it).
+// {4}{B} with 4 Plains untapped, so Bear Umbra's {2}{G}{G} was lost, mechanic run hp-17). cost: the payment's cost as
+// Forge sends it (the whole cost: tapped mana floats in the pool until the payment is confirmed); pool: the payer's
+// floating mana; acts: the payment's actions; hand: the other cards in hand; cards: the card index. Returns the plan
+// ({ taps: [action], first }), or null when the whole cost can't be planned from the pool and plain {T} sources (then
+// Forge's own auto-pay does it).
 // Each source taps once; the cheapest to lose first: the fewest hand cards needing its colours (a creature counts half
 // a card more, so it goes after a land nothing needs but before one the hand needs), then a painless ability before one
 // that deals damage to you (a pain land's {C} before its coloured one), then the card making fewer colours (a basic
-// before a dual land).
-function smartPayTap(owed, acts, hand, cards) {
-  const syms = [...String(owed || "").matchAll(/\{([^}]+)\}/g)].map((m) => m[1].toUpperCase());
-  if (!syms.length || syms.some((x) => !/^(\d+|[WUBRGC])$/.test(x))) return null;
+// before a dual land). The plan is searched, not greedy: a hybrid {W/U} takes either colour, and a "monohybrid" {2/W}
+// takes its colour (Reaper King's {2/W}{2/U}{2/B}{2/R}{2/G} from six dual lands needs each land on the one colour it alone
+// covers; Forge's auto-pay tapped all six for White and Blue and left {2/B}{2/R}{2/G}, live game 2026-12-11).
+// (a {2/W} is planned with its colour only, never as two generic: Forge's pool payment pays one mana per symbol it
+// listed, so a {2/W} paid with other mana is never "covered" by the pool and the payment can't be confirmed)
+function payPlan(cost, pool, acts, hand, cards) {
+  const syms = [...String(cost || "").matchAll(/\{([^}]+)\}/g)].map((m) => m[1].toUpperCase());
+  if (!syms.length) return null;
+  let generic = 0;
+  const strict = []; // (each: the colours that pay it)
+  for (const x of syms) {
+    if (/^\d+$/.test(x)) generic += Number(x);
+    else if (/^[WUBRGC]$/.test(x)) strict.push([x]);
+    else if (/^[WUBRG]\/[WUBRG]$/.test(x)) strict.push(x.split("/"));
+    else if (/^2\/[WUBRG]$/.test(x)) strict.push([x[2]]);
+    else return null;
+  }
   const made = (a) => producedColours(a, (c) => /^[WUBRGC]$/.test(c));
   const plain = acts.filter((a) => (a.type === "activateManaAbility" || a.isManaAbility) && a.cardId && (!a.cost || a.cost === "{T}")
     && made(a).size > 0 && (a.producedMana || []).reduce((n, m) => n + (Number(m.amount) || 1), 0) <= 1);
   const need = {};
   for (const c of hand) for (const col of new Set([...String(c.manaCost || "").matchAll(/[WUBRG]/g)].map((m) => m[0]))) need[col] = (need[col] || 0) + 1;
-  // (a card's colours over all its actions: a dual land is two actions of one colour each, so one action's colours
-  // could never tell it from a basic)
-  const colsOf = (cardId) => new Set(plain.filter((a) => a.cardId === cardId).flatMap((a) => [...made(a)]));
-  const loss = (cardId) => [...colsOf(cardId)].reduce((n, col) => n + (need[col] || 0), 0) + ((cards[cardId]?.types || []).includes("Creature") ? 0.5 : 0);
   // (Llanowar Wastes' "{B} or {G}" deals 1 damage to you: it paid a generic {1} whenever Forge listed it first)
   const pain = (a) => (/\bdamage to you\b/i.test(String(a.description || "")) ? 1 : 0);
-  const used = new Set(), taps = [];
-  const pick = (ok) => {
-    const best = plain.filter((a) => !used.has(a.cardId) && ok(a))
-      .sort((x, y) => loss(x.cardId) - loss(y.cardId) || pain(x) - pain(y) || colsOf(x.cardId).size - colsOf(y.cardId).size)[0];
-    if (best) { used.add(best.cardId); taps.push(best); }
-    return !!best;
+  // the units that can pay: the pool's mana (free), then each source card once (a dual land is two actions of one
+  // colour each, so the card's colours are over all its actions)
+  const units = [];
+  for (const [c, n] of Object.entries(pool || {})) if (/^[WUBRGC]$/.test(c)) for (let i = 0; i < (Number(n) || 0); i++) units.push({ cols: new Set([c]), score: 0, key: `pool:${c}` });
+  const byCard = new Map();
+  for (const a of plain) { if (!byCard.has(a.cardId)) byCard.set(a.cardId, []); byCard.get(a.cardId).push(a); }
+  for (const [cardId, list] of byCard) {
+    const cols = new Set(list.flatMap((a) => [...made(a)]));
+    const loss = [...cols].reduce((n, col) => n + (need[col] || 0), 0) + ((cards[cardId]?.types || []).includes("Creature") ? 0.5 : 0);
+    // (the action for a colour, or for generic: a painless one first)
+    const actFor = (col) => list.filter((a) => col == null || made(a).has(col)).sort((x, y) => pain(x) - pain(y))[0];
+    const painOf = (col) => pain(actFor(col));
+    units.push({ cols, cardId, actFor, painOf, score: 1e6 + loss * 1e3 + cols.size, key: `${[...cols].sort().join("")}|${loss}|${list.map(pain).join("")}` });
+  }
+  // (sources in the order the cheapest are tried first, the pool before them all)
+  units.sort((x, y) => x.score - y.score);
+  const cost1 = (u, col) => (u.cardId ? u.score + u.painOf(col) * 10 : 0);
+  const order = strict.map((cols, i) => ({ cols, n: units.filter((u) => cols.some((c) => u.cols.has(c))).length, i })).sort((x, y) => x.n - y.n || x.i - y.i);
+  const used = new Array(units.length).fill(false);
+  const picks = [];
+  let best = null, nodes = 0;
+  const leaf = (score) => {
+    const gen = [];
+    for (let i = 0; i < units.length && gen.length < generic; i++) if (!used[i]) gen.push(i);
+    if (gen.length < generic) return;
+    const total = score + gen.reduce((n, i) => n + cost1(units[i], null), 0);
+    if (!best || total < best.score) best = { score: total, picks: picks.slice(), gen };
   };
-  const colours = syms.filter((x) => !/^\d+$/.test(x));
-  const scarce = (col) => plain.filter((a) => made(a).has(col)).length;
-  for (const col of [...colours].sort((x, y) => scarce(x) - scarce(y))) if (!pick((a) => made(a).has(col))) return null;
-  const generic = syms.filter((x) => /^\d+$/.test(x)).reduce((n, x) => n + Number(x), 0);
-  for (let i = 0; i < generic; i++) if (!pick(() => true)) return null;
-  return taps[0] || null;
+  const walk = (k, score) => {
+    if (++nodes > 20000 || (best && score >= best.score)) return;
+    if (k === order.length) { leaf(score); return; }
+    const tried = new Set();
+    for (let i = 0; i < units.length; i++) {
+      if (used[i]) continue;
+      const u = units[i];
+      const col = order[k].cols.find((c) => u.cols.has(c));
+      if (!col || tried.has(`${u.key}|${col}`)) continue;
+      tried.add(`${u.key}|${col}`);
+      used[i] = true; picks.push([i, col]);
+      walk(k + 1, score + cost1(u, col));
+      used[i] = false; picks.pop();
+    }
+  };
+  walk(0, 0);
+  if (!best) return null;
+  const taps = [...best.picks.map(([i, col]) => units[i].cardId && units[i].actFor(col)), ...best.gen.map((i) => units[i].cardId && units[i].actFor(null))].filter(Boolean);
+  return { taps, first: taps[0] || null };
+}
+// The next tap of our auto-pay (payPlan's first), or null
+function smartPayTap(cost, pool, acts, hand, cards) {
+  return payPlan(cost, pool, acts, hand, cards)?.first || null;
+}
+// Whether tapping a: one colour from a plain source, still leaves a plan that pays cost (payPlan): null when a isn't
+// such a tap. (Reaper King's {2/W}{2/U}{2/B}{2/R}{2/G}: Volcanic Island for {U} after the Sea's {U} paid the {2/U} left
+// the {2/R} unpayable, and nothing said so, live game 2026-12-11)
+function tapKeepsPlan(cost, pool, acts, hand, cards, a) {
+  const cols = producedColours(a, (c) => /^[WUBRGC]$/.test(c));
+  if (!a.cardId || cols.size !== 1 || (a.cost && a.cost !== "{T}") || (a.producedMana || []).reduce((n, m) => n + (Number(m.amount) || 1), 0) > 1) return null;
+  const c = [...cols][0];
+  return !!payPlan(cost, { ...(pool || {}), [c]: (Number(pool?.[c]) || 0) + 1 }, acts.filter((x) => x.cardId !== a.cardId), hand, cards);
 }
 
 // ── Sacrifice X for mana (the user 2026-11-18: "For things that can be sacrificed for mana like creatures or treasures
@@ -11395,7 +11453,7 @@ function onPrompt(seat, prompt) {
       // payment answered by itself looped 1,600 times once, 2026-10-22 review)
       const handOthers = () => (zoneOf(gv, "hand", payer).cards || []).filter((c) => c.id !== input.cardId);
       if (input.cardId && seat.smartPay?.card === input.cardId && !input.canConfirmFromPool) {
-        const next = smartPayTap(owed, input.actions || [], handOthers(), byId);
+        const next = smartPayTap(input.manaCost, pool, input.actions || [], handOthers(), byId);
         if (next && !seat.smartPay.sent.includes(next.id)) { seat.smartPay.sent.push(next.id); seat.respond(prompt.promptId, type, { type: "act", actionId: next.id }); return; }
         seat.smartPay = null;
         seat.autoPayCard = input.cardId;
@@ -11434,16 +11492,26 @@ function onPrompt(seat, prompt) {
       // generic, X, a hybrid of those or Phyrexian; a snow {S} or anything else keeps every tap. Viscera Seer's {B} offered
       // only "Tap Mountain for {R}", and Yellow tapped and undid it in a loop until Cancel, 2026-11-09 00:51)
       const plainOwed = [...owed.matchAll(/\{([^}]+)\}/g)].every((m) => m[1].toUpperCase().split("/").every((x) => /^(?:\d+|X|[WUBRGCP])$/.test(x)));
-      const useless = (a) => plainOwed && owed !== "{0}" && a.type !== "undoMana" && a !== lifeAct && !payKind
-        && (a.type === "activateManaAbility" || a.isManaAbility || /^tap:/.test(String(a.id))) && manaRank(owed, a) === 0;
+      // (and a tap that would leave the cost unpayable, while a plan from the pool and plain {T} sources pays it
+      // (payPlan): Reaper King's {2/W}{2/U}{2/B}{2/R}{2/G} from six dual lands offered Volcanic Island's {U} after the
+      // Sea's {U} had paid the {2/U}, the player took it and two more like it, and the {2/B}{2/R}{2/G} could no longer be
+      // paid, live game 2026-12-11. Not offered when every mana action here is such a tap, so the plan saw them all;
+      // otherwise offered last, ranked 0, so turning the land takes its other colour)
+      const payHand = handOthers();
+      const planNow = !input.canConfirmFromPool && !lifeAct && !payKind && owed !== "{0}" ? payPlan(input.manaCost, pool, payActs, payHand, byId) : null;
+      const keeps = new Map(planNow ? payActs.map((a) => [a, tapKeepsPlan(input.manaCost, pool, payActs, payHand, byId, a)]) : []);
+      const allPlanned = !!planNow && payActs.every((a) => !(a.type === "activateManaAbility" || a.isManaAbility) || keeps.get(a) !== null);
+      const breaksPlan = (a) => keeps.get(a) === false;
+      const useless = (a) => (allPlanned && breaksPlan(a)) || (plainOwed && owed !== "{0}" && a.type !== "undoMana" && a !== lifeAct && !payKind
+        && (a.type === "activateManaAbility" || a.isManaAbility || /^tap:/.test(String(a.id))) && manaRank(owed, a) === 0);
       const dropped = (input.actions || []).filter(useless);
       ui = { title: `Pay ${owes}${input.cardName || src ? ` for ${input.cardName || src}` : ""}`, mode: "single", options: [
         ...(input.canConfirmFromPool ? [{ id: "__pool", label: "Pay from mana pool" }] : autoFailed ? [] : [{ id: "__auto", label: "Auto-pay" }]),
         ...(lifeAct ? [{ id: lifeAct.id || "pay-life", label: `Pay ${lifeN ?? 2} life` }] : []),
-        ...(input.actions || []).filter((a) => a !== lifeAct && !useless(a)).map((a) => ({ id: a.id, cardId: a.cardId, label: a.type === "undoMana" ? `Undo mana from ${cname(a.cardId)}`
+        ...(input.actions || []).filter((a) => a !== lifeAct && !useless(a)).sort((x, y) => breaksPlan(x) - breaksPlan(y)).map((a) => ({ id: a.id, cardId: a.cardId, label: a.type === "undoMana" ? `Undo mana from ${cname(a.cardId)}`
           : a.type === "useResource" || a.type === "releaseResource" ? resourceLabel(a, cname(a.cardId))
           : payKind && isResourceTap(a) ? resourceLabel({ ...a, type: "useResource", resource: payKind }, a.description || cname(a.cardId))
-          : a.description ? `${!a.cost || /\{T\}/.test(a.cost) ? "Tap" : "Use"} ${a.description}${payManaText(a)}${/\bdamage to you\b/i.test(a.description) ? "" : manaPainText(a, byId[a.cardId]?.text, byId[a.cardId]?.identity?.name)}${manaCostExtra(a)}` : a.id, ...(a.type === "undoMana" ? {} : { rank: rankOf(a) }) })),
+          : a.description ? `${!a.cost || /\{T\}/.test(a.cost) ? "Tap" : "Use"} ${a.description}${payManaText(a)}${/\bdamage to you\b/i.test(a.description) ? "" : manaPainText(a, byId[a.cardId]?.text, byId[a.cardId]?.identity?.name)}${manaCostExtra(a)}` : a.id, ...(a.type === "undoMana" ? {} : { rank: breaksPlan(a) ? 0 : rankOf(a) }) })),
         { id: "__cancel", label: "Cancel" },
       ] };
       if (autoFailed && !input.canConfirmFromPool) ui.text = "Auto-pay couldn't finish this payment. Tap other sources, undo some taps, or Cancel.";
@@ -11495,7 +11563,7 @@ function onPrompt(seat, prompt) {
           game.lifePays = [...(game.lifePays || []).filter((x) => Date.now() - x.at < 10000), { slot: payer, n: lifeN ?? 2, name: input.cardName || src, card: input.cardId, at: Date.now() }];
         }
         // (ours only for a payment that names its card: the next question finds it by that id)
-        const first = a[0] === "__auto" && input.cardId && smartPayTap(owed, input.actions || [], handOthers(), byId);
+        const first = a[0] === "__auto" && input.cardId && smartPayTap(input.manaCost, pool, input.actions || [], handOthers(), byId);
         if (first) { seat.smartPay = { card: input.cardId, sent: [first.id] }; return { type: "act", actionId: first.id }; }
         return a[0] === "__auto" ? (seat.autoPayCard = input.cardId, { type: "pay", auto: true }) : a[0] === "__pool" ? { type: "pay", auto: false }
           : a[0] === "__cancel" ? { type: "cancel" } : { type: "act", actionId: a[0] };
@@ -13403,7 +13471,7 @@ function onPrompt(seat, prompt) {
 // then it's pause for 15 then 7 then 3 then 0"; then "No it adds 15 s, then 7, then 3, then 0. So more time is given per
 // stacked spell with a limited")
 const STACK_GRACE = [30, 15, 7, 3, 0];
-const TIMER_DEFAULT = 300, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
+const TIMER_DEFAULT = 240, QUICK_SECONDS = 30, CHOICE_SECONDS = 120, EXTRA_SECONDS = 60, VOTE_SECONDS = 15, TIMER_WARN = 10, MORE_TIME_AT = 20, MORE_TIME_MINUTES = [1, 2, 3];
 const timerSetting = { on: true, seconds: TIMER_DEFAULT }; // (on by default again: the 2026-12-10 hotfix had it off while the freeze was found)
 const clockKey = (turn, active) => `${turn}|${active}`;
 // this turn's clock (a new turn, or a turn number the rewind went back to, starts a fresh one: game.clock = null there)

@@ -1234,8 +1234,8 @@ const STATUS_PARK_Y = -30;  // under the table top, as the Pirate Cannon in engi
 const STATUS_KEEP = new Set([...STATUS_PIECES.map((p) => p.guid), DAY_NIGHT]);
 // Mana counters (2026-11-24, the user: "use these objects from the og table to rep floating mana"): the counter in each
 // of the original's six mana-counter bags at the -x end (an infinite bag; the counter is its one contained object),
-// one copy per seat per colour, parked under the table like the status pieces; the table puts them on the life counter
-// where the floating-mana chips were (engineManaCounters in engine-renderer.lua). The bags themselves go with the
+// one copy per seat per colour, parked under the table like the status pieces; the table lays them out as mana tokens
+// in a row off the seat's mat (2026-12-11; engineManaCounters / engineManaSpot in engine-renderer.lua). The bags themselves go with the
 // clutter. Both tables have these six bags under the same GUIDs (checked 2026-11-24 on 2296042369 and 2293586471).
 // The gold hourglass beside them is the Suspend counter, not mana: left out.
 const MANA_BAGS = { W: "389c4d", U: "7ae211", B: "887dd2", R: "b991d5", G: "daebb2", C: "52e44b" };

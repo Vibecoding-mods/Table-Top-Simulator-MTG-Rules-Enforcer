@@ -6168,10 +6168,12 @@ end
 -- real number". make-engine-copy keeps each colour's counter from the original's mana-counter bags, one per seat,
 -- parked under the table, locked, faded, without its script, and writes ENGINE_MANA_PIECES (per colour W U B R G C:
 -- the counter's scale, its parked y, its object per seat and where it parks). Where the table has them they take the
--- chips' place (enginePoolChips draws none): a seat's six counters lie in the chips' row on its life counter, one fixed
--- slot a colour in W U B R G C order (they don't shift as colours come and go), each scaled down to fit its slot
--- (ENGINE_POOL_FIT's chip square: 300 button units, 0.625 tracker-local, 0.79 world on a 1.258 tracker, the slots
--- 0.07 apart) and laid on the tracker's top face. A colour with mana: the counter shown (tint alpha 1, visible to all)
+-- chips' place (enginePoolChips draws none). 2026-12-11, the user: "we need to show tap floating as object as mana
+-- tokens": on the life counter, chip-sized (0.79 world), nobody noticed them, so they are now mana tokens on the table:
+-- a seat's six lie in a row just off its mat on the middle side, past its commander-damage icons, one fixed slot a
+-- colour in W U B R G C order (they don't shift as colours come and go), each 1.5 wide (engineManaSpot,
+-- ENGINE_MANA_FIT.token), clear of every mat, life counter, icon and other seat's row on the four- and the six-seat
+-- table (tests/test_table_floating_mana.js "tokens"). A colour with mana: the counter shown (tint alpha 1, visible to all)
 -- with its number drawn as the original's script drew it (a dark shadow, then the light number; font 800 at scale 0.75
 -- in the counter's own frame, so it shrinks with the counter). Above ENGINE_MANA_FIT.max (the original's MAX_VALUE 99)
 -- that number goes and a black box with the real amount sits on the counter's lower half. A colour at 0 (the pool
@@ -6181,8 +6183,9 @@ end
 -- go (engineCountersReset), when engine mode goes off, and on load.
 -- max: the most the counter's own number shows; box: the black box in the counter's footprint (its width, its height,
 -- its centre below the counter's centre, fractions of the footprint at scale 1); perLocal: button units in one local
--- unit (as ENGINE_POOL_FIT's, measured on the tracker)
-ENGINE_MANA_FIT = { max = 99, box = { w = 0.9, h = 0.42, z = 0.26 }, perLocal = 480, lift = 0.15 }
+-- unit (as ENGINE_POOL_FIT's, measured on the tracker); token: the row's spots (engineManaSpot)
+ENGINE_MANA_FIT = { max = 99, box = { w = 0.9, h = 0.42, z = 0.26 }, perLocal = 480, lift = 0.15,
+  token = { size = 1.5, step = 1.7, first = 10, mid = 1.75, gap = 0.25 } }
 engineManaShown = {} -- counter guid -> { spot = its placing, n = amount, tip = hover }; nil while parked
 engineManaUnit = {}  -- counter guid -> its size { x, y, z } and its centre's height over its position { oy } at scale 1
 engineManaSeat = {}  -- "mana <seat>" -> the pool, name and tracker its six counters were last all placed for
@@ -6203,24 +6206,30 @@ function engineManaFootprint(g, o)
   end
   return engineManaUnit[g]
 end
--- slot i (1..6) on tracker o for counter c of colour piece p: { at, rotY, scale } (nil without a footprint). The slot
--- is the chip's: x as enginePoolChips centres six chips on the heart, z ENGINE_POOL_FIT.z; turned with the tracker,
--- so the number reads as the chips did; its bottom on the tracker's top face (the tracker's bounds).
-function engineManaSpot(o, i, p, g, c)
+-- slot i (1..6) of seat `color` (life counter o) for counter c: { at, rotY, scale } (nil without a footprint or a mat).
+-- The token row (ENGINE_MANA_FIT.token): on the table just off the seat's mat, on the middle side, ~`size` wide each,
+-- slot 1 (W) `first` along the mat from its centre on the life counter's side and each next one `step` further away
+-- from it; across, the row's centre `mid` + half a token or more from the table's middle line (planes and the die lie
+-- on it, a plane 1.65 out), halfway between that line and the mat's edge when there is more room, never nearer the
+-- mat's edge than `gap`. Turned as the life counter, so its number reads as the life does.
+function engineManaSpot(o, color, i, g, c)
   local unit = engineManaFootprint(g, c)
   if unit == nil then return nil end
-  local fit = ENGINE_POOL_FIT
-  local row = #POOL_ORDER * fit.w + (#POOL_ORDER - 1) * fit.gap
-  local bx = (-row / 2 + (i - 1) * (fit.w + fit.gap) + fit.w / 2) / fit.perLocal
-  local p0, s = o.getPosition(), o.getScale()
-  local ry = o.getRotation().y or 0
-  local a = math.rad(ry)
-  local sc = p.scale * math.min(1, fit.w / fit.perLocal * s.x / math.max(unit.x * p.scale, 0.01), fit.h / fit.perLocal * s.z / math.max(unit.z * p.scale, 0.01))
-  local tb = o.getBounds()
-  local top = (tb and tb.center and tb.size) and (tb.center.y + tb.size.y / 2) or p0.y
-  -- (button x is drawn on the reader's right, world (-cos ry, sin ry); local z at (sin ry, cos ry), as engineStatusPlace)
-  return { at = { p0.x + s.x * bx * -math.cos(a) + s.z * fit.z * math.sin(a), top + (unit.y / 2 - unit.oy) * sc, p0.z + s.x * bx * math.sin(a) + s.z * fit.z * math.cos(a) },
-    rotY = ry % 360, scale = sc }
+  local sg = seatGeometry(color)
+  local mat = data[color] and data[color].playmat
+  if sg == nil or mat == nil then return nil end
+  local fit = ENGINE_MANA_FIT.token
+  local half = fit.size / 2
+  -- (the mat's centre and its middle-side edge, as distances from the middle line along the mat's forward, which
+  -- points away from the middle)
+  local far = sg.mat.x * sg.fwd.x + sg.mat.z * sg.fwd.z
+  local edge = far - mat.getScale().z / 2
+  local across = math.min(math.max(fit.mid + half, edge / 2), edge - fit.gap - half)
+  local t = o.getPosition()
+  local side = ((t.x - sg.mat.x) * sg.right.x + (t.z - sg.mat.z) * sg.right.z) < 0 and -1 or 1
+  local at = sg.mat + sg.right * (side * (fit.first - (i - 1) * fit.step)) + sg.fwd * (across - far)
+  local sc = fit.size / math.max(unit.x, unit.z, 0.01)
+  return { at = { at.x, SURFACE_Y + (unit.y / 2 - unit.oy) * sc, at.z }, rotY = (o.getRotation().y or 0) % 360, scale = sc }
 end
 -- the amount on counter c: up to `max` as the original drew it, above that a black box with the real number
 function engineManaNumber(c, n, tip, g)
@@ -6275,7 +6284,7 @@ function engineManaSlot(o, color, i, k, n, tip)
   local e = engineManaObj(k, color)
   local c = e and getObjectFromGUID(e.g)
   if c == nil then return nil end
-  local spot = engineManaSpot(o, i, ENGINE_MANA_PIECES[k], e.g, c)
+  local spot = engineManaSpot(o, color, i, e.g, c)
   if spot == nil then return nil end
   local was = engineManaShown[e.g]
   local key = string.format("%.3f %.3f %.3f %.1f %.4f", spot.at[1], spot.at[2], spot.at[3], spot.rotY, spot.scale)

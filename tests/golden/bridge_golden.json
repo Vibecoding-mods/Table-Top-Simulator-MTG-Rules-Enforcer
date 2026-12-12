@@ -22197,7 +22197,7 @@
   }
  },
  {
-  "name": "hp-17: a hybrid cost goes to Forge's auto-pay",
+  "name": "hp-17: a hybrid cost is planned by the bridge",
   "effects": [
    {
     "wsOpen": "ws://127.0.0.1:9443"
@@ -22311,8 +22311,8 @@
       "action": {
        "type": "payManaCost",
        "output": {
-        "type": "pay",
-        "auto": true
+        "type": "act",
+        "actionId": "tap:engine-card-986:0"
        }
       }
      }
@@ -22330,7 +22330,144 @@
    "open": null,
    "endTurnAt": null,
    "resolveStack": null,
-   "autoPayCard": "engine-card-75"
+   "autoPayCard": null
+  }
+ },
+ {
+  "name": "hp-17: a monohybrid {2/B} is planned by the bridge, with its colour",
+  "effects": [
+   {
+    "wsOpen": "ws://127.0.0.1:9443"
+   },
+   {
+    "log": "prompt Blue #900: payManaCost \"Pay {2/W}{2/B} for Dreg Mangler\""
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   is asked #900 \"Pay {2/W}{2/B} for Dreg Mangler\": Auto-pay | Tap G for {G} | Tap G for {G} | Tap G for {G} | Tap G for {G} | Tap G for {G} | Tap W for {W} | Tap W for {W} | ... (12)\n"
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": 900,
+     "title": "Pay {2/W}{2/B} for Dreg Mangler",
+     "mode": "single",
+     "options": [
+      {
+       "id": "__auto",
+       "label": "Auto-pay"
+      },
+      {
+       "id": "tap:engine-card-981:0",
+       "cardId": "engine-card-981",
+       "label": "Tap G for {G}",
+       "rank": 1
+      },
+      {
+       "id": "tap:engine-card-982:0",
+       "cardId": "engine-card-982",
+       "label": "Tap G for {G}",
+       "rank": 1
+      },
+      {
+       "id": "tap:engine-card-983:0",
+       "cardId": "engine-card-983",
+       "label": "Tap G for {G}",
+       "rank": 1
+      },
+      {
+       "id": "tap:engine-card-984:0",
+       "cardId": "engine-card-984",
+       "label": "Tap G for {G}",
+       "rank": 1
+      },
+      {
+       "id": "tap:engine-card-985:0",
+       "cardId": "engine-card-985",
+       "label": "Tap G for {G}",
+       "rank": 1
+      },
+      {
+       "id": "tap:engine-card-986:0",
+       "cardId": "engine-card-986",
+       "label": "Tap W for {W}",
+       "rank": 2
+      },
+      {
+       "id": "tap:engine-card-987:0",
+       "cardId": "engine-card-987",
+       "label": "Tap W for {W}",
+       "rank": 2
+      },
+      {
+       "id": "tap:engine-card-988:0",
+       "cardId": "engine-card-988",
+       "label": "Tap W for {W}",
+       "rank": 2
+      },
+      {
+       "id": "tap:engine-card-989:0",
+       "cardId": "engine-card-989",
+       "label": "Tap W for {W}",
+       "rank": 2
+      },
+      {
+       "id": "tap:engine-card-990:0",
+       "cardId": "engine-card-990",
+       "label": "Tap B for {B}",
+       "rank": 3
+      },
+      {
+       "id": "__cancel",
+       "label": "Cancel"
+      }
+     ],
+     "kind": "mana",
+     "text": "",
+     "min": 1,
+     "max": 1
+    }
+   },
+   {
+    "answer": [
+     "__auto"
+    ]
+   },
+   {
+    "appendFile": "table-log.log",
+    "text": "[time] Blue   answers #900 \"Pay {2/W}{2/B} for Dreg Mangler\": Auto-pay\n"
+   },
+   {
+    "relay": {
+     "type": "BroadcastState",
+     "state": {
+      "kind": "response",
+      "fromPlayer": "player-0",
+      "promptId": 900,
+      "action": {
+       "type": "payManaCost",
+       "output": {
+        "type": "act",
+        "actionId": "tap:engine-card-990:0"
+       }
+      }
+     }
+    }
+   },
+   {
+    "tts": {
+     "t": "prompt",
+     "color": "Blue",
+     "promptId": null
+    }
+   }
+  ],
+  "result": {
+   "open": null,
+   "endTurnAt": null,
+   "resolveStack": null,
+   "autoPayCard": null
   }
  },
  {
@@ -23152,7 +23289,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #900 \"Pay {G}{W} for Dreg Mangler\": Auto-pay | Tap G for {G} | Tap W for {W} | Tap G for {G} | Cancel\n"
+    "text": "[time] Blue   is asked #900 \"Pay {G}{W} for Dreg Mangler\": Auto-pay | Tap W for {W} | Tap G for {G} | Cancel\n"
    },
    {
     "tts": {
@@ -23165,12 +23302,6 @@
       {
        "id": "__auto",
        "label": "Auto-pay"
-      },
-      {
-       "id": "tap:engine-card-992:0",
-       "cardId": "engine-card-992",
-       "label": "Tap G for {G}",
-       "rank": 2
       },
       {
        "id": "tap:engine-card-992:1",
@@ -26547,7 +26678,7 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] Blue   is asked #900 \"Pay {B}{G} for Assassin's Trophy\": Auto-pay | Tap Forest for {B} | Tap Forest for {G} | Tap Swamp for {B} | Cancel\n"
+    "text": "[time] Blue   is asked #900 \"Pay {B}{G} for Assassin's Trophy\": Auto-pay | Tap Forest for {G} | Tap Swamp for {B} | Cancel\n"
    },
    {
     "tts": {
@@ -26560,12 +26691,6 @@
       {
        "id": "__auto",
        "label": "Auto-pay"
-      },
-      {
-       "id": "tap:engine-card-96:0",
-       "cardId": "engine-card-96",
-       "label": "Tap Forest for {B}",
-       "rank": 2
       },
       {
        "id": "tap:engine-card-96:1",
@@ -26601,12 +26726,6 @@
       {
        "id": "__auto",
        "label": "Auto-pay"
-      },
-      {
-       "id": "tap:engine-card-96:0",
-       "cardId": "engine-card-96",
-       "label": "Tap Forest for {B}",
-       "rank": 2
       },
       {
        "id": "tap:engine-card-96:1",
@@ -382816,12 +382935,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -383080,7 +383199,7 @@
   "result": {
    "dflt": {
     "on": true,
-    "seconds": 300
+    "seconds": 240
    },
    "set1": {
     "on": true,
@@ -383100,7 +383219,7 @@
     }
    },
    "said": [
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Timer: no turn timer is running.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
     "[MTG] Turn timer on: 1:30 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
@@ -391240,14 +391359,14 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.\n"
    },
    {
     "tts": {
      "t": "clock",
      "turn": {
       "color": "White",
-      "left": 300,
+      "left": 240,
       "running": false
      }
     }
@@ -391255,7 +391374,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+     "text": "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
      "color": null
     }
    },
@@ -391277,7 +391396,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 300,
+      "left": 240,
       "running": false
      }
     }
@@ -391356,7 +391475,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 300,
+      "left": 240,
       "running": true
      }
     }
@@ -391367,12 +391486,12 @@
    },
    {
     "appendFile": "table-log.log",
-    "text": "[time] all    told: [MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left.\n"
+    "text": "[time] all    told: [MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:40 left.\n"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left.",
+     "text": "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:40 left.",
      "color": null
     }
    },
@@ -391381,7 +391500,7 @@
      "t": "clock",
      "turn": {
       "color": "Blue",
-      "left": 300,
+      "left": 240,
       "running": false
      }
     }
@@ -391391,14 +391510,14 @@
    "onAgain": {
     "turn": {
      "color": "White",
-     "left": 300,
+     "left": 240,
      "running": false
     }
    },
    "said": [
     "[MTG] Turn timer off.",
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
-    "[MTG] Turn timer on: 5:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 4:40 left."
+    "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes.",
+    "[MTG] Turn timer on: 4:00 a turn, 30 s for each OK or Resolve (your own Resolve holds your turn clock 30 s, plus 15, 7, 3, then 0 s as new things go on the stack), 2:00 for each choice (the turn clock waits for both), one more minute if everyone else agrees; at 0:20 or less, More time (mtg time 1|2|3) asks them for 1 to 3 minutes. Blue: 3:40 left."
    ]
   }
  },

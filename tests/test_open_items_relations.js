@@ -56,6 +56,9 @@ function covers(cost, pool) {
   for (const x of symsOf(cost)) {
     if (/^\d+$/.test(x)) generic += Number(x);
     else if ((left[x] || 0) > 0) left[x]--;
+    // (a hybrid {W/B} by either colour, a {2/B} by its colour: enough for these sources of one colour each)
+    else if (/^[WUBRG]\/[WUBRG]$/.test(x) && x.split("/").some((c) => (left[c] || 0) > 0)) left[x.split("/").find((c) => (left[c] || 0) > 0)]--;
+    else if (/^2\/[WUBRG]$/.test(x) && (left[x[2]] || 0) > 0) left[x[2]]--;
     else return false;
   }
   return Object.values(left).reduce((n, v) => n + v, 0) >= generic;
@@ -165,13 +168,17 @@ async function smartPayRelations() {
       ok(`pay R7: one source fewer is still Forge's (${f}F ${p}P ${s}S, without #${k})`, fewer.how === "forge" && fewer.taps.length === 0, J(fewer));
     }
   }
-  // R7b: a cost the bridge can't plan (hybrid, X, Phyrexian, snow) is Forge's whatever the sources (precondition: the
-  // same sources pay the plain cost)
+  // R7b: a cost the bridge can't plan (X, Phyrexian, snow) is Forge's whatever the sources (precondition: the same
+  // sources pay the plain cost); a hybrid {W/B} and a monohybrid {2/B} are planned (Reaper King, 2026-12-11)
   const many = lands(3, 3, 3);
   ok("pay R7b precondition: {1}{B} is planned with these sources", (await payPlan({ cost: "{1}{B}", acts: many })).how === "own");
-  for (const odd of ["{1}{W/B}", "{X}{B}", "{1}{B/P}", "{S}{B}", "{2/B}"]) {
+  for (const odd of ["{X}{B}", "{1}{B/P}", "{S}{B}"]) {
     const r = await payPlan({ cost: odd, acts: many });
     ok(`pay R7b: ${odd} goes to Forge's auto-pay`, r.how === "forge" && r.taps.length === 0, J(r));
+  }
+  for (const hy of ["{1}{W/B}", "{2/B}"]) {
+    const r = await payPlan({ cost: hy, acts: many });
+    ok(`pay R7b: ${hy} is planned by the bridge, a Swamp or Plains for the hybrid and no Forest (the hand's colour)`, r.how === "own" && r.taps.length === (hy === "{2/B}" ? 1 : 2) && !tapColours(r, many).includes("G"), J(r));
   }
   // R7c: a source with a cost beyond {T}, or making two mana, is never tapped by the bridge (it plans around it)
   for (const odd of [{ cost: "{T}, Pay 1 life" }, { cost: "{1}, {T}" }, { producedMana: [{ amount: 2, color: "B" }] }, { type: "activateAbility", isManaAbility: false }]) {
