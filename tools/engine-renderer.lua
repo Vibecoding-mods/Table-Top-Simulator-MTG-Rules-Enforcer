@@ -209,6 +209,39 @@ function engineDispose(o)
     end })
 end
 
+-- Does object o show a picture (not the plain Magic back) that board card c's new object will show too? A two-faced
+-- card changing face on the table (a transform, a rewind across one, cast from the hand) gets an object with the same
+-- pictures, often turned round (face <-> back).
+function engineSharesPicture(o, c)
+  local okCo, cur = pcall(function() return o.getCustomObject() end)
+  if not okCo or type(cur) ~= "table" then return false end
+  local face, back = c.n == nil and ENGINE_BACK or (c.f or ENGINE_BACK), c.b or ENGINE_BACK
+  for _, u in ipairs({ cur.face, cur.back }) do
+    if u ~= nil and u ~= ENGINE_BACK and (u == face or u == back) then return true end
+  end
+  return false
+end
+-- The old object of card <id> being replaced by one with the same pictures: hidden at once (no buttons, so no badge
+-- floats where it was) and thrown away only once the new object is there and a moment has passed. Real TTS drew
+-- nothing for a new card whose pictures were those of one removed as it arrived, the same pictures turned round: Neo
+-- Exdeath after its transform, live 2026-12-11 (only its 13/3 badge showed), as a card turned to state 2 on the playmat
+-- did (docs/card-other-side-spec.md, 2026-12-08). Its GM notes are no engine card's meanwhile: the watchers leave it be.
+function engineRetire(o, id)
+  if o == nil or o.isDestroyed() then return end
+  o.setGMNotes("engineretired")
+  o.highlightOff()
+  o.clearContextMenu()
+  o.clearButtons()
+  hideTrash(o)
+  o.setLock(true)
+  o.setPosition(TRASH_SPOT + Vector(0, 6, 0))
+  local function gone() if not o.isDestroyed() and o.getGMNotes() == "engineretired" then engineDispose(o) end end
+  Wait.condition(function() Wait.time(gone, 2) end, function()
+    local n = engineObjs[id]
+    return engineSpawning[id] == nil and n ~= nil and n ~= o
+  end, 10, gone)
+end
+
 local FLAT = { posX = 0, posY = 0, posZ = 0, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 }
 -- The one builder of an engine card's data (what TTS spawns). how: nil, a card on its own (locked, tagged "engine");
 -- "inside", a member of a graveyard or exile pile deck; "search", a member of the library deck during a search, with
@@ -660,8 +693,11 @@ local function place(c, pos, rot, seen, handColor, meta)
   local o = engineObjs[c.id]
   if o ~= nil and (o.isDestroyed() or not engineSameCard(o, c) or (c.f ~= nil and engineFace[c.id] ~= engineFaceKey(c))) then
     -- the card changed identity (transformed, turned face up, ...) or its back (a double-faced card shows the plain
-    -- back in a hand and its other face elsewhere): replace it
-    if not o.isDestroyed() then engineDispose(o) end
+    -- back in a hand and its other face elsewhere): replace it (the old object kept out of sight until the new one is
+    -- there when they share a picture, engineRetire)
+    if not o.isDestroyed() then
+      if engineSharesPicture(o, c) then engineRetire(o, c.id) else engineDispose(o) end
+    end
     engineObjs[c.id], o = nil, nil
   end
   if o == nil then
@@ -4680,7 +4716,7 @@ local function sweepEngineCards()
       if o ~= current then o.setGMNotes("enginetrash-old") Wait.frames(function() if not o.isDestroyed() then o.destruct() end end, 2) end
     -- library placeholders too: one left lying on the library spot got merged into the player's deck put back there
     elseif engineIsBundleObject(gm) then -- (the effect and sound bundles are the table's: kept)
-    elseif gm:find("^engine:") or gm == "enginetrash" or gm == "libcard" then engineDispose(o)
+    elseif gm:find("^engine:") or gm == "enginetrash" or gm == "engineretired" or gm == "libcard" then engineDispose(o)
     elseif o.type == "Deck" then
       -- and a deck of nothing but library placeholders, which has no GM notes of its own: TTS made one of cards added
       -- to a library together (the libAdd path before 2026-11-06) and it lay on the library after a reset

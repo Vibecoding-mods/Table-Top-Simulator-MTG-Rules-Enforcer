@@ -75,6 +75,14 @@ handling switched off. Those cards already show their other face on their back, 
 flip them (F) to read the other side; a flipped commander still casts the side it shows. Cards in your hand keep the
 State button, because their back has to stay the plain Magic back for the other players.
 
+## A transformed card stays visible (2026-12-11)
+
+In a real game Neo Exdeath turned invisible on the battlefield right after Exdeath transformed: only its 13/3 badge was
+left, floating on the mat. A transform swaps the card for a new one with the same two pictures the other way round, and
+the old one used to be thrown away at the very moment the new one appeared, which real TTS can draw as nothing. Now the
+old card is hidden first (no badges on it) and thrown away a couple of seconds later, once the new one is there. The
+same goes for a rewind that undoes a transform, and for a two-faced card cast from the hand.
+
 ## Cards stuck together into a deck of their own (2026-12-05)
 
 If loose engine cards land on each other, TTS merges them into a deck with no name. The table used to miss them: it only

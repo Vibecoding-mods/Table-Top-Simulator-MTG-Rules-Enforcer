@@ -45,6 +45,13 @@ hovering). Each state is a full object of its own, with its own picture and back
   already its other face (battlefield, command zone) gets one state and is flipped to read it; `engineShownSide` reads
   a turned-over one-state card as its other side. Left open: deleting a hand card's state-2 object also hid the cards
   with its pictures once in testing.
+- **Changed 2026-12-11: a changed face keeps the old object a moment.** A transform (or a rewind across one, or a
+  hand card cast) replaces the card's object by one with the same pictures, often turned round. Live, Neo Exdeath drew
+  as nothing after its transform on the playmat; only its 13/3 badge showed. The table now hides the old object at once
+  (no buttons, `engineRetire`) and puts it in the trash only once the new one is there and 2 s have passed, instead of
+  in the frame the new one arrives (`engineSharesPicture`: any picture but the plain back in common). Replaying that
+  game's table messages on the fake TTS kept one visible object; the rewinds after the transform never touched it.
+  `tests/test_table_transform_swap.js`.
 - The shown state drives the click: `engineMeta`/`engineFace` record which face is up; a cast click on a card in
   state 2 picks the back-face play option ("(back face)", `backFaceLand`, the MDFC's back), in state 1 the front's.
   If the shown side can't be cast right now, the table says so ("Tibalt, Cosmic Impostor can't be cast right now")
