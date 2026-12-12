@@ -99,15 +99,16 @@ const hoverOf = (c) => (c.b || []).find((b) => b.label === "" && b.tip) || {};
   ok("one colour: the other five are at opacity 0 (alpha 0, hidden from all) with no number", others.length === 5 && others.every((c) => c.a === 0 && c.hidden > 0 && c.b.length === 0), JSON.stringify(others.map((c) => [c.k, c.a, c.hidden, c.b.length])));
   ok("one colour: none of the six can be picked up or clicked (not interactable, locked)", green.every((c) => c.inter === false && c.lock === true), JSON.stringify(green.map((c) => [c.k, c.inter, c.lock])));
   ok("one colour: no chips on the life counter (the counters show the pool)", Number(valueOf(r, "chips green")) === 0, valueOf(r, "chips green"));
-  // (the token row, 2026-12-11: on the table just off Blue's mat on the middle side, W first on the life counter's
+  // (the token row: on Blue's mat along its near edge below the land row (2026-12-12), W first on the life counter's
   // side, a fixed step apart; where on every seat of both tables, and clear of what, is tests/test_table_floating_mana.js
   // "tokens")
   const tr = save.ObjectStates.find((o) => o.GUID === TRACKER.Blue).Transform;
   const xs = green.map((c) => c.x), steps = xs.slice(1).map((x, i) => x - xs[i]);
-  ok("slots: a row of six in W U B R G C order away from the life counter, a fixed step apart, whether it has mana or not", green.length === 6
-    && green.map((c) => c.k).join("") === ORDER.join("") && steps.every((d) => Math.abs(d - steps[0]) < 0.01 && Math.sign(d) === Math.sign(xs[0] - tr.posX) && Math.abs(d) > 1.5)
-    && green.every((c) => Math.abs(c.z - green[0].z) < 0.01), JSON.stringify(green.map((c) => [c.k, c.x.toFixed(2), c.z.toFixed(2)])));
-  ok("slots: the row lies between Blue's mat (its edge at z 5.03) and the middle line", green.every((c) => c.z > 1.6 && c.z < 5.03 - 0.75), JSON.stringify(green.map((c) => c.z)));
+  ok("slots: a row of six in W U B R G C order, W on the life counter's side, a fixed step apart, whether it has mana or not", green.length === 6
+    && green.map((c) => c.k).join("") === ORDER.join("") && steps.every((d) => Math.abs(d - steps[0]) < 0.01 && Math.abs(d) > 1.5)
+    && Math.abs(xs[0] - tr.posX) < Math.abs(xs[5] - tr.posX) && green.every((c) => Math.abs(c.z - green[0].z) < 0.01), JSON.stringify(green.map((c) => [c.k, c.x.toFixed(2), c.z.toFixed(2)])));
+  // (2026-12-12, the box the user drew: on Blue's mat along its near edge; the mat runs z 5.03 to 5.03 + 20.75)
+  ok("slots: the row lies on Blue's mat within 2 of its near edge (z 25.78)", green.every((c) => c.z + 0.75 <= 25.78 && c.z + 0.75 > 25.78 - 2), JSON.stringify(green.map((c) => c.z)));
   // (the sim's model is 2 x 2 at scale 1, getBoundsNormalized)
   ok("slots: each counter a 1.5-wide token", green.length === 6 && green.every((c) => Math.abs(2 * c.s - 1.5) < 1e-9), JSON.stringify(green.map((c) => [c.k, c.s])));
   // (against each tracker's own turn from the save, not a literal 0: a seat whose tracker is turned, White's, would fail a counter that never rotates)

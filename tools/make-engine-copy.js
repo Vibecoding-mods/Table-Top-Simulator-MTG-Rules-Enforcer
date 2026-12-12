@@ -1184,6 +1184,29 @@ guard("Dungeon tokens", "function spawnTokens", ["spawnTokens"], { silent: true,
 
 // No save Note: TTS shows it on screen over the table.
 
+// Over-range text colours on the original counters (2026-12-12): the commander-damage trackers, the life counters and
+// the command zones' tax labels give their text alpha 15..100 (and the shadow {0.1,0.1,0.1,95}) where TTS takes 0..1.
+// The author meant percent (100 full, 50 half, 20 faint: the life counter's "40", its arrows, its [R]). Text given far
+// over full brightness is the one thing these three share and no other piece does, and all three showed as giant
+// glowing numbers on one player's screen (2026-10-31, a guest; 2026-12-12, the host), with nothing changed in the table
+// and a restart curing it. Every such alpha is now that percent of 1 (100 -> 1, 95 -> 0.95, 50 -> 0.5, 20 -> 0.2).
+{
+  const KINDS = [["commander damage", "s_color = {0.1, 0.1, 0.1, 95}"], ["life counter", "ref_type = 'life'"], ["command zone tax", "bcolor[4] = 100"]];
+  const counts = {};
+  for (const o of allObjects(save.ObjectStates)) {
+    const L = o.LuaScript || "";
+    const kind = KINDS.find(([, mark]) => L.includes(mark));
+    if (!kind) continue;
+    const fixed = L.replace(/(\{\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*)(\d+(?:\.\d+)?)(\s*\})/g, (m, a, n, b) => (Number(n) > 1 ? `${a}${Math.min(Number(n) / 100, 1)}${b}` : m))
+      .replace("bcolor[4] = 100", "bcolor[4] = 1 " + TAG + " over-range alpha");
+    if (fixed !== L) { o.LuaScript = fixed; counts[kind[0]] = (counts[kind[0]] || 0) + 1; }
+  }
+  const left = [...allObjects(save.ObjectStates)].filter((o) => KINDS.some(([, m]) => (o.LuaScript || "").includes(m)) && /\{\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*(?:[2-9]|\d{2,})(?:\.\d+)?\s*\}/.test(o.LuaScript)).length;
+  const good = (counts["commander damage"] || 0) > 0 && (counts["life counter"] || 0) > 0 && left === 0;
+  report.push(`${good ? "OK  " : "FAIL"} counter text colours in range: ${KINDS.map(([k]) => `${k} ${counts[k] || 0}`).join(", ")}${left ? `, ${left} still over range` : ""}`);
+  if (!good) process.exitCode = 1;
+}
+
 // Hand counters relabel themselves every second even when the count is the same (two a seat: 8 UI rebuilds a second
 // all game on four seats). Only relabel when the number changes.
 {

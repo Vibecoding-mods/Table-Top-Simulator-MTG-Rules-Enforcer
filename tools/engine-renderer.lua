@@ -8042,6 +8042,83 @@ Wait.time(function()
   end
 end, 2, -1)
 
+-- ───────── counter watcher (2026-12-12) ─────────
+-- The original table's counters (life counters, commander-damage trackers, command zones' tax labels) showed as giant
+-- glowing numbers on one player's screen, 2026-10-31 (a guest) and 2026-12-12 (the host), and no code was found that
+-- resizes them. Every ENGINE_WATCH.every s in engine mode each one's size, tilt and its buttons' sizes are compared with
+-- how it first looked this load. A change goes to the table log (tmp/table-log.log, "counter watch": what changed,
+-- from what, where the object is), at most once a `quiet` s per object, and is put back (its
+-- scale, each button's scale). Nothing logged while the giant numbers show = the objects are as they were, so it is
+-- TTS drawing them wrong, not the table. Where it moves (Standard puts the trackers under the table) isn't watched.
+ENGINE_WATCH = { every = 5, quiet = 60 }
+engineWatchBase, engineWatchSaid = {}, {}
+function engineWatchList()
+  local out = {}
+  for c, g in pairs(TABLE_PROFILE.life or {}) do out[#out + 1] = { g = g, what = "life counter " .. tostring(c) } end
+  for c, list in pairs(TABLE_PROFILE.tax or {}) do
+    for i, g in ipairs(list) do out[#out + 1] = { g = g, what = "commander tax " .. tostring(c) .. " " .. i } end
+  end
+  for c, row in pairs(TABLE_PROFILE.cmdDamage or {}) do
+    for from, g in pairs(row) do out[#out + 1] = { g = g, what = "commander damage " .. tostring(c) .. " from " .. tostring(from) } end
+  end
+  return out
+end
+-- how object o looks: { s = its scale, tilt = its x and z turn, b = its buttons' distinct scales, n = how many buttons,
+-- each = each button's scale in order, key = scale, tilt and b as one text }
+function engineWatchLook(o)
+  local s, r = o.getScale(), o.getRotation()
+  local look = { s = { s.x, s.y, s.z }, b = {}, n = 0, each = {} }
+  local seen = {}
+  for _, b in ipairs(o.getButtons() or {}) do
+    look.n = look.n + 1
+    local bs = b.scale or {}
+    local v = { bs.x or bs[1] or 1, bs.y or bs[2] or 1, bs.z or bs[3] or 1 }
+    look.each[look.n] = v
+    local k = string.format("%.3f/%.3f/%.3f", v[1], v[2], v[3])
+    if not seen[k] then seen[k] = true look.b[#look.b + 1] = k end
+  end
+  table.sort(look.b)
+  look.tilt = string.format("%.0f %.0f", (r.x or 0) % 360, (r.z or 0) % 360)
+  look.key = string.format("scale %.3f,%.3f,%.3f tilt %s buttons %s", s.x, s.y, s.z, look.tilt, table.concat(look.b, " "))
+  return look
+end
+function engineWatchCheck()
+  if ENGINE_MODE ~= true then return end
+  for _, w in ipairs(engineWatchList()) do
+    local o = getObjectFromGUID(w.g)
+    if o ~= nil then
+      local look = engineWatchLook(o)
+      local base = engineWatchBase[w.g]
+      -- (its first look is taken once it has buttons: a counter seen before its script built them isn't a change)
+      if base == nil or base.n == 0 then
+        engineWatchBase[w.g] = look
+      elseif look.n > 0 and base.key ~= look.key then -- (none at all: being rebuilt, not grown)
+        if (engineWatchSaid[w.g] or -1e9) + ENGINE_WATCH.quiet <= os.clock() then
+          engineWatchSaid[w.g] = os.clock()
+          local p = o.getPosition()
+          engineTableLog("-", string.format("counter watch: %s (%s) changed: %s, was %s; at %.1f,%.1f,%.1f",
+            w.what, w.g, look.key, base.key, p.x, p.y, p.z))
+        end
+        local bs = base.s
+        if math.abs(look.s[1] - bs[1]) > 0.001 or math.abs(look.s[2] - bs[2]) > 0.001 or math.abs(look.s[3] - bs[3]) > 0.001 then
+          o.setScale({ bs[1], bs[2], bs[3] })
+        end
+        -- (each button back to its size, while it has as many buttons as it had: a script that rebuilt them differently
+        -- is only logged)
+        if look.n == base.n then
+          for i, v in ipairs(base.each) do
+            local now = look.each[i]
+            if now and (math.abs(now[1] - v[1]) > 0.001 or math.abs(now[2] - v[2]) > 0.001 or math.abs(now[3] - v[3]) > 0.001) then
+              pcall(function() o.editButton({ index = i - 1, scale = { v[1], v[2], v[3] } }) end)
+            end
+          end
+        end
+      end
+    end
+  end
+end
+Wait.time(function() pcall(engineWatchCheck) end, ENGINE_WATCH.every, -1)
+
 -- Flick containment (2026-10-23): a card you may move (your battlefield and command zone, or a card a question asks
 -- someone to click) can be flicked or thrown, and TTS reports neither as a drop: Blue knocked cards across the table
 -- and into the other player's hand. Five times a second, each such card that nobody holds, that isn't on its way
