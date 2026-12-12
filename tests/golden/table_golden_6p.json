@@ -495,7 +495,7 @@
      "f45 \"UI.setAttributes\" \"eng_opt_White_30\" {active=\"false\"}",
      "f45 \"UI.setAttribute\" \"eng_phase_White\" \"active\" \"true\"",
      "f45 \"UI.setAttribute\" \"eng_phasebg_White\" \"active\" \"true\"",
-     "f45 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f45 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f45 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"true\"",
      "f45 \"UI.setValue\" \"eng_hint_White\" \"Thinking...\"",
      "f45 \"UI.setAttributes\" \"eng_big_White\" {active=\"false\",color=\"#e8711a\",fontSize=\"26\",text=\" \",textColor=\"#fffffE\",tooltip=\"\"}",
@@ -746,7 +746,7 @@
      "f102 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f102 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f102 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - upkeep - priority: PlayerWhite\"",
-     "f102 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f102 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 3'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f102 \"UI.setValue\" \"eng_banner_White\" \"AI 3'S TURN\"",
      "f102 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
      "f102 \"UI.setAttribute\" \"eng_banner_White\" \"outline\" \"#0b1a3aE0\"",
@@ -1065,7 +1065,7 @@
      "f120 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f120 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f120 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - draw - priority: PlayerWhite\"",
-     "f120 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f120 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f124 \"setLock\" obj:s00029 false",
      "f124 \"setPosition\" obj:s00029 V(26.671,4.723,-35)",
      "f124 \"setRotation\" obj:s00029 V(0,180,0)",
@@ -1086,7 +1086,7 @@
      "f132 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f132 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f132 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - main1 - priority: PlayerWhite\"",
-     "f132 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
+     "f132 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
      "f133 \"setLock\" obj:s00030 false",
      "f133 \"setPosition\" obj:s00030 V(26.671,4.723,-35)",
      "f133 \"setRotation\" obj:s00030 V(0,180,0)",
@@ -1109,7 +1109,7 @@
      "f144 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f144 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f144 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - combatBegin - priority: PlayerWhite\"",
-     "f144 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f144 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1153,7 +1153,7 @@
      "f162 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f162 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f162 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - main2 - priority: PlayerWhite\"",
-     "f162 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f162 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -1163,7 +1163,7 @@
      "f168 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f168 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f168 \"UI.setValue\" \"eng_status_White\" \"AI 3's 1st turn (game turn 1) - endOfTurn - priority: PlayerWhite\"",
-     "f168 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
+     "f168 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
      "f169 \"setLock\" obj:s00034 false",
      "f169 \"setPosition\" obj:s00034 V(26.671,4.723,-35)",
      "f169 \"setRotation\" obj:s00034 V(0,180,0)"
@@ -1182,7 +1182,7 @@
      "f180 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f180 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f180 \"UI.setValue\" \"eng_status_White\" \"AI 4's 1st turn (game turn 2) - upkeep - priority: PlayerWhite\"",
-     "f180 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f180 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 4'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f180 \"UI.setValue\" \"eng_banner_White\" \"AI 4'S TURN\""
     ]
    },
@@ -1200,7 +1200,7 @@
      "f192 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f192 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f192 \"UI.setValue\" \"eng_status_White\" \"AI 4's 1st turn (game turn 2) - draw - priority: PlayerWhite\"",
-     "f192 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f192 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 4'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1217,7 +1217,7 @@
      "f204 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f204 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f204 \"UI.setValue\" \"eng_status_White\" \"AI 4's 1st turn (game turn 2) - main1 - priority: PlayerWhite\"",
-     "f204 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f204 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1258,7 +1258,7 @@
      "f228 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f228 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f228 \"UI.setValue\" \"eng_status_White\" \"AI 4's 1st turn (game turn 2) - combatBegin - priority: PlayerWhite\"",
-     "f228 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
+     "f228 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
      "f229 \"setGMNotes\" obj:s00079 \"enginetrash\"",
      "f229 \"highlightOff\" obj:s00079",
      "f229 \"setInvisibleTo\" obj:s00079 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Green\",5=\"Blue\",6=\"Purple\",7=\"Grey\",8=\"Black\"}",
@@ -1296,7 +1296,7 @@
      "f246 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f246 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f246 \"UI.setValue\" \"eng_status_White\" \"AI 4's 1st turn (game turn 2) - main2 - priority: PlayerWhite\"",
-     "f246 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f246 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -1306,7 +1306,7 @@
      "f252 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f252 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f252 \"UI.setValue\" \"eng_status_White\" \"AI 4's 1st turn (game turn 2) - endOfTurn - priority: PlayerWhite\"",
-     "f252 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f252 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -1322,7 +1322,7 @@
      "f264 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f264 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f264 \"UI.setValue\" \"eng_status_White\" \"AI 5's 1st turn (game turn 3) - upkeep - priority: PlayerWhite\"",
-     "f264 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f264 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 5'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f264 \"UI.setValue\" \"eng_banner_White\" \"AI 5'S TURN\""
     ]
    },
@@ -1341,7 +1341,7 @@
      "f276 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f276 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f276 \"UI.setValue\" \"eng_status_White\" \"AI 5's 1st turn (game turn 3) - draw - priority: PlayerWhite\"",
-     "f276 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f276 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 5'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f282 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"ms\\\\\\\":0,\\\\\\\"problems\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"step\\\\\\\":\\\\\\\"draw\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"check\\\\\\\",\\\\\\\"turn\\\\\\\":3}\\\",\\\"t\\\":\\\"check\\\"}\""
     ]
    },
@@ -1359,7 +1359,7 @@
      "f288 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f288 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f288 \"UI.setValue\" \"eng_status_White\" \"AI 5's 1st turn (game turn 3) - main1 - priority: PlayerWhite\"",
-     "f288 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f288 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1375,7 +1375,7 @@
      "f300 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f300 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f300 \"UI.setValue\" \"eng_status_White\" \"AI 5's 1st turn (game turn 3) - combatBegin - priority: PlayerWhite\"",
-     "f300 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f300 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1428,7 +1428,7 @@
      "f324 \"spawnObjectData\" \"Card\" obj:s00084 \"Sol Ring\\\nOn the stack\\\n0CMC\" V(29.46,3.4,14.87) 0 301700 \"3017\"",
      "f324 \"createButton\" obj:2ee5fb \"SPELLS THIS\\\nTURN: 1 (STORM 1)\" \"0.04,0.20,0.05\" \"at -0.20,0.05,2.56\"",
      "f324 \"UI.setValue\" \"eng_status_White\" \"AI 5's 1st turn (game turn 3) - main2 - priority: PlayerWhite\\\nStack (top first): Sol Ring\"",
-     "f324 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f324 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f326 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/d/f/df1b01b9-e654-1a1f-c95c-11950b494eea.jpg\""
     ]
    },
@@ -1470,7 +1470,7 @@
      "f348 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f348 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f348 \"UI.setValue\" \"eng_status_White\" \"AI 5's 1st turn (game turn 3) - endOfTurn - priority: PlayerWhite\"",
-     "f348 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f348 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -1489,7 +1489,7 @@
      "f360 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f360 \"removeButton\" obj:2ee5fb 0",
      "f360 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - upkeep - priority: PlayerWhite\"",
-     "f360 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f360 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f360 \"UI.setValue\" \"eng_banner_White\" \"YOUR TURN\"",
      "f360 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#FFD27A\"",
      "f360 \"UI.setAttribute\" \"eng_banner_White\" \"outline\" \"#2a1600E0\"",
@@ -1517,7 +1517,7 @@
      "f378 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f378 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f378 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - draw - priority: PlayerWhite\"",
-     "f378 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f378 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f380 \"setPositionSmooth\" obj:s00086 V(26.671,4.723,-35)",
      "f380 \"setGMNotes\" obj:s00087 \"enginetrash\"",
      "f380 \"highlightOff\" obj:s00087",
@@ -1544,7 +1544,7 @@
      "f390 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f390 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f390 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - main1 - priority: PlayerWhite\"",
-     "f390 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f390 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1642,7 +1642,7 @@
      "f432 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f432 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f432 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - combatBegin - priority: PlayerWhite\"",
-     "f432 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#7CFC9A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f432 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#7CFC9A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1671,7 +1671,7 @@
      "f450 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f450 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f450 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - main2 - priority: PlayerWhite\"",
-     "f450 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f450 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f456 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"false\""
     ]
    },
@@ -1682,7 +1682,7 @@
      "f456 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f456 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f456 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 1st turn (game turn 4) - endOfTurn - priority: PlayerWhite\"",
-     "f456 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f456 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -1702,7 +1702,7 @@
      "f468 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f468 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f468 \"UI.setValue\" \"eng_status_White\" \"AI 1's 1st turn (game turn 5) - upkeep - priority: PlayerWhite\"",
-     "f468 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f468 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 1'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f468 \"UI.setValue\" \"eng_banner_White\" \"AI 1'S TURN\"",
      "f468 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
      "f468 \"UI.setAttribute\" \"eng_banner_White\" \"outline\" \"#0b1a3aE0\""
@@ -1722,7 +1722,7 @@
      "f480 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f480 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f480 \"UI.setValue\" \"eng_status_White\" \"AI 1's 1st turn (game turn 5) - draw - priority: PlayerWhite\"",
-     "f480 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f480 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 1'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1739,7 +1739,7 @@
      "f492 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f492 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f492 \"UI.setValue\" \"eng_status_White\" \"AI 1's 1st turn (game turn 5) - main1 - priority: PlayerWhite\"",
-     "f492 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f492 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1755,7 +1755,7 @@
      "f504 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f504 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f504 \"UI.setValue\" \"eng_status_White\" \"AI 1's 1st turn (game turn 5) - combatBegin - priority: PlayerWhite\"",
-     "f504 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f504 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1793,7 +1793,7 @@
      "f522 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f522 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f522 \"UI.setValue\" \"eng_status_White\" \"AI 1's 1st turn (game turn 5) - main2 - priority: PlayerWhite\"",
-     "f522 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f522 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -1803,7 +1803,7 @@
      "f528 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f528 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f528 \"UI.setValue\" \"eng_status_White\" \"AI 1's 1st turn (game turn 5) - endOfTurn - priority: PlayerWhite\"",
-     "f528 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
+     "f528 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
      "f529 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"false\""
     ]
    },
@@ -1821,7 +1821,7 @@
      "f540 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f540 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f540 \"UI.setValue\" \"eng_status_White\" \"AI 2's 1st turn (game turn 6) - upkeep - priority: PlayerWhite\"",
-     "f540 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f540 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 2'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f540 \"UI.setValue\" \"eng_banner_White\" \"AI 2'S TURN\"",
      "f540 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"true\""
     ]
@@ -1840,7 +1840,7 @@
      "f552 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f552 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f552 \"UI.setValue\" \"eng_status_White\" \"AI 2's 1st turn (game turn 6) - draw - priority: PlayerWhite\"",
-     "f552 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f552 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 2'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f558 \"UI.setAttribute\" \"eng_pop\" \"active\" \"false\""
     ]
    },
@@ -1858,7 +1858,7 @@
      "f564 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f564 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f564 \"UI.setValue\" \"eng_status_White\" \"AI 2's 1st turn (game turn 6) - main1 - priority: PlayerWhite\"",
-     "f564 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f564 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1874,7 +1874,7 @@
      "f576 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f576 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f576 \"UI.setValue\" \"eng_status_White\" \"AI 2's 1st turn (game turn 6) - combatBegin - priority: PlayerWhite\"",
-     "f576 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f576 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1894,7 +1894,7 @@
      "f588 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f588 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f588 \"UI.setValue\" \"eng_status_White\" \"AI 2's 1st turn (game turn 6) - main2 - priority: PlayerWhite\"",
-     "f588 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f588 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f589 \"setGMNotes\" obj:s00090 \"enginetrash\"",
      "f589 \"highlightOff\" obj:s00090",
      "f589 \"setInvisibleTo\" obj:s00090 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Green\",5=\"Blue\",6=\"Purple\",7=\"Grey\",8=\"Black\"}",
@@ -1914,7 +1914,7 @@
      "f594 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f594 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f594 \"UI.setValue\" \"eng_status_White\" \"AI 2's 1st turn (game turn 6) - endOfTurn - priority: PlayerWhite\"",
-     "f594 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f594 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 1</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -1931,7 +1931,7 @@
      "f606 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f606 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f606 \"UI.setValue\" \"eng_status_White\" \"AI 3's 2nd turn (game turn 7) - upkeep - priority: PlayerWhite\"",
-     "f606 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f606 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 3'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f606 \"UI.setValue\" \"eng_banner_White\" \"AI 3'S TURN\""
     ]
    },
@@ -1949,7 +1949,7 @@
      "f618 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f618 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f618 \"UI.setValue\" \"eng_status_White\" \"AI 3's 2nd turn (game turn 7) - draw - priority: PlayerWhite\"",
-     "f618 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f618 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1966,7 +1966,7 @@
      "f630 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f630 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f630 \"UI.setValue\" \"eng_status_White\" \"AI 3's 2nd turn (game turn 7) - main1 - priority: PlayerWhite\"",
-     "f630 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f630 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -1982,7 +1982,7 @@
      "f642 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f642 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f642 \"UI.setValue\" \"eng_status_White\" \"AI 3's 2nd turn (game turn 7) - combatBegin - priority: PlayerWhite\"",
-     "f642 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
+     "f642 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
      "f648 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"ms\\\\\\\":0,\\\\\\\"problems\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"step\\\\\\\":\\\\\\\"combatBegin\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"check\\\\\\\",\\\\\\\"turn\\\\\\\":7}\\\",\\\"t\\\":\\\"check\\\"}\""
     ]
    },
@@ -2002,7 +2002,7 @@
      "f654 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f654 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f654 \"UI.setValue\" \"eng_status_White\" \"AI 3's 2nd turn (game turn 7) - main2 - priority: PlayerWhite\"",
-     "f654 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f654 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f655 \"setGMNotes\" obj:s00092 \"enginetrash\"",
      "f655 \"highlightOff\" obj:s00092",
      "f655 \"setInvisibleTo\" obj:s00092 {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Green\",5=\"Blue\",6=\"Purple\",7=\"Grey\",8=\"Black\"}",
@@ -2022,7 +2022,7 @@
      "f660 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f660 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f660 \"UI.setValue\" \"eng_status_White\" \"AI 3's 2nd turn (game turn 7) - endOfTurn - priority: PlayerWhite\"",
-     "f660 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f660 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -2039,7 +2039,7 @@
      "f672 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f672 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f672 \"UI.setValue\" \"eng_status_White\" \"AI 4's 2nd turn (game turn 8) - upkeep - priority: PlayerWhite\"",
-     "f672 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f672 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 4'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f672 \"UI.setValue\" \"eng_banner_White\" \"AI 4'S TURN\""
     ]
    },
@@ -2057,7 +2057,7 @@
      "f684 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f684 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f684 \"UI.setValue\" \"eng_status_White\" \"AI 4's 2nd turn (game turn 8) - draw - priority: PlayerWhite\"",
-     "f684 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f684 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 4'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2074,7 +2074,7 @@
      "f696 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f696 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f696 \"UI.setValue\" \"eng_status_White\" \"AI 4's 2nd turn (game turn 8) - main1 - priority: PlayerWhite\"",
-     "f696 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f696 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2090,7 +2090,7 @@
      "f708 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f708 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f708 \"UI.setValue\" \"eng_status_White\" \"AI 4's 2nd turn (game turn 8) - combatBegin - priority: PlayerWhite\"",
-     "f708 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f708 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2145,7 +2145,7 @@
      "f732 \"spawnObjectData\" \"Card\" obj:s00096 \"Springheart Nantuko\\\nOn the stack\\\n0CMC\" V(0.068,3.4,14.87) 0 300100 \"3001\"",
      "f732 \"createButton\" obj:395037 \"SPELLS THIS\\\nTURN: 1 (STORM 1)\" \"0.04,0.20,0.05\" \"at 0.20,0.05,2.56\"",
      "f732 \"UI.setValue\" \"eng_status_White\" \"AI 4's 2nd turn (game turn 8) - main2 - priority: PlayerWhite\\\nStack (top first): Springheart Nantuko\"",
-     "f732 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f732 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f734 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://steamusercontent-a.akamaihd.net/ugc/1647720103762682461/35EF6E87970E2A5D6581E7D96A99F8A575B7A15F/\""
     ]
    },
@@ -2206,7 +2206,7 @@
      "f762 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f762 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f762 \"UI.setValue\" \"eng_status_White\" \"AI 4's 2nd turn (game turn 8) - endOfTurn - priority: PlayerWhite\"",
-     "f762 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
+     "f762 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
      "f768 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"false\""
     ]
    },
@@ -2225,7 +2225,7 @@
      "f774 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f774 \"removeButton\" obj:395037 0",
      "f774 \"UI.setValue\" \"eng_status_White\" \"AI 5's 2nd turn (game turn 9) - upkeep - priority: PlayerWhite\"",
-     "f774 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f774 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 5'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f774 \"UI.setValue\" \"eng_banner_White\" \"AI 5'S TURN\"",
      "f774 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"true\""
     ]
@@ -2245,7 +2245,7 @@
      "f786 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f786 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f786 \"UI.setValue\" \"eng_status_White\" \"AI 5's 2nd turn (game turn 9) - draw - priority: PlayerWhite\"",
-     "f786 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f786 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 5'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2262,7 +2262,7 @@
      "f798 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f798 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f798 \"UI.setValue\" \"eng_status_White\" \"AI 5's 2nd turn (game turn 9) - main1 - priority: PlayerWhite\"",
-     "f798 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f798 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2278,7 +2278,7 @@
      "f810 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f810 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f810 \"UI.setValue\" \"eng_status_White\" \"AI 5's 2nd turn (game turn 9) - combatBegin - priority: PlayerWhite\"",
-     "f810 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f810 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2316,7 +2316,7 @@
      "f828 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f828 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f828 \"UI.setValue\" \"eng_status_White\" \"AI 5's 2nd turn (game turn 9) - main2 - priority: PlayerWhite\"",
-     "f828 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f828 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -2332,7 +2332,7 @@
      "f840 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f840 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f840 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - upkeep - priority: PlayerWhite\\\nWaiting for you: untap (press Untap)\"",
-     "f840 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f840 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f840 \"UI.setValue\" \"eng_banner_White\" \"YOUR TURN\"",
      "f840 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#FFD27A\"",
      "f840 \"UI.setAttribute\" \"eng_banner_White\" \"outline\" \"#2a1600E0\""
@@ -2358,7 +2358,7 @@
      "f858 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f858 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f858 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - draw - priority: PlayerWhite\\\nWaiting for you: draw 1 (click your library or press Draw), untap (press Untap)\"",
-     "f858 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f858 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2372,7 +2372,7 @@
      "f870 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f870 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f870 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - main1 - priority: PlayerWhite\\\nWaiting for you: draw 1 (click your library or press Draw), untap (press Untap)\"",
-     "f870 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f870 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -2480,7 +2480,7 @@
      "f906 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f906 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f906 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - combatBegin - priority: PlayerWhite\"",
-     "f906 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#7CFC9A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
+     "f906 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#7CFC9A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
      "f912 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://steamusercontent-a.akamaihd.net/ugc/1647720103762682461/35EF6E87970E2A5D6581E7D96A99F8A575B7A15F/\""
     ]
    },
@@ -2544,15 +2544,13 @@
      "f924 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f924 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#ffffff\"}",
      "f924 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#ffffff\"}",
-     "f924 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#fffffE\"}",
-     "f924 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f924 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
      "f924 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f924 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f924 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
      "f924 \"UI.setAttributes\" \"eng_cancel_White\" {active=\"false\"}",
      "f924 \"highlightOff\" obj:s00098",
      "f924 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f924 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f924 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -2581,8 +2579,6 @@
      "f936 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f936 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#fffffE\"}",
      "f936 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#fffffE\"}",
-     "f936 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
-     "f936 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f936 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f936 \"highlightOff\" obj:s00028",
      "f936 \"highlightOff\" obj:s00030",
@@ -2667,7 +2663,7 @@
      "f972 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f972 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f972 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - main2 - priority: PlayerWhite\"",
-     "f972 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f972 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -2677,8 +2673,8 @@
      "f978 \"UI.setAttributes\" \"eng_opt_White_1\" {active=\"true\",color=\"#e8711a\",text=\"Next\",textColor=\"#fffffE\"}",
      "f978 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#2e3a59\",text=\"End turn\",textColor=\"#ffffff\"}",
      "f978 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
-     "f978 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Flame Jet\",textColor=\"#fffffE\"}",
-     "f978 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Lightning Visionary\",textColor=\"#ffffff\"}",
+     "f978 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Flame Jet\",textColor=\"#ffffff\"}",
+     "f978 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",textColor=\"#fffffE\"}",
      "f978 \"UI.setAttributes\" \"eng_opt_White_6\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f978 \"UI.setAttributes\" \"eng_opt_White_7\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f978 \"UI.setValue\" \"eng_banner_White\" \"MAIN PHASE 2\"",
@@ -2725,8 +2721,8 @@
      "f990 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f990 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#fffffE\"}",
      "f990 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#fffffE\"}",
-     "f990 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#ffffff\"}",
-     "f990 \"UI.setAttributes\" \"eng_opt_White_5\" {color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f990 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#fffffE\"}",
+     "f990 \"UI.setAttributes\" \"eng_opt_White_5\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f990 \"UI.setAttributes\" \"eng_opt_White_6\" {active=\"false\"}",
      "f990 \"UI.setAttributes\" \"eng_opt_White_7\" {active=\"false\"}",
      "f990 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"true\"",
@@ -2764,7 +2760,7 @@
      "f1002 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1002 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#ffffff\"}",
      "f1002 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#ffffff\"}",
-     "f1002 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1002 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f1002 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1002 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1002 \"highlightOff\" obj:s00028",
@@ -2804,8 +2800,8 @@
      "f1020 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Next\",textColor=\"#ffffff\"}",
      "f1020 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#2e3a59\",text=\"End turn\",textColor=\"#fffffE\"}",
      "f1020 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
-     "f1020 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Flame Jet\",textColor=\"#ffffff\"}",
-     "f1020 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Lightning Visionary\",textColor=\"#ffffff\"}",
+     "f1020 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Flame Jet\",textColor=\"#fffffE\"}",
+     "f1020 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Lightning Visionary\",textColor=\"#fffffE\"}",
      "f1020 \"UI.setAttributes\" \"eng_opt_White_6\" {active=\"true\",color=\"#262626\",textColor=\"#fffffE\"}",
      "f1020 \"UI.setAttributes\" \"eng_opt_White_7\" {active=\"true\",color=\"#262626\",textColor=\"#fffffE\"}",
      "f1020 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
@@ -2901,15 +2897,13 @@
      "f1044 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f1044 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#ffffff\"}",
      "f1044 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#ffffff\"}",
-     "f1044 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#fffffE\"}",
-     "f1044 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1044 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f1044 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f1044 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f1044 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
      "f1044 \"UI.setAttributes\" \"eng_cancel_White\" {active=\"false\"}",
      "f1044 \"highlightOff\" obj:s00098",
      "f1044 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f1044 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f1044 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -2932,8 +2926,6 @@
      "f1056 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1056 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#fffffE\"}",
      "f1056 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#fffffE\"}",
-     "f1056 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
-     "f1056 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1056 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1056 \"highlightOff\" obj:s00028",
      "f1056 \"highlightOff\" obj:s00030",
@@ -2981,7 +2973,7 @@
      "f1074 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#2e3a59\",text=\"End turn\",textColor=\"#ffffff\"}",
      "f1074 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
      "f1074 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Flame Jet\",textColor=\"#fffffE\"}",
-     "f1074 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Lightning Visionary\",textColor=\"#ffffff\"}",
+     "f1074 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f1074 \"UI.setAttributes\" \"eng_opt_White_6\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f1074 \"UI.setAttributes\" \"eng_opt_White_7\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f1074 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
@@ -3120,7 +3112,7 @@
      "f1116 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1116 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1116 \"UI.setValue\" \"eng_status_White\" \"PlayerWhite's 2nd turn (game turn 10) - endOfTurn - priority: PlayerWhite\"",
-     "f1116 \"UI.setValue\" \"eng_phase_White\" \"<b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
+     "f1116 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b><textcolor color=\\\"#7CFC9A\\\">YOUR TURN</textcolor></b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
      "f1116 \"UI.setValue\" \"eng_banner_White\" \"END STEP\"",
      "f1116 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"true\""
     ]
@@ -3167,7 +3159,7 @@
      "f1140 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1140 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1140 \"UI.setValue\" \"eng_status_White\" \"AI 1's 2nd turn (game turn 11) - draw - priority: PlayerWhite\"",
-     "f1140 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f1140 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 1'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f1140 \"UI.setValue\" \"eng_banner_White\" \"DRAW\"",
      "f1140 \"UI.setValue\" \"eng_banner_White\" \"AI 1'S TURN\"",
      "f1140 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
@@ -3240,15 +3232,13 @@
      "f1164 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f1164 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#ffffff\"}",
      "f1164 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#ffffff\"}",
-     "f1164 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#ffffff\"}",
-     "f1164 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1164 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f1164 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f1164 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f1164 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
      "f1164 \"UI.setAttributes\" \"eng_cancel_White\" {active=\"false\"}",
      "f1164 \"highlightOff\" obj:s00098",
      "f1164 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f1164 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f1164 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -3268,8 +3258,6 @@
      "f1176 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f1176 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#fffffE\"}",
      "f1176 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#fffffE\"}",
-     "f1176 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
-     "f1176 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1176 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f1176 \"highlightOff\" obj:s00028",
      "f1176 \"highlightOff\" obj:s00030",
@@ -3322,7 +3310,7 @@
      "f1194 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Next\",textColor=\"#fffffE\"}",
      "f1194 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#2e3a59\",text=\"End turn\",textColor=\"#ffffff\"}",
      "f1194 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
-     "f1194 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1194 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Terminate\",textColor=\"#fffffE\"}",
      "f1194 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f1194 \"UI.setValue\" \"eng_hint_White\" \" \"",
      "f1194 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Next\",textColor=\"#fffffE\"}",
@@ -3350,7 +3338,7 @@
      "f1206 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1206 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1206 \"UI.setValue\" \"eng_status_White\" \"AI 1's 2nd turn (game turn 11) - main1 - priority: PlayerWhite\"",
-     "f1206 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f1206 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -3383,7 +3371,7 @@
      "f1224 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1224 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1224 \"UI.setValue\" \"eng_status_White\" \"AI 1's 2nd turn (game turn 11) - combatBegin - priority: PlayerWhite\"",
-     "f1224 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f1224 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -3432,7 +3420,7 @@
      "f1248 \"highlightOn\" obj:s00089 {1=0.75,2=0.35,3=1}",
      "f1248 \"createButton\" obj:448880 \"SPELLS THIS\\\nTURN: 1 (STORM 1)\" \"0.04,0.20,0.05\" \"at 0.20,0.05,2.56\"",
      "f1248 \"UI.setValue\" \"eng_status_White\" \"AI 1's 2nd turn (game turn 11) - main2 - priority: PlayerWhite\\\nStack (top first): Path of Ancestry, Flamebraider\"",
-     "f1248 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f1248 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f1250 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/7/c/7c0a9b45-9c2b-fa9c-7cd2-08139774caf1.jpg\""
     ]
    },
@@ -3443,8 +3431,8 @@
      "f1254 \"UI.setAttributes\" \"eng_opt_White_1\" {active=\"true\",color=\"#e8711a\",text=\"Resolve\",textColor=\"#ffffff\"}",
      "f1254 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#b8860b\",text=\"Resolve all (2)\",textColor=\"#fffffE\"}",
      "f1254 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#2e3a59\",text=\"End turn\",textColor=\"#fffffE\"}",
-     "f1254 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
-     "f1254 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1254 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
+     "f1254 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#fffffE\"}",
      "f1254 \"UI.setValue\" \"eng_banner_White\" \"MAIN PHASE 2\"",
      "f1254 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f1254 \"UI.setValue\" \"eng_hint_White\" \" \"",
@@ -3533,7 +3521,7 @@
      "f1296 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1296 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1296 \"UI.setValue\" \"eng_status_White\" \"AI 1's 2nd turn (game turn 11) - endOfTurn - priority: PlayerWhite\"",
-     "f1296 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f1296 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 1'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -3543,7 +3531,7 @@
      "f1302 \"UI.setAttributes\" \"eng_opt_White_1\" {active=\"true\",color=\"#e8711a\",text=\"Next\",textColor=\"#fffffE\"}",
      "f1302 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#2e3a59\",text=\"End turn\",textColor=\"#fffffE\"}",
      "f1302 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
-     "f1302 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1302 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#fffffE\"}",
      "f1302 \"UI.setValue\" \"eng_banner_White\" \"END STEP\"",
      "f1302 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f1302 \"UI.setValue\" \"eng_hint_White\" \" \"",
@@ -3568,7 +3556,7 @@
      "f1314 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1314 \"removeButton\" obj:448880 0",
      "f1314 \"UI.setValue\" \"eng_status_White\" \"AI 2's 2nd turn (game turn 12) - upkeep - priority: PlayerWhite\"",
-     "f1314 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f1314 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 2'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f1314 \"UI.setValue\" \"eng_banner_White\" \"UPKEEP\"",
      "f1314 \"UI.setValue\" \"eng_banner_White\" \"AI 2'S TURN\"",
      "f1314 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
@@ -3656,8 +3644,7 @@
      "f1344 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f1344 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#fffffE\"}",
      "f1344 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#fffffE\"}",
-     "f1344 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#fffffE\"}",
-     "f1344 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1344 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f1344 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f1344 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f1344 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
@@ -3665,7 +3652,6 @@
      "f1344 \"highlightOff\" obj:s00112",
      "f1344 \"highlightOff\" obj:s00098",
      "f1344 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f1344 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f1344 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -3688,8 +3674,6 @@
      "f1356 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f1356 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#ffffff\"}",
      "f1356 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#ffffff\"}",
-     "f1356 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
-     "f1356 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1356 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f1356 \"highlightOff\" obj:s00028",
      "f1356 \"highlightOff\" obj:s00030",
@@ -3772,7 +3756,7 @@
      "f1392 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1392 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1392 \"UI.setValue\" \"eng_status_White\" \"AI 2's 2nd turn (game turn 12) - draw - priority: PlayerWhite\"",
-     "f1392 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f1392 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 2'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f1398 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/0/5/056fa3d8-40f4-8b7b-fbbd-68c19a4797b3.jpg\""
     ]
    },
@@ -3799,7 +3783,7 @@
      "f1410 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1410 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1410 \"UI.setValue\" \"eng_status_White\" \"AI 2's 2nd turn (game turn 12) - combatBegin - priority: PlayerWhite\"",
-     "f1410 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
+     "f1410 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\"",
      "f1416 \"UI.setValue\" \"eng_banner_White\" \"COMBAT\"",
      "f1416 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#FFFFFF\"",
      "f1416 \"UI.setAttribute\" \"eng_banner_White\" \"outline\" \"#101010E0\"",
@@ -3880,7 +3864,7 @@
      "f1446 \"spawnObjectData\" \"Card\" obj:s00117 \"Evie Frye\\\nOn the stack\\\n0CMC\" V(-29.47,3.4,-14.87) 0 302600 \"3026\"",
      "f1446 \"createButton\" obj:37e533 \"SPELLS THIS\\\nTURN: 1 (STORM 1)\" \"0.04,0.20,0.05\" \"at -0.20,0.05,2.56\"",
      "f1446 \"UI.setValue\" \"eng_status_White\" \"AI 2's 2nd turn (game turn 12) - main2 - priority: PlayerWhite\\\nStack (top first): Evie Frye\"",
-     "f1446 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
+     "f1446 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\"",
      "f1448 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/9/1/91f6f231-ece5-54b4-76e7-808ac75b5f8a.jpg\""
     ]
    },
@@ -3892,7 +3876,7 @@
      "f1452 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#b8860b\",text=\"Resolve all (1)\",textColor=\"#ffffff\"}",
      "f1452 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#2e3a59\",text=\"End turn\",textColor=\"#ffffff\"}",
      "f1452 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
-     "f1452 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1452 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f1452 \"UI.setValue\" \"eng_banner_White\" \"MAIN PHASE 2\"",
      "f1452 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f1452 \"UI.setValue\" \"eng_hint_White\" \" \"",
@@ -4054,7 +4038,7 @@
      "f1518 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1518 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1518 \"UI.setValue\" \"eng_status_White\" \"AI 2's 2nd turn (game turn 12) - endOfTurn - priority: PlayerWhite\"",
-     "f1518 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f1518 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 2</b>      <b>AI 2'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -4100,7 +4084,7 @@
      "f1536 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1536 \"removeButton\" obj:37e533 0",
      "f1536 \"UI.setValue\" \"eng_status_White\" \"AI 3's 3rd turn (game turn 13) - upkeep - priority: PlayerWhite\"",
-     "f1536 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f1536 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 3'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f1536 \"UI.setValue\" \"eng_banner_White\" \"UPKEEP\"",
      "f1536 \"UI.setValue\" \"eng_banner_White\" \"AI 3'S TURN\"",
      "f1536 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
@@ -4130,7 +4114,7 @@
      "f1554 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1554 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1554 \"UI.setValue\" \"eng_status_White\" \"AI 3's 3rd turn (game turn 13) - draw - priority: PlayerWhite\"",
-     "f1554 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f1554 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 3'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -4215,8 +4199,7 @@
      "f1584 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f1584 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#fffffE\"}",
      "f1584 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#fffffE\"}",
-     "f1584 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#ffffff\"}",
-     "f1584 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1584 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f1584 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f1584 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f1584 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
@@ -4225,7 +4208,6 @@
      "f1584 \"highlightOff\" obj:s00112",
      "f1584 \"highlightOff\" obj:s00098",
      "f1584 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f1584 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f1584 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -4258,8 +4240,6 @@
      "f1596 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1596 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#ffffff\"}",
      "f1596 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#ffffff\"}",
-     "f1596 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
-     "f1596 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1596 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1596 \"highlightOff\" obj:s00028",
      "f1596 \"highlightOff\" obj:s00030",
@@ -4306,7 +4286,7 @@
      "f1614 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Next\",textColor=\"#ffffff\"}",
      "f1614 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#2e3a59\",text=\"End turn\",textColor=\"#fffffE\"}",
      "f1614 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
-     "f1614 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1614 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cast Terminate\",textColor=\"#fffffE\"}",
      "f1614 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f1614 \"UI.setValue\" \"eng_hint_White\" \" \"",
      "f1614 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Next\",textColor=\"#ffffff\"}",
@@ -4340,7 +4320,7 @@
      "f1626 \"spawnObjectData\" \"Card\" obj:s00125 \"Strip Mine\\\nOn the stack\\\n0CMC\" V(-29.303,3.398,14.87) 0 302700 \"3027\"",
      "f1626 \"Global.setVectorLines\" 1 \"0.35,0.85,1.00 t0.300 n11 (-41.7,23.7)->(12.8,21.9) mid y8.5\"",
      "f1626 \"UI.setValue\" \"eng_status_White\" \"AI 3's 3rd turn (game turn 13) - main1 - priority: PlayerWhite\\\nStack (top first): Strip Mine\"",
-     "f1626 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
+     "f1626 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
      "f1628 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/2/6/26b175a9-1cef-8cc4-9df9-224a3111c214.jpg\"",
      "f1632 \"UI.setAttribute\" \"eng_banner_White\" \"active\" \"false\""
     ]
@@ -4361,8 +4341,8 @@
      "f1638 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Resolve\",textColor=\"#fffffE\"}",
      "f1638 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#b8860b\",text=\"Resolve all (1)\",textColor=\"#ffffff\"}",
      "f1638 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#2e3a59\",text=\"End turn\",textColor=\"#ffffff\"}",
-     "f1638 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
-     "f1638 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1638 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
+     "f1638 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",textColor=\"#fffffE\"}",
      "f1638 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Resolve\",textColor=\"#fffffE\"}",
      "f1638 \"UI.setAttributes\" \"eng_big2_White\" {color=\"#2e3a59\",text=\"Resolve all (1)\",textColor=\"#fffffE\"}",
      "f1638 \"menu clear\" obj:s00032",
@@ -4429,7 +4409,7 @@
      "f1662 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1662 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1662 \"UI.setValue\" \"eng_status_White\" \"AI 3's 3rd turn (game turn 13) - combatBegin - priority: PlayerWhite\"",
-     "f1662 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f1662 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -4458,7 +4438,7 @@
      "f1680 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1680 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1680 \"UI.setValue\" \"eng_status_White\" \"AI 3's 3rd turn (game turn 13) - main2 - priority: PlayerWhite\"",
-     "f1680 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f1680 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -4468,7 +4448,7 @@
      "f1686 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1686 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1686 \"UI.setValue\" \"eng_status_White\" \"AI 3's 3rd turn (game turn 13) - endOfTurn - priority: PlayerWhite\"",
-     "f1686 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f1686 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 3'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -4478,7 +4458,7 @@
      "f1692 \"UI.setAttributes\" \"eng_opt_White_1\" {active=\"true\",color=\"#e8711a\",text=\"Next\",textColor=\"#ffffff\"}",
      "f1692 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#2e3a59\",text=\"End turn\",textColor=\"#fffffE\"}",
      "f1692 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
-     "f1692 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1692 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#fffffE\"}",
      "f1692 \"UI.setValue\" \"eng_banner_White\" \"END STEP\"",
      "f1692 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f1692 \"UI.setValue\" \"eng_hint_White\" \" \"",
@@ -4503,7 +4483,7 @@
      "f1704 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1704 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1704 \"UI.setValue\" \"eng_status_White\" \"AI 4's 3rd turn (game turn 14) - upkeep - priority: PlayerWhite\"",
-     "f1704 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f1704 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 4'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f1704 \"UI.setValue\" \"eng_banner_White\" \"UPKEEP\"",
      "f1704 \"UI.setValue\" \"eng_banner_White\" \"AI 4'S TURN\"",
      "f1704 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
@@ -4594,8 +4574,7 @@
      "f1734 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f1734 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#fffffE\"}",
      "f1734 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#fffffE\"}",
-     "f1734 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#fffffE\"}",
-     "f1734 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1734 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
      "f1734 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f1734 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f1734 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
@@ -4604,7 +4583,6 @@
      "f1734 \"highlightOff\" obj:s00112",
      "f1734 \"highlightOff\" obj:s00098",
      "f1734 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f1734 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f1734 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -4628,8 +4606,6 @@
      "f1746 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1746 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#ffffff\"}",
      "f1746 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#ffffff\"}",
-     "f1746 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
-     "f1746 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1746 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f1746 \"highlightOff\" obj:s00028",
      "f1746 \"highlightOff\" obj:s00030",
@@ -4704,7 +4680,7 @@
      "f1776 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1776 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1776 \"UI.setValue\" \"eng_status_White\" \"AI 4's 3rd turn (game turn 14) - draw - priority: PlayerWhite\"",
-     "f1776 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f1776 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 4'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -4737,7 +4713,7 @@
      "f1794 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1794 \"highlightOn\" obj:s00098 {1=0.75,2=0.35,3=1}",
      "f1794 \"UI.setValue\" \"eng_status_White\" \"AI 4's 3rd turn (game turn 14) - main1 - priority: PlayerWhite\\\nStack (top first): Springheart Nantuko\"",
-     "f1794 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
+     "f1794 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\"",
      "f1796 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/7/3/73ef159f-f627-50cc-2486-8f16d0858b85.jpg\""
     ]
    },
@@ -4792,7 +4768,7 @@
      "f1818 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#b8860b\",text=\"Resolve all (1)\",textColor=\"#ffffff\"}",
      "f1818 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#2e3a59\",text=\"End turn\",textColor=\"#ffffff\"}",
      "f1818 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#ffffff\"}",
-     "f1818 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
+     "f1818 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",textColor=\"#ffffff\"}",
      "f1818 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Resolve\",textColor=\"#ffffff\"}",
      "f1818 \"UI.setAttributes\" \"eng_big2_White\" {color=\"#2e3a59\",text=\"Resolve all (1)\",textColor=\"#ffffff\"}",
      "f1818 \"menu clear\" obj:s00032",
@@ -4872,7 +4848,7 @@
      "f1854 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1854 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1854 \"UI.setValue\" \"eng_status_White\" \"AI 4's 3rd turn (game turn 14) - combatBegin - priority: PlayerWhite\"",
-     "f1854 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f1854 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -4901,7 +4877,7 @@
      "f1872 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1872 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1872 \"UI.setValue\" \"eng_status_White\" \"AI 4's 3rd turn (game turn 14) - main2 - priority: PlayerWhite\"",
-     "f1872 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f1872 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -4911,7 +4887,7 @@
      "f1878 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1878 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1878 \"UI.setValue\" \"eng_status_White\" \"AI 4's 3rd turn (game turn 14) - endOfTurn - priority: PlayerWhite\"",
-     "f1878 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
+     "f1878 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 4'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\"",
      "f1884 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"ms\\\\\\\":0,\\\\\\\"problems\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"step\\\\\\\":\\\\\\\"endOfTurn\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"check\\\\\\\",\\\\\\\"turn\\\\\\\":14}\\\",\\\"t\\\":\\\"check\\\"}\""
     ]
    },
@@ -4947,7 +4923,7 @@
      "f1896 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1896 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1896 \"UI.setValue\" \"eng_status_White\" \"AI 5's 3rd turn (game turn 15) - upkeep - priority: PlayerWhite\"",
-     "f1896 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
+     "f1896 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 5'S TURN</b>      <b><textcolor color=\\\"#FFD27A\\\">UPKEEP</textcolor></b>   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   End\"",
      "f1896 \"UI.setValue\" \"eng_banner_White\" \"UPKEEP\"",
      "f1896 \"UI.setValue\" \"eng_banner_White\" \"AI 5'S TURN\"",
      "f1896 \"UI.setAttribute\" \"eng_banner_White\" \"color\" \"#D6E4FF\"",
@@ -4977,7 +4953,7 @@
      "f1914 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1914 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1914 \"UI.setValue\" \"eng_status_White\" \"AI 5's 3rd turn (game turn 15) - draw - priority: PlayerWhite\"",
-     "f1914 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
+     "f1914 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 5'S TURN</b>      Upkeep   ›   <b><textcolor color=\\\"#FFD27A\\\">DRAW</textcolor></b>   ›   Main 1   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -5003,7 +4979,7 @@
      "f1932 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1932 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f1932 \"UI.setValue\" \"eng_status_White\" \"AI 5's 3rd turn (game turn 15) - main1 - priority: PlayerWhite\"",
-     "f1932 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
+     "f1932 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 1</textcolor></b>   ›   Combat   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -5137,8 +5113,7 @@
      "f1980 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#ffffff\"}",
      "f1980 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Tap Mountain for {R}\",textColor=\"#fffffE\"}",
      "f1980 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {B}\",textColor=\"#fffffE\"}",
-     "f1980 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Tap Bloodfell Caves for {R}\",textColor=\"#fffffE\"}",
-     "f1980 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"true\",color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
+     "f1980 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#fffffE\"}",
      "f1980 \"UI.setValue\" \"eng_hint_White\" \"Pay {B}{R} for Terminate\\\nTap lands (Q/E), or Auto-pay.\"",
      "f1980 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Auto-pay\",textColor=\"#fffffE\"}",
      "f1980 \"UI.setAttributes\" \"eng_confirm_White\" {active=\"false\"}",
@@ -5148,7 +5123,6 @@
      "f1980 \"highlightOff\" obj:s00132",
      "f1980 \"highlightOff\" obj:s00098",
      "f1980 \"highlightOn\" obj:s00028 {1=1,2=0.85,3=0.2}",
-     "f1980 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}",
      "f1980 \"highlightOn\" obj:s00030 {1=1,2=0.85,3=0.2}"
     ]
    },
@@ -5172,8 +5146,6 @@
      "f1992 \"UI.setAttributes\" \"eng_opt_White_1\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#fffffE\"}",
      "f1992 \"UI.setAttributes\" \"eng_opt_White_2\" {color=\"#262626\",text=\"Undo mana from Bloodfell Caves\",textColor=\"#ffffff\"}",
      "f1992 \"UI.setAttributes\" \"eng_opt_White_3\" {color=\"#262626\",text=\"Undo mana from Mountain\",textColor=\"#ffffff\"}",
-     "f1992 \"UI.setAttributes\" \"eng_opt_White_4\" {color=\"#262626\",text=\"Cancel\",textColor=\"#ffffff\"}",
-     "f1992 \"UI.setAttributes\" \"eng_opt_White_5\" {active=\"false\"}",
      "f1992 \"UI.setAttributes\" \"eng_big_White\" {color=\"#e8711a\",text=\"Pay from mana pool\",textColor=\"#ffffff\"}",
      "f1992 \"highlightOff\" obj:s00028",
      "f1992 \"highlightOff\" obj:s00030",
@@ -5239,7 +5211,7 @@
      "f2016 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f2016 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f2016 \"UI.setValue\" \"eng_status_White\" \"AI 5's 3rd turn (game turn 15) - combatDeclareAttackers - priority: PlayerWhite\"",
-     "f2016 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
+     "f2016 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   <b><textcolor color=\\\"#FFD27A\\\">COMBAT</textcolor></b>   ›   Main 2   ›   End\""
     ]
    },
    {
@@ -5258,7 +5230,7 @@
      "f2028 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f2028 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f2028 \"UI.setValue\" \"eng_status_White\" \"AI 5's 3rd turn (game turn 15) - main2 - priority: PlayerWhite\"",
-     "f2028 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
+     "f2028 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   <b><textcolor color=\\\"#FFD27A\\\">MAIN 2</textcolor></b>   ›   End\""
     ]
    },
    {
@@ -5268,7 +5240,7 @@
      "f2034 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f2034 \"AssetBundle.getTriggerEffects\" obj:s00013",
      "f2034 \"UI.setValue\" \"eng_status_White\" \"AI 5's 3rd turn (game turn 15) - endOfTurn - priority: PlayerWhite\"",
-     "f2034 \"UI.setValue\" \"eng_phase_White\" \"<b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
+     "f2034 \"UI.setValue\" \"eng_phase_White\" \"<b>ROUND 3</b>      <b>AI 5'S TURN</b>      Upkeep   ›   Draw   ›   Main 1   ›   Combat   ›   Main 2   ›   <b><textcolor color=\\\"#FFD27A\\\">END</textcolor></b>\""
     ]
    },
    {
@@ -5278,7 +5250,7 @@
      "f2040 \"UI.setAttributes\" \"eng_opt_White_1\" {active=\"true\",color=\"#e8711a\",text=\"Next\",textColor=\"#ffffff\"}",
      "f2040 \"UI.setAttributes\" \"eng_opt_White_2\" {active=\"true\",color=\"#2e3a59\",text=\"End turn\",textColor=\"#fffffE\"}",
      "f2040 \"UI.setAttributes\" \"eng_opt_White_3\" {active=\"true\",color=\"#262626\",text=\"Flame Jet: Cycling {2} ({2}, Discard this card: Draw a card.)\",textColor=\"#fffffE\"}",
-     "f2040 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#fffffE\"}",
+     "f2040 \"UI.setAttributes\" \"eng_opt_White_4\" {active=\"true\",color=\"#262626\",text=\"Cast Terminate\",textColor=\"#ffffff\"}",
      "f2040 \"UI.setValue\" \"eng_banner_White\" \"END STEP\"",
      "f2040 \"UI.setAttribute\" \"eng_hint_White\" \"active\" \"false\"",
      "f2040 \"UI.setValue\" \"eng_hint_White\" \" \"",
