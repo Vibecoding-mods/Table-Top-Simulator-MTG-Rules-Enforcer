@@ -198,8 +198,8 @@ const labels = (list) => (Array.isArray(list) ? list.map((c) => c.label).join(" 
 
 // ───────── mana tokens (2026-12-11, the user: "we need to show tap floating as object as mana tokens") ─────────
 // On the built table (ENGINE_MANA_PIECES: the original's W U B R G C mana counters, one per seat, parked under it) a
-// pool shows as those counters, now laid as 1.5-wide tokens on the table in a row just off the seat's mat on the middle
-// side (engineManaSpot), not chip-sized on the life counter. Here: a token comes out with the mana, is changed in place
+// pool shows as those counters, now laid as 1.5-wide tokens in a row on the seat's own mat along its near edge, below
+// its land row (engineManaSpot; the box the user drew 2026-12-12), not chip-sized on the life counter. Here: a token comes out with the mana, is changed in place
 // (never moved again, nothing at all on an unchanged board), goes when the pool empties and when the game's counters go,
 // a big pool stays readable, and every seat's row on the four- and the six-seat table lies clear of the mats, the life
 // counters, the commander-damage icons, the middle (planes, the die) and the other rows.
@@ -268,12 +268,20 @@ const hover = (c) => ((c.b || []).find((b) => b.tip) || {}).tip || "";
 // then each token's world square (1.5) checked against the table's mats (the battlefield), the life counters (3.2
 // square), the commander-damage icons (1.2 square, as the chips' fit), the middle (planes lie at |z| < 1.65, the die on
 // x 0), each other; W nearest its life counter; turned as its life counter
+// the land row's spots in a mat's own frame, read from the renderer (its GRID and ROWS.land: gridPos(g, col, ROWS.land))
+const LAND = (() => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "tools", "engine-renderer.lua"), "utf8");
+  const grid = src.match(/local GRID = \{ colStep = ([\d.]+), colStart = ([\d.]+), rowStep = ([\d.]+), rowStart = (-?[\d.]+)/);
+  const row = src.match(/local ROWS = \{[^}]*land = ([\d.]+)/);
+  return { colStep: +grid[1], colStart: +grid[2], rowStep: +grid[3], rowStart: +grid[4], row: +row[1] };
+})();
 function tokenFit(name, tsave) {
   const SIX = JSON.stringify({ W: 12, U: 3, B: 10, R: 150, G: 7, C: 20 });
   const lua = `ENGINE_MODE = true local out = { seats = {}, mats = {}, trackers = {}, icons = {} }
     for _, c in ipairs(TABLE_PROFILE.seats) do local o = getObjectFromGUID(TABLE_PROFILE.life[c]) engineManaCounters(o, { name = c, color = c, pool = JSON.decode([==[${SIX}]==]) })
       local p, r = o.getPosition(), o.getRotation() out.trackers[#out.trackers + 1] = { c = c, x = p.x, z = p.z, ry = r.y }
-      local m = data[c].playmat local mp, ms = m.getPosition(), m.getScale() out.mats[#out.mats + 1] = { c = c, x = mp.x, z = mp.z, w = ms.x, d = ms.z }
+      local m = data[c].playmat local mp, ms, mr, mf = m.getPosition(), m.getScale(), m.getTransformRight(), m.getTransformForward()
+      out.mats[#out.mats + 1] = { c = c, x = mp.x, z = mp.z, w = ms.x, d = ms.z, rx = mr.x, rz = mr.z, fx = mf.x, fz = mf.z }
       local row = {} for _, k in ipairs({ "W", "U", "B", "R", "G", "C" }) do local e = engineManaObj(k, c) local t = e and getObjectFromGUID(e.g)
         if t ~= nil then local tp, tt = t.getPosition(), t.getColorTint() row[#row + 1] = { k = k, x = tp.x, z = tp.z, s = t.getScale().x, ry = t.getRotation().y, a = tt.a, n = #(t.getButtons() or {}) } end end
       out.seats[c] = row
@@ -292,8 +300,17 @@ function tokenFit(name, tsave) {
     const row = d.seats[c], tr = d.trackers.find((t) => t.c === c);
     const boxes = row.map((t) => ({ who: `${c} ${t.k}`, box: sq(t.x, t.z, 0.75 * (2 * t.s) / 1.5) }));
     all.push(...boxes);
-    const onMat = boxes.filter((b) => d.mats.some((m) => meets(b.box, [m.x - m.w / 2, m.x + m.w / 2, m.z - m.d / 2, m.z + m.d / 2])));
-    ok(`fit ${name}, ${c}: no token on any mat (the cards' place)`, onMat.length === 0, onMat.map((b) => `${b.who} ${b.box.map((n) => n.toFixed(2))}`).join(" | "));
+    // (on its own mat, in the box the user drew 2026-12-12: along the near edge, below the land row. In the mat's own
+    // frame: a = along it from its centre, f = out from its centre toward the player)
+    const own = d.mats.find((m) => m.c === c);
+    const local = row.map((t) => { const dx = t.x - own.x, dz = t.z - own.z; return { k: t.k, a: dx * own.rx + dz * own.rz, f: dx * own.fx + dz * own.fz, h: 0.75 * (2 * t.s) / 1.5 }; });
+    ok(`fit ${name}, ${c}: every token wholly on its own mat`, local.every((t) => Math.abs(t.a) + t.h <= own.w / 2 && Math.abs(t.f) + t.h <= own.d / 2), JSON.stringify(local.map((t) => [t.a.toFixed(2), t.f.toFixed(2)])));
+    ok(`fit ${name}, ${c}: along the mat's near edge (the player's side), within 2 of it`, local.every((t) => t.f > 0 && own.d / 2 - (t.f + t.h) < 2), JSON.stringify(local.map((t) => t.f.toFixed(2))));
+    const lands = Array.from({ length: 10 }, (_, col) => ({ a: LAND.colStart - col * LAND.colStep, f: LAND.row * LAND.rowStep + LAND.rowStart, ha: 1.1, hf: 1.53 }));
+    const onLand = local.filter((t) => lands.some((l) => Math.abs(t.a - l.a) < t.h + l.ha && Math.abs(t.f - l.f) < t.h + l.hf));
+    ok(`fit ${name}, ${c}: clear of a full land row (ten upright lands)`, lands.length === 10 && onLand.length === 0, onLand.map((t) => t.k).join(" "));
+    const onMat = boxes.filter((b) => d.mats.some((m) => m.c !== c && meets(b.box, [m.x - m.w / 2, m.x + m.w / 2, m.z - m.d / 2, m.z + m.d / 2])));
+    ok(`fit ${name}, ${c}: on no other seat's mat`, onMat.length === 0, onMat.map((b) => b.who).join(" "));
     const onLife = boxes.filter((b) => d.trackers.some((t) => meets(b.box, sq(t.x, t.z, 1.6))));
     ok(`fit ${name}, ${c}: clear of every life counter`, onLife.length === 0, onLife.map((b) => b.who).join(" "));
     const onIcon = boxes.filter((b) => d.icons.some((i) => meets(b.box, sq(i.x, i.z, 0.6))));
@@ -301,11 +318,10 @@ function tokenFit(name, tsave) {
     const mid = boxes.filter((b) => b.box[2] < 1.65 && b.box[3] > -1.65);
     ok(`fit ${name}, ${c}: clear of the middle (planes, the die)`, mid.length === 0, mid.map((b) => `${b.who} z ${b.box[2].toFixed(2)}..${b.box[3].toFixed(2)}`).join(" | "));
     ok(`fit ${name}, ${c}: on its own half of the table`, row.every((t) => Math.sign(t.z) === Math.sign(tr.z)), JSON.stringify(row.map((t) => t.z)));
-    const dist = row.map((t) => Math.hypot(t.x - tr.x, t.z - tr.z));
-    ok(`fit ${name}, ${c}: W U B R G C in a row going away from its life counter, W within 8 of it`, dist.every((v, i) => i === 0 || v > dist[i - 1]) && dist[0] < 8, JSON.stringify(dist.map((v) => v.toFixed(2))));
-    const own = d.mats.find((m) => m.c === c);
-    ok(`fit ${name}, ${c}: in front of its own mat (along it, nearer it than any other mat)`, row.every((t) => Math.abs(t.x - own.x) < own.w / 2
-      && d.mats.every((m) => Math.hypot(t.x - m.x, t.z - m.z) >= Math.hypot(t.x - own.x, t.z - own.z))), JSON.stringify(row.map((t) => t.x.toFixed(2))));
+    const lifeA = (tr.x - own.x) * own.rx + (tr.z - own.z) * own.rz;
+    const inward = local.map((t) => t.a * Math.sign(lifeA));
+    ok(`fit ${name}, ${c}: W U B R G C in a row from the mat's corner on its life counter's side inward, W within 1 of that side`, lifeA !== 0
+      && inward.every((v, i) => i === 0 || v < inward[i - 1]) && own.w / 2 - (inward[0] + local[0].h) < 1, JSON.stringify(inward.map((v) => v.toFixed(2))));
     const turn = (a, b) => { const v = (((a - b) % 360) + 360) % 360; return Math.min(v, 360 - v) < 1e-3; };
     ok(`fit ${name}, ${c}: turned as its life counter (its number reads as the life does)`, row.every((t) => turn(t.ry, tr.ry)), JSON.stringify(row.map((t) => t.ry)) + " vs " + tr.ry);
   }
