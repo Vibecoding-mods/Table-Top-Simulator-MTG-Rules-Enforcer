@@ -178,6 +178,7 @@ The common complaint is that Arena's clock keeps running while the stack resolve
 
 What changed (bridge.js clockKindOf, armTimer; engine-renderer.lua engineClockTag):
 
+- **The phase bar shows the round** (ROUND n: one more each time every player has had a turn, the bridge's roundOf; the owner, 2026-12-11).
 - **The turn clock is 4:00** (TIMER_DEFAULT 240 since 2026-12-11, the owner: "make the timer 4 min"; it was 5:00 from 2026-12-08; mtg timer still sets 10 to 600 s).
 - **Each question runs one of three clocks** (clockKindOf):
   - **turn**: the turn player's priority with an empty stack, and their attackers. The turn clock runs.

@@ -5529,6 +5529,8 @@ function engineUpdateCorner(color, p)
   if t ~= nil and t.active ~= nil and t.activeTeam ~= nil then
     whose = engineMyTurn(t, color) and ("<b><color=#7CFC9A>" .. engineTeamTurnWords(t, color) .. "</color></b>") or ("<b>" .. engineTeamTurnWords(t, color) .. "</b>")
   end
+  -- (the round, before whose turn: "ROUND 3   WHITE'S TURN", one more each time every player has had a turn: the bridge's roundOf)
+  if t ~= nil and t.active ~= nil and t.round ~= nil then whose = "<b>ROUND " .. tostring(t.round) .. "</b>      " .. whose end
   setAttr("eng_phase_" .. color, "active", t ~= nil and "true" or "false")
   setAttr("eng_phasebg_" .. color, "active", t ~= nil and "true" or "false")
   -- day or night, once a daybound card has made it one (nothing showed it, playtest 2026-10-26)

@@ -59,8 +59,8 @@ const six = tp.extract(sixSave);
     same("4p: TAX_LABELS and COMMAND_ZONES, in their order", Object.entries(Object.fromEntries(p.seats.map((c) => [c, p.seat[c].commandZones.map((z) => z.guid)]))),
       Object.entries({ White: ["908f60", "ce8ea5"], Red: ["9d380e", "16aed3"], Yellow: ["baffa9", "dc9c6d"], Blue: ["0c0c5e", "3b2d18"] }));
     same("4p: the Start tile where it always was", p.start, [0, 0.95, 0]);
-    same("4p: the remove list = SLIM and the three bags", [...p.remove].sort(), ["5c8648", "098c38", "2d3496",
-      "b93b40", "ae12d3", "ad044a", "7a0067", "cd83de", "c5ea55", "b8b8df", "def0af", "c2df33", "222541", "5a7db4",
+    same("4p: the remove list = SLIM and the three bags (the Auto Player Promoter cd83de was gone from the 2026-12-11 Workshop update)", [...p.remove].sort(), ["5c8648", "098c38", "2d3496",
+      "b93b40", "ae12d3", "ad044a", "7a0067", "c5ea55", "b8b8df", "def0af", "c2df33", "222541", "5a7db4",
       "809133", "29f427", "57b8f3", "9df6a3", "eb479b", "a3e6a8", "a7a029", "4c02f8", "9c553c", "cb1610"].sort());
     same("4p: CLUTTER_BOXES", p.clutterBoxes, [{ x: [-56, -44], z: [-8.5, 32] }, { x: [44, 56], z: [-26, 8.5] }]);
     same("4p: Wastes and Treachery are on it (their gates apply)", p.features, { wastes: true, treachery: true });

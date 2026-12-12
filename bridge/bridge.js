@@ -4142,6 +4142,24 @@ function revealedOf(p, seats, toCard) {
     .map((c) => ({ ...toCard(c), b: DEFAULT_BACK }));
 }
 
+// The round: 1 until every player has had a turn, then 2, ... (the owner, 2026-12-11: "it should go thru every players
+// turn then count 1"). The seat order is the order players first took a turn; a turn that goes back round that order
+// (to an earlier seat) starts the next round. An extra turn (the same player again) and an eliminated player's skipped
+// turn don't; a rewind is the same as the turns before it (turnOwners forgets the later ones).
+function roundOf(turnOwners) {
+  const turns = Object.keys(turnOwners || {}).map(Number).filter((t) => t >= 1).sort((a, b) => a - b);
+  const seatOf = new Map();
+  let round = 1, prev = -1;
+  for (const t of turns) {
+    const who = turnOwners[t];
+    if (!seatOf.has(who)) seatOf.set(who, seatOf.size);
+    const at = seatOf.get(who);
+    if (at < prev) round++;
+    prev = at;
+  }
+  return round;
+}
+
 // Forge numbers turns across all players (turn 10 = your 5th in a 2-player game); count each player's own turns.
 function trackTurns(pub, seats) {
   // whose turn each engine turn number was; a rewind forgets the turns after it, so "your turn N" goes back too
@@ -4154,6 +4172,7 @@ function trackTurns(pub, seats) {
   }
   game.turnsTaken = {};
   for (const p of Object.values(game.turnOwners)) game.turnsTaken[p] = (game.turnsTaken[p] || 0) + 1;
+  game.round = roundOf(game.turnOwners);
   for (const st of seats) {
     const hand = zoneOf(st.board.state.gameView, "hand", st.slot).cards;
     const ids = new Set(hand.map((c) => c.id));
@@ -7383,6 +7402,7 @@ function sendTable() {
     // none, so the table says "PURPLE'S TURN", not "TEAM PURPLE'S TURN")
     ...(teams2hg.sharesTurns(pub) && teams2hg.turnPlayerIds(pub).length > 1 ? { activeTeam: teams2hg.turnPlayerIds(pub).map((id) => game.slotColor[id] || id) } : {}),
     activeTurnNo: game.turnsTaken?.[pub.activePlayerId] || 1,
+    round: game.round || 1, // (the phase bar's ROUND 3: roundOf)
     ...(phaseNo ? { phaseNo } : {}), // (an extra combat's or main phase's number, the phase bar's "COMBAT (2)": phaseNumber)
     priority: game.slotColor[pub.priorityPlayerId] || null, gameOver: !!pub.gameOver || !!game.stopped,
     // (why it ended, on the top bar: Kykar hand test #16; a game the engine stopped, its own why: stopGame)
