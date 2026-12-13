@@ -106,11 +106,14 @@ put("stack/deployed.json", JSON.stringify({ bridge: "pkgbrdg1", table: "t" }));
     for (const m of src.matchAll(/home\.data\(((?:"[^"]+"(?:, )?)+)\)/g)) {
       const parts = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
       const dir = (/\.\w+$/.test(parts.at(-1)) ? parts.slice(0, -1) : parts).join("/");
-      ok(`the package ships ${dir}/ (read by ${name})`, dir === "stack" || pack.DATA_DIRS.includes(dir));
+      // (saves/journal is the players' saved games, made at run time by the engine's compose mount: never shipped, so an
+      // update can't overwrite them)
+      if (dir === "saves/journal") ok(`the package never ships ${dir}/ (the players' saved games)`, !pack.DATA_DIRS.includes(dir));
+      else ok(`the package ships ${dir}/ (read by ${name})`, dir === "stack" || pack.DATA_DIRS.includes(dir));
       dataDirs.add(dir);
     }
   }
-  same("the bridge's data folders, as found", [...dataDirs].sort(), ["decks", "manabrew/public/preset_decks", "scenarios", "stack"]);
+  same("the bridge's data folders, as found", [...dataDirs].sort(), ["decks", "manabrew/public/preset_decks", "saves/journal", "scenarios", "stack"]);
 }
 
 // a real bridge from a copied folder: it answers /versions from that folder's files, its logs go to MTG_LOG_DIR

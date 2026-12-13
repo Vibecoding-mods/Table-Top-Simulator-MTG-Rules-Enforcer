@@ -33,7 +33,7 @@ cd /build
   BigBoardFixesTest TeamChoiceTest LongTailTest common.GiftTargetsTest AutoPayBudgetTest BigTurnTimingTest \
   BlockBudgetTest DependencyScanTest ManaSourcesTest OpeningHandTest SnapshotViewersTest StaticPassTest TokenBatchTest TriggerBatchTest HeapGuardTest \
   CombatDamageAssignmentTest common.ActionSpaceTest common.HarnessPlayPlumbingTest \
-  GoldenFileTest ProtocolGoldenTest SnapshotGoldenTest
+  GoldenFileTest ProtocolGoldenTest SnapshotGoldenTest ReplayJournalTest
 failed=""
 for c in "$@"; do
   echo "=== $c"

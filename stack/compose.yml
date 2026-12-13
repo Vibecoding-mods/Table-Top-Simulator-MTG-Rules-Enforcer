@@ -42,5 +42,8 @@ services:
       SELF_HOSTED_NODE_MAX_PLAYERS: "${SEATS:-6}"   # the 6-player table (M6); needs a relay with the 8-seat cap
       SELF_HOSTED_NODE_AUTO_START: "true"
       RUST_LOG: "self_hosted_node=info"
+      SELF_HOSTED_NODE_JOURNAL_DIR: /var/lib/mtg/journal
+    volumes:
+      - ../saves/journal:/var/lib/mtg/journal
     depends_on: [relay]
     restart: unless-stopped
