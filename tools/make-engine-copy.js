@@ -548,6 +548,8 @@ function engineChat(message, pl)
   if engineCustomBansChat ~= nil and engineCustomBansChat(cmd, message:sub(restAt), pl, isHost) then return false end
   -- (the host PC's bracket of every READY deck and its reasons: "mtg bracket", engineBracketChat)
   if engineBracketChat ~= nil and engineBracketChat(cmd, pl) then return false end
+  -- (the saved games a crash left, the host's: "mtg saves [continue | discard | retry <id>]", engineSavesChat)
+  if engineSavesChat ~= nil and engineSavesChat(cmd, message:sub(restAt), pl, isHost) then return false end
   -- engine mode, starting a game, friendly mulligans and clearing a finished one: anyone, seated or not (playtest
   -- 2026-10-25: "allow non host to turn the engine on and off and to start games"; 2026-11-10: "allow anyone to
   -- click engine on/off and start too"); ending a running game stays the host's
@@ -822,6 +824,7 @@ function engineChat(message, pl)
       " mtg ai <colour> harmless|forge [deck] / mtg ai <colour> off (host) - who plays an empty seat, every game",
       " mtg friendly 0|1|2 - free mulligans each, for everyone (the rules' free one included)",
       " mtg reset - put the imported decks back once the game is over (host: also mid-game)",
+      " mtg saves (host) - the saved games a crash left, and why one isn't offered; mtg saves continue / discard - continue the offered one exactly where it stopped (its players vote on the pop-up) or start fresh; mtg saves retry <id> - offer a refused one again",
       " mtg undo [N] - rewind (the others vote); mtg vote yes/no",
       " mtg tie yes/no - answer a tie offer (a player who can't lose); mtg accomplishments - yours (a forced tie earns Stalemate)",
       " mtg fix - pause the game to put the board right (the others vote); mtg fix yes/no/done/cancel; mtg fix token <what> [for <colour>]; mtg fix note <text> - what should have happened, for the log; mtg mana <n> - n mana of each colour until the end of the turn (a fix in one line)",

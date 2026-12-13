@@ -465,6 +465,7 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
 | `mtg ai <colour> harmless\|forge [deck]` / `mtg ai <colour> off` | host: who plays an empty seat, in every game while nobody sits there: `forge` a Forge AI player (with the deck named, or one of its own), `harmless` a test player that keeps its hand, passes every priority and never attacks or blocks; `off` frees the seat again. The companion's page sets the same |
 | `mtg start [ai N]` | anyone seated: start (optionally with N Forge AI players) |
 | `mtg reset` | host: end the game and give the imported decks back (anyone seated once the game is over) |
+| `mtg saves`, `mtg saves continue` / `mtg saves discard`, `mtg saves retry <id>` | host: the saved games a crash (of the bridge, the engine or the PC) left, and why one isn't offered; continue the offered one exactly where it stopped (every seated player of it votes on the "Continue the saved game from turn N?" pop-up: Continue / New game), or start fresh; `retry` offers one the engine refused again |
 | `mtg undo [N]` / `mtg vote yes/no` | rewind, and the vote on it (the player who asked: `mtg vote no` takes it back) |
 | `mtg repeat <n>` | after one pass of a loop by hand, back to the same board, repeat it n more times (up to 1000); the same as the Repeat ×N button. Anyone may respond, and that stops it |
 | `mtg stop` | stop a long run of triggers resolving by itself (your next priority with something on the stack is asked); it also stops a Repeat ×N or a loop of triggers |

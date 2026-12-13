@@ -136,7 +136,7 @@
      "f20 \"setPosition\" obj:43391b V(-45.5,-30,-1.4)",
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -4623,7 +4623,7 @@
      "f20 \"setPosition\" obj:43391b V(-45.5,-30,-1.4)",
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -14182,7 +14182,7 @@
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
      "f30 \"Player.promote\" \"White\" \"true\"",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"White\\\\\\\",\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -15717,7 +15717,7 @@
      "f20 \"setPosition\" obj:43391b V(-45.5,-30,-1.4)",
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -16040,7 +16040,7 @@
      "f20 \"setPosition\" obj:43391b V(-45.5,-30,-1.4)",
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -18230,7 +18230,7 @@
      "f20 \"setPosition\" obj:43391b V(-45.5,-30,-1.4)",
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -19103,7 +19103,7 @@
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
      "f30 \"Player.promote\" \"White\" \"true\"",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"White\\\\\\\",\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {
@@ -20757,7 +20757,7 @@
     "step": "click: engineHello() return \"hello\"",
     "value": "hello",
     "fx": [
-     "f598 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tax\\\\\\\":{\\\\\\\"Blue\\\\\\\":\\\\\\\"pay\\\\\\\"},\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\"",
+     "f598 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"White\\\\\\\",\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tax\\\\\\\":{\\\\\\\"Blue\\\\\\\":\\\\\\\"pay\\\\\\\"},\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\"",
      "f604 \"UI.setAttribute\" \"eng_pop_img\" \"image\" \"https://wsrv.nl/?url=cards.scryfall.io/normal/front/9/1/9138d11a-d55f-4c46-bb27-7e8e15a44e8c.jpg\""
     ]
    },
@@ -21668,7 +21668,7 @@
      "f20 \"setInvisibleTo\" obj:4e8c7b {1=\"White\",2=\"Red\",3=\"Yellow\",4=\"Blue\",5=\"Grey\",6=\"Black\"}",
      "f20 \"setPosition\" obj:4e8c7b V(-49.585,-30,24.57)",
      "f30 \"Player.promote\" \"White\" \"true\"",
-     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
+     "f30 \"WebRequest.custom\" \"http://127.0.0.1:48787/msg\" \"POST\" \"{\\\"json\\\":\\\"{\\\\\\\"formats\\\\\\\":true,\\\\\\\"keepRewind\\\\\\\":true,\\\\\\\"seated\\\\\\\":[\\\\\\\"White\\\\\\\",\\\\\\\"Blue\\\\\\\"],\\\\\\\"stamp\\\\\\\":\\\\\\\"dev\\\\\\\",\\\\\\\"t\\\\\\\":\\\\\\\"hello\\\\\\\",\\\\\\\"tokenRuns\\\\\\\":true}\\\",\\\"t\\\":\\\"hello\\\"}\""
     ]
    },
    {

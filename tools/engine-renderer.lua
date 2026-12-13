@@ -4785,8 +4785,11 @@ function engineStarted(m)
   if engineEffectsJump ~= nil then engineEffectsJump() end -- (the bridge sends "started" again before a resend: no effects for it)
   stashImported(humans)
   if not ENGINE_MODE then setEngineMode(true) end
-  engineRunningMode = m.mode or "commander" -- (the bridge says "standard" for a Standard game, docs/game-modes-spec.md §3.4)
+  -- (the bridge says "standard" for a Standard game, docs/game-modes-spec.md §3.4; a saved game continued, "replay",
+  -- has its saved game's mode from the bridge's sidecar, and is a jump, not a new game: engineSaves.onStarted)
+  engineRunningMode = m.mode or "commander"
   if engineModePieces ~= nil then pcall(engineModePieces) end
+  if engineSaves ~= nil then enginePcallLog("saved game", engineSaves.onStarted, m) end
 end
 
 -- ───────── prompt panel (added next to the table's own UI, never replacing it) ─────────
@@ -9086,6 +9089,8 @@ function engineHello(again)
   if engineTaxAuto ~= nil and next(engineTaxAuto) ~= nil then m.tax = engineTaxAuto end -- (the Taxes settings, engineTaxDraw)
   -- (Auto-resolve "Other players' turns": a restarted bridge had forgotten it while the button still said on)
   if engineAutoResolve ~= nil and next(engineAutoResolve) ~= nil then m.auto = engineAutoResolve end
+  -- (the colours with a seated player: a saved game's colour nobody sits in doesn't hold its vote, engineSaves)
+  m.seated = getSeatedPlayers()
   engineSend("hello", m)
 end
 
@@ -14345,6 +14350,251 @@ function engineOnMessage(m)
   return engineCompanion.prevMsg(m)
 end
 -- ═════════════════════ end of COMPANION UPDATE NOTE ═════════════════════
+
+-- ═════════════════════ SAVED GAMES: EXACT REPLAY (docs/exact-replay-spec.md 4.2-4.5, package C) ═════════════════════
+-- A game a crash ended can be continued exactly: the bridge offers it ("saveOffer") and every seated player of the saved
+-- game votes in the rewind vote's pop-up (eng_vote_<colour>, borrowed: between games no rewind or clock vote holds it):
+--   a save colour still to vote: "Continue the saved game from turn N?", the seats and when it was saved, who it waits
+--   for, and Continue / New game (each a "saveVote" { color, id, accept, seated }); one that voted: the same words, no buttons;
+--   any other seated colour: one line, "A saved game can be continued: the players vote."; saveOffer { none = true }
+--   shuts it everywhere. Drawn only when what it shows changed (engineSaves.sig).
+-- The replay itself ("replay" { state = starting | progress | done | refused }) is a banner on every seated player's
+-- screen, the middle one the rejoin prompt uses (eng_result_<colour>): "Restoring the saved game... turn 7 (812/2210)",
+-- "Restored: turn 15" (3 s), or the bridge's refusal text (15 s; the bridge has said it in the chat too).
+-- "started" with replay: a jump, not a new game (engineStarted: no effects for the next board; and the offer is over).
+-- The host's chat: "mtg saves", "mtg saves continue", "mtg saves discard", "mtg saves retry <id>" go to the bridge as
+-- "saves" { color, text } (text "", "continue", "discard", "retry <id>"). The hello and each saveVote carry the seated
+-- colours (seated): a save colour nobody sits in doesn't hold the vote.
+engineSaves = { offer = nil, sig = nil, shown = false, draws = 0, voted = {}, banner = nil, gen = 0, replay = nil,
+  ASK = "A saved game can be continued: the players vote.", HOLD = { progress = 60, done = 3, refused = 15 } }
+-- the seated colours with screen UI (engineRenderPanels builds the pop-up and the banner for them)
+function engineSaves.seated()
+  local out = {}
+  for _, c in ipairs(getSeatedPlayers()) do if data[c] then out[#out + 1] = c end end
+  return out
+end
+function engineSaves.seatOf(o, c)
+  for _, s in ipairs(o.seats or {}) do if s.color == c then return s end end
+  return nil
+end
+function engineSaves.waits(o, c)
+  for _, w in ipairs(o.waiting or {}) do if w == c then return true end end
+  return false
+end
+-- seconds since 1970 of an ISO time in UTC ("2026-12-13T21:40:10Z"), nil if it isn't one
+function engineSaves.epoch(iso)
+  local y, mo, d, h, mi, s = tostring(iso or ""):match("^(%d%d%d%d)%-(%d%d)%-(%d%d)T(%d%d):(%d%d):?(%d*)")
+  if y == nil then return nil end
+  y, mo, d = tonumber(y), tonumber(mo), tonumber(d)
+  if mo <= 2 then y = y - 1 end
+  local era = math.floor(y / 400)
+  local yoe = y - era * 400
+  local doy = math.floor((153 * ((mo + 9) % 12) + 2) / 5) + d - 1
+  local days = era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy - 719468
+  return days * 86400 + tonumber(h) * 3600 + tonumber(mi) * 60 + (tonumber(s) or 0)
+end
+-- "saved 12 min ago" (now: os.time(), seconds since 1970); a time it can't place: the date in UTC
+function engineSaves.when(iso, now)
+  local t = engineSaves.epoch(iso)
+  if t == nil then return "" end
+  local ago = (now or os.time()) - t
+  if ago >= -120 and ago < 90 then return "saved just now" end
+  if ago >= 0 and ago < 3600 then return "saved " .. math.floor(ago / 60 + 0.5) .. " min ago" end
+  if ago >= 0 and ago < 48 * 3600 then
+    local hrs = math.floor(ago / 3600 + 0.5)
+    return "saved " .. hrs .. (hrs == 1 and " hour ago" or " hours ago")
+  end
+  return "saved " .. iso:sub(1, 10) .. " " .. iso:sub(12, 16) .. " UTC"
+end
+-- the pop-up's words for colour c
+function engineSaves.words(o, c)
+  local S = engineSaves
+  if S.seatOf(o, c) == nil then return S.ASK end
+  local names, wait = {}, {}
+  for _, s in ipairs(o.seats or {}) do names[#names + 1] = tostring(s.name or s.color) end
+  -- (never yourself: your own buttons are your part)
+  for _, w in ipairs(o.waiting or {}) do
+    if w ~= c then
+      local s = S.seatOf(o, w)
+      wait[#wait + 1] = tostring(s ~= nil and s.name or w)
+    end
+  end
+  local when = S.when(o.savedAt)
+  return "Continue the saved game from turn " .. tostring(o.turn or "?") .. "?\n" .. table.concat(names, ", ")
+    .. (when ~= "" and (" - " .. when) or "")
+    .. (o.note ~= nil and ("\n" .. tostring(o.note)) or "")
+    .. (#wait > 0 and ("\nWaiting for " .. table.concat(wait, ", ") .. "...") or "")
+end
+-- the pop-up as the offer is now, on every seated player's screen (only when that changed)
+function engineSaves.draw()
+  local S = engineSaves
+  local o = S.offer
+  -- (not built yet: between games on a table just loaded nothing has built the screen UI. Once it is up,
+  -- engineRewindRedraw draws this)
+  if not panelReadyForPopup() then
+    if o ~= nil then engineRenderPanels("none") end
+    return
+  end
+  local seated = S.seated()
+  if o == nil then
+    S.sig = nil
+    if not S.shown then return end
+    S.shown = false
+    S.draws = S.draws + 1
+    for _, c in ipairs(seated) do
+      setAttr("eng_voteyes_" .. c, "active", "false")
+      setAttr("eng_voteno_" .. c, "active", "false")
+      setAttr("eng_vote_" .. c, "active", "false")
+    end
+    -- (a game under way: its rewind or clock vote has the pop-up back)
+    if lastTable ~= nil and not lastTable.gameOver and engineRewindRedraw ~= nil then engineRewindRedraw() end
+    return
+  end
+  local parts = { table.concat(seated, ","), tostring(o.id), tostring(o.turn), tostring(o.savedAt), tostring(o.note),
+    table.concat(o.waiting or {}, ",") }
+  for _, s in ipairs(o.seats or {}) do parts[#parts + 1] = tostring(s.color) .. "=" .. tostring(s.name) end
+  for _, c in ipairs(seated) do if S.voted[c] then parts[#parts + 1] = "voted " .. c end end
+  local sig = table.concat(parts, ";")
+  if sig == S.sig then return end
+  S.sig, S.shown = sig, true
+  S.draws = S.draws + 1
+  for _, c in ipairs(seated) do
+    local mine = S.seatOf(o, c) ~= nil and S.waits(o, c) and not S.voted[c]
+    setAttr("eng_vote_" .. c, "active", "true")
+    setAttr("eng_votego_" .. c, "active", "false")
+    setText("eng_votetext_" .. c, S.words(o, c))
+    if mine then
+      setText("eng_voteyes_" .. c, "Continue")
+      setText("eng_voteno_" .. c, "New game")
+    end
+    setAttr("eng_voteyes_" .. c, "active", mine and "true" or "false")
+    setAttr("eng_voteno_" .. c, "active", mine and "true" or "false")
+  end
+end
+-- the banner (eng_result_<colour>) on every seated player's screen; hold: seconds before it goes
+function engineSaves.show(text, color, size, hold)
+  local S = engineSaves
+  S.gen = S.gen + 1
+  local gen = S.gen
+  S.banner = { text = text, color = color, size = size }
+  S.paint()
+  Wait.time(function() if S.gen == gen then S.hide() end end, hold)
+end
+function engineSaves.paint()
+  local b = engineSaves.banner
+  if b == nil then return end
+  if not panelReadyForPopup() then engineRenderPanels("none") return end -- (set once it is built, engineRewindRedraw)
+  for _, c in ipairs(engineSaves.seated()) do
+    local id = "eng_result_" .. c
+    if engineFxResultTaken ~= nil then engineFxResultTaken(c) end -- (a result's pending hide leaves it alone)
+    engineUI.setValue(id, b.text)
+    engineUI.setAttribute(id, "fontSize", tostring(b.size))
+    engineUI.setAttribute(id, "color", b.color)
+    engineUI.setAttribute(id, "outline", "#101010E0")
+    engineUI.setAttribute(id, "active", "true")
+  end
+end
+function engineSaves.hide()
+  engineSaves.banner = nil
+  for _, c in ipairs(engineSaves.seated()) do engineUI.setAttribute("eng_result_" .. c, "active", "false") end
+end
+-- the bridge's "replay": the replay's progress, its end, or the refusal (docs/exact-replay-spec.md 4.3.6, 4.5)
+function engineSaves.onReplay(d)
+  local S = engineSaves
+  local st = d.state
+  if st == "starting" or st == "progress" then
+    S.offer, S.voted = nil, {} -- (the vote is over)
+    S.draw()
+  end
+  S.replay = st
+  if st == "starting" then S.show("Restoring the saved game..." .. (d.turn ~= nil and (" turn " .. tostring(d.turn)) or ""), "#FFD27A", 44, S.HOLD.progress)
+  elseif st == "progress" then
+    S.show("Restoring the saved game... turn " .. tostring(d.turn or "?") .. " (" .. tostring(d.step or 0) .. "/" .. tostring(d.total or "?") .. ")", "#FFD27A", 44, S.HOLD.progress)
+  elseif st == "done" then S.show("Restored: turn " .. tostring(d.turn or "?"), "#9CFF9C", 64, S.HOLD.done)
+  elseif st == "refused" then S.show(tostring(d.text or "The saved game could not be continued."), "#FF8A7A", 28, S.HOLD.refused) end
+end
+-- "started": the offer is over; with replay, the banner says so until the bridge's progress comes
+function engineSaves.onStarted(m)
+  local S = engineSaves
+  S.offer, S.voted = nil, {}
+  S.draw()
+  if m.replay == true and S.replay ~= "starting" and S.replay ~= "progress" then S.onReplay({ state = "starting" }) end
+end
+function engineSaves.onMessage(m)
+  local S = engineSaves
+  local d = m
+  if type(m.json) == "string" then
+    local ok, x = pcall(engineJsonDecode, m.json)
+    if not ok or type(x) ~= "table" then ok, x = pcall(JSON.decode, m.json) end
+    if not ok or type(x) ~= "table" then print("[MTG] " .. tostring(m.t) .. ": the bridge's message could not be read") return end
+    d = x
+  end
+  if m.t == "replay" then return S.onReplay(d) end
+  -- (each offer the bridge sends is the vote as it is: a colour's own press only hides its buttons until then)
+  S.voted = {}
+  if d.none == true or d.id == nil then S.offer = nil else S.offer = d end
+  S.draw()
+end
+engineSaves.prevMsg = engineOnMessage
+function engineOnMessage(m)
+  if type(m) == "table" and (m.t == "saveOffer" or m.t == "replay") then
+    local ok, err = pcall(engineSaves.onMessage, m)
+    if not ok then print("[MTG] saved game: " .. tostring(err)) end
+    return
+  end
+  return engineSaves.prevMsg(m)
+end
+-- Continue / New game: the offer's, for a save colour still to vote; any other press is the rewind vote's
+engineSaves.prevVote = onMtgVote
+function onMtgVote(player, value, id)
+  local S = engineSaves
+  local o, c = S.offer, player.color
+  if o ~= nil and S.seatOf(o, c) ~= nil and S.waits(o, c) and not S.voted[c] and (id == "eng_voteyes_" .. c or id == "eng_voteno_" .. c) then
+    S.voted[c] = true
+    engineSend("saveVote", { color = c, id = o.id, accept = id == "eng_voteyes_" .. c, seated = getSeatedPlayers() })
+    S.draw()
+    return
+  end
+  -- (between games the pop-up is the offer's: no rewind vote to send to)
+  if o ~= nil and (lastTable == nil or lastTable.gameOver) then return end
+  return S.prevVote(player, value, id)
+end
+-- a player sitting down between games builds no screen UI: while the offer or the banner is up, it is built for them
+engineSaves.prevColor = onPlayerChangeColor
+function onPlayerChangeColor(color)
+  if engineSaves.offer ~= nil or engineSaves.banner ~= nil then
+    Wait.frames(function() enginePcallLog("saved game", engineRenderPanels, "none") end, 3)
+  end
+  return engineSaves.prevColor(color)
+end
+-- the rewind UI drawn hides the pop-up the offer borrows: drawn again after it (only while an offer is open)
+engineSaves.prevRewind = engineRewindUpdate
+function engineRewindUpdate(r, gameOver)
+  engineSaves.prevRewind(r, gameOver)
+  if engineSaves.offer ~= nil then
+    engineSaves.sig = nil
+    enginePcallLog("saved game", engineSaves.draw)
+  end
+end
+-- a rebuilt screen UI starts with the banner hidden: set again
+engineSaves.prevRedraw = engineRewindRedraw
+function engineRewindRedraw()
+  engineSaves.prevRedraw()
+  enginePcallLog("saved game", engineSaves.paint)
+end
+-- the host's chat: the bridge reads and answers it (engineChat, tools/make-engine-copy.js)
+function engineSavesChat(cmd, text, pl, isHost)
+  if cmd ~= "saves" then return false end
+  if not isHost then
+    pl.broadcast("[MTG] Only the host can list, continue or discard saved games (every player of a saved game votes on its pop-up).", { 1, 0.65, 0.2 })
+    return true
+  end
+  local rest = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+  -- (text: "", "continue", "discard" or "retry <id>", the id as typed; the bridge reads it)
+  engineSend("saves", { color = pl.color, text = rest })
+  return true
+end
+-- ═════════════════════ end of SAVED GAMES ═════════════════════
 
 -- This script's version, set in the save by tools/patch-save.js; the bridge compares it with the last deploy
 function engineStamp() return "dev" end
