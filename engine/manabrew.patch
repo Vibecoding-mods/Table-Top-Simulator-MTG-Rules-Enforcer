@@ -42,7 +42,7 @@ index b1a0fe7..2bd341b 100644
      static CCharPointer endGame(IsolateThread thread, CCharPointer sessionId) {
          try {
 diff --git a/forge-harness/src/main/java/forge/harness/AGENTS.md b/forge-harness/src/main/java/forge/harness/AGENTS.md
-index 54173c6..8522ea0 100644
+index 54173c6..f40bf76 100644
 --- a/forge-harness/src/main/java/forge/harness/AGENTS.md
 +++ b/forge-harness/src/main/java/forge/harness/AGENTS.md
 @@ -15,7 +15,7 @@ Dependency rule (do not violate): `parity → common`, `host → common`, `Main
@@ -54,7 +54,7 @@ index 54173c6..8522ea0 100644
  
  ### Host payability probes must stay silent
  
-@@ -74,18 +74,50 @@ Concede mirrors native Forge's out-of-band contract: `player.concede()` sets the
+@@ -74,18 +74,54 @@ Concede mirrors native Forge's out-of-band contract: `player.concede()` sets the
  The node can opt into `checkpointMetrics` on its internal start request. `recordCheckpoint` records copy and bookkeeping nanoseconds only for successful checkpoints. The session owns the samples; `drainCheckpointMetrics` serializes and clears them under the same lock used to append. WASM games also enable collection: `WasmMain` supplies a session drain to `SabTransport`, which posts `forge:checkpoints` before each new prompt and at game end. `forge:decision.checkpointMs` accumulates checkpoints across bot prompts within the same human-response window. Keep checkpoint instrumentation separate from per-viewer board snapshot timing.
  
  
@@ -105,10 +105,14 @@ index 54173c6..8522ea0 100644
 +
 +`payCombatCost` repairs the combat after a cancelled tax: the mana-payment snapshot restore (`GameSnapshot.restoreGameState`) ends the live combat and installs a copy whose `AttackConstraints` were built with the attackers already tapped (Forge taps them before the taxes), so `validateAttackers` would reject the declaration and Forge would ask for it again with the other taxes already spent. The controller rebuilds the copy's constraints with those attackers untapped for the count. Forge pays the taxes in `combat.getAttackers()` order, each defender's attackers in the order declared.
 +
++### Exact replay journal (`ReplayJournal`, `ReplayDigest`, `ReplayOracle`)
++
++A start request with `journal.dir` makes the session write `<journalId>.mtgj` (format and protocol: mtg-tts `docs/exact-replay-spec.md`): CRC-prefixed JSON lines, the header written to a `.tmp`, forced and renamed before the game thread starts, every later line handed to the writer thread (`ReplayJournal.Writer`), which forces after each batch. Every input the game consumes passes `takeAction` -> `nextInput`, the single place inputs are journaled and, in replay, read back; never take from `actions` anywhere else. Each journaled input carries the `ReplayDigest` of the state it was consumed in, and a replay compares it before applying the input, so a difference is a refusal (`getReplayStatus` `diverged`) at a named step and part, never a different game. Decisions that read the wall clock or the heap go through `Game.consultClock` (sites `heldLong`, `watchdog`, `heapTrip`, `heapFull`, `autopayHold`); a new one must too, or replays diverge. A seat snapshot changes Forge state as it reads it, so snapshots taken during a park are journaled (`S`) and a replay takes them again in place; those run on the game thread with a throwaway `MyRandom`, as the host thread had its own. A snapshot also draws Forge's static ids from the session's own range (`setSnapshotIdBlock`, a block picked by the seed, swapped in and out with `ForgeEngineReset.swapCounters` while every session's `gameLock` is held, since each session draws ids only under its own, its setup in `startGame` included), so the ids the game draws, which the digest reads, do not depend on how many snapshots were taken: a reconnect or the round after a replay takes more than the uninterrupted game did. A replay that is closed before it is done leaves the old journal untouched; when it finishes, `continueOldJournal` cuts the old file back to its last whole line (`Contents.validBytes`) before appending `E continued`, since a reader stops at a torn line. `ReplayJournalTest` pins the format, a fresh-JVM replay and the refusals.
++
  ## Typed prompt emission (compile-time protocol check)
  
  The host **does not hand-build prompt JSON.** `manabrew-protocol` (Rust) is the source of truth: `scripts/gen-harness-prompts.mjs` reads its generated TS bindings and emits one Java class per prompt input + referenced shared type into `forge-harness/src/main/java/forge/harness/protocol/` (package `forge.harness.protocol.*`), each baking in its own `type` discriminator. `scripts/harness.mjs` regenerates them before every build. The package is generated, gitignored (`forge-harness/.gitignore`), and lives under the standard `src/main/java` root on purpose: m2e/JDTLS has no build-helper connector, so an out-of-tree generated-sources dir never lands on the IDE classpath. Never hand-edit anything in this package.
-@@ -94,7 +126,11 @@ The host **does not hand-build prompt JSON.** `manabrew-protocol` (Rust) is the
+@@ -94,7 +130,11 @@ The host **does not hand-build prompt JSON.** `manabrew-protocol` (Rust) is the
  
  `publishAgentPrompt` resolves an omitted source from the currently resolving stack item. It emits `sourceAbilityText` from that stack ability, or from `castingAbility` during cast-time prompts, only when the ability host matches an explicit source. Keep this centralized fallback: Forge callbacks such as `arrangeForScry`, `arrangeForSurveil`, and `reveal` do not receive the originating `SpellAbility`, but their prompts still need the source card and ability in the envelope. Prompts outside stack resolution remain source-less unless their caller provides a source explicitly, and unmatched abilities remain absent rather than being misattributed.
  
@@ -939,10 +943,10 @@ index 62dc6db..357526b 100644
              for (final Card blocker : applied) {
                  combat.undoBlockingAssignment(blocker);
 diff --git a/forge-harness/src/main/java/forge/harness/common/ForgeEngineReset.java b/forge-harness/src/main/java/forge/harness/common/ForgeEngineReset.java
-index 6026376..9fe5389 100644
+index 6026376..312b8d6 100644
 --- a/forge-harness/src/main/java/forge/harness/common/ForgeEngineReset.java
 +++ b/forge-harness/src/main/java/forge/harness/common/ForgeEngineReset.java
-@@ -39,6 +39,49 @@ public final class ForgeEngineReset {
+@@ -39,6 +39,73 @@ public final class ForgeEngineReset {
          }
      }
  
@@ -983,6 +987,30 @@ index 6026376..9fe5389 100644
 +        if (!readCounters().equals(new java.util.LinkedHashMap<>(values))) {
 +            throw new IllegalStateException("id counters did not take the values " + values);
 +        }
++    }
++
++    public static java.util.Map<String, Integer> swapCounters(final java.util.Map<String, Integer> values) {
++        final AtomicInteger[] counters = new AtomicInteger[COUNTERS.length];
++        for (int i = 0; i < COUNTERS.length; i++) {
++            if (values.get(counterKey(COUNTERS[i])) == null) {
++                throw new IllegalArgumentException("no value for " + counterKey(COUNTERS[i]));
++            }
++            try {
++                final Field field = Class.forName(COUNTERS[i][0]).getDeclaredField(COUNTERS[i][1]);
++                field.setAccessible(true);
++                if (!(field.get(null) instanceof AtomicInteger counter)) {
++                    throw new IllegalStateException(COUNTERS[i][0] + "." + COUNTERS[i][1] + " cannot be swapped atomically");
++                }
++                counters[i] = counter;
++            } catch (ReflectiveOperationException e) {
++                throw new IllegalStateException("cannot swap " + COUNTERS[i][0] + "." + COUNTERS[i][1], e);
++            }
++        }
++        final java.util.Map<String, Integer> was = new java.util.LinkedHashMap<>();
++        for (int i = 0; i < COUNTERS.length; i++) {
++            was.put(counterKey(COUNTERS[i]), counters[i].getAndSet(values.get(counterKey(COUNTERS[i]))));
++        }
++        return was;
 +    }
 +
 +    private static String counterKey(final String[] target) {
@@ -3237,7 +3265,7 @@ index 713e1ef..abf130d 100644
          if (source == null) {
              return 0;
 diff --git a/forge-harness/src/main/java/forge/harness/host/ManaBrewEngineAdapter.java b/forge-harness/src/main/java/forge/harness/host/ManaBrewEngineAdapter.java
-index c69b549..63488f6 100644
+index c69b549..a6e8489 100644
 --- a/forge-harness/src/main/java/forge/harness/host/ManaBrewEngineAdapter.java
 +++ b/forge-harness/src/main/java/forge/harness/host/ManaBrewEngineAdapter.java
 @@ -47,6 +47,13 @@ import java.util.concurrent.ConcurrentHashMap;
@@ -3254,7 +3282,7 @@ index c69b549..63488f6 100644
      private final Map<String, ManaBrewInteractiveSession> sessions = new ConcurrentHashMap<>();
      private volatile boolean initialized;
  
-@@ -69,23 +76,53 @@ public final class ManaBrewEngineAdapter {
+@@ -69,23 +76,58 @@ public final class ManaBrewEngineAdapter {
              prefs.setPref(ForgePreferences.FPref.PERFORMANCE_MODE, true);
              return null;
          });
@@ -3282,12 +3310,13 @@ index c69b549..63488f6 100644
 +            } catch (java.io.IOException | RuntimeException unreadable) {
 +                throw replayRefused("unreadable", detail("error", String.valueOf(unreadable)));
 +            }
-+            if (replayed.header == null || !replayed.header.has("request") || !replayed.header.has("idBase")) {
++            if (replayed.header == null || !replayed.header.has("request") || !replayed.header.has("idBase")
++                    || !replayed.header.has("replayable")) {
 +                throw replayRefused("unreadable", null);
 +            }
 +            final String want = optionalString(replayed.header, "engineBuild");
 +            final String got = request.journal == null ? null : optionalString(request.journal, "engineBuild");
-+            if (got != null && !got.equals(want)) {
++            if (!Objects.equals(got, want)) {
 +                final JsonObject builds = detail("want", want);
 +                builds.addProperty("got", got);
 +                throw replayRefused("engineBuild", builds);
@@ -3295,7 +3324,11 @@ index c69b549..63488f6 100644
 +            if (!replayed.header.get("replayable").getAsBoolean()) {
 +                throw replayRefused("notReplayable", detail("why", optionalString(replayed.header, "why")));
 +            }
-+            stopAt = ReplayJournal.stopAt(replayed);
++            try {
++                stopAt = ReplayJournal.stopAt(replayed);
++            } catch (RuntimeException malformed) {
++                throw replayRefused("unreadable", detail("error", String.valueOf(malformed)));
++            }
 +        }
  
          final CountingRandom rng = new CountingRandom(request.getSeed(), "hosted");
@@ -3314,7 +3347,7 @@ index c69b549..63488f6 100644
          final GameRules rules = new GameRules(gameType);
          rules.setAppliedVariants(variants);
          rules.setSimTimeout(120);
-@@ -95,6 +132,7 @@ public final class ManaBrewEngineAdapter {
+@@ -95,6 +137,7 @@ public final class ManaBrewEngineAdapter {
          // those filters the whole battlefield, which on a four-player board is
          // a quarter of the engine's time.
          rules.setRenderAbilityText(false);
@@ -3322,7 +3355,7 @@ index c69b549..63488f6 100644
  
          // Resetting global counters under a live session would collide its ids;
          // multiplexed processes only reset between idle periods.
-@@ -103,32 +141,95 @@ public final class ManaBrewEngineAdapter {
+@@ -103,32 +146,108 @@ public final class ManaBrewEngineAdapter {
              forge.StaticData.instance().resetLazyLoadedCards();
              forge.ImageKeys.clearCaches();
          }
@@ -3356,72 +3389,103 @@ index c69b549..63488f6 100644
 +        forge.util.MyRandom.setRandom(new java.util.Random(request.getSeed() ^ 0x5EEDDEC0L));
          final ManaBrewInteractiveSession session =
                  new ManaBrewInteractiveSession(request.getGameId());
-+        final Runtime runtime = Runtime.getRuntime();
-+        System.err.println("[mana-brew] heap at game start: max " + runtime.maxMemory() / 1048576 + " MB, in use "
-+                + (runtime.totalMemory() - runtime.freeMemory()) / 1048576 + " MB, committed " + runtime.totalMemory() / 1048576 + " MB");
-         final List<RegisteredPlayer> registeredPlayers = new ArrayList<>();
-+        final List<String> deckDigests = new ArrayList<>();
-         final Set<Integer> botSeats = new HashSet<>();
-         for (PlayerConfig playerConfig : request.getPlayers()) {
-             if (playerConfig.isBot()) {
-                 botSeats.add(registeredPlayers.size());
-             }
-             Deck deck = buildDeck(playerConfig);
+-        final List<RegisteredPlayer> registeredPlayers = new ArrayList<>();
+-        final Set<Integer> botSeats = new HashSet<>();
+-        for (PlayerConfig playerConfig : request.getPlayers()) {
+-            if (playerConfig.isBot()) {
+-                botSeats.add(registeredPlayers.size());
+-            }
+-            Deck deck = buildDeck(playerConfig);
 -            RegisteredPlayer registeredPlayer = RegisteredPlayer.forVariants(
 -                    playerCount, variants, deck, null, false, null, null);
-+            RegisteredPlayer registeredPlayer = registeredPlayer(playerCount, variants, deck,
-+                    planarDecks == null ? null : planarDecks.get(registeredPlayers.size()),
-+                    schemeDecks.get(registeredPlayers.size()));
-+            configurePlayer(registeredPlayer, playerConfig, request, gameType);
-+            Archenemy.seat(registeredPlayer, playerConfig, schemeDecks.get(registeredPlayers.size()), archenemyGame, gameType);
-             if (playerConfig.isAi()) {
+-            if (playerConfig.isAi()) {
 -                registeredPlayer.setPlayer(new LobbyPlayerAi(playerConfig.getName(), null));
-+                registeredPlayer.setPlayer(PassiveLobbyPlayerAi.isLandsOnly(deck)
-+                        ? new PassiveLobbyPlayerAi(playerConfig.getName())
-+                        : new LobbyPlayerAi(playerConfig.getName(), null));
-             } else {
-                 registeredPlayer.setPlayer(new ManaBrewInteractiveLobbyPlayer(
-                         playerConfig.getName(), session));
-             }
-             registeredPlayers.add(registeredPlayer);
-+            deckDigests.add(deckDigest(deck));
-+        }
-+        if (replayed != null) {
-+            final JsonArray wanted = replayed.header.getAsJsonArray("deckDigest");
-+            final List<String> want = new ArrayList<>();
-+            if (wanted != null) {
-+                wanted.forEach(value -> want.add(value.getAsString()));
-+            }
-+            if (!want.equals(deckDigests)) {
-+                final JsonObject seats = new JsonObject();
-+                final JsonArray differ = new JsonArray();
-+                for (int i = 0; i < Math.max(want.size(), deckDigests.size()); i++) {
-+                    if (i >= want.size() || i >= deckDigests.size() || !want.get(i).equals(deckDigests.get(i))) {
-+                        differ.add(i);
-+                    }
+-            } else {
+-                registeredPlayer.setPlayer(new ManaBrewInteractiveLobbyPlayer(
+-                        playerConfig.getName(), session));
++        session.setSnapshotIdBlock(request.getSeed());
++        final List<String> deckDigests = new ArrayList<>();
++        session.holdForSetup();
++        try {
++            final Runtime runtime = Runtime.getRuntime();
++            System.err.println("[mana-brew] heap at game start: max " + runtime.maxMemory() / 1048576 + " MB, in use "
++                    + (runtime.totalMemory() - runtime.freeMemory()) / 1048576 + " MB, committed " + runtime.totalMemory() / 1048576 + " MB");
++            final List<RegisteredPlayer> registeredPlayers = new ArrayList<>();
++            final Set<Integer> botSeats = new HashSet<>();
++            for (PlayerConfig playerConfig : request.getPlayers()) {
++                if (playerConfig.isBot()) {
++                    botSeats.add(registeredPlayers.size());
 +                }
-+                seats.add("seats", differ);
-+                forge.util.MyRandom.setRandom(callerRandom);
-+                throw replayRefused("deck", seats);
++                Deck deck = buildDeck(playerConfig);
++                RegisteredPlayer registeredPlayer = registeredPlayer(playerCount, variants, deck,
++                        planarDecks == null ? null : planarDecks.get(registeredPlayers.size()),
++                        schemeDecks.get(registeredPlayers.size()));
++                configurePlayer(registeredPlayer, playerConfig, request, gameType);
++                Archenemy.seat(registeredPlayer, playerConfig, schemeDecks.get(registeredPlayers.size()), archenemyGame, gameType);
++                if (playerConfig.isAi()) {
++                    registeredPlayer.setPlayer(PassiveLobbyPlayerAi.isLandsOnly(deck)
++                            ? new PassiveLobbyPlayerAi(playerConfig.getName())
++                            : new LobbyPlayerAi(playerConfig.getName(), null));
++                } else {
++                    registeredPlayer.setPlayer(new ManaBrewInteractiveLobbyPlayer(
++                            playerConfig.getName(), session));
++                }
++                registeredPlayers.add(registeredPlayer);
++                deckDigests.add(deckDigest(deck));
 +            }
-         }
++            if (replayed != null) {
++                final JsonArray wanted = replayed.header.getAsJsonArray("deckDigest");
++                final List<String> want = new ArrayList<>();
++                if (wanted != null) {
++                    wanted.forEach(value -> want.add(value.getAsString()));
++                }
++                if (!want.equals(deckDigests)) {
++                    final JsonObject seats = new JsonObject();
++                    final JsonArray differ = new JsonArray();
++                    for (int i = 0; i < Math.max(want.size(), deckDigests.size()); i++) {
++                        if (i >= want.size() || i >= deckDigests.size() || !want.get(i).equals(deckDigests.get(i))) {
++                            differ.add(i);
++                        }
++                    }
++                    seats.add("seats", differ);
++                    throw replayRefused("deck", seats);
++                }
+             }
+-            registeredPlayers.add(registeredPlayer);
+-        }
  
-         final Match match = new Match(rules, registeredPlayers, "ManaBrew");
-         final Game game = match.createGame();
-+        Perks.addAll(game, request.getPlayers());
-         session.attach(match, game, botSeats, request.isSnapshotRecording());
-         if (request.checkpointMetrics) {
-             session.enableCheckpointMetrics();
-         }
-+        forge.util.MyRandom.setRandom(callerRandom);
-+        openJournal(session, request, idBase, parityBase, deckDigests, replayed);
-+        if (replayed != null) {
-+            session.attachReplay(replayed, replayPath, stopAt);
+-        final Match match = new Match(rules, registeredPlayers, "ManaBrew");
+-        final Game game = match.createGame();
+-        session.attach(match, game, botSeats, request.isSnapshotRecording());
+-        if (request.checkpointMetrics) {
+-            session.enableCheckpointMetrics();
++            final Match match = new Match(rules, registeredPlayers, "ManaBrew");
++            final Game game = match.createGame();
++            Perks.addAll(game, request.getPlayers());
++            session.attach(match, game, botSeats, request.isSnapshotRecording());
++            if (request.checkpointMetrics) {
++                session.enableCheckpointMetrics();
++            }
++        } catch (RuntimeException | Error failed) {
++            session.endSetup(false);
++            throw failed;
++        } finally {
++            forge.util.MyRandom.setRandom(callerRandom);
 +        }
++        try {
++            openJournal(session, request, idBase, parityBase, deckDigests, replayed);
++            if (replayed != null) {
++                session.attachReplay(replayed, replayPath, stopAt);
++            }
++        } catch (RuntimeException | Error failed) {
++            session.endSetup(false);
++            throw failed;
+         }
++        session.endSetup(true);
          sessions.put(session.getSessionId(), session);
          session.start(rng);
  
-@@ -152,6 +253,9 @@ public final class ManaBrewEngineAdapter {
+@@ -152,6 +271,9 @@ public final class ManaBrewEngineAdapter {
  
      public String getPrompt(final String sessionId, final int playerIndex) {
          ManaBrewInteractiveSession session = getSession(sessionId);
@@ -3431,7 +3495,7 @@ index c69b549..63488f6 100644
          String prompt = session.getLatestPromptJson();
          return prompt == null ? "" : prompt;
      }
-@@ -177,6 +281,85 @@ public final class ManaBrewEngineAdapter {
+@@ -177,6 +299,85 @@ public final class ManaBrewEngineAdapter {
          return String.valueOf(getSession(sessionId).getStateRevision());
      }
  
@@ -3517,7 +3581,7 @@ index c69b549..63488f6 100644
      public String getEngineError(final String sessionId) {
          final String error = getSession(sessionId).getEngineError();
          return error == null ? "" : error;
-@@ -357,6 +540,157 @@ public final class ManaBrewEngineAdapter {
+@@ -357,6 +558,157 @@ public final class ManaBrewEngineAdapter {
          }
      }
  
@@ -3675,7 +3739,7 @@ index c69b549..63488f6 100644
      private static GameType resolveGameType(final StartGameRequest request) {
          final String variant = request.getVariant();
          if (variant != null && !variant.isBlank()) {
-@@ -380,7 +714,7 @@ public final class ManaBrewEngineAdapter {
+@@ -380,7 +732,7 @@ public final class ManaBrewEngineAdapter {
          return commanderGame ? GameType.Commander : GameType.Constructed;
      }
  
@@ -3684,7 +3748,7 @@ index c69b549..63488f6 100644
          JsonObject root = JsonParser.parseString(requestJson).getAsJsonObject();
          String gameId = requiredString(root, "gameId");
          String variant = optionalString(root, "variant");
-@@ -426,11 +760,41 @@ public final class ManaBrewEngineAdapter {
+@@ -426,11 +778,41 @@ public final class ManaBrewEngineAdapter {
              boolean bot = playerObject.has("bot")
                      && !playerObject.get("bot").isJsonNull()
                      && playerObject.get("bot").getAsBoolean();
@@ -3727,7 +3791,7 @@ index c69b549..63488f6 100644
          return request;
      }
  
-@@ -455,6 +819,25 @@ public final class ManaBrewEngineAdapter {
+@@ -455,6 +837,25 @@ public final class ManaBrewEngineAdapter {
          return value;
      }
  
@@ -3753,7 +3817,7 @@ index c69b549..63488f6 100644
      private static String optionalString(final JsonObject object, final String key) {
          if (!object.has(key) || object.get(key).isJsonNull()) {
              return null;
-@@ -469,7 +852,15 @@ public final class ManaBrewEngineAdapter {
+@@ -469,7 +870,15 @@ public final class ManaBrewEngineAdapter {
          private final long seed;
          private final boolean snapshotRecording;
          private boolean checkpointMetrics;
@@ -3769,7 +3833,7 @@ index c69b549..63488f6 100644
  
          public StartGameRequest(
                  final String gameId,
-@@ -516,6 +907,47 @@ public final class ManaBrewEngineAdapter {
+@@ -516,6 +925,47 @@ public final class ManaBrewEngineAdapter {
          public List<PlayerConfig> getPlayers() {
              return players;
          }
@@ -3817,7 +3881,7 @@ index c69b549..63488f6 100644
      }
  
      public static final class PlayerConfig {
-@@ -526,6 +958,15 @@ public final class ManaBrewEngineAdapter {
+@@ -526,6 +976,15 @@ public final class ManaBrewEngineAdapter {
          private final List<String> commanderNames;
          private final boolean ai;
          private final boolean bot;
@@ -3833,7 +3897,7 @@ index c69b549..63488f6 100644
  
          public PlayerConfig(
                  final String name,
-@@ -535,6 +976,19 @@ public final class ManaBrewEngineAdapter {
+@@ -535,6 +994,19 @@ public final class ManaBrewEngineAdapter {
                  final List<String> commanderNames,
                  final boolean ai,
                  final boolean bot
@@ -3853,7 +3917,7 @@ index c69b549..63488f6 100644
          ) {
              if (name == null || name.isBlank()) {
                  throw new IllegalArgumentException("player name is required");
-@@ -549,6 +1003,20 @@ public final class ManaBrewEngineAdapter {
+@@ -549,6 +1021,20 @@ public final class ManaBrewEngineAdapter {
              this.commanderNames = commanderNames == null ? List.of() : List.copyOf(commanderNames);
              this.ai = ai;
              this.bot = bot;
@@ -3874,7 +3938,7 @@ index c69b549..63488f6 100644
          }
  
          public String getName() {
-@@ -578,6 +1046,54 @@ public final class ManaBrewEngineAdapter {
+@@ -578,6 +1064,54 @@ public final class ManaBrewEngineAdapter {
          public boolean isBot() {
              return bot;
          }
@@ -4504,7 +4568,7 @@ index fb82e6d..1a28bbc 100644
              result.put(blocker, assign);
              damageLeft -= assign;
 diff --git a/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveSession.java b/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveSession.java
-index 643e5de..271a4d2 100644
+index 643e5de..eea332f 100644
 --- a/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveSession.java
 +++ b/forge-harness/src/main/java/forge/harness/host/ManaBrewInteractiveSession.java
 @@ -1,38 +1,57 @@
@@ -4838,7 +4902,7 @@ index 643e5de..271a4d2 100644
      }
  
      public String getSessionId() {
-@@ -155,31 +363,392 @@ public final class ManaBrewInteractiveSession {
+@@ -155,31 +363,448 @@ public final class ManaBrewInteractiveSession {
          requireAttached();
          Objects.requireNonNull(rng, "rng");
          if (bridge != null) {
@@ -4859,6 +4923,9 @@ index 643e5de..271a4d2 100644
 -                recordEngineError(error);
 -            }
 -        }, "mana-brew-forge-" + sessionId);
++        synchronized (SNAPSHOT_IDS_LOCK) {
++            GAME_LOCKS.add(gameLock);
++        }
 +        gameThread = new Thread(() -> runMatch(rng), "mana-brew-forge-" + sessionId);
          gameThread.setDaemon(true);
          gameThread.start();
@@ -4877,7 +4944,7 @@ index 643e5de..271a4d2 100644
 +        gameLock.lock();
 +        try {
 +            match.startGame(game);
-+            if (REPLAYING.equals(replayState)) {
++            if (REPLAYING.equals(replayState) && !closed) {
 +                diverge(null, null, "the game ended before the saved game did");
 +            } else {
 +                endJournal(closed ? "closed" : "gameOver");
@@ -4892,6 +4959,7 @@ index 643e5de..271a4d2 100644
 +            recordEngineError(error);
 +        } finally {
 +            gameLock.unlock();
++            forgetGameLock();
 +        }
 +    }
 +
@@ -4915,6 +4983,45 @@ index 643e5de..271a4d2 100644
 +    private java.nio.file.Path replayOldPath;
 +    private volatile String replayState;
 +    private volatile JsonObject replayStatus;
++    private static final Object SNAPSHOT_IDS_LOCK = new Object();
++    private static final Set<ReentrantLock> GAME_LOCKS = new HashSet<>();
++    static final long SNAPSHOT_IDS_WAIT_MILLIS = 1000;
++    static final int SNAPSHOT_ID_BASE = 1_000_000_000;
++    static final int SNAPSHOT_ID_BLOCK = 1 << 21;
++    static final int SNAPSHOT_ID_BLOCKS = 500;
++    private Map<String, Integer> snapshotIds;
++
++    void setSnapshotIdBlock(final long seed) {
++        final int base = SNAPSHOT_ID_BASE
++                + SNAPSHOT_ID_BLOCK * Math.floorMod(Long.hashCode(seed * 0x9E3779B97F4A7C15L), SNAPSHOT_ID_BLOCKS);
++        final Map<String, Integer> ids = new LinkedHashMap<>();
++        for (final String counter : forge.harness.common.ForgeEngineReset.readCounters().keySet()) {
++            ids.put(counter, base);
++        }
++        synchronized (SNAPSHOT_IDS_LOCK) {
++            snapshotIds = ids;
++        }
++    }
++
++    void holdForSetup() {
++        gameLock.lock();
++        synchronized (SNAPSHOT_IDS_LOCK) {
++            GAME_LOCKS.add(gameLock);
++        }
++    }
++
++    void endSetup(final boolean started) {
++        gameLock.unlock();
++        if (!started) {
++            forgetGameLock();
++        }
++    }
++
++    private void forgetGameLock() {
++        synchronized (SNAPSHOT_IDS_LOCK) {
++            GAME_LOCKS.remove(gameLock);
++        }
++    }
 +
 +    void attachJournal(final ReplayJournal.Writer writer, final String id, final boolean replayable, final String why) {
 +        journal = writer;
@@ -4994,7 +5101,7 @@ index 643e5de..271a4d2 100644
 +        if (journal == null || journalEnded || !journalReplayable) {
 +            return;
 +        }
-+        final String origin = action.has("origin") ? action.get("origin").getAsString() : "player";
++        final String origin = ManabrewProtocolAdapter.originOf(action);
 +        transportTail = "transport".equals(origin) ? transportTail + 1 : 0;
 +        final JsonObject record = new JsonObject();
 +        record.addProperty("t", "I");
@@ -5018,17 +5125,19 @@ index 643e5de..271a4d2 100644
 +        journal.write(record);
 +    }
 +
-+    private synchronized void endJournal(final String reason) {
-+        if (journal == null || journalEnded) {
-+            return;
++    private void endJournal(final String reason) {
++        synchronized (this) {
++            if (journal == null || journalEnded) {
++                return;
++            }
++            journalEnded = true;
++            final JsonObject trailer = new JsonObject();
++            trailer.addProperty("t", "E");
++            trailer.addProperty("n", inputCount);
++            trailer.addProperty("reason", reason);
++            trailer.addProperty("transportTail", transportTail);
++            journal.write(trailer);
 +        }
-+        journalEnded = true;
-+        final JsonObject trailer = new JsonObject();
-+        trailer.addProperty("t", "E");
-+        trailer.addProperty("n", inputCount);
-+        trailer.addProperty("reason", reason);
-+        trailer.addProperty("transportTail", transportTail);
-+        journal.write(trailer);
 +        journal.close();
 +    }
 +
@@ -5056,6 +5165,9 @@ index 643e5de..271a4d2 100644
 +
 +    private JsonObject nextInput() throws InterruptedException {
 +        if (REPLAYING.equals(replayState)) {
++            if (closed) {
++                return null;
++            }
 +            if (replayIndex < replayInputs.size()) {
 +                return replayNext();
 +            }
@@ -5101,17 +5213,23 @@ index 643e5de..271a4d2 100644
 +        if (taken == null) {
 +            return;
 +        }
-+        int window = -1;
-+        for (final JsonObject s : taken) {
-+            final int w = s.get("w").getAsInt();
-+            if (w != window) {
-+                window = w;
-+                snapshotWindow = w;
-+                beginSnapshotRound();
++        final Random gameRandom = forge.util.MyRandom.getRandom();
++        forge.util.MyRandom.setRandom(new Random());
++        try {
++            int window = -1;
++            for (final JsonObject s : taken) {
++                final int w = s.get("w").getAsInt();
++                if (w != window) {
++                    window = w;
++                    snapshotWindow = w;
++                    beginSnapshotRound();
++                }
++                getSnapshotJson(s.get("v").getAsInt());
 +            }
-+            getSnapshotJson(s.get("v").getAsInt());
++        } finally {
++            endSnapshotRound();
++            forge.util.MyRandom.setRandom(gameRandom);
 +        }
-+        endSnapshotRound();
 +    }
 +
 +    private void journalSnapshot(final int viewer) {
@@ -5129,6 +5247,8 @@ index 643e5de..271a4d2 100644
 +    private void goLive() {
 +        ((ReplayOracle.Replaying) oracle).goLive();
 +        actions.clear();
++        replayInputs = List.of();
++        replaySnapshots.clear();
 +        replayState = REPLAY_DONE;
 +        continueOldJournal();
 +        publishReplayDone();
@@ -5245,7 +5365,7 @@ index 643e5de..271a4d2 100644
          if (game != null && !game.isGameOver()) {
              game.setGameOver(forge.game.GameEndReason.Draw);
          }
-@@ -194,6 +763,11 @@ public final class ManaBrewInteractiveSession {
+@@ -194,6 +819,11 @@ public final class ManaBrewInteractiveSession {
      }
  
      private void recordEngineError(final Throwable error) {
@@ -5257,28 +5377,69 @@ index 643e5de..271a4d2 100644
          engineError = describeEngineError(error);
          System.err.println("[mana-brew] interactive game error: " + error.getMessage());
          error.printStackTrace(System.err);
-@@ -216,9 +790,17 @@ public final class ManaBrewInteractiveSession {
+@@ -216,9 +846,58 @@ public final class ManaBrewInteractiveSession {
  
      public String getSnapshotJson(final int viewer) {
          requireAttached();
 -        return InteractiveSnapshotExtractor.snapshotJson(
 -                game, castingAbility, sessionId, viewer, secretChoiceVisibility, checkpointViews,
 -                restoreVoteView, snapshotRecording);
-+        gameLock.lock();
-+        try {
-+            journalSnapshot(viewer);
-+            return InteractiveSnapshotExtractor.snapshotJson(
-+                    game, castingAbility, sessionId, viewer, secretChoiceVisibility, checkpointViews,
-+                    restoreVoteView, snapshotRecording, stateFixView, eventLog,
-+                    snapshotRound != null ? snapshotRound : new InteractiveSnapshotExtractor.SnapshotRound(),
-+                    journalView());
-+        } finally {
++        for (;;) {
++            synchronized (SNAPSHOT_IDS_LOCK) {
++                if (gameLock.tryLock()) {
++                    try {
++                        journalSnapshot(viewer);
++                        return withSnapshotIds(() -> InteractiveSnapshotExtractor.snapshotJson(
++                                game, castingAbility, sessionId, viewer, secretChoiceVisibility, checkpointViews,
++                                restoreVoteView, snapshotRecording, stateFixView, eventLog,
++                                snapshotRound != null ? snapshotRound : new InteractiveSnapshotExtractor.SnapshotRound(),
++                                journalView()));
++                    } finally {
++                        gameLock.unlock();
++                    }
++                }
++            }
++            gameLock.lock();
 +            gameLock.unlock();
++        }
++    }
++
++    // A snapshot draws Forge's static ids from this session's own range, so the ids the game draws (and the digest
++    // reads) do not depend on how many snapshots were taken: a reconnect or the round after a replay takes more. Every
++    // id a session draws is drawn under its gameLock (its game thread outside the poll, its snapshots, its setup), so
++    // holding every session's lock keeps the swap from taking another game's ids; a session that cannot be locked in
++    // time gets a snapshot drawing from the game's counters.
++    private String withSnapshotIds(final java.util.function.Supplier<String> snapshot) {
++        if (snapshotIds == null) {
++            setSnapshotIdBlock(0);
++        }
++        final List<ReentrantLock> held = new ArrayList<>();
++        try {
++            for (final ReentrantLock other : GAME_LOCKS) {
++                if (other == gameLock) {
++                    continue;
++                }
++                if (!other.tryLock(SNAPSHOT_IDS_WAIT_MILLIS, java.util.concurrent.TimeUnit.MILLISECONDS)) {
++                    return snapshot.get();
++                }
++                held.add(other);
++            }
++            final Map<String, Integer> gameIds = forge.harness.common.ForgeEngineReset.swapCounters(snapshotIds);
++            try {
++                return snapshot.get();
++            } finally {
++                snapshotIds = forge.harness.common.ForgeEngineReset.swapCounters(gameIds);
++            }
++        } catch (InterruptedException interrupted) {
++            Thread.currentThread().interrupt();
++            return snapshot.get();
++        } finally {
++            held.forEach(ReentrantLock::unlock);
 +        }
      }
  
      void rememberSecretNumberViewer(final String sourceCardId, final Player viewer) {
-@@ -246,7 +828,7 @@ public final class ManaBrewInteractiveSession {
+@@ -246,7 +925,7 @@ public final class ManaBrewInteractiveSession {
      }
  
      public long getStateRevision() {
@@ -5287,7 +5448,7 @@ index 643e5de..271a4d2 100644
      }
  
      boolean isClosed() {
-@@ -259,6 +841,8 @@ public final class ManaBrewInteractiveSession {
+@@ -259,6 +938,8 @@ public final class ManaBrewInteractiveSession {
          }
          final JsonObject canonical = JsonParser.parseString(actionJson).getAsJsonObject();
          final JsonObject decoded = ManabrewProtocolAdapter.decodeAction(canonical);
@@ -5296,7 +5457,7 @@ index 643e5de..271a4d2 100644
          actions.offer(decoded);
          // No snapshot here — it would race the game thread this unblocks.
          return "";
-@@ -266,7 +850,7 @@ public final class ManaBrewInteractiveSession {
+@@ -266,7 +947,7 @@ public final class ManaBrewInteractiveSession {
  
      static final String TRIGGER_ORDER_TITLE = "Order triggered abilities";
  
@@ -5305,7 +5466,7 @@ index 643e5de..271a4d2 100644
  
      static final class PriorityChoice {
          private final PriorityActionKind kind;
-@@ -344,6 +928,10 @@ public final class ManaBrewInteractiveSession {
+@@ -344,6 +1025,10 @@ public final class ManaBrewInteractiveSession {
              final List<Card> untappableCards
      ) {
          requireAttached();
@@ -5316,7 +5477,7 @@ index 643e5de..271a4d2 100644
          if (!botSeats.contains(playerId)) {
              recordCheckpoint();
          }
-@@ -362,6 +950,11 @@ public final class ManaBrewInteractiveSession {
+@@ -362,6 +1047,11 @@ public final class ManaBrewInteractiveSession {
              if (isRestoreDirective(action)) {
                  return new PriorityChoice(PriorityActionKind.RESTORE, null, null, null);
              }
@@ -5328,7 +5489,7 @@ index 643e5de..271a4d2 100644
              try {
                  return interpretPriorityAction(action, actionsForPrompt, untappableCards);
              } catch (IllegalArgumentException | UnsupportedOperationException | NullPointerException invalid) {
-@@ -823,6 +1416,9 @@ public final class ManaBrewInteractiveSession {
+@@ -823,6 +1513,9 @@ public final class ManaBrewInteractiveSession {
                  }
                  return chosen;
              }
@@ -5338,7 +5499,7 @@ index 643e5de..271a4d2 100644
              throw new UnsupportedOperationException("unsupported action kind: " + actionKind);
          }
          return new ArrayList<>();
-@@ -833,7 +1429,13 @@ public final class ManaBrewInteractiveSession {
+@@ -833,7 +1526,13 @@ public final class ManaBrewInteractiveSession {
          final Random rng = forge.util.MyRandom.getRandom();
          final int sides = 20;
          final Map<Player, Integer> openingRolls = new LinkedHashMap<Player, Integer>();
@@ -5353,7 +5514,7 @@ index 643e5de..271a4d2 100644
          Player winner;
          boolean firstRound = true;
          while (true) {
-@@ -881,6 +1483,12 @@ public final class ManaBrewInteractiveSession {
+@@ -881,6 +1580,12 @@ public final class ManaBrewInteractiveSession {
          }
      }
  
@@ -5366,7 +5527,7 @@ index 643e5de..271a4d2 100644
      boolean awaitMulliganDecision(final int playerId, final int cardsToReturn) {
          requireAttached();
          final List<Card> cards = new ArrayList<Card>(
-@@ -896,6 +1504,7 @@ public final class ManaBrewInteractiveSession {
+@@ -896,6 +1601,7 @@ public final class ManaBrewInteractiveSession {
              }
              final String actionKind = action.has("kind") ? action.get("kind").getAsString() : "";
              if ("mulligan_decision".equals(actionKind)) {
@@ -5374,7 +5535,7 @@ index 643e5de..271a4d2 100644
                  return action.has("keep") && action.get("keep").getAsBoolean();
              }
              if ("pass".equals(actionKind) || "pass_priority".equals(actionKind)) {
-@@ -1004,15 +1613,40 @@ public final class ManaBrewInteractiveSession {
+@@ -1004,15 +1710,40 @@ public final class ManaBrewInteractiveSession {
          return new ArrayList<>();
      }
  
@@ -5416,7 +5577,7 @@ index 643e5de..271a4d2 100644
          while (!closed && !game.isGameOver()) {
              final JsonObject action = takeActionOrNull();
              if (action == null) {
-@@ -1104,14 +1738,31 @@ public final class ManaBrewInteractiveSession {
+@@ -1104,14 +1835,31 @@ public final class ManaBrewInteractiveSession {
              final String description,
              final boolean optionalDecline,
              final String error
@@ -5451,7 +5612,7 @@ index 643e5de..271a4d2 100644
      }
  
      void awaitRevealCards(
-@@ -1188,6 +1839,18 @@ public final class ManaBrewInteractiveSession {
+@@ -1188,6 +1936,18 @@ public final class ManaBrewInteractiveSession {
          return awaitModeChoice(playerId, unweightedOptions(options, allowRepeat), min, max, sourceName, null, null);
      }
  
@@ -5470,7 +5631,7 @@ index 643e5de..271a4d2 100644
      List<Integer> awaitModeChoice(
              final int playerId,
              final List<SelectionOption> options,
-@@ -1196,6 +1859,19 @@ public final class ManaBrewInteractiveSession {
+@@ -1196,6 +1956,19 @@ public final class ManaBrewInteractiveSession {
              final String sourceName,
              final String description,
              final String sourceCardId
@@ -5490,7 +5651,7 @@ index 643e5de..271a4d2 100644
      ) {
          requireAttached();
          if (options.isEmpty() && min > 0) {
-@@ -1207,7 +1883,7 @@ public final class ManaBrewInteractiveSession {
+@@ -1207,7 +1980,7 @@ public final class ManaBrewInteractiveSession {
          final int clampedMax = anyRepeatable ? max : Math.min(max, totalWeight);
          final String title = sourceName != null ? sourceName : "Choose";
          final PromptPresentation presentation =
@@ -5499,7 +5660,7 @@ index 643e5de..271a4d2 100644
          publishAgentPrompt("player-" + playerId, sourceCardId,
                  new ChooseFromSelectionInput(presentation, options, clampedMin, clampedMax));
          while (!closed && !game.isGameOver()) {
-@@ -1762,24 +2438,29 @@ public final class ManaBrewInteractiveSession {
+@@ -1762,24 +2535,29 @@ public final class ManaBrewInteractiveSession {
              final CardCollectionView valid,
              final int min,
              final int max,
@@ -5531,7 +5692,7 @@ index 643e5de..271a4d2 100644
              if ("pass".equals(actionKind) || "pass_priority".equals(actionKind)) {
                  if (chosen.size() >= cappedMin) {
                      break;
-@@ -1821,7 +2502,8 @@ public final class ManaBrewInteractiveSession {
+@@ -1821,7 +2599,8 @@ public final class ManaBrewInteractiveSession {
              final List<Pair<GameEntity, forge.game.GameObject>> candidates,
              final int min,
              final int max,
@@ -5541,7 +5702,7 @@ index 643e5de..271a4d2 100644
      ) {
          final Card source = sa == null ? null : sa.getHostCard();
          final List<TargetRef> candidateRefs = new java.util.ArrayList<>();
-@@ -1834,7 +2516,11 @@ public final class ManaBrewInteractiveSession {
+@@ -1834,7 +2613,11 @@ public final class ManaBrewInteractiveSession {
                  new ChooseBoardTargetsInput(
                          presentation("Sacrifice", null),
                          candidateRefs, true, enumFromWire("sacrifice", TargetingIntent.class),
@@ -5554,11 +5715,12 @@ index 643e5de..271a4d2 100644
      }
  
      Map<GameEntity, Integer> awaitDividedAllocation(
-@@ -1882,6 +2568,16 @@ public final class ManaBrewInteractiveSession {
-             final int min,
+@@ -1883,8 +2666,18 @@ public final class ManaBrewInteractiveSession {
              final int max,
              final boolean allowEmpty
-+    ) {
+     ) {
+-        while (!closed && !game.isGameOver()) {
+-            final JsonObject action;
 +        return awaitCardsFromPublishedPrompt(cards, min, max, allowEmpty, false);
 +    }
 +
@@ -5568,10 +5730,13 @@ index 643e5de..271a4d2 100644
 +            final int max,
 +            final boolean allowEmpty,
 +            final boolean cancellable
-     ) {
-         while (!closed && !game.isGameOver()) {
-             final JsonObject action;
-@@ -1892,6 +2588,12 @@ public final class ManaBrewInteractiveSession {
++    ) {
++        while (!closed && !game.isGameOver()) {
++            final JsonObject action;
+             try {
+                 action = takeAction();
+             } catch (InterruptedException error) {
+@@ -1892,6 +2685,12 @@ public final class ManaBrewInteractiveSession {
                  return new CardCollection();
              }
              final String actionKind = action.has("kind") ? action.get("kind").getAsString() : "";
@@ -5584,7 +5749,7 @@ index 643e5de..271a4d2 100644
              if ("pass".equals(actionKind) || "pass_priority".equals(actionKind)) {
                  if (allowEmpty) {
                      return new CardCollection();
-@@ -1911,10 +2613,10 @@ public final class ManaBrewInteractiveSession {
+@@ -1911,10 +2710,10 @@ public final class ManaBrewInteractiveSession {
                      }
                  }
              }
@@ -5598,7 +5763,7 @@ index 643e5de..271a4d2 100644
                  throw new IllegalArgumentException("selected card count out of range: " + selected.size());
              }
              return selected;
-@@ -1940,10 +2642,16 @@ public final class ManaBrewInteractiveSession {
+@@ -1940,10 +2739,16 @@ public final class ManaBrewInteractiveSession {
  
      private JsonObject takeAction() throws InterruptedException {
          while (true) {
@@ -5616,7 +5781,7 @@ index 643e5de..271a4d2 100644
              if (action == null) {
                  if (closed || game.isGameOver()) {
                      return syntheticPass();
-@@ -1951,6 +2659,11 @@ public final class ManaBrewInteractiveSession {
+@@ -1951,6 +2756,11 @@ public final class ManaBrewInteractiveSession {
                  continue;
              }
              final String kind = action.has("kind") ? action.get("kind").getAsString() : "";
@@ -5628,7 +5793,7 @@ index 643e5de..271a4d2 100644
              if (isRestoreDirective(action)) {
                  if ("request_restore".equals(kind)) {
                      requestRestore(action.get("player").getAsInt(), action.get("checkpointId").getAsInt());
-@@ -1966,6 +2679,28 @@ public final class ManaBrewInteractiveSession {
+@@ -1966,6 +2776,28 @@ public final class ManaBrewInteractiveSession {
                  announceState();
                  continue;
              }
@@ -5657,7 +5822,7 @@ index 643e5de..271a4d2 100644
              if ("set_snapshot_recording".equals(kind)) {
                  if (action.get("player").getAsInt() == InteractiveBridge.HOST_SEAT) {
                      setSnapshotRecording(action.get("enabled").getAsBoolean());
-@@ -1987,6 +2722,26 @@ public final class ManaBrewInteractiveSession {
+@@ -1987,6 +2819,26 @@ public final class ManaBrewInteractiveSession {
          }
      }
  
@@ -5684,7 +5849,7 @@ index 643e5de..271a4d2 100644
      private static JsonObject syntheticPass() {
          final JsonObject pass = new JsonObject();
          pass.addProperty("kind", "pass");
-@@ -2010,6 +2765,8 @@ public final class ManaBrewInteractiveSession {
+@@ -2010,6 +2862,8 @@ public final class ManaBrewInteractiveSession {
          if (!restoreApproved()) {
              return false;
          }
@@ -5693,7 +5858,7 @@ index 643e5de..271a4d2 100644
          final RestoreVote vote = restoreVote;
          if (!checkpoints.contains(vote.checkpoint)) {
              vote.status = RestoreVoteStatus.UNAVAILABLE;
-@@ -2037,6 +2794,12 @@ public final class ManaBrewInteractiveSession {
+@@ -2037,6 +2891,12 @@ public final class ManaBrewInteractiveSession {
          }
      }
  
@@ -5706,7 +5871,7 @@ index 643e5de..271a4d2 100644
      private static boolean isRestoreDirective(final JsonObject action) {
          final String kind = action.has("kind") ? action.get("kind").getAsString() : "";
          return "request_restore".equals(kind) || "restore_vote".equals(kind);
-@@ -2067,28 +2830,241 @@ public final class ManaBrewInteractiveSession {
+@@ -2067,28 +2927,241 @@ public final class ManaBrewInteractiveSession {
          if (handler.getTurn() == checkpointTurn && handler.getPhase() == checkpointPhase) {
              return;
          }
@@ -5718,10 +5883,8 @@ index 643e5de..271a4d2 100644
          checkpointTurn = handler.getTurn();
          checkpointPhase = handler.getPhase();
          final long started = checkpointMetricsEnabled ? System.nanoTime() : 0;
--        final GameSnapshot snapshot = new GameSnapshot(game);
--        snapshot.makeCopy();
 +        final SavedState state = saveState();
-         final long copied = checkpointMetricsEnabled ? System.nanoTime() : 0;
++        final long copied = checkpointMetricsEnabled ? System.nanoTime() : 0;
 +        addCheckpoint(state, handler.getPriorityPlayer());
 +        if (checkpointMetricsEnabled) {
 +            final long finished = System.nanoTime();
@@ -5732,8 +5895,9 @@ index 643e5de..271a4d2 100644
 +    }
 +
 +    private SavedState saveState() {
-+        final GameSnapshot snapshot = new GameSnapshot(game);
-+        snapshot.makeCopy();
+         final GameSnapshot snapshot = new GameSnapshot(game);
+         snapshot.makeCopy();
+-        final long copied = checkpointMetricsEnabled ? System.nanoTime() : 0;
 +        return new SavedState(snapshot, zoneOrder(), phasedOut(), dungeonProgress(), new ExtraTurnState(game),
 +                playersInGame(), new CardPlaces(game));
 +    }
@@ -5940,8 +6104,8 @@ index 643e5de..271a4d2 100644
 +        for (final Checkpoint c : checkpoints) {
 +            if (c.turn != current && c != keep) {
 +                return c;
-             }
-         }
++            }
++        }
 +        Checkpoint first = null;
 +        for (final Checkpoint c : checkpoints) {
 +            if (c.turn != current) {
@@ -5951,13 +6115,13 @@ index 643e5de..271a4d2 100644
 +                first = c;
 +            } else if (c != newest && c != keep) {
 +                return c;
-+            }
-+        }
+             }
+         }
 +        return first != null && first != newest && first != keep ? first : null;
      }
  
      private void publishCheckpointViews() {
-@@ -2124,6 +3100,10 @@ public final class ManaBrewInteractiveSession {
+@@ -2124,6 +3197,10 @@ public final class ManaBrewInteractiveSession {
      }
  
      private void castRestoreVote(final int voter, final int voteId, final boolean accept) {
@@ -5968,7 +6132,7 @@ index 643e5de..271a4d2 100644
          if (restoreVote == null || restoreVote.status != RestoreVoteStatus.PENDING
                  || restoreVote.id != voteId || !restoreVote.awaiting.remove(voter)) {
              return;
-@@ -2157,11 +3137,10 @@ public final class ManaBrewInteractiveSession {
+@@ -2157,11 +3234,10 @@ public final class ManaBrewInteractiveSession {
      }
  
      private void restore(final Checkpoint target) {
@@ -5984,7 +6148,7 @@ index 643e5de..271a4d2 100644
          checkpointTurn = target.turn;
          checkpointPhase = target.phase;
          while (checkpoints.peekLast() != target) {
-@@ -2175,6 +3154,436 @@ public final class ManaBrewInteractiveSession {
+@@ -2175,6 +3251,436 @@ public final class ManaBrewInteractiveSession {
          }
      }
  
@@ -6421,7 +6585,7 @@ index 643e5de..271a4d2 100644
      private boolean gameDecided() {
          int remaining = 0;
          for (final Player player : game.getRegisteredPlayers()) {
-@@ -2207,10 +3616,14 @@ public final class ManaBrewInteractiveSession {
+@@ -2207,10 +3713,14 @@ public final class ManaBrewInteractiveSession {
              if (host == null) {
                  continue;
              }
@@ -6438,7 +6602,7 @@ index 643e5de..271a4d2 100644
              final String cardId = SnapshotExtractor.javaCardId(host);
              final String id = "prompt-action-" + i;
              if (sa.isLandAbility() || sa.isSpell()) {
-@@ -2247,7 +3660,7 @@ public final class ManaBrewInteractiveSession {
+@@ -2247,7 +3757,7 @@ public final class ManaBrewInteractiveSession {
      private static PlayCardMode playCardMode(final SpellAbility sa) {
          final AlternativeCost alt = sa.getAlternativeCost();
          if (alt == null) {
@@ -6447,7 +6611,7 @@ index 643e5de..271a4d2 100644
          }
          return new PlayCardMode_alternative(alternativeCostKind(alt));
      }
-@@ -2290,9 +3703,21 @@ public final class ManaBrewInteractiveSession {
+@@ -2290,9 +3800,21 @@ public final class ManaBrewInteractiveSession {
              final boolean castable,
              final int min,
              final int max
@@ -6470,7 +6634,7 @@ index 643e5de..271a4d2 100644
      }
  
      private void publishCardChoicePrompt(
-@@ -2322,20 +3747,27 @@ public final class ManaBrewInteractiveSession {
+@@ -2322,20 +3844,27 @@ public final class ManaBrewInteractiveSession {
              final String sourceCardId,
              final String description,
              final boolean optionalDecline,
@@ -6501,7 +6665,7 @@ index 643e5de..271a4d2 100644
      private void publishOptionPrompt(
              final String kind,
              final int playerId,
-@@ -2579,24 +4011,176 @@ public final class ManaBrewInteractiveSession {
+@@ -2579,24 +4108,176 @@ public final class ManaBrewInteractiveSession {
              final Combat combat,
              final List<Card> availableAttackers
      ) {
@@ -6595,7 +6759,8 @@ index 643e5de..271a4d2 100644
 +                }
 +            }
 +            out.add(new AttackCostDto(defenderId(defender), total.toSimpleString(), sourceIds, sourceNames));
-+        }
+         }
+-        publishAgentPrompt("player-" + playerId, null, new ChooseAttackersInput(attackers, attackTargets));
 +        return out;
 +    }
 +
@@ -6632,8 +6797,7 @@ index 643e5de..271a4d2 100644
 +        }
 +        if (attacker.isGoaded() && (!(defender instanceof Player) || attacker.isGoadedBy((Player) defender))) {
 +            return new AttackRefusalDto(cardId, defenderId, "goaded", null, null);
-         }
--        publishAgentPrompt("player-" + playerId, null, new ChooseAttackersInput(attackers, attackTargets));
++        }
 +        if (attacker.hasKeyword("CARDNAME can't attack.") || attacker.hasKeyword("CARDNAME can't attack or block.")) {
 +            return new AttackRefusalDto(cardId, defenderId, "keyword", null, null);
 +        }
@@ -6684,7 +6848,7 @@ index 643e5de..271a4d2 100644
      }
  
      private void publishBlockersPrompt(
-@@ -2604,7 +4188,8 @@ public final class ManaBrewInteractiveSession {
+@@ -2604,7 +4285,8 @@ public final class ManaBrewInteractiveSession {
              final List<Card> attackers,
              final List<Card> availableBlockers,
              final Map<Card, List<Card>> validBlockersByAttacker,
@@ -6694,7 +6858,7 @@ index 643e5de..271a4d2 100644
      ) {
          final Player defendingPlayer = game.getRegisteredPlayers().get(playerId);
          final List<BlockableAttackerDto> attackerOptions = new java.util.ArrayList<>();
-@@ -2627,7 +4212,17 @@ public final class ManaBrewInteractiveSession {
+@@ -2627,7 +4309,17 @@ public final class ManaBrewInteractiveSession {
              availableBlockerIds.add(SnapshotExtractor.javaCardId(blocker));
          }
          publishAgentPrompt("player-" + playerId, null,
@@ -6713,7 +6877,7 @@ index 643e5de..271a4d2 100644
      }
  
      private void publishDamageAssignmentOrderPrompt(
-@@ -2918,7 +4513,8 @@ public final class ManaBrewInteractiveSession {
+@@ -2918,7 +4610,8 @@ public final class ManaBrewInteractiveSession {
          }
      }
  
@@ -6723,7 +6887,7 @@ index 643e5de..271a4d2 100644
          promptedPlayerIndex = parsePlayerSlot(decidingPlayerId);
          latestPromptJson = ManabrewProtocolAdapter.agentPrompt(
                  ++promptSeq,
-@@ -2928,6 +4524,25 @@ public final class ManaBrewInteractiveSession {
+@@ -2928,6 +4621,25 @@ public final class ManaBrewInteractiveSession {
                  input);
      }
  
@@ -6749,7 +6913,7 @@ index 643e5de..271a4d2 100644
      private static int parsePlayerSlot(final String decidingPlayerId) {
          if (decidingPlayerId == null || !decidingPlayerId.startsWith("player-")) {
              return -1;
-@@ -2941,8 +4556,8 @@ public final class ManaBrewInteractiveSession {
+@@ -2941,8 +4653,8 @@ public final class ManaBrewInteractiveSession {
  
      private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
  
@@ -6760,7 +6924,7 @@ index 643e5de..271a4d2 100644
      }
  
      private static <T> T enumFromWire(final String wire, final Class<T> type) {
-@@ -2969,12 +4584,8 @@ public final class ManaBrewInteractiveSession {
+@@ -2969,12 +4681,8 @@ public final class ManaBrewInteractiveSession {
              }
              return source == null ? null : InteractiveSnapshotExtractor.cardDto(game, source, false);
          }
@@ -7977,10 +8141,10 @@ index 0000000..423cb87
 +}
 diff --git a/forge-harness/src/main/java/forge/harness/host/ReplayJournal.java b/forge-harness/src/main/java/forge/harness/host/ReplayJournal.java
 new file mode 100644
-index 0000000..ad387ea
+index 0000000..a296125
 --- /dev/null
 +++ b/forge-harness/src/main/java/forge/harness/host/ReplayJournal.java
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,279 @@
 +package forge.harness.host;
 +
 +import com.google.gson.JsonElement;
@@ -8059,11 +8223,27 @@ index 0000000..ad387ea
 +                out.force(true);
 +            }
 +            Files.move(tmp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
++            try (FileChannel folder = FileChannel.open(dir, StandardOpenOption.READ)) {
++                folder.force(true);
++            } catch (IOException | UnsupportedOperationException notSupported) {
++            }
 +            return new Writer(path, FileChannel.open(path, StandardOpenOption.WRITE, StandardOpenOption.APPEND));
 +        }
 +
 +        static Writer append(final Path path) throws IOException {
-+            return new Writer(path, FileChannel.open(path, StandardOpenOption.WRITE, StandardOpenOption.APPEND));
++            final long valid = read(path).validBytes;
++            final FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE);
++            try {
++                if (channel.size() > valid) {
++                    channel.truncate(valid);
++                    channel.force(true);
++                }
++                channel.position(valid);
++            } catch (IOException error) {
++                channel.close();
++                throw error;
++            }
++            return new Writer(path, channel);
 +        }
 +
 +        void write(final JsonObject record) {
@@ -8137,14 +8317,16 @@ index 0000000..ad387ea
 +        final List<JsonObject> records;
 +        final JsonObject trailer;
 +        final int validLines;
++        final long validBytes;
 +        final boolean torn;
 +
 +        private Contents(final JsonObject header, final List<JsonObject> records, final JsonObject trailer,
-+                final int validLines, final boolean torn) {
++                final int validLines, final long validBytes, final boolean torn) {
 +            this.header = header;
 +            this.records = records;
 +            this.trailer = trailer;
 +            this.validLines = validLines;
++            this.validBytes = validBytes;
 +            this.torn = torn;
 +        }
 +
@@ -8168,6 +8350,7 @@ index 0000000..ad387ea
 +        JsonObject trailer = null;
 +        final List<JsonObject> records = new ArrayList<>();
 +        int valid = 0;
++        long validBytes = 0;
 +        boolean torn = false;
 +        int start = 0;
 +        while (start < text.length()) {
@@ -8181,6 +8364,7 @@ index 0000000..ad387ea
 +                torn = true;
 +                break;
 +            }
++            validBytes += text.substring(start, end + 1).getBytes(StandardCharsets.UTF_8).length;
 +            start = end + 1;
 +            valid++;
 +            final String t = type(record);
@@ -8196,7 +8380,7 @@ index 0000000..ad387ea
 +                records.add(record);
 +            }
 +        }
-+        return new Contents(header, records, trailer, valid, torn);
++        return new Contents(header, records, trailer, valid, validBytes, torn);
 +    }
 +
 +    private static JsonObject verified(final String line) {
@@ -24128,10 +24312,10 @@ index 0000000..be14b67
 +}
 diff --git a/forge-harness/src/test/java/forge/harness/host/ReplayJournalTest.java b/forge-harness/src/test/java/forge/harness/host/ReplayJournalTest.java
 new file mode 100644
-index 0000000..11ad133
+index 0000000..4893176
 --- /dev/null
 +++ b/forge-harness/src/test/java/forge/harness/host/ReplayJournalTest.java
-@@ -0,0 +1,752 @@
+@@ -0,0 +1,955 @@
 +package forge.harness.host;
 +
 +import com.google.gson.JsonArray;
@@ -24159,6 +24343,7 @@ index 0000000..11ad133
 +
 +    private static final String BUILD = "eb-replay-test";
 +    private static final int KILL_AT = 70;
++    private static final int PLAY_ON = 20;
 +
 +    private static int failed;
 +    private static ManaBrewEngineAdapter adapter;
@@ -24173,6 +24358,7 @@ index 0000000..11ad133
 +        check("aBadCrcStopsTheReadAtTheLineBefore", ReplayJournalTest::aBadCrcStopsTheReadAtTheLineBefore);
 +        check("aHeaderlessFileHasNoHeader", ReplayJournalTest::aHeaderlessFileHasNoHeader);
 +        check("theWriterAppendsAfterTheHeader", ReplayJournalTest::theWriterAppendsAfterTheHeader);
++        check("aTrailerAppendedToATornJournalIsRead", ReplayJournalTest::aTrailerAppendedToATornJournalIsRead);
 +        check("stopAtDropsTheTransportTail", ReplayJournalTest::stopAtDropsTheTransportTail);
 +        check("stopAtStopsBeforeAnEngineError", ReplayJournalTest::stopAtStopsBeforeAnEngineError);
 +        check("theOracleRecordsOnlyChanges", ReplayJournalTest::theOracleRecordsOnlyChanges);
@@ -24186,13 +24372,17 @@ index 0000000..11ad133
 +        adapter.initialize("forge/forge-gui/");
 +        final Path dir = Files.createTempDirectory("replay-journal-test");
 +        final Recorded rec = record(dir.resolve("live"));
++        rec.transportConceded = recordTransportConcede(dir.resolve("transport"));
 +        check("aRecordedGameJournalsEveryInput", () -> aRecordedGameJournalsEveryInput(rec));
 +        check("theJournalRecordsEachSnapshot", () -> theJournalRecordsEachSnapshot(rec));
 +        check("noHostedRngDrawOffTheGameThread", () -> expect(rec.offThreadDraws == 0, "off-thread draws " + rec.offThreadDraws));
 +        check("theDigestIsStableForAFixedGame", () -> theDigestIsStableForAFixedGame(rec));
 +        check("theDigestCoversTheParityMap", () -> theDigestCoversTheParityMap(rec));
++        check("aTransportConcedeIsJournaledAsTheTransportTail", () -> aTransportConcedeIsJournaledAsTheTransportTail(rec));
 +        check("aFreshJvmReplaysToThePromptOpenAtTheKill", () -> aFreshJvmReplaysToThePromptOpenAtTheKill(rec, dir));
 +        check("theOldJournalIsMarkedContinued", () -> theOldJournalIsMarkedContinued(rec));
++        check("deckBuildingIsSeeded", () -> deckBuildingIsSeeded(dir));
++        check("aContinuedCommanderGamePlaysOnAsTheUninterruptedOne", () -> aContinuedCommanderGamePlaysOnAsTheUninterruptedOne(dir));
 +        breakIts(rec, dir);
 +        System.out.println(failed == 0 ? "PASS ReplayJournalTest" : "FAIL ReplayJournalTest: " + failed + " failed");
 +        System.exit(failed == 0 ? 0 : 1);
@@ -24276,6 +24466,41 @@ index 0000000..11ad133
 +        more.close();
 +        final ReplayJournal.Contents after = ReplayJournal.read(dir.resolve("g" + ReplayJournal.SUFFIX));
 +        expect(after.trailer != null && after.inputs().size() == 50, "trailer " + after.trailer);
++    }
++
++    private static void aTrailerAppendedToATornJournalIsRead() throws Exception {
++        final Path dir = Files.createTempDirectory("replay-journal-torn");
++        final Path p = dir.resolve("t" + ReplayJournal.SUFFIX);
++        final String torn = input(3, null);
++        Files.writeString(p, header() + input(1, null) + input(2, null) + torn.substring(0, torn.length() / 2));
++        expect(ReplayJournal.read(p).torn, "precondition: the file is torn");
++        final ReplayJournal.Writer w = ReplayJournal.Writer.append(p);
++        w.write(obj("{\"t\":\"E\",\"n\":2,\"reason\":\"continued\",\"next\":\"k\"}"));
++        w.close();
++        final ReplayJournal.Contents c = ReplayJournal.read(p);
++        expect(!c.torn && c.inputs().size() == 2 && c.trailer != null
++                && "continued".equals(c.trailer.get("reason").getAsString()), "torn " + c.torn + " trailer " + c.trailer);
++    }
++
++    private static void deckBuildingIsSeeded(final Path dir) throws Exception {
++        expect(forge.StaticData.instance().getCommonCards().getArtCount("Plains", "M21") > 1, "precondition: M21 has one Plains art");
++        final List<String> digests = new ArrayList<>();
++        for (int run = 0; run < 2; run++) {
++            final Path folder = dir.resolve("seeded-" + run);
++            final JsonObject start = obj(startJson("seeded-decks", folder));
++            for (final JsonElement player : start.getAsJsonArray("players")) {
++                for (final JsonElement card : player.getAsJsonObject().getAsJsonArray("deck")) {
++                    if ("Plains".equals(card.getAsJsonObject().get("name").getAsString())) {
++                        card.getAsJsonObject().addProperty("setCode", "M21");
++                    }
++                }
++            }
++            adapter.endGame(obj(adapter.startGameJson(start.toString())).get("sessionId").getAsString());
++            final List<Path> files = journals(folder);
++            expect(files.size() == 1, "journals " + files);
++            digests.add(ReplayJournal.read(files.get(0)).header.get("deckDigest").toString());
++        }
++        expect(digests.get(0).equals(digests.get(1)), "one seed built two different decks: " + digests);
 +    }
 +
 +    private static void stopAtDropsTheTransportTail() {
@@ -24379,6 +24604,7 @@ index 0000000..11ad133
 +        String lastDigestA;
 +        String lastDigestB;
 +        String parityMovedDigest;
++        ReplayJournal.Contents transportConceded;
 +    }
 +
 +    static String startJson(final String gameId, final Path dir) {
@@ -24605,6 +24831,35 @@ index 0000000..11ad133
 +        return rec;
 +    }
 +
++    private static ReplayJournal.Contents recordTransportConcede(final Path dir) throws Exception {
++        final String session = obj(adapter.startGameJson(startJson("transport", dir))).get("sessionId").getAsString();
++        long last = -1;
++        for (int i = 0; i < 60; i++) {
++            final String p = nextPrompt(session, last, 120_000);
++            if (p == null) {
++                break;
++            }
++            final JsonObject prompt = obj(p);
++            last = prompt.get("promptId").getAsLong();
++            final JsonObject in = prompt.has("input") && prompt.get("input").isJsonObject() ? prompt.getAsJsonObject("input") : new JsonObject();
++            if (i >= 4 && in.has("type") && "chooseAction".equals(in.get("type").getAsString())) {
++                final int seat = Integer.parseInt(prompt.get("decidingPlayerId").getAsString().substring("player-".length()));
++                adapter.submitAction(session, "{\"type\":\"directive\",\"directive\":{\"type\":\"concede\"},\"player\":" + seat
++                        + ",\"origin\":\"transport\"}");
++                final long until = System.currentTimeMillis() + 60_000;
++                while (!"true".equals(adapter.getGameOver(session)) && System.currentTimeMillis() < until) {
++                    Thread.sleep(10);
++                }
++                break;
++            }
++            adapter.submitAction(session, answer(p).toString());
++        }
++        Thread.sleep(500);
++        adapter.endGame(session);
++        final List<Path> files = journals(dir);
++        return files.size() == 1 ? ReplayJournal.read(files.get(0)) : null;
++    }
++
 +    private static long offThreadDraws(final ManaBrewInteractiveSession s) throws Exception {
 +        final java.lang.reflect.Field f = ManaBrewInteractiveSession.class.getDeclaredField("hostedRng");
 +        f.setAccessible(true);
@@ -24630,6 +24885,18 @@ index 0000000..11ad133
 +        expect(rec.contents.header.getAsJsonObject("idBase").entrySet().stream().anyMatch(e -> e.getValue().getAsInt() > 0),
 +                "idBase is all zero, so restoring it is not tested: " + rec.contents.header.get("idBase"));
 +        expect(BUILD.equals(rec.contents.header.get("engineBuild").getAsString()), "engineBuild");
++    }
++
++    private static void aTransportConcedeIsJournaledAsTheTransportTail(final Recorded rec) {
++        final ReplayJournal.Contents c = rec.transportConceded;
++        expect(c != null && !c.inputs().isEmpty(), "the warm-up has no journal with inputs");
++        final JsonObject last = c.inputs().get(c.inputs().size() - 1);
++        expect("transport".equals(last.get("origin").getAsString()), "the last input " + last);
++        expect(c.trailer != null && "gameOver".equals(c.trailer.get("reason").getAsString())
++                && c.trailer.get("transportTail").getAsInt() == 1, "trailer " + c.trailer);
++        expect(ReplayJournal.stopAt(c) == last.get("n").getAsLong() - 1, "stopAt " + ReplayJournal.stopAt(c) + " last " + last.get("n"));
++        expect(c.inputs().stream().limit(c.inputs().size() - 1).noneMatch(i -> "transport".equals(i.get("origin").getAsString())),
++                "a player's input was journaled as transport");
 +    }
 +
 +    private static void theDigestCoversTheParityMap(final Recorded rec) {
@@ -24699,19 +24966,119 @@ index 0000000..11ad133
 +        }
 +    }
 +
++    private static Path recordUninterrupted(final Path dir) throws Exception {
++        final String session = obj(adapter.startGameJson(startJson("play-on", dir))).get("sessionId").getAsString();
++        long last = -1;
++        for (int i = 0; i < KILL_AT + PLAY_ON; i++) {
++            final String p = nextPrompt(session, last, 120_000);
++            if (p == null) {
++                break;
++            }
++            last = obj(p).get("promptId").getAsLong();
++            for (int viewer = 0; viewer < 2; viewer++) {
++                adapter.getSnapshot(session, viewer);
++            }
++            adapter.submitAction(session, answer(p).toString());
++        }
++        nextPrompt(session, last, 120_000);
++        final String id = String.valueOf(session(session).journalView().get("journalId"));
++        adapter.endGame(session);
++        return dir.resolve(id + ReplayJournal.SUFFIX);
++    }
++
++    private static void aContinuedCommanderGamePlaysOnAsTheUninterruptedOne(final Path dir) throws Exception {
++        final Path full = recordUninterrupted(dir.resolve("play-on"));
++        final ReplayJournal.Contents whole = ReplayJournal.read(full);
++        expect(whole.inputs().size() > KILL_AT + 5, "the uninterrupted game has only " + whole.inputs().size() + " inputs");
++        final Path cut = mutated(dir, "play-on-cut", whole, lines -> {
++            final List<String> kept = new ArrayList<>();
++            kept.add(lines.get(0));
++            for (final String line : lines.subList(1, lines.size())) {
++                final JsonObject r = obj(line.substring(9));
++                if (!"E".equals(ReplayJournal.type(r)) && r.get("n").getAsLong() <= KILL_AT) {
++                    kept.add(line);
++                }
++            }
++            return kept;
++        });
++        final List<String> out = runChild(cut, "playon=" + full);
++        final JsonObject status = obj(value(out, "status"));
++        expect("done".equals(status.get("state").getAsString()) && status.get("step").getAsLong() == KILL_AT, "replay status " + status);
++        final ReplayJournal.Contents after = ReplayJournal.read(cut);
++        expect(after.trailer != null && after.trailer.has("next"), "trailer " + after.trailer);
++        final ReplayJournal.Contents continued = ReplayJournal.read(
++                dir.resolve("replayed").resolve(after.trailer.get("next").getAsString() + ReplayJournal.SUFFIX));
++        final Map<Long, JsonObject> played = new HashMap<>();
++        continued.inputs().forEach(i -> played.put(i.get("n").getAsLong(), i));
++        final List<String> differences = new ArrayList<>();
++        int compared = 0;
++        for (final JsonObject want : whole.inputs()) {
++            final long n = want.get("n").getAsLong();
++            final JsonObject got = played.get(n);
++            if (n <= KILL_AT || got == null) {
++                continue;
++            }
++            compared++;
++            final Map<String, String> gotParts = new HashMap<>();
++            got.getAsJsonObject("p").entrySet().forEach(e -> gotParts.put(e.getKey(), e.getValue().getAsString()));
++            final List<String> parts = ReplayDigest.differingParts(want.getAsJsonObject("p"), gotParts);
++            if (!parts.isEmpty()) {
++                differences.add(n + ":" + parts);
++            }
++        }
++        expect(compared >= 5, "the continued game played on " + compared + " inputs: " + out);
++        expect(differences.isEmpty(), "after a replay and a reconnect's snapshots the continued game differs from the uninterrupted one at "
++                + differences);
++    }
++
++    @SuppressWarnings("unchecked")
++    private static void playOn(final String session, final Path fullJournal, final long stop, final java.io.PrintStream out) throws Exception {
++        final java.lang.reflect.Field f = ManaBrewInteractiveSession.class.getDeclaredField("actions");
++        f.setAccessible(true);
++        final java.util.concurrent.BlockingQueue<JsonObject> queue = (java.util.concurrent.BlockingQueue<JsonObject>) f.get(session(session));
++        for (int viewer = 0; viewer < 2; viewer++) {
++            adapter.getSnapshot(session, viewer);
++        }
++        long last = -1;
++        int playedOn = 0;
++        for (final JsonObject input : ReplayJournal.read(fullJournal).inputs()) {
++            if (input.get("n").getAsLong() <= stop) {
++                continue;
++            }
++            final String p = nextPrompt(session, last, 120_000);
++            if (p == null) {
++                break;
++            }
++            last = obj(p).get("promptId").getAsLong();
++            for (int viewer = 0; viewer < 2; viewer++) {
++                adapter.getSnapshot(session, viewer);
++            }
++            queue.offer(input.getAsJsonObject("a").deepCopy());
++            playedOn++;
++        }
++        nextPrompt(session, last, 120_000);
++        out.println("playedOn=" + playedOn);
++    }
++
 +    private static void child(final Path journal, final String mode) throws Exception {
 +        final java.io.PrintStream out = new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, StandardCharsets.UTF_8);
 +        System.setOut(new java.io.PrintStream(System.err, true, StandardCharsets.UTF_8));
 +        adapter = new ManaBrewEngineAdapter();
 +        adapter.initialize("forge/forge-gui/");
 +        final ReplayJournal.Contents contents = ReplayJournal.read(journal);
-+        final String build = mode.startsWith("build=") ? mode.substring(6) : BUILD;
++        final String build = "nobuild".equals(mode) ? null : mode.startsWith("build=") ? mode.substring(6) : BUILD;
 +        final String session;
 +        try {
 +            session = obj(adapter.startGameJson(replayStartJson(journal, contents,
 +                    journal.getParent().resolveSibling("replayed"), build))).get("sessionId").getAsString();
 +        } catch (final IllegalStateException refused) {
 +            out.println("status={\"state\":\"refused\",\"refusal\":" + refused.getMessage().substring("replayRefused:".length()) + "}");
++            return;
++        }
++        if ("close".equals(mode)) {
++            adapter.endGame(session);
++            Thread.sleep(3_000);
++            out.println("status={\"state\":\"closed\"}");
 +            return;
 +        }
 +        final long until = System.currentTimeMillis() + 300_000;
@@ -24721,7 +25088,9 @@ index 0000000..11ad133
 +            status = obj(adapter.getReplayStatus(session));
 +        }
 +        out.println("status=" + status);
-+        if ("done".equals(status.get("state").getAsString())) {
++        if ("done".equals(status.get("state").getAsString()) && mode.startsWith("playon=")) {
++            playOn(session, Path.of(mode.substring("playon=".length())), status.get("step").getAsLong(), out);
++        } else if ("done".equals(status.get("state").getAsString())) {
 +            final String p = nextPrompt(session, -1, 120_000);
 +            out.println("prompt=" + p);
 +            out.println("digest=" + session(session).digestNow().digest);
@@ -24813,6 +25182,16 @@ index 0000000..11ad133
 +            expect("refused".equals(status.get("state").getAsString())
 +                    && "engineBuild".equals(status.getAsJsonObject("refusal").get("reason").getAsString()), "status " + status);
 +        });
++        check("breakIt aNodeWithNoBuildIsRefusedLikeAnotherBuild", () -> {
++            final JsonObject status = childStatus(mutated(dir, "nobuild", c, lines -> lines), "nobuild");
++            expect("refused".equals(status.get("state").getAsString())
++                    && "engineBuild".equals(status.getAsJsonObject("refusal").get("reason").getAsString()), "status " + status);
++        });
++        check("breakIt aHeaderWithNoReplayableFlagIsRefusedAsUnreadable", () -> {
++            final JsonObject status = childStatus(mutated(dir, "noflag", c, lines -> rewrite(lines, 0, h -> h.remove("replayable"))), "replay");
++            expect("refused".equals(status.get("state").getAsString())
++                    && "unreadable".equals(status.getAsJsonObject("refusal").get("reason").getAsString()), "status " + status);
++        });
 +        check("breakIt anAiSeatIsNotReplayable", () -> {
 +            final Path p = mutated(dir, "ai", c, lines -> rewrite(lines, 0, h -> {
 +                h.addProperty("replayable", false);
@@ -24864,6 +25243,14 @@ index 0000000..11ad133
 +            });
 +            final JsonObject status = childStatus(p, "replay");
 +            expect("diverged".equals(status.get("state").getAsString()), "an outcome change replayed cleanly: " + status);
++        });
++        check("breakIt aReplayClosedMidwayLeavesTheOldJournalAsItWas", () -> {
++            final Path p = mutated(dir, "closed", c, lines -> lines);
++            final byte[] before = Files.readAllBytes(p);
++            expect("closed".equals(childStatus(p, "close").get("state").getAsString()), "the child did not close the replay");
++            final byte[] after = Files.readAllBytes(p);
++            expect(java.util.Arrays.equals(before, after), "a replay closed before it was done changed the old journal: trailer "
++                    + ReplayJournal.read(p).trailer);
 +        });
 +        check("breakIt aReplayWhileAnotherSessionRunsIsBusy", () -> {
 +            final String live = obj(adapter.startGameJson(startJson("busy-holder", dir.resolve("busy")))).get("sessionId").getAsString();
