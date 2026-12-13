@@ -281,3 +281,28 @@ starts during is stopped and tried again later. Until the data is there, there i
 After your own Resolve, the turn clock is held for a while as the stack resolves. The bridge doesn't give more time on
 that hold, but the table used to show the More time button on it anyway, and pressing it only got a "no". The clock the
 bridge sends now marks that hold, and the table leaves the button out there.
+
+## Saved games continued exactly (2026-12-13)
+
+The engine writes down every game as it is played (its "journal" in the `saves/journal` folder: how the game started,
+then every answer each player gave). If a game is lost (the bridge, the engine or the PC went down), the bridge offers
+it again on the table: "Continue the saved game from turn N?". Every seated player of that game presses Continue (one
+New game, or Start, puts it aside instead), and the engine plays the whole journal back, checking at every step that
+the game is exactly the one that was saved. It comes back exactly, or the bridge says plainly that it could not and at
+which step, and nothing is changed.
+
+What the bridge decides: which saved game to offer (the newest one that can be continued; `mtg saves` lists the others
+and says why each is not offered: finished, put aside, saved by another engine version, saved on another table, a game
+with AI seats, and so on), the vote, setting the seats up again exactly as they were (same colours, decks and order),
+and keeping the folder tidy (a finished or put-aside game is deleted 14 days after it was last touched, so one put aside
+today can still be brought back with `mtg saves retry <id>` for two weeks; at most 50 are kept, and a game that can
+still be continued is never deleted; one the bridge has no table snapshot for can never be offered, so it is deleted
+like a finished one).
+
+Also offered: right after the engine stops a game with an error (from just before the step it stopped on, so the
+players can answer differently), and again when the engine's room ends while a saved game is being restored. If the
+engine stops with an error while restoring one, that saved game is put aside, since it would stop on the same step
+again. A save whose marker file was cut off mid-write counts as put aside, and a journal that doesn't say it can be
+continued is not offered. A player of the saved game who sits down after the offer appeared is shown it again (to vote) as soon
+as the table says who is sitting, and when the table is reloaded after a game ended, the offer comes after the table is
+shown that game again, so it is the last thing on the table.

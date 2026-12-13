@@ -124,6 +124,8 @@ Record types (`t`):
  "p":{"rng":"0c1f","ids":"a2b4","turn":"77e1","stack":"9010","prompt":"55aa","pl0":"..","pl1":"..","z0":"..","z1":".."}}
 // O: an oracle outcome (clock/heap decision), written when it happens
 {"t":"O","n":812,"site":"heldLong","seat":2,"k":3051,"v":true}           // k: that site's call index since game start
+// S: a snapshot taken while waiting for an input; replay takes it again at the same point; readers other than the engine skip it
+{"t":"S","n":812,"w":3,"v":1}                                            // n: inputs so far, w: the waiting window, v: viewer seat
 // E: end (trailer)
 {"t":"E","n":2210,"reason":"gameOver","transportTail":0}                 // gameOver|engineError|closed|continued|replayDiverged
 {"t":"E","n":2210,"reason":"continued","next":"20261213-214410-def"}
@@ -138,6 +140,7 @@ What is written when:
   `pollAction` result that is not null, plus each synthesized `timeout`. Not journaled (derived from state): the
   `syntheticPass` when closed/game over (`:2290`, `:2355-2359`) and the restore-forced passes (`:2279-2284`).
 - `O` at the oracle sites of §1 items 9-12.
+- `S` at each snapshot taken while waiting for an input (replayable games only). The bridge skips it.
 - `E` when the game ends (`game.isGameOver()` after an input), on an engine error (`recordEngineError`, `:388-392`,
   with `n` = the input that caused it), on `close()` (`:395-409`), and on the old file when a replay continues.
 
@@ -151,6 +154,8 @@ thousand inputs: 1-3 MB. Oracles are rare.
 
 Rotation (bridge, B): keep every journal with no `E` (or with a transport tail) and no `closed` marker; delete finished
 or closed journals and their sidecars after 14 days; never more than 50 files (oldest closed first). Java never deletes.
+An open journal with no sidecar can never be offered (a restore that crashed leaves its new journal so, with no `E`): it
+is rotated like a finished one.
 
 ### 2.4 Bridge sidecar (`<id>.bridge.json`)
 
@@ -228,7 +233,10 @@ Bridge → table:
  "waiting":["White","Red"],"accepted":[],"note":null}
 {"t":"saveOffer","none":true}                       // closes the pop-up everywhere
 ```
-Table → bridge: `{"t":"saveVote","color":"Red","id":"...","accept":true}`; host chat "mtg saves", "mtg continue",
+Table → bridge: `{"t":"saveVote","color":"Red","id":"...","accept":true,"seated":["White","Red"]}`, and `hello` carries
+`"seated":[...]` too: the TTS colours that have a player in them now (optional; not said, every save colour counts as
+seated). The bridge sends the offer again when a `seated` list adds a save colour the offer did not wait on. On
+`hello` the offer is sent after any `started` the bridge sends the table again. Host chat "mtg saves", "mtg continue",
 "mtg discard" (parsed by the bridge like the other `mtg` commands).
 
 Vote: every save colour that is seated in TTS must press Continue; one "New game" from a save colour declines (bridge
@@ -323,8 +331,8 @@ offered on every start; "mtg saves retry <id>" deletes that marker), suppresses 
 Interfaces shared by all three (frozen before work starts):
 - **I1 node ↔ bridge**: `replayGame` room-relay payload (§4.3.2); `Display` events `replayProgress`, `replayDone`,
   `replayRefused` (§4.3.5, §4.5); `Error` code `replaying`; `gameView.journal` (§4.1.3).
-- **I2 files**: `.mtgj` v1 (§2.3), read by the bridge (header, last `I` turn, trailer, CRC rule), written only by the
-  node; sidecar and `closed` marker (§2.2, §2.4) written only by the bridge.
+- **I2 files**: `.mtgj` v1 (§2.3), read by the bridge (header, last `I` turn, trailer, CRC rule; `O` and `S` records skipped),
+  written only by the node; sidecar and `closed` marker (§2.2, §2.4) written only by the bridge.
 - **I3 bridge ↔ table**: `saveOffer` (+`none`), `replay` (`starting|progress|done|refused`), `started.replay`, and from
   the table `saveVote` (§4.2-4.5).
 

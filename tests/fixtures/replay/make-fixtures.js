@@ -46,9 +46,9 @@ const sidecar = (id, s) => { files[`${id}.bridge.json`] = JSON.stringify(s); };
 let id = "20261201-100000-finished";
 journal(id, [header(id, PLAYERS4), ...PLAYED, { t: "E", n: 8, reason: "gameOver", transportTail: 0 }]);
 sidecar(id, side4(id, 1796100000000));
-// an open game (the engine went down): offered, turn 7
+// an open game (the engine went down): offered, turn 7 (with an engine snapshot record, S, which the bridge skips)
 id = "20261202-100000-open";
-journal(id, [header(id, PLAYERS4), ...PLAYED]);
+journal(id, [header(id, PLAYERS4), ...PLAYED.slice(0, 7), { t: "S", n: 7, w: 3, v: 1 }, PLAYED[7]]);
 sidecar(id, side4(id, 1796200000000));
 // a game the relay ended by forfeiting two seats that were away: offered from before them (turn 7, not 9)
 id = "20261203-100000-transport";
