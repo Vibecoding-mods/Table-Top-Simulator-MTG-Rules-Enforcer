@@ -509,6 +509,25 @@ const display = (sock, event) => { for (const c of ["White", "Red", "Blue"]) fra
     for (const s of [...g.seats.values(), ...(g.harmless || [])]) s.close();
     harness.restore();
   }
+  {
+    // the relay still holds a saved username in the dead game's room (a crash within its grace): out, and in again, once
+    const dir = journalDir([OPEN]);
+    const h = load(dir);
+    await say(h, { t: "hello", seated: ["White"] });
+    await say(h, { t: "saveVote", color: "White", id: OPEN, accept: true });
+    const ws = h.B._getGame().seats.get("White").ws;
+    ws.emit("open");
+    frame(ws, { type: "AuthResult", success: true });
+    frame(ws, { type: "RoomList", rooms: [{ room_name: "tts-commander", status: "Lobby", room_id: "room-new" }] });
+    await h.settle();
+    const a0 = h.effects.length;
+    for (let k = 0; k < 2; k++) frame(ws, { type: "Error", code: "already_in_room", message: "Already in room: room-old" });
+    await h.settle();
+    same("start: a saved username still in the old room leaves it and joins again (once)", relay(h, a0).map((m) => [m.type, m.room_id ?? null]), [["LeaveRoom", null], ["JoinRoom", "room-new"]]);
+    same("start: ... the first refusal not said in chat", chats(h, a0).length, 1);
+    for (const s of h.B._getGame().seats.values()) s.close();
+    harness.restore();
+  }
   // ── 7. refused ──
   {
     const dir = journalDir([OPEN]);

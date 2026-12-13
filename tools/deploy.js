@@ -58,6 +58,8 @@ const NOT_GATES = {
   // (both start engine containers from docker images: an engine change's check, before its images are deployed)
   test_engine_golden: "starts engine containers (about 25 min); run for an engine change, ENGINE_TAG=<tag>",
   test_engine_second_game: "starts engine containers (about 3 min); run for an engine change, ENGINE_TAG=<tag>",
+  // (the real bridge against a private relay + node that journals: record, crash, continue, refuse, decline)
+  test_exact_replay_e2e: "starts engine containers (about 6 min); run for an engine or replay change, ENGINE_TAG=<tag>",
 };
 const LIVE_TESTS = ["tests/live_phasing_check.js", "tests/live_events_check.js"];
 const HARNESS_SCRIPT = path.join(ROOT, "engine", "checks", "harness-tests.sh");
