@@ -1,0 +1,10 @@
+[
+["offer",{"t":"saveOffer","id":"20261202-100000-open","turn":7,"savedAt":"2026-12-02T08:26:40.000Z","mode":"commander","seats":[{"color":"White","name":"White"},{"color":"Red","name":"Red"},{"color":"Blue","name":"Blue"}],"waiting":["White","Red","Blue"],"accepted":[],"note":null}],
+["vote",{"t":"saveOffer","id":"20261202-100000-open","turn":7,"savedAt":"2026-12-02T08:26:40.000Z","mode":"commander","seats":[{"color":"White","name":"White"},{"color":"Red","name":"Red"},{"color":"Blue","name":"Blue"}],"waiting":["Red","Blue"],"accepted":["White"],"note":null}],
+["declined",{"t":"saveOffer","none":true}],
+["starting",{"t":"replay","state":"starting","id":"20261202-100000-open","turn":7}],
+["started",{"t":"started","colors":{"player-0":"Red","player-1":"White","player-2":"Blue","player-3":"Yellow"},"names":{"player-0":"Red","player-1":"White","player-2":"Blue","player-3":"AI 1"},"replay":true,"ai":["Yellow"]}],
+["progress",{"t":"replay","state":"progress","step":100,"total":812,"turn":2}],
+["done",{"t":"replay","state":"done","turn":7}],
+["refused",{"t":"replay","state":"refused","reason":"diverged","text":"The saved game could not be continued exactly: at step 5 of 8 (turn 4, Red's first main phase, Blue's \"Choose targets\") the engine's game differed from the saved one (the random numbers, White's cards). Nothing was changed. Press Start for a new game."}]
+]

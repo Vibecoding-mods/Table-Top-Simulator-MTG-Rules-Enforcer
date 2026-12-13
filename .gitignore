@@ -1,6 +1,8 @@
 # Generated, local or large: never published
 tmp/
 stack/deployed.json
+# the engine's game journals and the bridge's saved-game files (docs/exact-replay-spec.md §2.1): every hand and the seed
+saves/
 node_modules/
 research_notes/
 *.log

@@ -1,0 +1,5 @@
+a1e65dda {"t":"H","v":1,"journalId":"20261209-100000-six","gameId":"six","createdAt":"2026-12-01T10:00:00Z","engineBuild":"eb-test-1","replayable":true,"why":null,"request":{"seed":12345,"players":[{"name":"Brown","deck":{"cards":[]}},{"name":"Red","deck":{"cards":[]}},{"name":"Yellow","deck":{"cards":[]}},{"name":"Teal","deck":{"cards":[]}},{"name":"Blue","deck":{"cards":[]}},{"name":"White","deck":{"cards":[]}}],"variant":"3hg","startingLife":40},"idBase":{"SpellAbility.maxId":0},"deckDigest":["0000","0000","0000","0000","0000","0000"],"continues":null}
+b89809a8 {"t":"I","n":0,"seq":1,"turn":1,"phase":"main1","seat":0,"origin":"player","a":{"kind":"pass"},"d":"0123456789abcdef","p":{}}
+6f63423f {"t":"I","n":1,"seq":2,"turn":2,"phase":"main1","seat":1,"origin":"player","a":{"kind":"pass"},"d":"0123456789abcdef","p":{}}
+bc1d9b82 {"t":"I","n":2,"seq":3,"turn":3,"phase":"main1","seat":2,"origin":"player","a":{"kind":"pass"},"d":"0123456789abcdef","p":{}}
+1be4d350 {"t":"I","n":3,"seq":4,"turn":4,"phase":"main1","seat":3,"origin":"player","a":{"kind":"pass"},"d":"0123456789abcdef","p":{}}
