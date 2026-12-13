@@ -113,6 +113,27 @@ const SEATED = ["White", "Red", "Blue"];
   same("rebuild: Blue's line is back", [p.Blue && p.Blue.on, p.Blue && p.Blue.text], ["true", "A saved game can be continued: the players vote."]);
 }
 
+// ── 2b. "started" without replay (the bridge's resend to a reloaded table, after the offer it sends again): the offer
+// stays; and with a game running the pop-up's buttons are the rewind vote's, never a saveVote ──
+{
+  const STARTED = { t: "started", colors: { "player-0": "White", "player-1": "Red" }, names: { "player-0": "White", "player-1": "Red" }, ai: [] };
+  // (a board of that game, running or over: what the table's lastTable is)
+  const board = (over) => ({ t: "table", json: JSON.stringify({ t: "table", turn: 3, step: "main1", active: "White", activeTurnNo: 3, priority: "White", gameOver: over, winner: over ? "White" : null,
+    players: ["White", "Red"].map((c, i) => ({ color: c, slot: `player-${i}`, name: c, ai: false, life: 40, status: "playing", pool: {}, poison: 0, energy: 0, cmdDamage: {}, tax: [0], library: 50, handCount: 0, hand: [], battlefield: [], graveyard: [], exile: [], command: [] })),
+    stack: [], cards: {} }) });
+  const r = simulate({ save, seated: SEATED, host: "Blue", steps: [
+    msg(OFFER, "offer"), msg(STARTED, "resent started"), lua(POP(SEATED), "pop"),
+    { msg: board(false), frames: 30 }, lua('onMtgVote(Player.White, nil, "eng_voteyes_White") return "ok"', "press in a game"),
+    { msg: board(true), frames: 30 }, lua('onMtgVote(Player.White, nil, "eng_voteyes_White") return "ok"', "press after it"),
+  ] });
+  ok("resend: no script errors", !r.errors.length, r.errors.slice(0, 3).join(" | "));
+  const p = json(r, "pop");
+  same("resend: a started without replay leaves the offer open, White's buttons with it", [p.White && p.White.on, p.White && p.White.yes, p.White && p.White.text && p.White.text.slice(0, 35)],
+    ["true", "true", "Continue the saved game from turn 7"]);
+  same("in a game: White's press is not a saveVote", sentIn(r, "press in a game").filter((m) => m.t === "saveVote"), []);
+  same("after the game: White's press is the saveVote", sentIn(r, "press after it").filter((m) => m.t === "saveVote").map((m) => [m.color, m.accept]), [["White", true]]);
+}
+
 // ── 3. the replay banner: starting, progress, done (then gone), refused (15 s, then gone) ──
 {
   const REFUSAL = "The saved game could not be continued exactly: at step 812 of 2210 (turn 7, Red's first main phase, Blue's \"Choose targets\") the engine's game differed from the saved one (Red's library, the random numbers). Nothing was changed. Press Start for a new game.";
@@ -184,6 +205,9 @@ const SEATED = ["White", "Red", "Blue"];
     lua('engineChat("mtg saves continue", Player.Blue) return "ok"', "continue"),
     lua('engineChat("mtg saves discard", Player.Blue) return "ok"', "discard"),
     lua('engineChat("mtg saves continue", Player.White) return "ok"', "not host"),
+    lua('engineChat("mtg continue", Player.White) return "ok"', "typed continue"),
+    lua('engineChat("mtg discard", Player.Blue) return "ok"', "typed discard"),
+    lua('engineChat("mtg discard", Player.White) return "ok"', "typed discard, not host"),
     lua('engineHello(true) return "ok"', "hello"),
   ] });
   ok("chat: no script errors", !r.errors.length, r.errors.slice(0, 3).join(" | "));
@@ -191,7 +215,11 @@ const SEATED = ["White", "Red", "Blue"];
   same("chat: mtg saves retry <id> keeps the id as typed", sentIn(r, "retry"), [{ t: "saves", color: "Blue", text: "retry 20261213-201502-AbC" }]);
   same("chat: mtg saves continue / mtg saves discard", [...sentIn(r, "continue"), ...sentIn(r, "discard")], [{ t: "saves", color: "Blue", text: "continue" }, { t: "saves", color: "Blue", text: "discard" }]);
   same("hello: carries the seated colours", (sentIn(r, "hello").find((m) => m.t === "hello") || {}).seated, ["White", "Blue"]);
-  ok("chat: not the host: nothing sent, told why", sentIn(r, "not host").length === 0 && fxOf(r, "not host").some((l) => /Only the host can list, continue or discard saved games/.test(l)), fxOf(r, "not host").join(" | "));
+  ok("chat: not the host: nothing sent, told why (and that mtg continue is theirs)", sentIn(r, "not host").length === 0 && fxOf(r, "not host").some((l) => /Only the host can list or discard saved games .*mtg continue/.test(l)), fxOf(r, "not host").join(" | "));
+  // (the bridge's chat line about an offer tells each of its players to type "mtg continue": the vote typed, anyone's)
+  same("chat: mtg continue (any player) is that colour's Continue: saves { text continue }", sentIn(r, "typed continue"), [{ t: "saves", color: "White", text: "continue" }]);
+  same("chat: mtg discard (host) is mtg saves discard", sentIn(r, "typed discard"), [{ t: "saves", color: "Blue", text: "discard" }]);
+  ok("chat: mtg discard, not the host: nothing sent", sentIn(r, "typed discard, not host").length === 0 && fxOf(r, "typed discard, not host").some((l) => /Only the host/.test(l)), fxOf(r, "typed discard, not host").join(" | "));
   ok("help: the mtg help text has the MTG saves line", /" mtg saves \(host\) - the saved games a crash left/.test(COPY), "make-engine-copy.js help");
 }
 

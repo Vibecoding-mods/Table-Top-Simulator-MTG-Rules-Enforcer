@@ -92,6 +92,7 @@
    "tools/make-table.js",
    "tools/make-engine-copy.js",
    "tools/table-profile.js",
+   "tools/colour-range.js",
    "tools/engine-json.lua",
    "tools/engine-renderer.lua",
    "tools/deckcheck.lua",
