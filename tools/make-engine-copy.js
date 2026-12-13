@@ -550,6 +550,8 @@ function engineChat(message, pl)
   if engineBracketChat ~= nil and engineBracketChat(cmd, pl) then return false end
   -- (the saved games a crash left, the host's: "mtg saves [continue | discard | retry <id>]", engineSavesChat)
   if engineSavesChat ~= nil and engineSavesChat(cmd, message:sub(restAt), pl, isHost) then return false end
+  -- (the original counters as they look now, the host's: "mtg counters", engineCountersChat)
+  if engineCountersChat ~= nil and engineCountersChat(cmd, pl, isHost) then return false end
   -- engine mode, starting a game, friendly mulligans and clearing a finished one: anyone, seated or not (playtest
   -- 2026-10-25: "allow non host to turn the engine on and off and to start games"; 2026-11-10: "allow anyone to
   -- click engine on/off and start too"); ending a running game stays the host's
@@ -824,7 +826,8 @@ function engineChat(message, pl)
       " mtg ai <colour> harmless|forge [deck] / mtg ai <colour> off (host) - who plays an empty seat, every game",
       " mtg friendly 0|1|2 - free mulligans each, for everyone (the rules' free one included)",
       " mtg reset - put the imported decks back once the game is over (host: also mid-game)",
-      " mtg saves (host) - the saved games a crash left, and why one isn't offered; mtg saves continue / discard - continue the offered one exactly where it stopped (its players vote on the pop-up) or start fresh; mtg saves retry <id> - offer a refused one again",
+      " mtg saves (host) - the saved games a crash left, and why one isn't offered; mtg saves continue / discard - continue the offered one exactly where it stopped (its players vote on the pop-up) or start fresh; mtg saves retry <id> - offer a refused one again; mtg continue - your Continue on the offered one, typed; mtg discard (host) - the same as mtg saves discard",
+      " mtg counters (host) - each life counter, tax label and commander damage tracker as it looks now (size, tilt, its buttons' fonts and sizes), to the chat and the table log: for when they show as giant numbers",
       " mtg undo [N] - rewind (the others vote); mtg vote yes/no",
       " mtg tie yes/no - answer a tie offer (a player who can't lose); mtg accomplishments - yours (a forced tie earns Stalemate)",
       " mtg fix - pause the game to put the board right (the others vote); mtg fix yes/no/done/cancel; mtg fix token <what> [for <colour>]; mtg fix note <text> - what should have happened, for the log; mtg mana <n> - n mana of each colour until the end of the turn (a fix in one line)",
@@ -1187,29 +1190,6 @@ guard("Dungeon tokens", "function spawnTokens", ["spawnTokens"], { silent: true,
 
 // No save Note: TTS shows it on screen over the table.
 
-// Over-range text colours on the original counters (2026-12-12): the commander-damage trackers, the life counters and
-// the command zones' tax labels give their text alpha 15..100 (and the shadow {0.1,0.1,0.1,95}) where TTS takes 0..1.
-// The author meant percent (100 full, 50 half, 20 faint: the life counter's "40", its arrows, its [R]). Text given far
-// over full brightness is the one thing these three share and no other piece does, and all three showed as giant
-// glowing numbers on one player's screen (2026-10-31, a guest; 2026-12-12, the host), with nothing changed in the table
-// and a restart curing it. Every such alpha is now that percent of 1 (100 -> 1, 95 -> 0.95, 50 -> 0.5, 20 -> 0.2).
-{
-  const KINDS = [["commander damage", "s_color = {0.1, 0.1, 0.1, 95}"], ["life counter", "ref_type = 'life'"], ["command zone tax", "bcolor[4] = 100"]];
-  const counts = {};
-  for (const o of allObjects(save.ObjectStates)) {
-    const L = o.LuaScript || "";
-    const kind = KINDS.find(([, mark]) => L.includes(mark));
-    if (!kind) continue;
-    const fixed = L.replace(/(\{\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*)(\d+(?:\.\d+)?)(\s*\})/g, (m, a, n, b) => (Number(n) > 1 ? `${a}${Math.min(Number(n) / 100, 1)}${b}` : m))
-      .replace("bcolor[4] = 100", "bcolor[4] = 1 " + TAG + " over-range alpha");
-    if (fixed !== L) { o.LuaScript = fixed; counts[kind[0]] = (counts[kind[0]] || 0) + 1; }
-  }
-  const left = [...allObjects(save.ObjectStates)].filter((o) => KINDS.some(([, m]) => (o.LuaScript || "").includes(m)) && /\{\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*(?:[2-9]|\d{2,})(?:\.\d+)?\s*\}/.test(o.LuaScript)).length;
-  const good = (counts["commander damage"] || 0) > 0 && (counts["life counter"] || 0) > 0 && left === 0;
-  report.push(`${good ? "OK  " : "FAIL"} counter text colours in range: ${KINDS.map(([k]) => `${k} ${counts[k] || 0}`).join(", ")}${left ? `, ${left} still over range` : ""}`);
-  if (!good) process.exitCode = 1;
-}
-
 // Hand counters relabel themselves every second even when the count is the same (two a seat: 8 UI rebuilds a second
 // all game on four seats). Only relabel when the number changes.
 {
@@ -1366,6 +1346,37 @@ const MANA_SOURCE = Object.fromEntries(Object.entries(MANA_BAGS).map(([k, g]) =>
   save.LuaScript += `\n${TAG} mana counters (2026-11-24): each colour's counter from the original table, one per seat, and where it\n-- parks (y); written by make-engine-copy (engineManaCounters in engine-renderer.lua moves them)\nENGINE_MANA_PIECES = {\n${manaLua.join("\n")}\n}\n`;
   report.push(`${manaProblems.length ? "FAIL" : "OK  "} mana counters kept, parked under the table (${manaKept.length}): ${manaProblems.length ? manaProblems.join("; ") : manaKept.join(", ")}`);
   if (manaProblems.length) process.exitCode = 1;
+}
+
+// Over-range colours (2026-12-12; every object 2026-12-13): the commander-damage trackers, the life counters and the
+// command zones' tax labels give their text alpha 15..100 (and the shadow {0.1,0.1,0.1,95}) where TTS takes 0..1; the
+// author meant percent (100 full, 50 half, 20 faint: the life counter's "40", its arrows, its [R]). All three showed as
+// giant glowing numbers on one player's screen (2026-10-31, a guest; 2026-12-12, the host), with nothing changed in the
+// table and a restart curing it. They are not the only ones: πMenu's text has alpha 50, the Table Instructions tile's
+// and rikrassen's importer's 2, the Global's table buttons 100 (none of those was reported glowing). Every object's script goes
+// through tools/colour-range.js (10 or more: percent; over 1 and under 10: full); the Global's one by name below, and
+// the engine's own code is written in range. tests/test_table_colour_range.js checks the built and the patched save.
+{
+  const { fixColours } = require("./colour-range");
+  const KINDS = [["commander damage", "s_color = {0.1, 0.1, 0.1,"], ["life counter", "ref_type = 'life'"], ["command zone tax", "bcolor[4] ="]];
+  const counts = {}, others = [];
+  for (const o of allObjects(save.ObjectStates)) {
+    const { script, changed } = fixColours(o.LuaScript);
+    if (!changed.length) continue;
+    o.LuaScript = script;
+    const kind = KINDS.find(([, mark]) => script.includes(mark));
+    if (kind) counts[kind[0]] = (counts[kind[0]] || 0) + 1;
+    else others.push(`${String(o.Nickname || o.Name).replace(/\[\/?[a-z]+\]/gi, "").trim().split("\n")[0]} (${o.GUID})`);
+  }
+  // (the Global: the original table's part only, up to the profile this build appends (its table and Mulligan buttons,
+  // no label drawn); the engine's own code after it is written in range, and the gate, not this, keeps it so)
+  const ENGINE_AT = `${TAG} the table's profile`;
+  const at = save.LuaScript.split(ENGINE_AT).length === 2 ? save.LuaScript.indexOf(ENGINE_AT) : -1;
+  const head = at >= 0 ? fixColours(save.LuaScript.slice(0, at)) : { changed: [] };
+  if (at >= 0) save.LuaScript = head.script + save.LuaScript.slice(at);
+  const good = (counts["commander damage"] || 0) > 0 && (counts["life counter"] || 0) > 0 && at >= 0;
+  report.push(`${good ? "OK  " : "FAIL"} colours in range: ${KINDS.map(([k]) => `${k} ${counts[k] || 0}`).join(", ")}; other objects ${others.length ? others.join(", ") : "none"}; the original Global ${at >= 0 ? `${head.changed.length}` : "not found (no profile marker once)"}`);
+  if (!good) process.exitCode = 1;
 }
 
 // Leftover check: no script still tests the one hard-coded Steam ID (the other force-update and self-update patches are

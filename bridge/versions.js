@@ -15,7 +15,7 @@ const BRIDGE_FILES = ["bridge.js", "state-delta.js", "presets.js", "versions.js"
 // the table's source: every file that makes it (tools/make-table.js PATCHER_FILES). Until 2026-12-08 only the two Lua
 // files make-engine-copy.js appends to Global were counted, so a change to make-engine-copy.js's own patches (the
 // Scryfall User-Agent one) left the hash equal while the table changed
-const TABLE_SOURCE = ["make-table.js", "make-engine-copy.js", "table-profile.js", "engine-json.lua", "engine-renderer.lua", "deckcheck.lua", "deckcheck-import.lua", "deckcheck-rik.lua", "bracket-links.lua", "bracket-links-import.lua"].map((f) => path.join(ROOT, "tools", f));
+const TABLE_SOURCE = ["make-table.js", "make-engine-copy.js", "table-profile.js", "colour-range.js", "engine-json.lua", "engine-renderer.lua", "deckcheck.lua", "deckcheck-import.lua", "deckcheck-rik.lua", "bracket-links.lua", "bracket-links-import.lua"].map((f) => path.join(ROOT, "tools", f));
 // The engine's containers, named as compose names them: COMPOSE_PROJECT_NAME, else the compose file's `name:`, else its
 // folder ("stack": stack-forge-room-1). The friend package's file says `name: mtg-table`.
 const PROJECT = process.env.COMPOSE_PROJECT_NAME || (() => { try { return /^name:\s*["']?([\w.-]+)/m.exec(fs.readFileSync(COMPOSE, "utf8"))[1]; } catch { return null; } })() || path.basename(path.dirname(COMPOSE));

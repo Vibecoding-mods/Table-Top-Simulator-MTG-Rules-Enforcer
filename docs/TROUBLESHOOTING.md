@@ -79,6 +79,12 @@ quit Docker Desktop and run `wsl --shutdown`). Fewer cores leave TTS more to its
 **A GIF frame is a white square (Steam Deck, Mac or Linux).**
 Type `mtg gifs still` in TTS chat: that player sees still pictures instead of the video.
 
+**The life counters, commander damage trackers or tax labels show as huge glowing numbers.**
+While it is on screen, the host types `mtg counters` in TTS chat: it lists how each one looks now (size, tilt, its
+buttons' sizes and fonts) beside how it first looked, in the chat and the table log (tmp/table-log.log on the host).
+Restarting TTS has cleared it each time. The table log's "counter watch" lines say whether anything changed them;
+each game also starts with "counter watch: watching N counters", so a log without it means the check wasn't running.
+
 **Something went wrong mid-setup.**
 `mtg reset` in TTS chat starts the setup over.
 

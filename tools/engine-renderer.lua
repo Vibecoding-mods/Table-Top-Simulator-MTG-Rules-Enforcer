@@ -2282,9 +2282,10 @@ function engineStatusPut(o, item, w)
   if item.fade then local c = o.getColorTint() o.setColorTint({ c.r, c.g, c.b, 1 }) end
   o.setInvisibleTo({})
   if item.count then
-    -- the count as the original token's script drew its 0: a shadow, then the number (labels only, no click area)
+    -- the count as the original token's script drew its 0: a shadow, then the number (labels only, no click area; its
+    -- alphas 95 and 100 were percent, now 0..1 as TTS takes them, tests/test_table_colour_range.js)
     o.clearButtons()
-    for _, b in ipairs({ { { -0.1, 0.1, 0.3 }, { 0.1, 0.1, 0.1, 95 } }, { { 0, 0.15, 0.2 }, { 0.9, 0.9, 0.9, 100 } } }) do
+    for _, b in ipairs({ { { -0.1, 0.1, 0.3 }, { 0.1, 0.1, 0.1, 0.95 } }, { { 0, 0.15, 0.2 }, { 0.9, 0.9, 0.9, 1 } } }) do
       o.createButton({ click_function = "engineNoop", function_owner = Global, label = w.count, position = b[1], rotation = { 0, 0, 0 },
         width = 0, height = 0, scale = { 1.5, 1.5, 1.5 }, font_size = 800, font_color = b[2], color = { 0, 0, 0, 0 }, tooltip = "" })
     end
@@ -4782,6 +4783,8 @@ function engineStarted(m)
     if not isAI then humans[#humans + 1] = color end
   end
   if lastTable == nil then engineGen = engineGen + 1 sweepEngineCards() end -- a new game: nothing from an earlier one stays behind
+  -- (a new game: the counter watcher's next check says how many counters it watches, ENGINE_WATCH.said)
+  if lastTable == nil and ENGINE_WATCH ~= nil then ENGINE_WATCH.armed = true end
   if engineEffectsJump ~= nil then engineEffectsJump() end -- (the bridge sends "started" again before a resend: no effects for it)
   stashImported(humans)
   if not ENGINE_MODE then setEngineMode(true) end
@@ -8050,28 +8053,38 @@ end, 2, -1)
 -- glowing numbers on one player's screen, 2026-10-31 (a guest) and 2026-12-12 (the host), and no code was found that
 -- resizes them. Every ENGINE_WATCH.every s in engine mode each one's size, tilt and its buttons' sizes are compared with
 -- how it first looked this load. A change goes to the table log (tmp/table-log.log, "counter watch": what changed,
--- from what, where the object is), at most once a `quiet` s per object, and is put back (its
--- scale, each button's scale). Nothing logged while the giant numbers show = the objects are as they were, so it is
--- TTS drawing them wrong, not the table. Where it moves (Standard puts the trackers under the table) isn't watched.
-ENGINE_WATCH = { every = 5, quiet = 60 }
+-- from what, where the object is), at most once a `quiet` s per object, and is put back (its scale, each button's
+-- scale; not its tilt). Where it moves (Standard puts the trackers under the table) isn't watched, nor its buttons'
+-- font sizes (the life counter's own script changes those).
+-- Silence is only evidence while the watcher runs, so (2026-12-13) the first check after a game starts logs one line,
+-- "counter watch: watching N counters (...)", N the ones it has a first look of, each kind counted and what it could
+-- not watch named; a check that fails logs "counter watch: failed: ..." (once a load). A game with neither line in the
+-- table log had no watcher. "mtg counters" (the host) logs and says how each one looks now (engineCountersChat).
+ENGINE_WATCH = { every = 5, quiet = 60, armed = false, failSaid = false,
+  KINDS = { { "life", "life counters" }, { "tax", "commander tax labels" }, { "cmd", "commander damage trackers" } } }
 engineWatchBase, engineWatchSaid = {}, {}
+-- an angle as whole degrees in -180..180 (359.99999 and 0.00001 are both 0: TTS reports a level piece either way)
+function ENGINE_WATCH.deg(a) return math.floor(((tonumber(a) or 0) + 180) % 360 - 180 + 0.5) end
+-- every watched counter: { g = its GUID, what = its words, kind = "life" | "tax" | "cmd" }, in the order of `what`
 function engineWatchList()
   local out = {}
-  for c, g in pairs(TABLE_PROFILE.life or {}) do out[#out + 1] = { g = g, what = "life counter " .. tostring(c) } end
+  for c, g in pairs(TABLE_PROFILE.life or {}) do out[#out + 1] = { g = g, kind = "life", what = "life counter " .. tostring(c) } end
   for c, list in pairs(TABLE_PROFILE.tax or {}) do
-    for i, g in ipairs(list) do out[#out + 1] = { g = g, what = "commander tax " .. tostring(c) .. " " .. i } end
+    for i, g in ipairs(list) do out[#out + 1] = { g = g, kind = "tax", what = "commander tax " .. tostring(c) .. " " .. i } end
   end
   for c, row in pairs(TABLE_PROFILE.cmdDamage or {}) do
-    for from, g in pairs(row) do out[#out + 1] = { g = g, what = "commander damage " .. tostring(c) .. " from " .. tostring(from) } end
+    for from, g in pairs(row) do out[#out + 1] = { g = g, kind = "cmd", what = "commander damage " .. tostring(c) .. " from " .. tostring(from) } end
   end
+  table.sort(out, function(a, b) return a.what < b.what end)
   return out
 end
 -- how object o looks: { s = its scale, tilt = its x and z turn, b = its buttons' distinct scales, n = how many buttons,
--- each = each button's scale in order, key = scale, tilt and b as one text }
+-- each = each button's scale in order, font = its buttons' distinct font sizes (said, not compared), key = scale, tilt
+-- and b as one text }
 function engineWatchLook(o)
   local s, r = o.getScale(), o.getRotation()
-  local look = { s = { s.x, s.y, s.z }, b = {}, n = 0, each = {} }
-  local seen = {}
+  local look = { s = { s.x, s.y, s.z }, b = {}, n = 0, each = {}, font = {} }
+  local seen, fonts = {}, {}
   for _, b in ipairs(o.getButtons() or {}) do
     look.n = look.n + 1
     local bs = b.scale or {}
@@ -8079,15 +8092,19 @@ function engineWatchLook(o)
     look.each[look.n] = v
     local k = string.format("%.3f/%.3f/%.3f", v[1], v[2], v[3])
     if not seen[k] then seen[k] = true look.b[#look.b + 1] = k end
+    local f = tostring(b.font_size or "?")
+    if not fonts[f] then fonts[f] = true look.font[#look.font + 1] = f end
   end
   table.sort(look.b)
-  look.tilt = string.format("%.0f %.0f", (r.x or 0) % 360, (r.z or 0) % 360)
+  table.sort(look.font)
+  look.tilt = string.format("%d %d", ENGINE_WATCH.deg(r.x), ENGINE_WATCH.deg(r.z))
   look.key = string.format("scale %.3f,%.3f,%.3f tilt %s buttons %s", s.x, s.y, s.z, look.tilt, table.concat(look.b, " "))
   return look
 end
 function engineWatchCheck()
   if ENGINE_MODE ~= true then return end
-  for _, w in ipairs(engineWatchList()) do
+  local list = engineWatchList()
+  for _, w in ipairs(list) do
     local o = getObjectFromGUID(w.g)
     if o ~= nil then
       local look = engineWatchLook(o)
@@ -8119,8 +8136,65 @@ function engineWatchCheck()
       end
     end
   end
+  if ENGINE_WATCH.armed then
+    ENGINE_WATCH.armed = false
+    engineTableLog("-", ENGINE_WATCH.said(list))
+  end
 end
-Wait.time(function() pcall(engineWatchCheck) end, ENGINE_WATCH.every, -1)
+-- the line after a game starts: "counter watch: watching N counters (life counters 4 of 4, ...)", N those with a first
+-- look; a kind the table has none of, a counter not on the table and one with no buttons yet are named
+function ENGINE_WATCH.said(list)
+  local n, parts, missing, bare = 0, {}, {}, {}
+  for _, k in ipairs(ENGINE_WATCH.KINDS) do
+    local have, of = 0, 0
+    for _, w in ipairs(list) do
+      if w.kind == k[1] then
+        of = of + 1
+        local base = engineWatchBase[w.g]
+        if getObjectFromGUID(w.g) == nil then missing[#missing + 1] = w.what .. " (" .. w.g .. ")"
+        elseif base ~= nil and base.n > 0 then have = have + 1
+        else bare[#bare + 1] = w.what .. " (" .. w.g .. ")" end
+      end
+    end
+    n = n + have
+    parts[#parts + 1] = of == 0 and ("no " .. k[2] .. " on this table") or (k[2] .. " " .. have .. " of " .. of)
+  end
+  return "counter watch: watching " .. n .. " counters (" .. table.concat(parts, ", ") .. ")"
+    .. (#missing > 0 and ("; not on the table: " .. table.concat(missing, ", ")) or "")
+    .. (#bare > 0 and ("; no buttons yet: " .. table.concat(bare, ", ")) or "")
+end
+Wait.time(function()
+  local ok, err = pcall(engineWatchCheck)
+  if not ok and not ENGINE_WATCH.failSaid then
+    ENGINE_WATCH.failSaid = true
+    engineTableLog("-", "counter watch: failed: " .. tostring(err))
+  end
+end, ENGINE_WATCH.every, -1)
+-- "mtg counters" (the host): each watched counter as it is now, to the table log and the host's chat, beside how it
+-- first looked: for checking while the giant numbers are on someone's screen
+function engineCountersChat(cmd, pl, isHost)
+  if cmd ~= "counters" then return false end
+  if not isHost then
+    pl.broadcast("[MTG] Only the host can list the counters (mtg counters writes them to the table log).", { 1, 0.65, 0.2 })
+    return true
+  end
+  local lines = {}
+  for _, w in ipairs(engineWatchList()) do
+    local o = getObjectFromGUID(w.g)
+    local line = nil -- (a for-in body: TTS reads a bare local as the looped table, test_moonsharp_loop_locals)
+    if o == nil then line = w.what .. " (" .. w.g .. "): not on the table"
+    else
+      local look, base = engineWatchLook(o), engineWatchBase[w.g]
+      line = string.format("%s (%s): %s, %d buttons, font %s", w.what, w.g, look.key, look.n, look.n > 0 and table.concat(look.font, "/") or "-")
+        .. ((base == nil or base.n == 0) and "; no first look yet" or (base.key == look.key and "; as first seen" or ("; first seen " .. base.key)))
+    end
+    lines[#lines + 1] = line
+    engineTableLog(pl.color, "counter watch: now " .. line)
+  end
+  if #lines == 0 then lines[1] = "this table has no life counters, tax labels or commander damage trackers" end
+  pl.print("[MTG] Counters (also in the table log):\n" .. table.concat(lines, "\n"), { 0.8, 0.8, 0.8 })
+  return true
+end
 
 -- Flick containment (2026-10-23): a card you may move (your battlefield and command zone, or a card a question asks
 -- someone to click) can be flicked or thrown, and TTS reports neither as a drop: Blue knocked cards across the table
@@ -14393,7 +14467,8 @@ function engineSaves.epoch(iso)
   local days = era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy - 719468
   return days * 86400 + tonumber(h) * 3600 + tonumber(mi) * 60 + (tonumber(s) or 0)
 end
--- "saved 12 min ago" (now: os.time(), seconds since 1970); a time it can't place: the date in UTC
+-- "saved 12 min ago" (now: os.time(), seconds since 1970); two days old or more, or ahead of the clock: the date in UTC;
+-- not an ISO time: ""
 function engineSaves.when(iso, now)
   local t = engineSaves.epoch(iso)
   if t == nil then return "" end
@@ -14514,8 +14589,12 @@ function engineSaves.onReplay(d)
   elseif st == "refused" then S.show(tostring(d.text or "The saved game could not be continued."), "#FF8A7A", 28, S.HOLD.refused) end
 end
 -- "started": the offer is over; with replay, the banner says so until the bridge's progress comes
+-- (only a replay's "started" ends the offer: the bridge sends "started" again for a game that is over when a reloaded
+-- table says hello, just after the offer it sends again, and the offer stays open; a new game's Start ends it with
+-- saveOffer none first)
 function engineSaves.onStarted(m)
   local S = engineSaves
+  if m.replay ~= true then return end
   S.offer, S.voted = nil, {}
   S.draw()
   if m.replay == true and S.replay ~= "starting" and S.replay ~= "progress" then S.onReplay({ state = "starting" }) end
@@ -14549,14 +14628,15 @@ engineSaves.prevVote = onMtgVote
 function onMtgVote(player, value, id)
   local S = engineSaves
   local o, c = S.offer, player.color
-  if o ~= nil and S.seatOf(o, c) ~= nil and S.waits(o, c) and not S.voted[c] and (id == "eng_voteyes_" .. c or id == "eng_voteno_" .. c) then
+  local between = lastTable == nil or lastTable.gameOver -- (an offer is only ever open between games: in one, the pop-up is the rewind's)
+  if between and o ~= nil and S.seatOf(o, c) ~= nil and S.waits(o, c) and not S.voted[c] and (id == "eng_voteyes_" .. c or id == "eng_voteno_" .. c) then
     S.voted[c] = true
     engineSend("saveVote", { color = c, id = o.id, accept = id == "eng_voteyes_" .. c, seated = getSeatedPlayers() })
     S.draw()
     return
   end
   -- (between games the pop-up is the offer's: no rewind vote to send to)
-  if o ~= nil and (lastTable == nil or lastTable.gameOver) then return end
+  if o ~= nil and between then return end
   return S.prevVote(player, value, id)
 end
 -- a player sitting down between games builds no screen UI: while the offer or the banner is up, it is built for them
@@ -14583,10 +14663,17 @@ function engineRewindRedraw()
   enginePcallLog("saved game", engineSaves.paint)
 end
 -- the host's chat: the bridge reads and answers it (engineChat, tools/make-engine-copy.js)
+-- (and "mtg continue", the vote typed, anyone's: the bridge's chat line about an offer names it, and counts it as the
+-- typer's colour's Continue; "mtg discard", the host's, as "mtg saves discard"; docs/exact-replay-spec.md 4.2)
 function engineSavesChat(cmd, text, pl, isHost)
+  if cmd == "continue" then
+    engineSend("saves", { color = pl.color, text = "continue" })
+    return true
+  end
+  if cmd == "discard" then cmd, text = "saves", "discard" end
   if cmd ~= "saves" then return false end
   if not isHost then
-    pl.broadcast("[MTG] Only the host can list, continue or discard saved games (every player of a saved game votes on its pop-up).", { 1, 0.65, 0.2 })
+    pl.broadcast("[MTG] Only the host can list or discard saved games (each player of a saved game votes on its pop-up, or types  mtg continue ).", { 1, 0.65, 0.2 })
     return true
   end
   local rest = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")

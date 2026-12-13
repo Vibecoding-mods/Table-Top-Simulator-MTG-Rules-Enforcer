@@ -179,8 +179,8 @@ JSON = { encode = function(t) captured = t return "x" end }`,
   ok("gesture test: no opponent left skips the click instead of erroring", /if opp == nil then return "no opponent left" end/.test(g));
 }
 
-// ── tools/patch-save.js header names both other changes
-ok("patch-save: the header names the Card Importer script change too", /Two other\s*\/\/ changes/.test(read("tools/patch-save.js")) && /importerScripts/.test(read("tools/patch-save.js").slice(0, 1200)));
+// ── tools/patch-save.js header names every other change (three since 2026-12-13: the object scripts' colours)
+ok("patch-save: the header names the Card Importer script change and the colours too", /Three other\s*\/\/ changes/.test(read("tools/patch-save.js")) && /importerScripts/.test(read("tools/patch-save.js").slice(0, 1200)) && /colourScripts/.test(read("tools/patch-save.js").slice(0, 1200)));
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

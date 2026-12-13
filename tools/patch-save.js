@@ -1,10 +1,11 @@
 // Brings the installed save's table script up to the source, without rebuilding the save: a rebuild would bring back
 // everything the save holds out on purpose, and a push wipes the table. It compares the save's script with a fresh build
 // line by line and takes every difference except those tools/deploy-holds.json keeps out, then stamps the script's version.
-// Only the script's text in the file is replaced: a script it can't find there as one exact string stops it. Two other
+// Only the script's text in the file is replaced: a script it can't find there as one exact string stops it. Three other
 // changes: the status pieces and mana counters the built script moves (addPieces) are added when the save hasn't got them,
-// and the Card Importers' own object scripts get the built DeckCheck code (importerScripts), as text. TTS must
-// be closed (a running TTS saves over the file).
+// the Card Importers' own object scripts get the built DeckCheck code (importerScripts), and every object script's
+// colours over range are put in range as the build puts them (colourScripts, tools/colour-range.js), all as text. TTS
+// must be closed (a running TTS saves over the file).
 //   node tools/patch-save.js              what would change
 //   node tools/patch-save.js --write      change it (a copy goes to tmp/backup first)
 const fs = require("fs");
@@ -12,6 +13,7 @@ const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { sha8 } = require("../bridge/versions");
+const { fixColours } = require("./colour-range");
 
 const ROOT = path.join(__dirname, "..");
 const SAVE = process.env.MTG_SAVE || path.join(process.env.USERPROFILE || "", "Documents/My Games/Tabletop Simulator/Saves/TS_Save_1.json");
@@ -160,6 +162,39 @@ function importerScripts(raw, built) {
   return { raw: out, updated: done, skipped };
 }
 
+// Colours over range in the save's object scripts (2026-12-13): the build puts every object's in range (make-engine-copy,
+// tools/colour-range.js: the life counters', commander damage trackers' and tax labels' text alphas of 100 among them),
+// but an object's script is not the Global, so the fix of 2026-12-12 never reached the installed save. Each distinct
+// object script with one goes through the same fixer, as text, every other byte as it was. A script not in the file
+// exactly as often as objects have it is left alone and named (tests/test_table_colour_range.js on the patched save then
+// stops the deploy). Pure: the tests drive it.
+function colourScripts(raw) {
+  const save = JSON.parse(raw);
+  const all = [];
+  const walk = (list) => { for (const o of list || []) { all.push(o); walk(o.ContainedObjects); walk(Object.values(o.States || {})); } };
+  walk(save.ObjectStates);
+  const holders = new Map(); // script -> the objects with it
+  for (const o of all) if (typeof o.LuaScript === "string" && o.LuaScript !== "") (holders.get(o.LuaScript) || holders.set(o.LuaScript, []).get(o.LuaScript)).push(o);
+  let out = raw;
+  const fixed = new Map(), updated = [], skipped = [];
+  const name = (o) => `${String(o.Nickname || o.Name).replace(/\[\/?[a-z0-9]+\]/gi, "").trim().split("\n")[0]} (${o.GUID})`;
+  for (const [script, objs] of holders) {
+    const { script: to, changed } = fixColours(script);
+    if (!changed.length) continue;
+    const old = JSON.stringify(script);
+    if (out.split(old).length - 1 !== objs.length) { skipped.push(...objs.map(name)); continue; }
+    out = out.split(old).join(JSON.stringify(to));
+    fixed.set(script, to);
+    updated.push(...objs.map(name));
+  }
+  if (!updated.length) return { raw, updated, skipped };
+  const expected = JSON.parse(raw);
+  const put = (list) => { for (const o of list || []) { if (fixed.has(o.LuaScript)) o.LuaScript = fixed.get(o.LuaScript); put(o.ContainedObjects); put(Object.values(o.States || {})); } };
+  put(expected.ObjectStates);
+  if (JSON.stringify(JSON.parse(out)) !== JSON.stringify(expected)) throw new Error("putting the object scripts' colours in range changed something else: nothing changed");
+  return { raw: out, updated, skipped };
+}
+
 // opts (tests/test_patch_save_write.js): save, the file to patch (SAVE); backupDir, where both copies go (tmp/backup);
 // ttsRunning, the check that refuses a write while TTS is open
 function main(write, opts = {}) {
@@ -182,9 +217,12 @@ function main(write, opts = {}) {
   const pieces = addPieces(rewrite(raw, script), built);
   if (pieces.added.length) console.log(`add   ${pieces.added.length} status pieces and mana counters, parked under the table: ${pieces.added.join(", ")}`);
   const imp = importerScripts(pieces.raw, built);
-  const out = imp.raw;
   if (imp.updated.length) console.log(`script ${imp.updated.join(", ")}: DeckCheck links added`);
   for (const g of imp.skipped) console.log(`skip  ${g}: its script isn't in the save's file once, so its DeckCheck links weren't added`);
+  const col = colourScripts(imp.raw);
+  const out = col.raw;
+  if (col.updated.length) console.log(`colours ${col.updated.length} object scripts put in range: ${col.updated.join(", ")}`);
+  for (const g of col.skipped) console.log(`skip  ${g}: its script isn't in the save's file as often as objects have it, so its colours weren't put in range`);
 
   // what comes out has to load and start: a held hunk can leave something the taken ones need. This sees no board:
   // tools/deploy.js plays real ones on the file a dry run returns.
@@ -207,4 +245,4 @@ function main(write, opts = {}) {
 }
 
 if (require.main === module) main(process.argv.includes("--write"));
-module.exports = { patch, hunks, heldBy, unheld, apply, stamped, rewrite, statusGuids, manaGuids, addPieces, importerScripts, ttsRunning, main, SAVE };
+module.exports = { patch, hunks, heldBy, unheld, apply, stamped, rewrite, statusGuids, manaGuids, addPieces, importerScripts, colourScripts, ttsRunning, main, SAVE };
