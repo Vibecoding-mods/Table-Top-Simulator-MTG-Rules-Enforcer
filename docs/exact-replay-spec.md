@@ -76,7 +76,7 @@ bridge's resume snapshot (`bridge.js:2496-2502`) and travels in the bridge sidec
 
 ### 2.1 Location
 
-- Host folder `<MTG_HOME>/saves/journal` (repo: `C:\Users\bruhm\mtg-tts\saves\journal`; `bridge/home.js:11` gives
+- Host folder `<MTG_HOME>/saves/journal` (repo: `saves/journal` in the checkout; `bridge/home.js:11` gives
   `MTG_HOME`). Add `saves/` to `.gitignore` (the repo is public; a journal holds every hand and the seed).
 - Compose (`stack/compose.yml`, service `forge-room`, lines 31-46), delivered by A as a patch, applied at deploy:
   ```yaml
