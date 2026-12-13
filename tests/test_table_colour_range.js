@@ -132,7 +132,8 @@ function checkSave(label, save, source, four) {
   ok(`meant, ${label}: the commander damage trackers' shadow at 95% ({0.1, 0.1, 0.1, 0.95})`, [...objs.values()].some((o) => (o.LuaScript || "").includes("s_color = {0.1, 0.1, 0.1, 0.95}")));
   ok(`meant, ${label}: πMenu's text at half (50 -> 0.5)`, !srcObjs.has("c369d7") || /font_color=\{0,0,0,0\.5\}/.test(sc("c369d7")), (sc("c369d7").match(/font_color=\{[^}]*\}/g) || []).join(" "));
   ok(`meant, ${label}: the Table Instructions tile's text full (2 -> 1, not 0.02)`, !srcObjs.has("e40450") || /font_color=\{1,1,1,1\}/.test(sc("e40450")), (sc("e40450").match(/font_color=\{[^}]*\}/g) || []).join(" "));
-  ok(`meant, ${label}: the original Global's chat colour {r=0, g=123, b=255} as 0..1 (blue)`, !/r=0, g=123/.test(four.LuaScript) || save.LuaScript.includes("{r=0, g=0.482, b=1}"));
+  ok(`meant, ${label}: the original Global's chat colour {r=0, g=123, b=255} as 0..1 (blue)`, (four.LuaScript.match(/\{r=0, g=123, b=255\}/g) || []).length <= (save.LuaScript.match(/\{r=0, g=0\.482, b=1\}/g) || []).length,
+    `${(four.LuaScript.match(/\{r=0, g=123, b=255\}/g) || []).length} in the Workshop's, ${(save.LuaScript.match(/\{r=0, g=0\.482, b=1\}/g) || []).length} as 0..1 here`);
   // the counters at the Workshop table's scale
   const profile = PROFILES.find((p) => guidsOf(p).every(([, g]) => byGuid(save).has(g)));
   ok(`counters, ${label}: every life counter, tax label and commander damage tracker of one table's profile is in the save`, !!profile,

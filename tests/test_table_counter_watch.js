@@ -43,6 +43,9 @@ const r = simulate({ save, steps: [
   // (a counter first seen with no buttons, then given them by its script: not a change)
   STEP(`local o = getObjectFromGUID("${CMD}") local keep = o.getButtons() o.clearButtons() engineWatchBase["${CMD}"] = nil engineWatchCheck()
     for _, b in ipairs(keep) do o.createButton({ click_function = "null", label = b.label, scale = b.scale, width = 0, height = 0, font_size = 600 }) end`, "buttons built later"),
+  // (a counter already seen, caught mid-rebuild by its own script, its buttons cleared and not yet made again: not a change)
+  STEP(`local o = getObjectFromGUID("${CMD}") local keep = o.getButtons() o.clearButtons() engineWatchCheck()
+    for _, b in ipairs(keep) do o.createButton({ click_function = "null", label = b.label, scale = b.scale, width = 0, height = 0, font_size = 600 }) end`, "being rebuilt"),
   STEP(`getObjectFromGUID("${CMD}").setPosition(getObjectFromGUID("${CMD}").getPosition() + Vector(0, -15, 0))`, "moved only"),
   STEP(`getObjectFromGUID("${LIFE}").setScale({ 6, 6, 6 })`, "life giant"), STATE(LIFE, "life after"),
   STEP(`getObjectFromGUID("${LIFE}").setScale({ 6, 6, 6 })`, "life giant again"), STATE(LIFE, "life after again"),
@@ -57,6 +60,7 @@ ok("every life counter, tax label and commander-damage tracker is watched (4 + 8
 const logged = (mark) => (json(r, mark) || {}).logged;
 ok("nothing changed: nothing logged", Array.isArray(logged("unchanged")) && logged("unchanged").length === 0, JSON.stringify(logged("unchanged")));
 ok("a counter seen before its buttons were built, then built: not a change", Array.isArray(logged("buttons built later")) && logged("buttons built later").length === 0, JSON.stringify(logged("buttons built later")));
+ok("a counter already seen, caught with no buttons while its script rebuilds them: not a change", Array.isArray(logged("being rebuilt")) && logged("being rebuilt").length === 0, JSON.stringify(logged("being rebuilt")));
 ok("a tracker moved under the table (as Standard does) is not a change", Array.isArray(logged("moved only")) && logged("moved only").length === 0, JSON.stringify(logged("moved only")));
 const giant = logged("life giant") || [];
 ok("a life counter grown to 6: logged once, naming it, its new and its old size", giant.length === 1 && /counter watch: life counter White \(23e485\) changed: scale 6\.000,6\.000,6\.000/.test(giant[0]) && / was scale /.test(giant[0]), JSON.stringify(giant));
@@ -103,6 +107,7 @@ ok("engine mode off: nothing watched (the table works as before)", (logged("engi
     { msg: { t: "started", json: JSON.stringify(STARTED) }, frames: 6 * 60, mark: "started, 6 s" }, q(TL, "after start"),
     { msg: { t: "table", json: BOARD }, frames: 30 },
     { msg: { t: "started", json: JSON.stringify(STARTED) }, frames: 11 * 60, mark: "resent, 11 s" }, q(TL, "after resend"),
+    { lua: `getObjectFromGUID("${LIFE}").setScale({ 6, 6, 6 }) return "ok"`, mark: "grown later", frames: 6 * 60 }, q(TL, "after grown later"),
     q('engineChat("mtg reset", Player.Blue) return "ok"', "reset", 60),
     q(`getObjectFromGUID("${LIFE}").clearButtons() engineWatchBase["${LIFE}"] = nil local gone = getObjectFromGUID("${CMD}") gone.destruct() return "ok"`, "one bare, one gone"),
     { msg: { t: "started", json: JSON.stringify(STARTED) }, frames: 6 * 60, mark: "second game" }, q(TL, "after second"),
@@ -115,6 +120,8 @@ ok("engine mode off: nothing watched (the table works as before)", (logged("engi
   ok("liveness: a game's start: one line from the watcher's own timer, every counter counted by kind", first.length === 1
     && first[0] === "counter watch: watching 24 counters (life counters 4 of 4, commander tax labels 8 of 8, commander damage trackers 12 of 12)", JSON.stringify(first));
   ok("liveness: the bridge's started again mid-game (a resend): no second line", Array.isArray(tl("after resend")) && tl("after resend").length === 0, JSON.stringify(tl("after resend")));
+  const later = tl("after grown later") || [];
+  ok("liveness: the watcher keeps checking after its first look (a life counter grown later is caught)", later.length === 1 && /^counter watch: life counter White \(23e485\) changed: scale 6\.000/.test(later[0]), JSON.stringify(later));
   const second = tl("after second") || [];
   ok("liveness: the next game says it again, naming a counter with no buttons and one not on the table", second.length === 1
     && /^counter watch: watching 22 counters \(life counters 3 of 4, commander tax labels 8 of 8, commander damage trackers 11 of 12\); not on the table: commander damage White from \w+ \(/.test(second[0])

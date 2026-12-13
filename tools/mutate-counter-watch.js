@@ -38,7 +38,7 @@ const M = [
   ["logged every check", "lua", ["        if (engineWatchSaid[w.g] or -1e9) + ENGINE_WATCH.quiet <= os.clock() then", "        if true then"], WATCH, ["the same again within a minute"]],
   ["no buttons is a first look (truthiness)", "lua", ["      if base == nil or base.n == 0 then", "      if base == nil then"], WATCH, ["a counter seen before its buttons were built"]],
   ["watched with engine mode off", "lua", ["  if ENGINE_MODE ~= true then return end\n  local list", "  local list"], WATCH, ["engine mode off"]],
-  ["a counter being rebuilt (no buttons) is a change", "lua", ["      elseif look.n > 0 and base.key ~= look.key then", "      elseif base.key ~= look.key then"], WATCH, ["a counter seen before its buttons were built"]],
+  ["a counter being rebuilt (no buttons) is a change", "lua", ["      elseif look.n > 0 and base.key ~= look.key then", "      elseif base.key ~= look.key then"], WATCH, ["a counter already seen, caught with no buttons"]],
   ["button sizes not put back", "lua", ["              pcall(function() o.editButton({ index = i - 1, scale = { v[1], v[2], v[3] } }) end)\n", ""], WATCH, ["... and that button put back"]],
   // the tilt (2026-12-13)
   ["tilt as it was (% 360, %.0f)", "lua", ['look.tilt = string.format("%d %d", ENGINE_WATCH.deg(r.x), ENGINE_WATCH.deg(r.z))', 'look.tilt = string.format("%.0f %.0f", (r.x or 0) % 360, (r.z or 0) % 360)'], WATCH, ["tilt: -0.00001 then 359.99998"]],
@@ -49,7 +49,7 @@ const M = [
   ["armed by every started (a resend too)", "lua", ["  if lastTable == nil and ENGINE_WATCH ~= nil then ENGINE_WATCH.armed = true end", "  if ENGINE_WATCH ~= nil then ENGINE_WATCH.armed = true end"], WATCH, ["liveness: the bridge's started again"]],
   ["never disarmed", "lua", ["    ENGINE_WATCH.armed = false\n", ""], WATCH, ["liveness: the bridge's started again"]],
   ["said at the start, not by the watcher's check", "lua", ["  if lastTable == nil and ENGINE_WATCH ~= nil then ENGINE_WATCH.armed = true end", '  if lastTable == nil and ENGINE_WATCH ~= nil then engineTableLog("-", ENGINE_WATCH.said(engineWatchList())) end'], WATCH, ["liveness: a game's start"]],
-  ["the watcher's timer runs once (a dead watcher)", "lua", ["end, ENGINE_WATCH.every, -1)", "end, ENGINE_WATCH.every, 1)"], WATCH, ["liveness: a game's start"]],
+  ["the watcher's timer runs once (a dead watcher)", "lua", ["end, ENGINE_WATCH.every, -1)", "end, ENGINE_WATCH.every, 1)"], WATCH, ["liveness: the watcher keeps checking"]],
   ["a counter with no buttons counted as watched", "lua", ["        elseif base ~= nil and base.n > 0 then have = have + 1", "        elseif base ~= nil then have = have + 1"], WATCH, ["liveness: the next game says it again"]],
   ["a counter not on the table not named", "lua", ['    .. (#missing > 0 and ("; not on the table: " .. table.concat(missing, ", ")) or "")\n', ""], WATCH, ["liveness: the next game says it again"]],
   ["a kind counted into the next", "lua", ["    local have, of = 0, 0\n", "    local have, of = n, 0\n"], WATCH, ["liveness: a game's start"]],
