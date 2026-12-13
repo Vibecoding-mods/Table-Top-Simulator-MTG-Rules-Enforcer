@@ -1353,7 +1353,7 @@ const MANA_SOURCE = Object.fromEntries(Object.entries(MANA_BAGS).map(([k, g]) =>
 // author meant percent (100 full, 50 half, 20 faint: the life counter's "40", its arrows, its [R]). All three showed as
 // giant glowing numbers on one player's screen (2026-10-31, a guest; 2026-12-12, the host), with nothing changed in the
 // table and a restart curing it. They are not the only ones: πMenu's text has alpha 50, the Table Instructions tile's
-// and rikrassen's importer's 2, the Global's table buttons 100 (those never showed glowing). Every object's script goes
+// and rikrassen's importer's 2, the Global's table buttons 100 (none of those was reported glowing). Every object's script goes
 // through tools/colour-range.js (10 or more: percent; over 1 and under 10: full); the Global's one by name below, and
 // the engine's own code is written in range. tests/test_table_colour_range.js checks the built and the patched save.
 {

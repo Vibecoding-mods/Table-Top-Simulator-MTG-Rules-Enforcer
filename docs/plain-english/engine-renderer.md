@@ -229,3 +229,30 @@ text and the reasons with its answer to READY. A "!" means the website's number 
 more away. Hovering the label shows the website's words, then the reasons, warnings starting with "!".
 `mtg bracket` in chat tells the player who typed it the same, for every READY deck. When a deck stops being READY, or
 the bridge has no bracket data, only the website's label is left (and nothing at all for a deck with no note).
+
+## Counter watcher and the giant numbers (2026-12-12, 2026-12-13)
+
+Twice the original table's life counters, commander damage trackers and tax labels were drawn as huge glowing
+numbers on one player's screen, and a restart cleared it. Nothing in the table's code resizes them. While engine mode
+is on, the table looks at each of them every 5 seconds: if one has changed size, tilt or the size of its buttons since
+it first looked at it, it writes that to the table log and puts the size back. So that a quiet log can be trusted, the
+first look after each game starts writes one line saying how many counters it is watching (and naming any that are
+missing or have no buttons yet), and a look that fails says so once. The host can type `mtg counters` at any time to
+list how each counter looks right now, in the chat and the table log.
+
+The one oddity the three kinds shared was their text colours: their scripts gave an alpha (how solid a colour is) of
+up to 100 where TTS expects 0 to 1. Other pieces had the same (the piMenu, the Table Instructions tile, an importer,
+the table's own buttons) and were never reported glowing. The build now puts every one of them in range, reading 100
+as fully solid, 50 as half and 2 as fully solid, and the deploy now also puts them right in the installed save, which
+it never did before: until now the fix only existed in the built copy. A check fails the build or the deploy if any
+script in either still has one, or if a counter's size differs from the Workshop table's.
+
+## Saved games continued (2026-12-13)
+
+When the bridge has a saved game it can continue exactly (one a crash stopped), each player of that game sees
+"Continue the saved game from turn N?" with Continue and New game buttons; other seated players see one line saying
+the players are voting. Pressing a button hides it until the bridge sends the vote as it now stands. Typing
+`mtg continue` counts as pressing Continue. The host can also type `mtg saves` (the list, and why a game isn't
+offered), `mtg discard` (put it aside) and `mtg saves retry <id>`. While the game is being rebuilt every seated
+player sees "Restoring the saved game... turn 7 (812/2210)", then "Restored: turn 15", or the reason it couldn't be
+continued for 15 seconds. A restored game appears in one jump, with none of the effects a normal game start plays.

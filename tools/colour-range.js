@@ -2,7 +2,7 @@
 // original table's authors wrote some alphas as percent ({1,1,1,100}, {0.1,0.1,0.1,95}, bcolor[4] = 100) and some as
 // "a bit over full" ({1,1,1,2}). Their counters (life, commander damage, tax) are the ones that showed as giant glowing
 // numbers (2026-10-31, 2026-12-12), and over-range alphas are the oddity they share; πMenu, the Table Instructions tile and
-// rikrassen's importer have them too and were never seen glowing. Used by tools/make-engine-copy.js (the built table)
+// rikrassen's importer have them too and were never reported glowing. Used by tools/make-engine-copy.js (the built table)
 // and tools/patch-save.js (the installed save's object scripts, which the Global patch never reaches); checked by
 // tests/test_table_colour_range.js, which does not use this file.
 //   an alpha of 10 or more reads as percent (100 -> 1, 95 -> 0.95, 50 -> 0.5, 20 -> 0.2); one over 1 and under 10 as full
