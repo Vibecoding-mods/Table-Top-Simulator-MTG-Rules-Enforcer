@@ -269,17 +269,21 @@ async function runAll() {
 
     // ── the rotation, both sides of each limit ──
     {
+      const SIDE = fixture(OPEN, ".bridge.json");
       const fin = fixture("20261201-100000-finished");
       const files = {
         "20261001-000000-fin13d.mtgj": fin, "20261001-000001-fin14dless.mtgj": fin, "20261001-000002-fin14dmore.mtgj": fin, "20261001-000002-fin14dmore.bridge.json": "{}", "20261001-000011-fin14dexact.mtgj": fin,
         "20261001-000003-open100d.mtgj": fixture(OPEN), "20261001-000004-err30d.mtgj": fixture("20261204-100000-engineerror"),
         "20261001-000005-ai30d.mtgj": fixture("20261205-100000-ai"), "20261001-000006-tail30d.mtgj": fixture("20261203-100000-transport"),
+        // (the open ones with their sidecars; nosidecar100d: open, but never offerable)
+        "20261001-000003-open100d.bridge.json": SIDE, "20261001-000004-err30d.bridge.json": SIDE, "20261001-000006-tail30d.bridge.json": SIDE,
+        "20261001-000012-nosidecar100d.mtgj": fixture(OPEN),
         "20261001-000007-closed30d.mtgj": fixture(OPEN), "20261001-000007-closed30d.closed.json": JSON.stringify({ at: "x", why: "discarded" }),
         "20261001-000008-closedtoday.mtgj": fixture(OPEN), "20261001-000008-closedtoday.closed.json": JSON.stringify({ at: "x", why: "discarded" }),
         "20261001-000009-cont20d.mtgj": fixture(OPEN) + line({ t: "E", n: 8, reason: "continued" }), "20261001-000010-unreadable20d.mtgj": "zz\n",
       };
       const dir = newDir(files);
-      const days = { fin14dexact: 14, fin13d: 13, fin14dless: 14 - 1 / 86400000, fin14dmore: 14 + 1 / 86400000, open100d: 100, err30d: 30, ai30d: 30, tail30d: 30, closed30d: 30, closedtoday: 30, cont20d: 20, unreadable20d: 20 };
+      const days = { fin14dexact: 14, fin13d: 13, fin14dless: 14 - 1 / 86400000, fin14dmore: 14 + 1 / 86400000, open100d: 100, nosidecar100d: 100, err30d: 30, ai30d: 30, tail30d: 30, closed30d: 30, closedtoday: 30, cont20d: 20, unreadable20d: 20 };
       for (const n of fs.readdirSync(dir)) { const k = n.split("-")[2].split(".")[0]; if (days[k] != null) age(dir, n, k === "closedtoday" && n.endsWith(".closed.json") ? 0 : days[k]); }
       const h = load(dir);
       const m0 = h.effects.length;
@@ -288,7 +292,7 @@ async function runAll() {
       harness.restore();
       // the 50-file cap: 49, 50, 51 and 53 finished young journals beside one open one
       for (const n of [49, 50, 51, 53]) {
-        const fl = { [`${OPEN}.mtgj`]: fixture(OPEN) };
+        const fl = { [`${OPEN}.mtgj`]: fixture(OPEN), [`${OPEN}.bridge.json`]: SIDE };
         for (let k = 0; k < n; k++) fl[`20261101-${String(100000 + k)}-done.mtgj`] = fin;
         const d = newDir(fl);
         for (let k = 0; k < n; k++) age(d, `20261101-${String(100000 + k)}-done.mtgj`, (n - k) / 1440);
@@ -301,11 +305,11 @@ async function runAll() {
       }
       // the cap when every journal is open: nothing goes
       const fl = {};
-      for (let k = 0; k < 52; k++) fl[`20261101-${String(100000 + k)}-open.mtgj`] = fixture(OPEN);
+      for (let k = 0; k < 52; k++) { fl[`20261101-${String(100000 + k)}-open.mtgj`] = fixture(OPEN); fl[`20261101-${String(100000 + k)}-open.bridge.json`] = SIDE; }
       const d = newDir(fl);
       const h3 = load(d);
       h3.B.rotateSaves(h3.B.scanSaves(NOW), NOW);
-      row("rotateSaves: 52 open journals, none deleted", { value: fs.readdirSync(d).length });
+      row("rotateSaves: 52 open journals, none deleted", { value: fs.readdirSync(d).filter((x) => x.endsWith(".mtgj")).length });
       harness.restore();
     }
 

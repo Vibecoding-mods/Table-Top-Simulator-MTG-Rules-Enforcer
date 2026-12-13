@@ -108,7 +108,8 @@ put("stack/deployed.json", JSON.stringify({ bridge: "pkgbrdg1", table: "t" }));
       const dir = (/\.\w+$/.test(parts.at(-1)) ? parts.slice(0, -1) : parts).join("/");
       // (saves/journal is the players' saved games, made at run time by the engine's compose mount: never shipped, so an
       // update can't overwrite them)
-      if (dir === "saves/journal") ok(`the package never ships ${dir}/ (the players' saved games)`, !pack.DATA_DIRS.includes(dir));
+      // (nor any folder holding it: a DATA_DIRS entry "saves" would ship it too)
+      if (dir === "saves/journal") ok(`the package never ships ${dir}/ (the players' saved games)`, !pack.DATA_DIRS.some((d) => dir === d || dir.startsWith(`${d}/`)));
       else ok(`the package ships ${dir}/ (read by ${name})`, dir === "stack" || pack.DATA_DIRS.includes(dir));
       dataDirs.add(dir);
     }

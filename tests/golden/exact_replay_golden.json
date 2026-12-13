@@ -200,6 +200,10 @@
      6
     ],
     [
+     "S",
+     7
+    ],
+    [
      "I",
      7
     ]
@@ -312,6 +316,10 @@
      6
     ],
     [
+     "S",
+     7
+    ],
+    [
      "I",
      7
     ]
@@ -408,11 +416,19 @@
  {
   "name": "readJournalText: a U+2028 inside a string",
   "value": {
-   "torn": true,
+   "torn": false,
    "records": [
     [
      "H",
      null
+    ],
+    [
+     "I",
+     0
+    ],
+    [
+     "I",
+     1
     ]
    ]
   }
@@ -420,11 +436,19 @@
  {
   "name": "readJournalText: a U+2029 inside a string",
   "value": {
-   "torn": true,
+   "torn": false,
    "records": [
     [
      "H",
      null
+    ],
+    [
+     "I",
+     0
+    ],
+    [
+     "I",
+     1
     ]
    ]
   }
@@ -505,6 +529,10 @@
     [
      "I",
      6
+    ],
+    [
+     "S",
+     7
     ],
     [
      "I",
@@ -954,11 +982,11 @@
  },
  {
   "name": "refusalText: engineError",
-  "value": "The saved game could not be continued (engineError). Nothing was changed. Press Start for a new game."
+  "value": "The saved game could not be continued: the engine stopped with an error while restoring it. Nothing was changed. Press Start for a new game."
  },
  {
   "name": "refusalText: aborted",
-  "value": "The saved game could not be continued (aborted). Nothing was changed. Press Start for a new game."
+  "value": "The saved game could not be continued: the engine's room ended while it was being restored. Nothing was changed: it is offered again, or press Start for a new game."
  },
  {
   "name": "refusalText: no game",
@@ -1061,9 +1089,23 @@
  },
  {
   "name": "offerMessage: savedAt garbage",
-  "threw": {
-   "type": "RangeError",
-   "message": "Invalid time value"
+  "value": {
+   "t": "saveOffer",
+   "id": "20261202-100000-open",
+   "turn": 7,
+   "savedAt": "2026-10-19T12:40:00.000Z",
+   "mode": "commander",
+   "seats": [
+    {
+     "color": "White",
+     "name": "White"
+    }
+   ],
+   "waiting": [
+    "White"
+   ],
+   "accepted": [],
+   "note": null
   }
  },
  {
@@ -1177,7 +1219,7 @@
    [
     "20261205-100000-ai",
     false,
-    true,
+    false,
     "it has Forge AI seats",
     null,
     0,
@@ -1221,18 +1263,18 @@
    ],
    [
     "20261101-000027-threeplayers",
+    false,
     true,
-    true,
-    null,
+    "the save has 3 seats and the bridge's snapshot 4",
     7,
     8,
     false
    ],
    [
     "20261101-000025-norequest",
-    true,
-    true,
-    null,
+    false,
+    false,
+    "its header doesn't say who played",
     7,
     8,
     false
@@ -1248,9 +1290,9 @@
    ],
    [
     "20261101-000023-closedbad",
-    true,
-    true,
-    null,
+    false,
+    false,
+    "closed (?)",
     7,
     8,
     false
@@ -1311,18 +1353,18 @@
    ],
    [
     "20261101-000015-slotgap",
+    false,
     true,
-    true,
-    null,
+    "the bridge's table snapshot doesn't say who sat where",
     7,
     8,
     false
    ],
    [
     "20261101-000014-noslotcolor",
+    false,
     true,
-    true,
-    null,
+    "the bridge's table snapshot doesn't say who sat where",
     7,
     8,
     false
@@ -1393,7 +1435,7 @@
    [
     "20261101-000006-botwhy",
     false,
-    true,
+    false,
     "it has bot seats",
     null,
     0,
@@ -1402,7 +1444,7 @@
    [
     "20261101-000005-aiplayer",
     false,
-    true,
+    false,
     "it has Forge AI seats",
     7,
     8,
@@ -1411,7 +1453,7 @@
    [
     "20261101-000004-botplayer",
     false,
-    true,
+    false,
     "it has bot seats",
     7,
     8,
@@ -1420,7 +1462,7 @@
    [
     "20261101-000003-nojournaldir",
     false,
-    true,
+    false,
     "it can't be continued (noJournalDir)",
     7,
     8,
@@ -1428,18 +1470,18 @@
    ],
    [
     "20261101-000002-replayablestring",
-    true,
-    true,
-    null,
+    false,
+    false,
+    "its header doesn't say it can be continued",
     7,
     8,
     false
    ],
    [
     "20261101-000001-noreplayable",
-    true,
-    true,
-    null,
+    false,
+    false,
+    "its header doesn't say it can be continued",
     7,
     8,
     false
@@ -1461,7 +1503,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Saved games (newest first):\n20261210-100000-nosidecar: turn 7, not offered: the bridge has no table snapshot for it\n20261209-100000-six: turn 4, not offered: it was saved on the 6-seat table\n20261208-100000-badcrc: turn 3, can be continued\n20261207-100000-torn: turn 6, can be continued\n20261206-100000-otherbuild: turn 7, not offered: the engine was updated since this game was saved (saved with eb-old, now eb-test-1)\n20261205-100000-ai: turn ?, not offered: it has Forge AI seats\n20261204-100000-engineerror: turn 4, can be continued\n20261203-100000-transport: turn 7, can be continued\n20261202-100000-open: turn 7, can be continued\n20261201-100000-finished: turn 7, not offered: the game finished\n20261101-000027-threeplayers: turn 7, can be continued\n20261101-000025-norequest: turn 7, can be continued\n20261101-000024-closednowhy: turn 7, not offered: closed (?)\n20261101-000023-closedbad: turn 7, can be continued\n20261101-000022-adir: turn ?, not offered: its file could not be read\n20261101-000020-emptyfile: turn ?, not offered: its file could not be read\n20261101-000019-nullseat: turn 7, not offered: it has Forge AI seats\n20261101-000018-nobuild: turn 7, not offered: the engine was updated since this game was saved (saved with ?, now eb-test-1)\n20261101-000017-notableseats: turn 7, can be continued\n20261101-000016-sidecarbroken: turn 7, not offered: the bridge has no table snapshot for it\n... and 16 more",
+     "text": "[MTG] Saved games (newest first):\n20261210-100000-nosidecar: turn 7, not offered: the bridge has no table snapshot for it\n20261209-100000-six: turn 4, not offered: it was saved on the 6-seat table\n20261208-100000-badcrc: turn 3, can be continued\n20261207-100000-torn: turn 6, can be continued\n20261206-100000-otherbuild: turn 7, not offered: the engine was updated since this game was saved (saved with eb-old, now eb-test-1)\n20261205-100000-ai: turn ?, not offered: it has Forge AI seats\n20261204-100000-engineerror: turn 4, can be continued\n20261203-100000-transport: turn 7, can be continued\n20261202-100000-open: turn 7, can be continued\n20261201-100000-finished: turn 7, not offered: the game finished\n20261101-000027-threeplayers: turn 7, not offered: the save has 3 seats and the bridge's snapshot 4\n20261101-000025-norequest: turn 7, not offered: its header doesn't say who played\n20261101-000024-closednowhy: turn 7, not offered: closed (?)\n20261101-000023-closedbad: turn 7, not offered: closed (?)\n20261101-000022-adir: turn ?, not offered: its file could not be read\n20261101-000020-emptyfile: turn ?, not offered: its file could not be read\n20261101-000019-nullseat: turn 7, not offered: it has Forge AI seats\n20261101-000018-nobuild: turn 7, not offered: the engine was updated since this game was saved (saved with ?, now eb-test-1)\n20261101-000017-notableseats: turn 7, can be continued\n20261101-000016-sidecarbroken: turn 7, not offered: the bridge has no table snapshot for it\n... and 16 more",
      "color": "White"
     }
    }
@@ -1518,7 +1560,7 @@
    [
     "20261205-100000-ai",
     false,
-    true,
+    false,
     "it has Forge AI seats",
     null,
     0,
@@ -1564,7 +1606,7 @@
     "20261101-000027-threeplayers",
     false,
     true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    "the save has 3 seats and the bridge's snapshot 4",
     7,
     8,
     false
@@ -1572,8 +1614,8 @@
    [
     "20261101-000025-norequest",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    false,
+    "its header doesn't say who played",
     7,
     8,
     false
@@ -1590,8 +1632,8 @@
    [
     "20261101-000023-closedbad",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    false,
+    "closed (?)",
     7,
     8,
     false
@@ -1654,7 +1696,7 @@
     "20261101-000015-slotgap",
     false,
     true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    "the bridge's table snapshot doesn't say who sat where",
     7,
     8,
     false
@@ -1663,7 +1705,7 @@
     "20261101-000014-noslotcolor",
     false,
     true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    "the bridge's table snapshot doesn't say who sat where",
     7,
     8,
     false
@@ -1734,7 +1776,7 @@
    [
     "20261101-000006-botwhy",
     false,
-    true,
+    false,
     "it has bot seats",
     null,
     0,
@@ -1743,7 +1785,7 @@
    [
     "20261101-000005-aiplayer",
     false,
-    true,
+    false,
     "it has Forge AI seats",
     7,
     8,
@@ -1752,7 +1794,7 @@
    [
     "20261101-000004-botplayer",
     false,
-    true,
+    false,
     "it has bot seats",
     7,
     8,
@@ -1761,7 +1803,7 @@
    [
     "20261101-000003-nojournaldir",
     false,
-    true,
+    false,
     "it can't be continued (noJournalDir)",
     7,
     8,
@@ -1770,8 +1812,8 @@
    [
     "20261101-000002-replayablestring",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    false,
+    "its header doesn't say it can be continued",
     7,
     8,
     false
@@ -1779,8 +1821,8 @@
    [
     "20261101-000001-noreplayable",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now unknown)",
+    false,
+    "its header doesn't say it can be continued",
     7,
     8,
     false
@@ -1802,7 +1844,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Saved games (newest first):\n20261210-100000-nosidecar: turn 7, not offered: the bridge has no table snapshot for it\n20261209-100000-six: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261208-100000-badcrc: turn 3, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261207-100000-torn: turn 6, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261206-100000-otherbuild: turn 7, not offered: the engine was updated since this game was saved (saved with eb-old, now unknown)\n20261205-100000-ai: turn ?, not offered: it has Forge AI seats\n20261204-100000-engineerror: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261203-100000-transport: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261202-100000-open: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261201-100000-finished: turn 7, not offered: the game finished\n20261101-000027-threeplayers: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261101-000025-norequest: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261101-000024-closednowhy: turn 7, not offered: closed (?)\n20261101-000023-closedbad: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261101-000022-adir: turn ?, not offered: its file could not be read\n20261101-000020-emptyfile: turn ?, not offered: its file could not be read\n20261101-000019-nullseat: turn 7, not offered: it has Forge AI seats\n20261101-000018-nobuild: turn 7, not offered: the engine was updated since this game was saved (saved with ?, now unknown)\n20261101-000017-notableseats: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261101-000016-sidecarbroken: turn 7, not offered: the bridge has no table snapshot for it\n... and 16 more",
+     "text": "[MTG] Saved games (newest first):\n20261210-100000-nosidecar: turn 7, not offered: the bridge has no table snapshot for it\n20261209-100000-six: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261208-100000-badcrc: turn 3, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261207-100000-torn: turn 6, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261206-100000-otherbuild: turn 7, not offered: the engine was updated since this game was saved (saved with eb-old, now unknown)\n20261205-100000-ai: turn ?, not offered: it has Forge AI seats\n20261204-100000-engineerror: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261203-100000-transport: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261202-100000-open: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261201-100000-finished: turn 7, not offered: the game finished\n20261101-000027-threeplayers: turn 7, not offered: the save has 3 seats and the bridge's snapshot 4\n20261101-000025-norequest: turn 7, not offered: its header doesn't say who played\n20261101-000024-closednowhy: turn 7, not offered: closed (?)\n20261101-000023-closedbad: turn 7, not offered: closed (?)\n20261101-000022-adir: turn ?, not offered: its file could not be read\n20261101-000020-emptyfile: turn ?, not offered: its file could not be read\n20261101-000019-nullseat: turn 7, not offered: it has Forge AI seats\n20261101-000018-nobuild: turn 7, not offered: the engine was updated since this game was saved (saved with ?, now unknown)\n20261101-000017-notableseats: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now unknown)\n20261101-000016-sidecarbroken: turn 7, not offered: the bridge has no table snapshot for it\n... and 16 more",
      "color": "White"
     }
    }
@@ -1859,7 +1901,7 @@
    [
     "20261205-100000-ai",
     false,
-    true,
+    false,
     "it has Forge AI seats",
     null,
     0,
@@ -1905,7 +1947,7 @@
     "20261101-000027-threeplayers",
     false,
     true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    "the save has 3 seats and the bridge's snapshot 4",
     7,
     8,
     false
@@ -1913,8 +1955,8 @@
    [
     "20261101-000025-norequest",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    false,
+    "its header doesn't say who played",
     7,
     8,
     false
@@ -1931,8 +1973,8 @@
    [
     "20261101-000023-closedbad",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    false,
+    "closed (?)",
     7,
     8,
     false
@@ -1995,7 +2037,7 @@
     "20261101-000015-slotgap",
     false,
     true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    "the bridge's table snapshot doesn't say who sat where",
     7,
     8,
     false
@@ -2004,7 +2046,7 @@
     "20261101-000014-noslotcolor",
     false,
     true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    "the bridge's table snapshot doesn't say who sat where",
     7,
     8,
     false
@@ -2075,7 +2117,7 @@
    [
     "20261101-000006-botwhy",
     false,
-    true,
+    false,
     "it has bot seats",
     null,
     0,
@@ -2084,7 +2126,7 @@
    [
     "20261101-000005-aiplayer",
     false,
-    true,
+    false,
     "it has Forge AI seats",
     7,
     8,
@@ -2093,7 +2135,7 @@
    [
     "20261101-000004-botplayer",
     false,
-    true,
+    false,
     "it has bot seats",
     7,
     8,
@@ -2102,7 +2144,7 @@
    [
     "20261101-000003-nojournaldir",
     false,
-    true,
+    false,
     "it can't be continued (noJournalDir)",
     7,
     8,
@@ -2111,8 +2153,8 @@
    [
     "20261101-000002-replayablestring",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    false,
+    "its header doesn't say it can be continued",
     7,
     8,
     false
@@ -2120,8 +2162,8 @@
    [
     "20261101-000001-noreplayable",
     false,
-    true,
-    "the engine was updated since this game was saved (saved with eb-test-1, now eb-old)",
+    false,
+    "its header doesn't say it can be continued",
     7,
     8,
     false
@@ -2143,7 +2185,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] Saved games (newest first):\n20261210-100000-nosidecar: turn 7, not offered: the bridge has no table snapshot for it\n20261209-100000-six: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261208-100000-badcrc: turn 3, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261207-100000-torn: turn 6, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261206-100000-otherbuild: turn 7, can be continued\n20261205-100000-ai: turn ?, not offered: it has Forge AI seats\n20261204-100000-engineerror: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261203-100000-transport: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261202-100000-open: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261201-100000-finished: turn 7, not offered: the game finished\n20261101-000027-threeplayers: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261101-000025-norequest: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261101-000024-closednowhy: turn 7, not offered: closed (?)\n20261101-000023-closedbad: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261101-000022-adir: turn ?, not offered: its file could not be read\n20261101-000020-emptyfile: turn ?, not offered: its file could not be read\n20261101-000019-nullseat: turn 7, not offered: it has Forge AI seats\n20261101-000018-nobuild: turn 7, not offered: the engine was updated since this game was saved (saved with ?, now eb-old)\n20261101-000017-notableseats: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261101-000016-sidecarbroken: turn 7, not offered: the bridge has no table snapshot for it\n... and 16 more",
+     "text": "[MTG] Saved games (newest first):\n20261210-100000-nosidecar: turn 7, not offered: the bridge has no table snapshot for it\n20261209-100000-six: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261208-100000-badcrc: turn 3, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261207-100000-torn: turn 6, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261206-100000-otherbuild: turn 7, can be continued\n20261205-100000-ai: turn ?, not offered: it has Forge AI seats\n20261204-100000-engineerror: turn 4, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261203-100000-transport: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261202-100000-open: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261201-100000-finished: turn 7, not offered: the game finished\n20261101-000027-threeplayers: turn 7, not offered: the save has 3 seats and the bridge's snapshot 4\n20261101-000025-norequest: turn 7, not offered: its header doesn't say who played\n20261101-000024-closednowhy: turn 7, not offered: closed (?)\n20261101-000023-closedbad: turn 7, not offered: closed (?)\n20261101-000022-adir: turn ?, not offered: its file could not be read\n20261101-000020-emptyfile: turn ?, not offered: its file could not be read\n20261101-000019-nullseat: turn 7, not offered: it has Forge AI seats\n20261101-000018-nobuild: turn 7, not offered: the engine was updated since this game was saved (saved with ?, now eb-old)\n20261101-000017-notableseats: turn 7, not offered: the engine was updated since this game was saved (saved with eb-test-1, now eb-old)\n20261101-000016-sidecarbroken: turn 7, not offered: the bridge has no table snapshot for it\n... and 16 more",
      "color": "White"
     }
    }
@@ -2769,35 +2811,41 @@
  },
  {
   "name": "scanSaves: a sidecar with seats a string",
-  "threw": {
-   "type": "TypeError",
-   "message": "((intermediate value) || []).map is not a function or its return value is not iterable"
-  }
+  "value": [
+   [
+    "20261202-100000-open",
+    false,
+    "the bridge has no table snapshot for it"
+   ]
+  ]
  },
  {
   "name": "scanSaves: a sidecar with slotColor a string",
   "value": [
    [
     "20261202-100000-open",
-    true,
-    null
+    false,
+    "the bridge's table snapshot doesn't say who sat where"
    ]
   ]
  },
  {
   "name": "scanSaves: a sidecar with harmless an object",
-  "threw": {
-   "type": "TypeError",
-   "message": "((intermediate value) || []).map is not a function or its return value is not iterable"
-  }
+  "value": [
+   [
+    "20261202-100000-open",
+    false,
+    "it has Forge AI seats"
+   ]
+  ]
  },
  {
   "name": "rotateSaves: 14 days, open, engine error, AI, closed, continued",
   "value": {
    "returned": [
     "20261001-000011-fin14dexact",
+    "20261001-000008-closedtoday",
     "20261001-000006-tail30d",
-    "20261001-000005-ai30d",
     "20261001-000004-err30d",
     "20261001-000003-open100d",
     "20261001-000001-fin14dless",
@@ -2806,14 +2854,74 @@
    "files": [
     "20261001-000000-fin13d.mtgj",
     "20261001-000001-fin14dless.mtgj",
+    [
+     "20261001-000003-open100d.bridge.json",
+     {
+      "journalId": "20261202-100000-open",
+      "seats": [
+       "White",
+       "Red",
+       "Blue"
+      ],
+      "tableSeats": [
+       "White",
+       "Red",
+       "Yellow",
+       "Blue"
+      ]
+     }
+    ],
     "20261001-000003-open100d.mtgj",
+    [
+     "20261001-000004-err30d.bridge.json",
+     {
+      "journalId": "20261202-100000-open",
+      "seats": [
+       "White",
+       "Red",
+       "Blue"
+      ],
+      "tableSeats": [
+       "White",
+       "Red",
+       "Yellow",
+       "Blue"
+      ]
+     }
+    ],
     "20261001-000004-err30d.mtgj",
-    "20261001-000005-ai30d.mtgj",
+    [
+     "20261001-000006-tail30d.bridge.json",
+     {
+      "journalId": "20261202-100000-open",
+      "seats": [
+       "White",
+       "Red",
+       "Blue"
+      ],
+      "tableSeats": [
+       "White",
+       "Red",
+       "Yellow",
+       "Blue"
+      ]
+     }
+    ],
     "20261001-000006-tail30d.mtgj",
+    [
+     "20261001-000008-closedtoday.closed.json",
+     {
+      "why": "discarded"
+     }
+    ],
+    "20261001-000008-closedtoday.mtgj",
     "20261001-000011-fin14dexact.mtgj"
    ]
   },
   "effects": [
+   {
+    "log": "saves: deleted 20261001-000012-nosidecar100d"
+   },
    {
     "log": "saves: deleted 20261001-000010-unreadable20d"
    },
@@ -2821,10 +2929,10 @@
     "log": "saves: deleted 20261001-000009-cont20d"
    },
    {
-    "log": "saves: deleted 20261001-000008-closedtoday"
+    "log": "saves: deleted 20261001-000007-closed30d"
    },
    {
-    "log": "saves: deleted 20261001-000007-closed30d"
+    "log": "saves: deleted 20261001-000005-ai30d"
    },
    {
     "log": "saves: deleted 20261001-000002-fin14dmore"
@@ -2916,7 +3024,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3030,7 +3138,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3148,7 +3256,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 4 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 4 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3236,7 +3344,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3420,7 +3528,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3542,7 +3650,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3695,7 +3803,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3845,7 +3953,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -3967,7 +4075,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4058,7 +4166,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4153,7 +4261,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4248,7 +4356,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4355,7 +4463,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4479,7 +4587,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4630,7 +4738,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4771,7 +4879,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4866,7 +4974,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -4990,7 +5098,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -5069,7 +5177,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    }
@@ -5307,7 +5415,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -5344,19 +5452,78 @@
     }
    },
    {
-    "log": "saves: deleted 20261202-100000-open"
+    "log": "saves: offering 20261202-100000-open (turn 7, mtg saves retry)"
    },
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] 20261202-100000-open: not offered: its file could not be read.",
+     "text": "[MTG] 20261202-100000-open can be offered again.",
      "color": "Red"
+    }
+   },
+   {
+    "tts": {
+     "t": "saveOffer",
+     "id": "20261202-100000-open",
+     "turn": 7,
+     "savedAt": "2026-12-02T08:26:40.000Z",
+     "mode": "commander",
+     "seats": [
+      {
+       "color": "White",
+       "name": "White"
+      },
+      {
+       "color": "Red",
+       "name": "Red"
+      },
+      {
+       "color": "Blue",
+       "name": "Blue"
+      }
+     ],
+     "waiting": [
+      "White",
+      "Red",
+      "Blue"
+     ],
+     "accepted": [],
+     "note": null
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
+     "color": null
     }
    }
   ],
   "value": {
-   "files": [],
-   "offer": null,
+   "files": [
+    [
+     "20261202-100000-open.bridge.json",
+     {
+      "journalId": "20261202-100000-open",
+      "seats": [
+       "White",
+       "Red",
+       "Blue"
+      ],
+      "tableSeats": [
+       "White",
+       "Red",
+       "Yellow",
+       "Blue"
+      ]
+     }
+    ],
+    "20261202-100000-open.mtgj"
+   ],
+   "offer": {
+    "id": "20261202-100000-open",
+    "accepted": []
+   },
    "game": null
   }
  },
@@ -5402,7 +5569,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -12148,7 +12315,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },
@@ -18911,12 +19078,6 @@
     "log": "saves: 20261202-100000-open continued as 20261213-120000-new at turn 7"
    },
    {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
     "tts": {
      "t": "replay",
      "state": "done",
@@ -19041,12 +19202,6 @@
     "log": "saves: 20261202-100000-open continued at turn 7"
    },
    {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
     "tts": {
      "t": "replay",
      "state": "done",
@@ -19154,12 +19309,6 @@
     "log": "saves: 20261202-100000-open continued at turn 7"
    },
    {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
     "tts": {
      "t": "replay",
      "state": "done",
@@ -19265,12 +19414,6 @@
    },
    {
     "log": "saves: 20261202-100000-open continued as 20261213-120000-new at turn 7"
-   },
-   {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
-    "log": "saves: replayDone with no replay running"
    },
    {
     "tts": {
@@ -19641,7 +19784,10 @@
     "log": "engine fatal: java.lang.NullPointerException\n at x"
    },
    {
-    "log": "game stopped (no game-over question): the engine stopped with an error"
+    "log": "saves: 20261202-100000-open closed (refused)"
+   },
+   {
+    "log": "saves: replay of 20261202-100000-open refused: {\"reason\":\"engineError\",\"error\":\"java.lang.NullPointerException\"}"
    },
    {
     "log": "White: game aborted by the relay"
@@ -19663,17 +19809,17 @@
    },
    {
     "tts": {
-     "t": "chat",
-     "text": "[MTG] The engine stopped with an error, so the game is over (java.lang.NullPointerException). It can't be rewound: the restore points were kept in the engine's game. Press Start for a new game.",
-     "color": null
+     "t": "replay",
+     "state": "refused",
+     "reason": "engineError",
+     "text": "The saved game could not be continued: the engine stopped with an error while restoring it (java.lang.NullPointerException). Nothing was changed. Press Start for a new game."
     }
    },
    {
     "tts": {
-     "t": "gamelog",
-     "lines": [
-      "Game over: the engine stopped with an error"
-     ]
+     "t": "chat",
+     "text": "[MTG] The saved game could not be continued: the engine stopped with an error while restoring it (java.lang.NullPointerException). Nothing was changed. Press Start for a new game.",
+     "color": null
     }
    }
   ],
@@ -19696,12 +19842,21 @@
       ]
      }
     ],
+    [
+     "20261202-100000-open.closed.json",
+     {
+      "why": "refused",
+      "detail": {
+       "reason": "engineError"
+      }
+     }
+    ],
     "20261202-100000-open.mtgj"
    ],
    "game": {
     "replay": {
      "id": "20261202-100000-open",
-     "state": "progress",
+     "state": "refused",
      "turn": 2,
      "step": 100,
      "transportTail": 0,
@@ -19711,7 +19866,7 @@
     "journalId": null,
     "over": true,
     "stopped": {
-     "why": "the engine stopped with an error"
+     "why": "the saved game could not be continued"
     },
     "started": true,
     "fxJump": true
@@ -19726,7 +19881,10 @@
     "log": "White: game aborted by the relay"
    },
    {
-    "log": "game stopped (no game-over question): the game was stopped"
+    "log": "saves: replay of 20261202-100000-open cut off: {\"reason\":\"aborted\"}"
+   },
+   {
+    "log": "saves: offering 20261202-100000-open (turn 7, replay cut off)"
    },
    {
     "log": "Red: game aborted by the relay"
@@ -19745,17 +19903,54 @@
    },
    {
     "tts": {
+     "t": "replay",
+     "state": "refused",
+     "reason": "aborted",
+     "text": "The saved game could not be continued: the engine's room ended while it was being restored. Nothing was changed: it is offered again, or press Start for a new game."
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
-     "text": "[MTG] The game has ended.",
+     "text": "[MTG] The saved game could not be continued: the engine's room ended while it was being restored. Nothing was changed: it is offered again, or press Start for a new game.",
      "color": null
     }
    },
    {
     "tts": {
-     "t": "gamelog",
-     "lines": [
-      "Game over: the game was stopped"
-     ]
+     "t": "saveOffer",
+     "id": "20261202-100000-open",
+     "turn": 7,
+     "savedAt": "2026-12-02T08:26:40.000Z",
+     "mode": "commander",
+     "seats": [
+      {
+       "color": "White",
+       "name": "White"
+      },
+      {
+       "color": "Red",
+       "name": "Red"
+      },
+      {
+       "color": "Blue",
+       "name": "Blue"
+      }
+     ],
+     "waiting": [
+      "White",
+      "Red",
+      "Blue"
+     ],
+     "accepted": [],
+     "note": null
+    }
+   },
+   {
+    "tts": {
+     "t": "chat",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
+     "color": null
     }
    }
   ],
@@ -19783,7 +19978,7 @@
    "game": {
     "replay": {
      "id": "20261202-100000-open",
-     "state": "progress",
+     "state": "refused",
      "turn": 2,
      "step": 100,
      "transportTail": 0,
@@ -19793,12 +19988,12 @@
     "journalId": null,
     "over": true,
     "stopped": {
-     "why": "the game was stopped"
+     "why": "the saved game could not be continued"
     },
     "started": true,
     "fxJump": true
    },
-   "offer": null
+   "offer": "20261202-100000-open"
   }
  },
  {
@@ -19999,12 +20194,6 @@
     "log": "saves: 20261202-100000-open continued as 20261213-120000-new at turn 7"
    },
    {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
-    "log": "saves: replayDone with no replay running"
-   },
-   {
     "tts": {
      "t": "replay",
      "state": "done",
@@ -20061,24 +20250,6 @@
      "phase": "",
      "on": false
     }
-   },
-   {
-    "log": "saves: replayProgress with no replay running"
-   },
-   {
-    "log": "saves: replayProgress with no replay running"
-   },
-   {
-    "log": "saves: replayProgress with no replay running"
-   },
-   {
-    "log": "saves: replayRefused with no replay running"
-   },
-   {
-    "log": "saves: replayRefused with no replay running"
-   },
-   {
-    "log": "saves: replayRefused with no replay running"
    }
   ],
   "value": {
@@ -20176,7 +20347,7 @@
    {
     "tts": {
      "t": "chat",
-     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.",
+     "text": "[MTG] A saved game can be continued: turn 7 (White, Red, Blue). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.",
      "color": null
     }
    },

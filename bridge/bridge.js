@@ -2244,6 +2244,8 @@ class Seat {
         // (another room's abort is not this game's: it would end the table's game, stopGame; verifier, 2026-12-06)
         if (msg.room_id && this.roomId && msg.room_id !== this.roomId) break;
         log(`${this.color}: game aborted by the relay`);
+        // (a saved game still being played back: cut off, not over; said as the replay's end, and offered again)
+        if (game?.replay && game.replay.state !== "refused") { refuseReplay(game.replay, { reason: "aborted" }, false); break; }
         // Forge stops with a NullPointerException while writing the result of a game a player lost by drawing from an
         // empty library (2026-10-22: turn 28, library 0, right after declining Abundance), and the relay calls that
         // "aborted". Say what happened, once.
@@ -2310,8 +2312,14 @@ class Seat {
         if (game?.fatalSaid) break;
         if (game) game.fatalSaid = true;
         const first = String(env.message ?? "").split("\n")[0].trim();
+        // (while a saved game is played back: the replay's refusal, not the game's, and its journal closed: the engine
+        // would stop on the same input again; exact replay)
+        if (game?.replay && game.replay.state !== "refused") { refuseReplay(game.replay, { reason: "engineError", error: first }, true); break; }
         chat(`[MTG] The engine stopped with an error, so the game is over${first ? ` (${shorten(first, 200)})` : ""}. ${ENGINE_STOP_NO_REWIND} Press Start for a new game.`);
         stopGame(ENGINE_STOP_WHY);
+        // (its journal is offered now, from just before the input the engine stopped on: Start would close it as a new
+        // game before any other offer came, exact replay §4.2)
+        guarded("save offer", () => offerSaves("engine error"));
         break;
       }
     }
@@ -2563,6 +2571,11 @@ function resumeGame(now = Date.now()) {
   return true;
 }
 
+// The table's "started": the seats' colours and names, and the AI seats (a name that is no table colour) by colour
+function startedMessage(extra = {}) {
+  return { t: "started", ...modeField(), colors: game.slotColor, names: game.slotNames, ...extra,
+    ai: Object.keys(game.slotColor).filter((k) => !TABLE_COLORS.includes(game.slotNames[k])).map((k) => game.slotColor[k]) };
+}
 // The running game, all of it, to the table again so it can redraw: after a table reload, after the bridge itself
 // restarted (the table sends no new "hello" then: playtest 2026-10-23, the reloaded table showed READY / Start and
 // pressing Start reset the game the engine still held), or when Start is pressed while a game runs.
@@ -2575,7 +2588,7 @@ function resendToTable() {
   game.lastTableSig = null;
   game.sentZones = {};
   game.fxJump = true; // (the next board is a jump, not a play: the table plays no effects for it)
-  toTTS({ t: "started", ...modeField(), colors: game.slotColor, names: game.slotNames, ai: Object.keys(game.slotColor).filter((k) => !TABLE_COLORS.includes(game.slotNames[k])).map((k) => game.slotColor[k]) });
+  toTTS(startedMessage());
   scheduleTable();
   for (const st of game.seats.values()) autoNotice(st); // (a reloaded table has forgotten its Auto-resolve lists)
   // show each player's still-open question again (re-running the last prompt could answer it twice)
@@ -2597,15 +2610,17 @@ const saves = {
   remoteSaid: false,
 };
 const SAVE_KEEP_MS = 14 * 24 * 3600 * 1000; // (a finished or closed journal is deleted after this)
-const SAVE_MAX_FILES = 50; // (never more journals than this: the oldest closed ones go first)
+const SAVE_MAX_FILES = 50; // (no more journals than this, the oldest finished or closed going first; open ones are never
+// deleted, so more than this many open journals are all kept)
 // a journal id is a file name (UTC time, then the game id), never a path
 const isJournalId = (id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id);
 const savePath = (id, ext) => path.join(saves.dir, `${id}${ext}`);
+const zlib = require("zlib");
 let crcTable = null;
 function crc32hex(text) {
   const buf = Buffer.from(text, "utf8");
   let c;
-  if (typeof require("zlib").crc32 === "function") c = require("zlib").crc32(buf);
+  if (typeof zlib.crc32 === "function") c = zlib.crc32(buf);
   else {
     crcTable ??= Array.from({ length: 256 }, (_, n) => { let x = n; for (let k = 0; k < 8; k++) x = x & 1 ? 0xedb88320 ^ (x >>> 1) : x >>> 1; return x >>> 0; });
     c = 0xffffffff;
@@ -2615,14 +2630,16 @@ function crc32hex(text) {
   return (c >>> 0).toString(16).padStart(8, "0");
 }
 // The records of a journal's text (I2, §2.3): "<crc32 8 hex> <json>\n" a line. Read up to the first line whose CRC fails,
-// that is no JSON, or that has no newline (a torn last write); torn: the file was cut there.
+// that is no JSON, or that has no newline (a torn last write); torn: the file ends early there, cut or with a bad line,
+// read the same. ([\s\S], not ".": a JSON string may hold U+2028 or U+2029 unescaped, which "." does not match, and the
+// file was cut at the first such line)
 function readJournalText(text) {
   const records = [];
   const lines = String(text).split("\n");
   const last = lines.pop(); // (after the last newline: "" for a whole file, else a torn line)
   let torn = last !== "";
   for (const line of lines) {
-    const m = /^([0-9a-f]{8}) (.*)$/.exec(line.replace(/\r$/, ""));
+    const m = /^([0-9a-f]{8}) ([\s\S]*)$/.exec(line.replace(/\r$/, ""));
     let rec = null;
     if (m && crc32hex(m[2]) === m[1]) { try { rec = JSON.parse(m[2]); } catch { rec = null; } }
     if (!rec || typeof rec !== "object") { torn = true; break; }
@@ -2646,10 +2663,12 @@ function journalFacts(text) {
 }
 const readJsonFile = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
 // The seats a sidecar holds that are no person and no harmless bot the bridge plays: Forge AI players (refused, §1 item 20)
+// (a sidecar's lists are read as lists only: "seats": "x" threw here and took the whole scan with it)
+const sideList = (x) => (Array.isArray(x) ? x : []);
 function sidecarAi(side) {
   const g = side?.game || {};
-  const ours = new Set([...(side?.seats || []).map((s) => s.color), ...(side?.harmless || []).map((h) => h.color)]);
-  return Object.entries(g.slotColor || {}).filter(([slot, c]) => /^player-\d+$/.test(slot) && !ours.has(c)).map(([, c]) => c || "?");
+  const ours = new Set([...sideList(side?.seats).map((s) => s?.color), ...sideList(side?.harmless).map((h) => h?.color)]);
+  return Object.entries(isPlain(g.slotColor) ? g.slotColor : {}).filter(([slot, c]) => /^player-\d+$/.test(slot) && !ours.has(c)).map(([, c]) => c || "?");
 }
 // Engine seat i (the journal's request.players[i]) is the colour the sidecar's slotColor gives "player-i", and that
 // colour's seat now (its relay username): the room is started in exactly that order (§4.3.2). null if a seat is missing.
@@ -2659,10 +2678,15 @@ function replaySeatOrder(slotColor, userOfColor) {
   const order = slots.map((i) => userOfColor[slotColor[`player-${i}`]] || null);
   return order.every(Boolean) && new Set(order).size === order.length ? order : null;
 }
-// One journal as the offer sees it: { id, facts, side, closed, offer, why }. why: why it is not offered (said by "mtg saves").
+// the relay usernames a sidecar's seats played under, by colour (its people and its harmless bots)
+const sidecarUsers = (side) => Object.fromEntries([...sideList(side?.seats), ...sideList(side?.harmless)].map((s) => [s?.color, s?.username]));
+// One journal as the offer sees it: { id, facts, side, closed, open, since, offer, why }. why: why it is not offered (said
+// by "mtg saves"). since: when it was last touched, for the rotation: the journal's time, or its marker's if later (a game
+// put aside today is kept 14 days from today, so the "mtg saves retry" its chat line names still finds it).
+// The sidecar is read only for an open journal: the reasons for any other come before it.
 // (a journal's facts are kept while its size and time are the same: a 4-player game's is a few MB, read once)
 const journalCache = new Map();
-function saveEntry(id, now = Date.now()) {
+function saveEntry(id, now = Date.now(), build = saves.build()) {
   let facts = null, mtime = now;
   try {
     const st = fs.statSync(savePath(id, ".mtgj"));
@@ -2674,25 +2698,39 @@ function saveEntry(id, now = Date.now()) {
       journalCache.set(id, { mtime: st.mtimeMs, size: st.size, facts });
     }
   } catch { /* unreadable */ }
-  const closed = readJsonFile(savePath(id, ".closed.json"));
-  const side = readJsonFile(savePath(id, ".bridge.json"));
-  const e = { id, facts, side, closed, mtime, offer: false, why: null };
+  // (a marker there is a marker, read or not: one cut off mid-write still closes the journal, fail-safe)
+  let closed = null, since = mtime;
+  try { since = Math.max(mtime, fs.statSync(savePath(id, ".closed.json")).mtimeMs); closed = readJsonFile(savePath(id, ".closed.json")) || {}; } catch { /* no marker */ }
   const h = facts?.header, end = facts?.end;
-  // (kept by the rotation: no end, or a transport tail, or an engine error; and no marker)
-  e.open = !!h && !closed && (!end || (end.reason === "gameOver" && facts.transportTail > 0) || end.reason === "engineError");
-  const players = Array.isArray(h?.request?.players) ? h.request.players : [];
-  const build = saves.build();
+  // (a header with no players list says nothing about its seats: not taken as "no AI seats")
+  const players = Array.isArray(h?.request?.players) ? h.request.players : null;
+  // (only a header that says replayable: true counts: one that says nothing is not taken as a yes)
+  const replayable = h?.replayable === true && !!players?.length && !players.some((p) => p?.ai || p?.bot);
+  // (kept by the rotation: replayable, no marker, and no end, or a transport tail, or an engine error)
+  const open = !!h && !closed && replayable && (!end || (end.reason === "gameOver" && facts.transportTail > 0) || end.reason === "engineError");
+  const side = open ? readJsonFile(savePath(id, ".bridge.json")) : null;
+  const e = { id, facts, side, closed, mtime, since, open, offer: false, why: null };
   const seatsNow = TABLE_COLORS.join();
   const seatsThen = (tableSeatsOf(side?.game?.tableSeats) || DEFAULT_TABLE_COLORS).join();
+  const order = side ? replaySeatOrder(side.game?.slotColor, sidecarUsers(side)) : null;
   e.why = !h ? "its file could not be read"
     : h.v !== 1 ? `a save format this bridge doesn't know (v${h.v})`
     : closed ? `closed (${closed.why || "?"})`
-    : h.replayable === false || players.some((p) => p?.ai || p?.bot) ? (h.why === "bot" || players.some((p) => p?.bot) ? "it has bot seats" : h.why && h.why !== "ai" ? `it can't be continued (${h.why})` : "it has Forge AI seats")
+    : !replayable ? (h.why === "bot" || players?.some((p) => p?.bot) ? "it has bot seats"
+      : h.replayable === false && h.why && h.why !== "ai" ? `it can't be continued (${h.why})`
+      : h.replayable === false || players?.some((p) => p?.ai) ? "it has Forge AI seats"
+      : !players?.length ? "its header doesn't say who played"
+      : "its header doesn't say it can be continued")
     : end && end.reason === "gameOver" && !(facts.transportTail > 0) ? "the game finished"
     : end && end.reason === "continued" ? "it was continued"
     : end && end.reason !== "gameOver" && end.reason !== "engineError" ? `it ended (${end.reason})`
-    : !side?.seats?.length ? "the bridge has no table snapshot for it"
+    : !sideList(side?.seats).length ? "the bridge has no table snapshot for it"
     : sidecarAi(side).length ? "it has Forge AI seats"
+    // (the engine's seat order is made from it at the start, replayStart: a snapshot it can't be made from is not offered,
+    // rather than refused, and closed, once everyone has voted)
+    : !order ? "the bridge's table snapshot doesn't say who sat where"
+    // (the engine refuses a seat count that differs, §4.3.3: said here instead of after the vote)
+    : order.length !== players.length ? `the save has ${players.length} seats and the bridge's snapshot ${order.length}`
     : !facts.inputs ? "nothing was played in it yet"
     : h.engineBuild !== build ? `the engine was updated since this game was saved (saved with ${h.engineBuild || "?"}, now ${build || "unknown"})`
     : seatsThen !== seatsNow ? `it was saved on the ${seatsThen.split(",").length}-seat table`
@@ -2705,22 +2743,28 @@ function scanSaves(now = Date.now()) {
   let names;
   try { names = fs.readdirSync(saves.dir); } catch { return []; }
   const ids = names.filter((n) => n.endsWith(".mtgj")).map((n) => n.slice(0, -5)).filter(isJournalId).sort().reverse();
-  return ids.map((id) => saveEntry(id, now));
+  const build = saves.build(); // (stack/deployed.json, read once a scan)
+  return ids.map((id) => saveEntry(id, now, build));
 }
-// Rotation (§2.3): every open journal is kept; finished or closed ones and their sidecars go after 14 days, and the
-// folder holds at most 50 journals (the oldest finished or closed first). The engine never deletes.
+// Rotation (§2.3): every open journal is kept; finished or closed ones and their sidecars go 14 days after they were last
+// touched (since), and the folder holds at most 50 journals (the oldest finished or closed first). The running game's
+// journal (or the one a replay plays) is never deleted, whatever it says. One that can never be offered (AI seats) is
+// not open, so it goes too. The engine never deletes.
 function rotateSaves(list, now = Date.now()) {
   const gone = new Set();
+  const running = new Set([game?.journalId, game?.replay?.id].filter(Boolean));
   const drop = (e) => {
     gone.add(e.id);
     for (const ext of [".mtgj", ".bridge.json", ".closed.json"]) { try { fs.unlinkSync(savePath(e.id, ext)); } catch { /* not there */ } }
     log(`saves: deleted ${e.id}`);
   };
-  const done = list.filter((e) => !e.open);
-  for (const e of done) if (now - e.mtime > SAVE_KEEP_MS) drop(e);
+  // (an open journal with no readable sidecar can never be offered, so it ages like a finished one: a restore that crashed
+  // leaves its new journal so, with no end record, which was otherwise kept for ever)
+  const done = list.filter((e) => (!e.open || !e.side) && !running.has(e.id));
+  for (const e of done) if (now - e.since > SAVE_KEEP_MS) drop(e);
   const left = list.filter((e) => !gone.has(e.id));
   const over = left.length - SAVE_MAX_FILES;
-  if (over > 0) for (const e of left.filter((x) => !x.open).sort((a, b) => a.mtime - b.mtime).slice(0, over)) drop(e);
+  if (over > 0) for (const e of left.filter((x) => (!x.open || !x.side) && !running.has(x.id)).sort((a, b) => a.since - b.since).slice(0, over)) drop(e);
   return list.filter((e) => !gone.has(e.id));
 }
 // the "never offer" marker (§2.2): written at once, it is small, and a later scan must see it
@@ -2732,7 +2776,9 @@ function writeClosed(id, why, detail) {
     log(`saves: ${id} closed (${why})`);
   } catch (e) { log(`saves: couldn't close ${id}: ${e.message}`); }
 }
-// The running game's journal is closed: "mtg reset", Start over it, its game over, a stop that was no engine error
+// The running game's journal is closed: "mtg reset", Start over it (a new game), its game-over question. A game the engine
+// stopped (stopGame) is not closed there: an engine error's journal is offered at once ("fatal"), a relay abort's ends
+// with the engine's own trailer, and Start or a decline closes it afterwards.
 // (a replay still under way is the running game too: its journal, which a reset or a new game puts aside)
 function closeGameJournal(why) {
   const id = game?.journalId || (game?.replay && game.replay.state !== "refused" ? game.replay.id : null);
@@ -2758,20 +2804,26 @@ function noteJournal(gv) {
 }
 const gameDone = () => !!game && !!(game.over || game.stopped || game.abortSaid || game.rejoinFailed);
 // the colours the table says are seated (hello, start, a vote): a save colour nobody sits in doesn't hold up the vote
+// (true when the open offer now waits on a colour it didn't: one that sat down since, to be sent the offer again)
 function noteSeated(m) {
   const list = Array.isArray(m?.seated) ? m.seated : m?.t === "start" ? asList(m.seats) : null;
-  if (list) saves.seated = new Set(list.filter((c) => typeof c === "string"));
+  if (!list) return false;
+  const before = saves.offer ? offerSeated(saves.offer) : [];
+  saves.seated = new Set(list.filter((c) => typeof c === "string"));
+  return !!saves.offer && offerSeated(saves.offer).some((c) => !before.includes(c));
 }
 const offerSeated = (o) => o.colors.filter((c) => !saves.seated || saves.seated.has(c) || o.accepted.has(c));
 function offerMessage(o) {
   const g = o.side.game || {};
   const waiting = offerSeated(o).filter((c) => !o.accepted.has(c));
-  return { t: "saveOffer", id: o.id, turn: o.entry.facts.turn, savedAt: new Date(o.side.savedAt || o.entry.mtime).toISOString(), mode: g.mode || "commander",
+  const at = Number.isFinite(o.side.savedAt) && o.side.savedAt > 0 ? o.side.savedAt : o.entry.mtime; // (a sidecar's garbage threw here)
+  return { t: "saveOffer", id: o.id, turn: o.entry.facts.turn, savedAt: new Date(at).toISOString(), mode: g.mode || "commander",
     seats: o.colors.map((c) => ({ color: c, name: c })), waiting, accepted: o.colors.filter((c) => o.accepted.has(c)),
     note: o.entry.facts.end?.reason === "engineError" ? "From just before the engine's error." : null };
 }
 // The offer (§4.2): at start with nothing to rejoin, after a rejoin that failed, and when the table connects with no game
-// running. The newest journal that can be continued; an offer already open is sent again.
+// running; and (the bridge's) after the engine stopped a game with an error, and after a replay the room cut off. The
+// newest journal that can be continued; an offer already open is sent again.
 function offerSaves(why) {
   if (REMOTE_ENGINE) { if (!saves.remoteSaid) { saves.remoteSaid = true; log("saves: the engine runs on another computer; its saved games can't be read here"); } return null; }
   if (game && !gameDone()) return null;
@@ -2784,7 +2836,7 @@ function offerSaves(why) {
   saves.offer = { id: best.id, entry: best, side: best.side, colors, accepted: new Set() };
   log(`saves: offering ${best.id} (turn ${best.facts.turn}, ${why})`);
   toTTS(offerMessage(saves.offer));
-  chat(`[MTG] A saved game can be continued: turn ${best.facts.turn ?? "?"} (${colors.join(", ")}). Each of its players presses Continue (or types  mtg continue ); New game puts it aside.`);
+  chat(`[MTG] A saved game can be continued: turn ${best.facts.turn ?? "?"} (${colors.join(", ")}). Each of its players presses Continue on the pop-up (the host can also type  mtg saves continue ); New game puts it aside.`);
   return saves.offer;
 }
 function declineOffer(words, why) {
@@ -2797,7 +2849,8 @@ function declineOffer(words, why) {
 }
 function onSaveVote(m) {
   const o = saves.offer;
-  noteSeated(m);
+  // (a vote that is no vote still says who sits: a save colour seated since is sent the offer, to vote)
+  if (noteSeated(m) && (m.id != null && m.id !== o.id || !o.colors.includes(m.color))) toTTS(offerMessage(o));
   if (!o) return chat("[MTG] No saved game is offered.", m.color);
   if (m.id != null && m.id !== o.id) return log(`saves: a vote for ${String(m.id).slice(0, 80)}, not the offer's ${o.id}`);
   if (!o.colors.includes(m.color)) return chat(`[MTG] Only the players of the saved game vote on it (${o.colors.join(", ")}).`, m.color);
@@ -2807,7 +2860,8 @@ function onSaveVote(m) {
   if (!waiting.length) return beginReplay(o);
   toTTS(offerMessage(o));
 }
-// "mtg saves" (list) / "mtg continue" / "mtg discard" / "mtg saves retry <id>": { t: "saves", color, text }
+// The host's "mtg saves" (list) / "mtg saves continue" / "mtg saves discard" / "mtg saves retry <id>": { t: "saves", color,
+// text } with text "", "continue", "discard", "retry <id>" (the table sends what follows "mtg saves")
 function onSavesCommand(m) {
   const text = String(m.text || "").trim().toLowerCase();
   const color = typeof m.color === "string" ? m.color : null;
@@ -2885,8 +2939,7 @@ function onReplayStarted(msg) {
   game.playerOrder = msg.player_order;
   if (JSON.stringify(msg.player_order) !== JSON.stringify(game.startOrder)) log(`saves: the room's order ${JSON.stringify(msg.player_order)} is not the saved one ${JSON.stringify(game.startOrder)}`);
   game.fxJump = true;
-  toTTS({ t: "started", ...modeField(), colors: game.slotColor, names: game.slotNames, replay: true,
-    ai: Object.keys(game.slotColor).filter((k) => !TABLE_COLORS.includes(game.slotNames[k])).map((k) => game.slotColor[k]) });
+  toTTS(startedMessage({ replay: true }));
   log(`replay started ${msg.game_id}: ${Object.values(game.slotNames).join(", ")}`);
 }
 // The table's words for a part of the digest that differed (§3): "rng", "ids", "turn", "stack", "prompt", "pl<i>", "z<i>"
@@ -2915,6 +2968,9 @@ function refusalText(ev) {
     case "busy": return `The saved game could not be continued: the engine was busy with another game. ${end}`;
     case "unreadable": return `The saved game could not be continued: its save file could not be read. ${end}`;
     case "deck": return `The saved game could not be continued: a deck was not the saved one. ${end}`;
+    // (the bridge's own two: the engine stopped while playing it back ("fatal"), or the room ended it (GameAborted))
+    case "engineError": return `The saved game could not be continued: the engine stopped with an error while restoring it${ev.error ? ` (${shorten(String(ev.error), 120)})` : ""}. ${end}`;
+    case "aborted": return "The saved game could not be continued: the engine's room ended while it was being restored. Nothing was changed: it is offered again, or press Start for a new game.";
     default: return `The saved game could not be continued (${shorten(String(ev.reason || "unknown"), 60)}). ${end}`;
   }
 }
@@ -2922,7 +2978,8 @@ function refusalText(ev) {
 function onReplayEvent(ev) {
   if (!isPlain(ev) || !/^replay(Progress|Done|Refused)$/.test(ev.type)) return;
   const r = game?.replay;
-  if (!r) return log(`saves: ${ev.type} with no replay running`);
+  // (every seat gets each event: the other seats' copies of the done one are the replay just finished, not news)
+  if (!r) return ev.journalId != null && ev.journalId === game?.replayedFrom ? undefined : log(`saves: ${ev.type} with no replay running`);
   if (ev.journalId != null && ev.journalId !== r.id) return log(`saves: ${ev.type} for ${String(ev.journalId).slice(0, 80)}, not ${r.id}`);
   if (r.state === "refused") return;
   if (ev.type === "replayProgress") {
@@ -2948,16 +3005,22 @@ function onReplayEvent(ev) {
     guarded("resend after replay", resendToTable);
     return;
   }
-  // replayRefused: said once, and the game the node then ends says nothing more (GameAborted, fatal: stopGame's lines)
+  refuseReplay(r, ev, true);
+}
+// A replay that ends without its game: said once, and the game the node then ends says nothing more (GameAborted, fatal:
+// stopGame's lines). close: its journal is never offered again (a refusal, or the engine stopping on the same input);
+// false for the room ending it (GameAborted), which says nothing about the journal: it is offered again at once.
+function refuseReplay(r, ev, close) {
   r.state = "refused";
   const text = refusalText(ev);
-  writeClosed(r.id, "refused", { reason: ev.reason || null, ...(isPlain(ev.where) ? ev.where : {}), ...(ev.want ? { want: ev.want, got: ev.got } : {}) });
-  log(`saves: replay of ${r.id} refused: ${JSON.stringify(ev).slice(0, 400)}`);
+  if (close) writeClosed(r.id, "refused", { reason: ev.reason || null, ...(isPlain(ev.where) ? ev.where : {}), ...(ev.want ? { want: ev.want, got: ev.got } : {}) });
+  log(`saves: replay of ${r.id} ${close ? "refused" : "cut off"}: ${JSON.stringify(ev).slice(0, 400)}`);
   Object.assign(game, { over: true, abortSaid: true, fatalSaid: true, stopped: { why: "the saved game could not be continued" } });
   toTTS({ t: "replay", state: "refused", reason: ev.reason || "unknown", text });
   chat(`[MTG] ${text}`);
   clearResume();
   if (game.started) scheduleTable();
+  if (!close) guarded("save offer", () => offerSaves("replay cut off"));
 }
 
 // Friendly mulligans (SPEC "Friendly mulligans"): the table's one shared count, the free mulligans each player has in
@@ -3277,8 +3340,7 @@ function onGameStarted(msg) {
   // restarted bridge shows each card as it was; readyDecks starts empty then. See imagesFor.)
   game.pictures = gamePictures(msg.player_order);
   toTTS({ t: "gamelog", reset: true, lines: [] }); // (a new game: the last game's log lines go, playtest 2026-10-26)
-  toTTS({ t: "started", ...modeField(), colors: game.slotColor, names: game.slotNames,
-    ai: Object.keys(game.slotColor).filter((k) => !TABLE_COLORS.includes(game.slotNames[k])).map((k) => game.slotColor[k]) });
+  toTTS(startedMessage());
   // Ask Scryfall now for every deck card whose picture isn\'t cached yet (the links arrive with the board). TTS itself
   // doesn\'t preload them (2026-10-19, PresentMon: each destroyed preload card cost a ~370 ms asset clean-up).
   for (const n of game.deckNames || []) pictureOf(n);
@@ -14927,14 +14989,16 @@ function onTTS(m) {
       // (a seat colour only: the keys come back to the table as "autostate" lines below)
       if (isPlain(m.auto)) for (const [c, on] of Object.entries(m.auto)) if (on === true && TTS_SEAT_COLORS.includes(c)) autoResolve[c] = true;
       if (!m.again && !game?.started) for (const c of Object.keys(autoResolve)) if (autoResolve[c]) toTTS({ t: "autostate", color: c, phase: "", on: true });
-      // (a saved game to continue, with no game running: offered, or the open offer sent again, exact replay)
+      // (a saved game to continue, with no game running: offered, or the open offer sent again, exact replay; sent after
+      // any "started" the table is told again below, so the pop-up comes last)
       noteSeated(m);
-      if (!game || gameDone()) guarded("save offer", () => offerSaves("table connected"));
-      // (the table's repeat while it has drawn nothing, with no game running: nothing to send, suite review)
-      if (m.again && !game?.started) break;
+      const offerOnHello = () => { if (!game || gameDone()) guarded("save offer", () => offerSaves("table connected")); };
+      // (the table's repeat while it has drawn nothing, with no game running: nothing else to send, suite review)
+      if (m.again && !game?.started) { offerOnHello(); break; }
       log("TTS connected");
       if (!m.again) warnIfOutOfStep();
       if (game?.started && game.fromTable) resendToTable(); // the table was reloaded mid-game
+      offerOnHello();
       // (a table that drew nothing yet asks again: the greeting once is enough)
       if (!m.again) chat(`[MTG] Bridge connected (relay ${RELAY}). Type "mtg help".`);
       if (tableKnowsFormats(m)) tableHasFormats = true;
@@ -15153,7 +15217,7 @@ function onTTS(m) {
     case "saveVote": // the saved game's Continue / New game (exact replay)
       onSaveVote(m);
       break;
-    case "saves": // "mtg saves" / "mtg saves retry <id>" / "mtg continue" / "mtg discard" (the host's)
+    case "saves": // "mtg saves" / "mtg saves continue | discard | retry <id>" (the host's)
       onSavesCommand(m);
       break;
     case "rewindVote":
