@@ -153,7 +153,7 @@ Size: an `I` line is 250-600 bytes (action 60-300, digests ~200). A 4-player Com
 thousand inputs: 1-3 MB. Oracles are rare.
 
 Rotation (bridge, B): keep every journal with no `E` (or with a transport tail) and no `closed` marker; delete finished
-or closed journals and their sidecars after 14 days; never more than 50 files (oldest closed first). Java never deletes.
+or closed journals and their sidecars after 14 days; at most 50 closed journals, oldest closed first (open ones, which can still be offered, are kept, so the folder can hold more than 50 files; an open journal with no sidecar is rotated like a closed one, by age and by the cap). Java never deletes.
 An open journal with no sidecar can never be offered (a restore that crashed leaves its new journal so, with no `E`): it
 is rotated like a finished one.
 
@@ -236,8 +236,9 @@ Bridge → table:
 Table → bridge: `{"t":"saveVote","color":"Red","id":"...","accept":true,"seated":["White","Red"]}`, and `hello` carries
 `"seated":[...]` too: the TTS colours that have a player in them now (optional; not said, every save colour counts as
 seated). The bridge sends the offer again when a `seated` list adds a save colour the offer did not wait on. On
-`hello` the offer is sent after any `started` the bridge sends the table again. Host chat "mtg saves", "mtg continue",
-"mtg discard" (parsed by the bridge like the other `mtg` commands).
+`hello` the offer is sent after any `started` the bridge sends the table again. Host chat "mtg saves", "mtg saves continue" (also "mtg continue"),
+"mtg saves discard" (also "mtg discard") and "mtg saves retry <id>" (the table sends them as `{t:"saves", color, text}`).
+Besides the triggers above, the bridge also offers at once after an engine error and again after a replay that was cut off.
 
 Vote: every save colour that is seated in TTS must press Continue; one "New game" from a save colour declines (bridge
 writes `closed.json {why:"discarded"}`; nothing is deleted). A save colour nobody sits in does not block. Pressing the
