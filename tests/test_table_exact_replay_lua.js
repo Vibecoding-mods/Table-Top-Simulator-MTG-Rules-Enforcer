@@ -122,14 +122,15 @@ const SEATED = ["White", "Red", "Blue"];
     players: ["White", "Red"].map((c, i) => ({ color: c, slot: `player-${i}`, name: c, ai: false, life: 40, status: "playing", pool: {}, poison: 0, energy: 0, cmdDamage: {}, tax: [0], library: 50, handCount: 0, hand: [], battlefield: [], graveyard: [], exile: [], command: [] })),
     stack: [], cards: {} }) });
   const r = simulate({ save, seated: SEATED, host: "Blue", steps: [
-    msg(OFFER, "offer"), msg(STARTED, "resent started"), lua(POP(SEATED), "pop"),
+    msg(OFFER, "offer"), msg(STARTED, "resent started"), lua(POP(SEATED), "pop"), lua("return tostring(engineSaves.offer ~= nil and engineSaves.offer.id)", "offer kept"),
     { msg: board(false), frames: 30 }, lua('onMtgVote(Player.White, nil, "eng_voteyes_White") return "ok"', "press in a game"),
     { msg: board(true), frames: 30 }, lua('onMtgVote(Player.White, nil, "eng_voteyes_White") return "ok"', "press after it"),
   ] });
   ok("resend: no script errors", !r.errors.length, r.errors.slice(0, 3).join(" | "));
   const p = json(r, "pop");
-  same("resend: a started without replay leaves the offer open, White's buttons with it", [p.White && p.White.on, p.White && p.White.yes, p.White && p.White.text && p.White.text.slice(0, 35)],
-    ["true", "true", "Continue the saved game from turn 7"]);
+  // (the offer itself, not only its drawing: a pop-up left drawn over a closed offer would send nothing)
+  same("resend: a started without replay leaves the offer open, White's buttons with it", [valueOf(r, "offer kept"), p.White && p.White.on, p.White && p.White.yes, p.White && p.White.text && p.White.text.slice(0, 35)],
+    [OFFER.id, "true", "true", "Continue the saved game from turn 7"]);
   same("in a game: White's press is not a saveVote", sentIn(r, "press in a game").filter((m) => m.t === "saveVote"), []);
   same("after the game: White's press is the saveVote", sentIn(r, "press after it").filter((m) => m.t === "saveVote").map((m) => [m.color, m.accept]), [["White", true]]);
 }
