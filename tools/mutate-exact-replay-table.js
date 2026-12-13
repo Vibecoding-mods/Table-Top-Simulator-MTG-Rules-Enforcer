@@ -26,7 +26,7 @@ const M = [
   ["Continue sends the wrong colour", 'engineSend("saveVote", { color = c, id = o.id,', 'engineSend("saveVote", { color = o.seats[1].color, id = o.id,',
     ["vote: Red's New game sends saveVote { color Red, accept false }"]],
   ["Continue sends the wrong id", 'engineSend("saveVote", { color = c, id = o.id,', 'engineSend("saveVote", { color = c, id = o.turn,',
-    ["vote: White's Continue sends saveVote { color White, the offer's id, accept true }"]],
+    ["vote: White's Continue sends saveVote"]],
   ["the banner never cleared after done", "HOLD = { progress = 60, done = 3, refused = 15 }", "HOLD = { progress = 60, done = 1e9, refused = 15 }",
     ["banner: done: cleared after a few seconds"]],
   ["started.replay plays the new-game effects", '  if engineEffectsJump ~= nil then engineEffectsJump() end -- (the bridge sends "started" again before a resend: no effects for it)\n', "",
@@ -34,7 +34,7 @@ const M = [
   ["no signature check (redraw every message)", "  if sig == S.sig then return end\n", "",
     ["redraw: the same offer again draws nothing"]],
   // the rest of what the test guards
-  ["Continue and New game swapped", 'accept = id == "eng_voteyes_" .. c })', 'accept = id == "eng_voteno_" .. c })',
+  ["Continue and New game swapped", 'accept = id == "eng_voteyes_" .. c, seated', 'accept = id == "eng_voteno_" .. c, seated',
     ["vote: White's Continue sends saveVote", "vote: Red's New game sends saveVote"]],
   ["a press doesn't hide the buttons", "    S.voted[c] = true\n", "", ["vote: after pressing, White's buttons go", "vote: a second press sends nothing"]],
   ["another colour's button counts", '(id == "eng_voteyes_" .. c or id == "eng_voteno_" .. c)', '(id:find("^eng_vote") ~= nil)',
