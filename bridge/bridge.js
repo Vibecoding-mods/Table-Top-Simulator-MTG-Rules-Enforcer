@@ -2236,6 +2236,16 @@ class Seat {
           }, 2000);
           break;
         }
+        // A saved game's seat logs in under its saved username (beginReplay). After a crash within the relay's grace for a
+        // dropped player (~65 s) the relay still holds that username in the dead game's room, and refuses the JoinRoom:
+        // the replay then waited for ever (tests/test_exact_replay_e2e.js, 2026-12-13). Out of the old room, in again (once).
+        if (msg.code === "already_in_room" && game && !game.started && !game.closing && this.roomId && !this.joined && !this.leftOldRoom) {
+          this.leftOldRoom = true;
+          log(`${this.color}: the relay still holds ${this.username} in an old room (${String(msg.message).slice(0, 80)}); leaving it and joining again`);
+          this.send({ type: "LeaveRoom" });
+          this.send({ type: "JoinRoom", room_id: this.roomId, observe: false, as_bot: false });
+          break;
+        }
         log(`${this.color}: relay error ${msg.code}: ${msg.message}`);
         if (msg.code === "replaying") break; // (an answer while a saved game is played back: not said, onReplayEvent)
         if (msg.code !== "NotHost" && msg.code !== "not_host") chat(`[MTG] Relay: ${msg.message}`, this.color);
