@@ -1,33 +1,51 @@
 // Bracket engine (docs/bracket-engine-spec.md): the Commander bracket a deck's cards put it in, with the reasons.
 // Pure: estimate(deck, index) reads only its arguments (the index comes from bridge/bracket-data.js).
 //   estimate({ cards: ["Sol Ring", { name: "Island", count: 30 }], commanders: ["Kykar, Wind's Fury"] }, index)
-//     -> { bracket: 2|3|4|null, orLower, cedhByIntent, label, floor, tag, spellbookTag, spellbookBracket, officialFloor,
-//          reasons: [{ kind, cards, detail, bracket, info?, warning?, comboId? }], comboCount, dataDate, unknownCards }
+//     -> { bracket: 2|3|4|5|null, orLower, label, floor, tag, spellbookTag, spellbookBracket, officialFloor,
+//          reasons: [{ kind, cards, detail, bracket, info?, shown?, comboId? }], comboCount, dataDate, unknownCards }
+//     shown (gameChanger only): the cards with WotC's category, "Demonic Tutor (Tutor)"
 // commanders: an array (empty = no commander) or null/undefined (unknown: Spellbook's unknownCommanders mode).
 //
 // The ladder is a port of Commander Spellbook's estimate_bracket (backend/spellbook/models/variant.py and
 // views/estimate_bracket.py, SpaceCowMedia/commander-spellbook-backend, MIT, Copyright (c) 2023 Commander-Spellbook):
 // first match of B (banned), R (Ruthless), S (Spicy), P (Powerful), O (Oddball), C (Core), E (Exhibition). Its letter
-// maps to WotC's brackets (R 4, S/P 3, O/C 2, E 1), then WotC's card rules can only raise it: Game Changers 1-3 -> 3,
-// 4+ -> 4; mass land denial -> 4; a two-card combo -> 3 (none in brackets 1-2), an early one -> 4.
-// House rules on extra turns (the table's, 2026-12-09; they replace Spellbook's "2+ extra-turn cards -> R" for the
-// bracket, while spellbookTag still reports Spellbook's own letter): a card whose extra turn goes to someone else (a
-// gift, a vote) is not the deck's; one-shot extra-turn cards, any number, give 2 (not bracket 1) and never more; one
-// that a repeat engine can chain (Arcane Bombardment copying Time Warp) gives 3 with a warning; only an infinite-turns
-// combo gives 4. Bracket 5 is never given (cEDH is intent); 1 vs 2 is intent too, so a deck the cards allow in 1 reads
-// "2 or lower" (bracket 2, orLower).
+// maps to WotC's brackets (R 4, S/P 3, O/C 2, E 1), then WotC's card rules of 2026-12-14 can only raise it (spec
+// §1.2): Game Changers G and permanent-fast-mana ones M: G 1-3 and M 0 -> 3, G 4-6 or M 1-3 -> 4, G > 6 or M > 3 -> 5;
+// mass land denial -> 5; a relevant definitely-two-card combo (any speed) or a definitely-two-card lock -> 4; extra
+// turns: one of the deck's own sets nothing, 2+ -> 4, one instant or sorcery with a repeat engine (one CHAIN_ENGINES
+// card, or 2+ RECUR_SOURCES) -> 4, one ET_REPEATS permanent -> 4, an infinite-turns combo -> 4; an ET_UNLIKELY
+// planeswalker (an ultimate only) never counts. A card whose extra turn goes to someone else (a gift,
+// a turn only an opponent takes) isn't the deck's; a vote is. Spellbook's own extra-turn rungs are left out of the
+// bracket's ladder (spellbookTag still reports Spellbook's own letter). 1 vs 2 is intent, so a deck the cards allow in
+// 1 reads "2 or lower" (bracket 2, orLower).
 const { normName, slashes, frontFace } = require("./legality.js");
 
-const F = { GC: 1, MLD: 2, ET: 4, BANNED: 8, NOT_LEGAL: 16, COMMANDER: 32, TUTOR: 64, ET_OTHER: 128, SPELL: 256 };
+const F = { GC: 1, MLD: 2, ET: 4, BANNED: 8, NOT_LEGAL: 16, COMMANDER: 32, TUTOR: 64, ET_OTHER: 128, SPELL: 256, ET_VOTE: 512, FAST_MANA: 1024 };
 // Permanents that recast or copy instants and sorceries turn after turn, so an extra-turn spell can come back every
-// turn. Hand-picked (docs/bracket-engine-spec.md §1.2): one-shot recasters (Mizzix's Mastery, Snapcaster Mage) are not.
+// turn: one is enough to chain one. Hand-picked (docs/bracket-engine-spec.md §1.2.1).
 const CHAIN_ENGINES = new Set(["Arcane Bombardment", "Narset, Enlightened Exile", "Kess, Dissident Mage", "Lier, Disciple of the Drowned",
   "Lithoform Engine", "Primal Amulet // Primal Wellspring", "Swarm Intelligence", "Riku of Two Reflections", "Thousand-Year Storm",
   "Dreadhorde Arcanist"]);
+// Cards that bring an instant or sorcery back or copy it again ("a lot of ways to recur instants and sorceries", WotC
+// 2026-12-14): two or more of them recur an extra-turn spell as an engine does; one alone doesn't (spec §1.2.1)
+const RECUR_SOURCES = new Set(["Reiterate", "Jin-Gitaxias, Progress Tyrant", "Snapcaster Mage", "Mizzix's Mastery", "Stormchaser's Talent"]);
+// Extra-turn permanents that give a turn again and again on their own: one is already "more than one intended extra
+// turn" (spec §4b G1), so one puts the deck at 4. Hand-picked 2026-12-14 from the index's 31 non-spell extra-turn
+// cards; left out: one-shots (Lost Isle Calling, Search the City, Timestream Navigator, ...), cards that need other
+// pieces every time (Time Sieve, Ichormoon Gauntlet, Wormfang Manta), and Magosi, the Waterveil and Aetherflux Car.
+const ET_REPEATS = new Set(["Medomai the Ageless", "Sage of Hours", "Magistrate's Scepter", "Time Vault", "Wanderwine Prophets", "Lighthouse Chronologist",
+  "Teferi, Master of Time"]);
+// Planeswalkers whose only extra turn is an ultimate few games reach ("Ral Zarek on his own? Sure", WotC 2026-12-14):
+// never counted toward the 2+ extra-turn rule and set no floor; listed as information (spec §4b G1, 2026-12-14)
+const ET_UNLIKELY = new Set(["Ral Zarek", "Mu Yanling", "Teferi, Timebender"]);
 const C = { RELEVANT: 1, BORDERLINE: 2, NOTABLE: 4, INACCURATE: 8, MLD: 16, ET: 32, LOCK: 64, SKIP: 128, CTRL_ALL: 256, CTRL_SOME: 512 };
 const P = { LIBRARY: 1, COMMAND_ZONE: 2, MUST_BE_COMMANDER: 4 };
 const TAG_BRACKET = { R: 4, S: 3, P: 3, O: 2, C: 2, E: 1, B: null };
 const TAG_NAME = { R: "Ruthless", S: "Spicy", P: "Powerful", O: "Oddball", C: "Core", E: "Exhibition", B: "Banned" };
+// WotC's Game Changer categories (bracket-data.js GC_CATEGORY_LISTS), as the index stores them
+const GC_CATEGORY_NAME = { D: "Disruption", T: "Tutor", R: "Resource Advantage", F: "Permanent Fast Mana", C: "Combo Piece" };
+// WotC's names for the brackets (2026-12-14)
+const BRACKET_NAME = { 1: "Exhibition", 2: "Battlecruiser", 3: "Clash", 4: "High Power", 5: "Unlimited" };
 const MAX_COMBO_REASONS = 12;
 
 // Spellbook's speed: from the mana value a combo needs; one step faster when that figure isn't an accurate minimum
@@ -71,11 +89,11 @@ function comboRung(k) {
   return "E";
 }
 
-// Spellbook's ladder. cards: [{ flags, qty }]; ks: classified combos. house: the table's extra-turn rules (an extra
-// turn for someone else isn't the deck's; no "2+ extra-turn cards -> R" rung); false: Spellbook's own, as ported.
+// Spellbook's ladder. cards: [{ flags, qty }]; ks: classified combos. house: the bracket's ladder, without Spellbook's
+// extra-turn-card rungs ("2+ -> R", "any -> C": WotC's 2026-12-14 extra-turn rules replace them in estimate); false:
+// Spellbook's own, as ported.
 function ladder(cards, ks, house = false) {
   const sum = (bit) => cards.reduce((s, c) => s + (c.flags & bit ? c.qty : 0), 0);
-  const ownEt = (c) => (c.flags & F.ET) && !(house && (c.flags & F.ET_OTHER));
   if (cards.some((c) => c.flags & (F.BANNED | F.NOT_LEGAL))) return "B";
   if (sum(F.GC) > 3 || (!house && sum(F.ET) >= 2) || ks.some((k) => k.et) || cards.some((c) => c.flags & F.MLD) || ks.some((k) => k.mld)
     || ks.some((k) => k.ctrlAll) || ks.some((k) => k.speed >= 4 && k.relevant && k.definitely)) return "R";
@@ -83,7 +101,7 @@ function ladder(cards, ks, house = false) {
     || ks.some((k) => k.lock) || ks.some((k) => k.skip) || ks.some((k) => k.ctrlSome)) return "S";
   if (ks.some((k) => k.speed >= 3 && k.relevant && k.definitely) || cards.some((c) => c.flags & F.GC)) return "P";
   if (ks.some((k) => k.speed >= 3 && k.borderline && k.arguably)) return "O";
-  if (cards.some(ownEt) || ks.some((k) => k.speed >= 2 && k.relevant && k.definitely)) return "C";
+  if ((!house && sum(F.ET) >= 1) || ks.some((k) => k.speed >= 2 && k.relevant && k.definitely)) return "C";
   return "E";
 }
 
@@ -120,6 +138,10 @@ function resolveName(p, raw) {
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
 const list = (names) => names.join(", ");
+// a card's name as a reason's words say it: the front face, a legend's name before its comma ("Jin-Gitaxias")
+const shortName = (name) => frontFace(name).split(", ")[0];
+// "N Game Changers": the cap the count breaks (bracket 3's 3, bracket 4's 6)
+const gcCap = (n) => (n > 6 ? "bracket 4 allows up to 6" : "bracket 3 allows up to 3");
 
 function estimate(deck, index) {
   if (!index || !index.cards) return { bracket: null, error: "no bracket data", reasons: [], comboCount: 0, dataDate: null };
@@ -163,23 +185,29 @@ function estimate(deck, index) {
   const isCommander = (idx) => !!((index.cards[index.comboCards[idx]] || 0) & F.COMMANDER);
   const ks = found.map((c) => classify(c, commanderIdx, isCommander));
   const spellbookTag = ladder(cards, ks); // Spellbook's own letter, for comparison
-  const tag = ladder(cards, ks, true); // the bracket's: Spellbook's ladder under the house extra-turn rules
+  const tag = ladder(cards, ks, true); // the bracket's: Spellbook's ladder without its extra-turn-card rungs
 
-  // WotC's card rules, as a floor under the letter
+  // WotC's card rules (2026-12-14), as a floor under the letter
   const gc = named(F.GC), mld = named(F.MLD), banned = named(F.BANNED), notLegal = named(F.NOT_LEGAL), tutors = named(F.TUTOR);
-  const et = cards.filter((c) => (c.flags & F.ET) && !(c.flags & F.ET_OTHER)), etOthers = cards.filter((c) => (c.flags & F.ET) && (c.flags & F.ET_OTHER));
-  const nGc = qtyOf(gc), nEt = qtyOf(et);
-  // an extra-turn spell a repeat engine in the deck can bring back every turn
-  const engines = cards.filter((c) => CHAIN_ENGINES.has(c.name));
-  const chainable = engines.length ? et.filter((c) => c.flags & F.SPELL) : [];
+  const fast = gc.filter((c) => c.flags & F.FAST_MANA);
+  const etAll = cards.filter((c) => (c.flags & F.ET) && !(c.flags & F.ET_OTHER)), etOthers = cards.filter((c) => (c.flags & F.ET) && (c.flags & F.ET_OTHER));
+  const et = etAll.filter((c) => !ET_UNLIKELY.has(c.name)), etUnlikely = etAll.filter((c) => ET_UNLIKELY.has(c.name));
+  const repeats = cards.filter((c) => ET_REPEATS.has(c.name));
+  const nGc = qtyOf(gc), nFast = qtyOf(fast), nEt = qtyOf(et);
+  // (one source for the Game Changer and fast-mana floors: the floor and the reasons both read these)
+  const gcFloor = nGc > 6 ? 5 : nGc > 3 ? 4 : nGc ? 3 : 1, fastFloor = nFast > 3 ? 5 : nFast ? 4 : 1;
+  // an extra-turn spell the deck can bring back: one repeat engine, or two or more recur sources
+  const engines = cards.filter((c) => CHAIN_ENGINES.has(c.name)), recurs = cards.filter((c) => RECUR_SOURCES.has(c.name));
+  const chainable = engines.length || recurs.length >= 2 ? et.filter((c) => c.flags & F.SPELL) : [];
   let official = 1;
   const raise = (b) => { if (b > official) official = b; };
-  if (nGc >= 4) raise(4); else if (nGc >= 1) raise(3);
-  if (mld.length) raise(4);
-  if (chainable.length) raise(3);
+  raise(gcFloor);
+  raise(fastFloor);
+  if (mld.length) raise(5);
+  if (nEt >= 2 || chainable.length || repeats.length) raise(4);
   ks.forEach((k) => {
-    if (k.mld || k.et) raise(4);
-    if (k.relevant && k.definitely) raise(k.speed >= 4 ? 4 : 3);
+    if (k.mld) raise(5);
+    if (k.et || (k.relevant && k.definitely) || (k.lock && k.definitely)) raise(4);
   });
 
   // reasons
@@ -187,26 +215,38 @@ function estimate(deck, index) {
   const names = (cs) => cs.map((c) => c.name);
   if (banned.length) reasons.push({ kind: "banned", cards: names(banned), detail: `${plural(banned.length, "card")} banned in Commander`, bracket: null });
   if (notLegal.length) reasons.push({ kind: "notLegal", cards: names(notLegal), detail: `${plural(notLegal.length, "card")} not legal in Commander`, bracket: null });
-  if (nGc) reasons.push({ kind: "gameChanger", cards: names(gc), detail: `${plural(nGc, "Game Changer")} (bracket 3 allows up to 3)`, bracket: nGc > 3 ? 4 : 3 });
-  if (mld.length) reasons.push({ kind: "massLandDenial", cards: names(mld), detail: "mass land denial (bracket 4 and up)", bracket: 4 });
-  if (nEt) reasons.push({ kind: "extraTurns", cards: names(et), detail: `${plural(nEt, "one-shot extra-turn card")} (not bracket 1; one-shots alone never raise it further)`, bracket: 2 });
-  if (chainable.length) reasons.push({ kind: "extraTurnChain", warning: true, cards: [...names(chainable), ...names(engines)],
-    detail: `warning: ${list(names(chainable))} can chain with ${list(names(engines))} (bracket 3; only an infinite-turns combo is 4)`, bracket: 3 });
-  if (etOthers.length) reasons.push({ kind: "extraTurnsForOthers", cards: names(etOthers), detail: `extra turns that go to someone else (a gift or a vote): not this deck's`, bracket: null, info: true });
+  // (shown: the names with WotC's category, "Demonic Tutor (Tutor)", when the index has them)
+  const category = (n) => { const k = (index.gcCategories || {})[n]; return GC_CATEGORY_NAME[k] ? `${n} (${GC_CATEGORY_NAME[k]})` : n; };
+  if (nGc) reasons.push({ kind: "gameChanger", cards: names(gc), shown: names(gc).map(category), detail: `${plural(nGc, "Game Changer")} (${gcCap(nGc)})`, bracket: gcFloor });
+  if (nFast) reasons.push({ kind: "fastMana", cards: names(fast), detail: `${plural(nFast, "permanent fast mana Game Changer")} (bracket 3 allows none, bracket 4 up to 3)`, bracket: fastFloor });
+  if (mld.length) reasons.push({ kind: "massLandDenial", cards: names(mld), detail: "mass land denial (bracket 5 only)", bracket: 5 });
+  const votes = et.some((c) => c.flags & F.ET_VOTE) ? "; a vote's extra turn is the caster's" : "";
+  if (nEt === 1) reasons.push({ kind: "extraTurns", cards: names(et), detail: `1 extra-turn card (brackets 1-3 allow one${votes})`, bracket: null, info: true });
+  else if (nEt) reasons.push({ kind: "extraTurns", cards: names(et), detail: `${nEt} extra-turn cards (brackets 1-3 allow one${votes})`, bracket: 4 });
+  if (chainable.length) {
+    const repeat = [...engines, ...recurs];
+    reasons.push({ kind: "extraTurnChain", cards: [...names(chainable), ...names(repeat)],
+      detail: `extra turns recurred: ${list(names(chainable).map(shortName))} with ${list(names(repeat).map(shortName))} (brackets 1-3 allow one extra turn, not recurred)`, bracket: 4 });
+  }
+  if (repeats.length) reasons.push({ kind: "extraTurnRepeat", cards: names(repeats),
+    detail: `${list(names(repeats).map(shortName))} ${repeats.length === 1 ? "gives" : "give"} extra turns again and again on ${repeats.length === 1 ? "its" : "their"} own (brackets 1-3 allow one extra turn)`, bracket: 4 });
+  if (etUnlikely.length) reasons.push({ kind: "extraTurnsUnlikely", cards: names(etUnlikely), detail: "extra turns only from a planeswalker's ultimate: not counted", bracket: null, info: true });
+  if (etOthers.length) reasons.push({ kind: "extraTurnsForOthers", cards: names(etOthers), detail: `extra turns that go to someone else (a gift, or a turn only an opponent takes): not this deck's`, bracket: null, info: true });
   const comboReasons = [];
   found.forEach((combo, i) => {
     const k = ks[i];
     const rung = comboRung(k);
     const results = (combo[5] || []).map((fi) => index.features[fi]).filter(Boolean);
     const cardsOf = combo[4].map(([pi]) => index.comboCards[pi]);
-    const speedWord = k.speed >= 4 ? "fast" : k.speed === 3 ? "mid-speed" : "slow";
-    const what = `${results.length ? results.join(", ") : "a combo"} (mana value needed ${combo[2]}, ${speedWord})`;
+    // (the mana value needed is information: WotC's two-card rule has no speed)
+    const what = `${results.length ? results.join(", ") : "a combo"} (mana value needed ${combo[2]})`;
     const base = { cards: cardsOf, comboId: combo[0] };
-    if (k.mld) comboReasons.push({ kind: "massLandDenialCombo", ...base, detail: `combo: ${what}`, bracket: 4 });
+    if (k.mld) comboReasons.push({ kind: "massLandDenialCombo", ...base, detail: `mass land denial combo (bracket 5 only): ${what}`, bracket: 5 });
     else if (k.et) comboReasons.push({ kind: "extraTurnCombo", ...base, detail: `combo: ${what}`, bracket: 4 });
     else if (k.ctrlAll) comboReasons.push({ kind: "controlOpponentsCombo", ...base, detail: `controls all opponents: ${what}`, bracket: 4 });
     else if (k.relevant && k.definitely) comboReasons.push({ kind: "twoCardCombo", ...base, detail: `two-card combo: ${what}`
-      + (k.speed < 4 && TAG_BRACKET[rung] < 3 ? `; Spellbook says ${TAG_NAME[rung]}, WotC allows no two-card combo below bracket 3` : ""), bracket: k.speed >= 4 ? 4 : 3 });
+      + (TAG_BRACKET[rung] < 4 ? `; Spellbook says ${TAG_NAME[rung]}, WotC allows two-card combos from bracket 4` : ""), bracket: 4 });
+    else if (k.lock && k.definitely) comboReasons.push({ kind: "lockCombo", ...base, detail: `two-card lock: ${what}`, bracket: 4 });
     else if (k.lock) comboReasons.push({ kind: "lockCombo", ...base, detail: `lock: ${what}`, bracket: 3 });
     else if (k.skip) comboReasons.push({ kind: "skipTurnsCombo", ...base, detail: `skips turns: ${what}`, bracket: 3 });
     else if (k.ctrlSome) comboReasons.push({ kind: "controlOpponentsCombo", ...base, detail: `controls opponents: ${what}`, bracket: 3 });
@@ -225,10 +265,9 @@ function estimate(deck, index) {
   const floor = tag === "B" ? null : Math.max(TAG_BRACKET[tag], official);
   const bracket = floor === null ? null : Math.max(floor, 2);
   const orLower = floor === 1;
-  const cedhByIntent = bracket === 4;
-  const label = bracket === null ? "not Commander-legal" : orLower ? "2 or lower" : cedhByIntent ? "4 (5 is intent)" : String(bracket);
+  const label = bracket === null ? "not Commander-legal" : orLower ? "2 or lower" : `${bracket} (${BRACKET_NAME[bracket]})`;
   return {
-    bracket, orLower, cedhByIntent, label, floor,
+    bracket, orLower, label, floor,
     tag, spellbookTag, spellbookBracket, officialFloor: official,
     // what the cards alone would give without the banned ones (so a banned deck still reads something)
     ...(tag === "B" ? { bracketIfLegal: Math.max(2, Math.max(TAG_BRACKET[ladder(cards.filter((c) => !(c.flags & (F.BANNED | F.NOT_LEGAL))), ks, true)] || 1, official)) } : {}),
@@ -271,4 +310,4 @@ function parseDeckText(text) {
   return { cards, commanders: sawCommander ? commanders : null };
 }
 
-module.exports = { CHAIN_ENGINES, estimate, estimateVariantTag, classify, ladder, comboRung, speedOf, parseDeckText, prepare, resolveName, F, C, P, TAG_BRACKET, TAG_NAME };
+module.exports = { CHAIN_ENGINES, RECUR_SOURCES, ET_REPEATS, ET_UNLIKELY, BRACKET_NAME, GC_CATEGORY_NAME, estimate, estimateVariantTag, classify, ladder, comboRung, speedOf, parseDeckText, prepare, resolveName, F, C, P, TAG_BRACKET, TAG_NAME };

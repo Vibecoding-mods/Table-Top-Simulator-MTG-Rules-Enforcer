@@ -115,9 +115,12 @@ anyone into your server's games.
    (Archidekt)` or `No bracket set (Archidekt)`. A Moxfield deck whose owner turned brackets off shows nothing. Not
    affiliated with Moxfield or Archidekt.
    Once your deck is **READY** (step 4), the host's PC adds its own bracket, worked out from the card list (Game
-   Changers, mass land denial, extra turns, two-card combos): `Bracket 3 (Moxfield) | PC 3`, or `PC 3` alone for a deck
-   from anywhere else. It never says 5 (that is about intent), and `PC 2 or lower` when nothing raises it. `!` after it
-   (`PC 4 !`) means the site's bracket is below what the cards allow, or 2 or more away from it; the chat says so once.
+   Changers and their fast mana, mass land denial, extra turns, two-card combos; Wizards' rules of 2026-12-14):
+   `Bracket 3 (Moxfield) | PC 3`, or `PC 3` alone for a deck from anywhere else. `PC 5` means the cards break a
+   bracket-4 limit (7+ Game Changers, 4+ fast-mana ones, mass land denial); `PC 2 or lower` when nothing raises it. The
+   hover names the bracket (`3 (Clash)`, `4 (High Power)`). `!` after it (`PC 4 !`) means the site's bracket is below
+   what the cards allow, or 2 or more away from it (a site's 4 is fine for a PC 5: older tags used 4 for both); the chat
+   says so once.
    Hover the label, or type `mtg bracket`, for the reasons. It needs the bracket data the bridge downloads when it
    starts (about 70 MB from Scryfall and Commander Spellbook, then once a day between games); without it there is no PC bracket.
 3. Anyone seated turns the engine on with the middle tile (**Engine: on**), or types `mtg engine on`.

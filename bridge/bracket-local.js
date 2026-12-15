@@ -2,7 +2,8 @@
 // readied deck and sends to the table, and the bracket data's refresh in a worker thread.
 //   const BL = require("./bracket-local.js")
 //   BL.deckBracket({ cards, commanders }, site, color)
-//     -> null (no index, or the engine failed) | { bracket, label, orLower, floor, top, short, flag, tip, readyLine, alarm }
+//     -> null (no index, or the engine failed) | { bracket (2-5), label ("3 (Clash)"), orLower, floor, top, short ("PC 3"),
+//          flag, tip, readyLine, alarm }
 //        site: { bracket: 1-5, source: "DeckCheck" | "Moxfield" | "Archidekt" } from the deck's tag, or null
 //   BL.start({ log, busy })  the bridge's start: refresh now, then an hourly look (a refresh runs at most once a day,
 //                            bracket-data.js), never while busy() (a game runs); a refresh a game starts under is stopped
@@ -52,17 +53,22 @@ function siteOf(raw) {
 }
 
 // "below": the site's number is under the cards' floor (a claim the cards contradict); "apart": 2 or more from the PC's
-// number either way; null: agreed (one above the PC's is normal: power and intent the card rules don't see)
+// number either way; null: agreed (one above the PC's is normal: power and intent the card rules don't see).
+// Old numbers (spec §4b G2): a site's tag may be from before WotC's 2026-12-14 update, when its 4 covered today's 4 and
+// 5. Until a site is seen using the new numbers, a site's 4 agrees with our 4 or 5.
+const SITE_OLD_FOUR = true;
 function disagreement(pc, site) {
   if (!site || pc.bracket == null) return null;
+  if (SITE_OLD_FOUR && site.bracket === 4 && pc.bracket === 5) return null;
   if (site.bracket < pc.floor) return "below";
   if (Math.abs(site.bracket - pc.bracket) >= 2) return "apart";
   return null;
 }
 
-// one reason as a line: its words, then its cards (a chain's words name them already); a warning starts "! "
+// one reason as a line: its words, then its cards (the Game Changers with their category; a chain's or a repeating
+// permanent's words name them already); a warning starts "! "
 function reasonLine(r) {
-  const cards = r.kind === "extraTurnChain" ? [] : r.cards || [];
+  const cards = r.kind === "extraTurnChain" || r.kind === "extraTurnRepeat" ? [] : r.shown || r.cards || [];
   const shown = cards.slice(0, CARDS_SHOWN).join(", ") + (cards.length > CARDS_SHOWN ? `, and ${cards.length - CARDS_SHOWN} more` : "");
   return `${r.warning ? "! " : ""}${r.detail}${shown ? `: ${shown}` : ""}`;
 }
@@ -89,7 +95,7 @@ function deckBracket(deck, rawSite, color) {
   const tipLines = lines.slice(0, TIP_REASONS).map((l) => `- ${l}`);
   if (lines.length > TIP_REASONS) tipLines.push(`- and ${lines.length - TIP_REASONS} more (mtg bracket)`);
   const tip = [
-    `PC bracket ${r.label}: worked out on the host's PC from the card list (the card rules only; 1 vs 2 and 4 vs 5 are about intent).`,
+    `PC bracket ${r.label}: worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).`,
     ...(flagWords ? [`! ${flagWords}.`] : []),
     ...tipLines,
     ...(r.reasons.length ? [] : ["- nothing in the list raises it"]),
@@ -181,5 +187,5 @@ function start(o = {}) {
 }
 function stop() { if (ticker) clearInterval(ticker); ticker = null; }
 
-module.exports = { configure, reset, start, stop, tick, deckBracket, siteOf, disagreement, reasonLine, ascii, currentIndex, runInWorkerThread, warm,
+module.exports = { SITE_OLD_FOUR, configure, reset, start, stop, tick, deckBracket, siteOf, disagreement, reasonLine, ascii, currentIndex, runInWorkerThread, warm,
   SITES, TIP_REASONS, CARDS_SHOWN, _running: () => running };

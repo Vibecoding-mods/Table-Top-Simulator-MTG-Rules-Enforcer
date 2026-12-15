@@ -47,6 +47,7 @@ const INDEX = { format: BD.INDEX_FORMAT, version: BD.INDEX_VERSION, dataDate: "2
 const FILLER = ["Sol Ring", "Arcane Signet", { name: "Island", count: 40 }];
 const deck = (extra) => ({ cards: [...FILLER, ...extra], commanders: ["Kenrith, the Returned King"] });
 const site = (bracket, source = "Moxfield") => ({ bracket, source });
+const GC7 = ["Rhystic Study", "Cyclonic Rift", "Smothering Tithe", "The One Ring", "Demonic Tutor", "Mystical Tutor", "Jeska's Will"];
 
 (async () => {
   // ───────── no index: no PC bracket, silently ─────────
@@ -69,8 +70,10 @@ const site = (bracket, source = "Moxfield") => ({ bracket, source });
   await check("label: 2 Game Changers: 'PC 3'", () => eq(b(["Rhystic Study", "Cyclonic Rift"]).short, "PC 3"));
   await check("ready line: the reason that sets it, with its cards", () => eq(b(["Rhystic Study", "Cyclonic Rift"]).readyLine,
     "PC bracket 3: 2 Game Changers (bracket 3 allows up to 3): Rhystic Study, Cyclonic Rift. (mtg bracket: every reason)"));
-  await check("label: 4 Game Changers: 'PC 4' (never 5)", () => { const r = b(["Rhystic Study", "Cyclonic Rift", "Smothering Tithe", "The One Ring"]); return eq([r.short, r.label], ["PC 4", "4 (5 is intent)"]); });
-  await check("hover: 4 says 5 is intent", () => /^PC bracket 4 \(5 is intent\):/.test(b(["Rhystic Study", "Cyclonic Rift", "Smothering Tithe", "The One Ring"]).tip) || "no");
+  await check("label: 4 Game Changers: 'PC 4', labelled with WotC's name", () => { const r = b(["Rhystic Study", "Cyclonic Rift", "Smothering Tithe", "The One Ring"]); return eq([r.short, r.label], ["PC 4", "4 (High Power)"]); });
+  await check("hover: the label with its name; only 1 vs 2 is intent", () => { const t = b(["Rhystic Study", "Cyclonic Rift", "Smothering Tithe", "The One Ring"]).tip; return /^PC bracket 4 \(High Power\): worked out on the host's PC from the card list \(the card rules only; 1 vs 2 is about intent\)\./.test(t) || t; });
+  await check("label: 7 Game Changers: 'PC 5', 5 (Unlimited), the ready line says 5", () => { const r = b(GC7); return eq([r.short, r.label, r.bracket, r.readyLine], ["PC 5", "5 (Unlimited)", 5, "PC bracket 5: 7 Game Changers (bracket 4 allows up to 6): Rhystic Study, Cyclonic Rift, Smothering Tithe, The One Ring, Demonic Tutor, Mystical Tutor, and 1 more. (mtg bracket: every reason)"]); });
+  await check("label: mass land denial: 'PC 5'", () => eq(b(["Armageddon"]).short, "PC 5"));
   await check("label: a banned card: 'PC not legal', never flagged", () => { const r = b(["Mana Crypt"], site(1)); return eq([r.short, r.flag, r.alarm], ["PC not legal", false, null]); });
   await check("ready line: not legal names the card and what the rest gives", () => eq(b(["Mana Crypt", "Rhystic Study"]).readyLine,
     "PC bracket: not Commander-legal: 1 card banned in Commander: Mana Crypt; without it: bracket 3. (mtg bracket: every reason)"));
@@ -82,9 +85,15 @@ const site = (bracket, source = "Moxfield") => ({ bracket, source });
   await check("top: at most three", () => b(["Rhystic Study", "Armageddon", "Time Warp", "Dramatic Reversal", "Isochron Scepter", "Exquisite Blood", "Sanguine Bond"]).top.length === 3 || "more than 3");
 
   // ───────── warnings, caps, ASCII ─────────
-  await check("warning: an extra-turn spell with a repeat engine: 'PC 3', its line starts '! '", () => {
+  await check("chain: an extra-turn spell with a repeat engine: 'PC 4', the line names both once (no warning mark)", () => {
     const r = b(["Time Warp", "Arcane Bombardment"]);
-    return eq([r.short, r.tip.split("\n").filter((l) => l.startsWith("- ! warning: Time Warp can chain with Arcane Bombardment")).length], ["PC 3", 1]);
+    return eq([r.short, r.readyLine], ["PC 4", "PC bracket 4: extra turns recurred: Time Warp with Arcane Bombardment (brackets 1-3 allow one extra turn, not recurred). (mtg bracket: every reason)"]);
+  });
+  await check("reason line: the Game Changer line names each card's category when the index has them", () => {
+    BL.reset(); BL.configure({ index: { ...INDEX, gcCategories: { "Rhystic Study": "R", "Demonic Tutor": "T" } } });
+    const line = b(["Rhystic Study", "Demonic Tutor"]).readyLine;
+    BL.reset(); BL.configure({ index: INDEX });
+    return eq(line, "PC bracket 3: 2 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Demonic Tutor (Tutor). (mtg bracket: every reason)");
   });
   await check("reason line: a chain's words already name its cards (not listed twice)", () => {
     const line = BL.reasonLine({ kind: "extraTurnChain", warning: true, cards: ["Time Warp", "Arcane Bombardment"], detail: "warning: Time Warp can chain with Arcane Bombardment" });
@@ -123,12 +132,17 @@ const site = (bracket, source = "Moxfield") => ({ bracket, source });
     ["PC 3, site 2 (below)", GC2, 2, true], ["PC 3, site 1 (below)", GC2, 1, true],
     ["PC 2 or lower, site 1", [], 1, false], ["PC 2 or lower, site 2", [], 2, false], ["PC 2 or lower, site 3 (one above)", [], 3, false],
     ["PC 2 or lower, site 4 (2 above)", [], 4, true],
-    ["PC 2 (an extra-turn card: not 1), site 1 (below)", ["Time Warp"], 1, true], ["PC 2, site 2", ["Time Warp"], 2, false],
+    ["PC 2 or lower (one extra-turn card: bracket 1 allows it), site 1", ["Time Warp"], 1, false], ["PC 2 or lower (one extra-turn card), site 2", ["Time Warp"], 2, false],
+    ["PC 4 (an extra turn with a repeat engine), site 2 (below)", ["Time Warp", "Arcane Bombardment"], 2, true],
     ["PC 4, site 5", GC4, 5, false], ["PC 4, site 4", GC4, 4, false], ["PC 4, site 3 (below)", GC4, 3, true], ["PC 4, site 2", GC4, 2, true],
+    // old site numbers (spec §4b G2): a site's 4 is today's 4 or 5
+    ["PC 5, site 4 (an old 4 covers 5)", GC7, 4, false], ["PC 5, site 5", GC7, 5, false], ["PC 5, site 3 (below, 2 apart)", GC7, 3, true],
+    ["PC 5 (mass land denial), site 4", ["Armageddon"], 4, false], ["PC 5 (mass land denial), site 3", ["Armageddon"], 3, true],
   ];
   for (const [name, extra, s, flagged] of matrix) {
     await check(`flag: ${name}: ${flagged ? "'!'" : "none"}`, () => { BL.reset(); BL.configure({ index: INDEX }); const r = b(extra, site(s)); return eq([r.flag, r.short.endsWith(" !"), !!r.alarm], [flagged, flagged, flagged]); });
   }
+  await check("flag: old site numbers: the rule is on, and a site 4 with PC 5 says nothing in chat", () => { BL.reset(); BL.configure({ index: INDEX }); const r = b(GC7, site(4, "DeckCheck")); return eq([BL.SITE_OLD_FOUR, BL.disagreement({ bracket: 5, floor: 5 }, site(4)), BL.disagreement({ bracket: 5, floor: 5 }, site(3)), r.alarm, r.short], [true, null, "below", null, "PC 5"]); });
   await check("flag: no site bracket: never flagged", () => { BL.reset(); BL.configure({ index: INDEX }); const r = b(GC4, null); return eq([r.flag, r.short, r.alarm], [false, "PC 4", null]); });
   await check("site: only a whole 1-5 from DeckCheck, Moxfield or Archidekt counts", () => eq(
     [BL.siteOf(site(3)), BL.siteOf(site(3, "DeckCheck")), BL.siteOf(site(0)), BL.siteOf(site(6)), BL.siteOf(site(2.5)), BL.siteOf(site(3, "Elsewhere")), BL.siteOf(null), BL.siteOf("3")],
@@ -214,7 +228,7 @@ const site = (bracket, source = "Moxfield") => ({ bracket, source });
   const freshDir = () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bl-fresh-"));
     fs.writeFileSync(path.join(dir, BD.INDEX_FILE), JSON.stringify(INDEX));
-    fs.writeFileSync(path.join(dir, "refresh-state.json"), JSON.stringify({ lastSuccess: Date.now() }));
+    fs.writeFileSync(path.join(dir, "refresh-state.json"), JSON.stringify({ lastSuccess: Date.now(), rules: BD.INDEX_RULES }));
     return dir;
   };
   await check("worker: in-process, data under a day old: skipped, nothing downloaded", async () => eq(await require(WORKER).job({ dir: freshDir() }), { ok: true, skipped: "fresh", error: null, ms: null, combos: null, dataDate: null }));
@@ -300,7 +314,7 @@ async function bridgeChecks() {
     [[[["Blue"], false]], false, undefined]));
   await check("bridge: the deck report carries each READY deck's PC label and hover text", () => {
     const m = r.first.report[0] || {};
-    return eq([m.ready, Object.keys(m.brackets || {}).sort(), m.brackets?.Blue?.short, m.brackets?.Blue?.flag, m.brackets?.Red?.short, /^PC bracket 3: worked out on the host's PC/.test(m.brackets?.Blue?.tip || "")],
+    return eq([m.ready, Object.keys(m.brackets || {}).sort(), m.brackets?.Blue?.short, m.brackets?.Blue?.flag, m.brackets?.Red?.short, /^PC bracket 3 \(Clash\): worked out on the host's PC/.test(m.brackets?.Blue?.tip || "")],
       [["Blue", "Red"], ["Blue", "Red"], "PC 3 !", true, "PC 2 or lower", true]);
   });
   await check("bridge: kept on the READY deck", () => eq([r.first.blue?.bracket, r.first.blue?.floor, r.first.blue?.short, r.first.blue?.top?.length], [3, 3, "PC 3 !", 1]));

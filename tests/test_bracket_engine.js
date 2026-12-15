@@ -32,9 +32,13 @@ const { F, C, P } = BE;
 const cards = {
   "Sol Ring": 0, "Island": 0, "Forest": 0, "Plains": 0, "Swamp": 0, "Mountain": 0, "Arcane Signet": 0, "Counterspell": 0,
   "Rhystic Study": F.GC, "Smothering Tithe": F.GC, "Cyclonic Rift": F.GC, "The One Ring": F.GC, "Demonic Tutor": F.GC | F.TUTOR,
-  "Mystical Tutor": F.GC | F.TUTOR, "Diabolic Tutor": F.TUTOR,
+  "Mystical Tutor": F.GC | F.TUTOR, "Diabolic Tutor": F.TUTOR, "Enlightened Tutor": F.GC | F.TUTOR,
+  "Mox Opal": F.GC | F.FAST_MANA, "Mox Amber": F.GC | F.FAST_MANA, "Chrome Mox": F.GC | F.FAST_MANA, "Mana Vault": F.GC | F.FAST_MANA,
   "Armageddon": F.MLD, "Time Warp": F.ET | F.SPELL, "Temporal Manipulation": F.ET | F.SPELL, "Temporal Mastery": F.ET | F.SPELL,
-  "Perch Protection": F.ET | F.ET_OTHER | F.SPELL, "Expropriate": F.ET | F.ET_OTHER | F.SPELL, "Ral Zarek": F.ET, "Arcane Bombardment": 0, "Narset, Enlightened Exile": F.COMMANDER,
+  "Perch Protection": F.ET | F.ET_OTHER | F.SPELL, "Expropriate": F.ET | F.ET_VOTE | F.SPELL, "Ral Zarek": F.ET, "Arcane Bombardment": 0, "Narset, Enlightened Exile": F.COMMANDER,
+  "Reiterate": F.SPELL, "Jin-Gitaxias, Progress Tyrant": F.COMMANDER, "Snapcaster Mage": 0, "Mizzix's Mastery": F.SPELL, "Stormchaser's Talent": 0,
+  "Pemmin's Aura": 0, "Faeburrow Elder": 0, "Winter Orb": 0, "Static Orb": 0, "Hokori, Dust Drinker": F.COMMANDER,
+  "Magosi, the Waterveil": F.ET, "Sage of Hours": F.ET, "Medomai the Ageless": F.ET | F.COMMANDER, "Mu Yanling": F.ET, "Teferi, Timebender": F.ET,
   "Mana Crypt": F.BANNED, "Blacker Lotus": F.NOT_LEGAL,
   "Kykar, Wind's Fury": F.COMMANDER, "Niv-Mizzet, Parun": F.COMMANDER, "Kinnan, Bonder Prodigy": F.COMMANDER,
   "Dramatic Reversal": 0, "Isochron Scepter": 0, "Exquisite Blood": 0, "Sanguine Bond": 0, "Curiosity": 0,
@@ -57,6 +61,8 @@ const combos = [
   ["niv", "R", 4, R, [pc("Niv-Mizzet, Parun", P.MUST_BE_COMMANDER), pc("Curiosity")], [fe("Infinite damage")]],
   ["kinnan3", "S", 4, R, [pc("Kinnan, Bonder Prodigy"), pc("Basalt Monolith"), pc("Rings of Brighthearth")], [fe("Infinite colored mana")]],
   ["lock", "S", 9, C.BORDERLINE | C.LOCK, [pc("Knowledge Pool"), pc("Mindslaver")], []],
+  ["oddball", "O", 5, C.BORDERLINE | C.NOTABLE, [pc("Pemmin's Aura"), pc("Faeburrow Elder")], []],
+  ["lock3", "S", 9, C.BORDERLINE | C.LOCK, [pc("Winter Orb"), pc("Static Orb"), pc("Hokori, Dust Drinker")], [fe("Lock")]],
   ["mld", "R", 9, C.BORDERLINE | C.MLD, [pc("Strip Mine"), pc("Crucible of Worlds")], []],
   ["turns", "R", 9, R | C.ET, [pc("Time Sieve"), pc("Thopter Assembly")], [fe("Infinite turns")]],
   ["library", "R", 3, R, [pc("Hermit Druid"), pc("Dread Return"), pc("Sutured Ghoul", P.LIBRARY)], [fe("Infinite damage")]],
@@ -82,45 +88,91 @@ check("no index: no bracket, said", () => eq([BE.estimate(deck([]), null).bracke
 check("GC 0: bracket 2 or lower", () => eq(est(["Diabolic Tutor"]).bracket, 2));
 check("GC 1: bracket 3 (Spellbook P)", () => { const r = est(["Rhystic Study"]); return eq([r.bracket, r.spellbookTag, reason(r, "gameChanger").cards], [3, "P", ["Rhystic Study"]]); });
 check("GC 3: still bracket 3", () => { const r = est(["Rhystic Study", "Smothering Tithe", "Cyclonic Rift"]); return eq([r.bracket, r.spellbookTag, reason(r, "gameChanger").bracket], [3, "P", 3]); });
-check("GC 4: bracket 4 (Spellbook R), labelled 5 is intent", () => { const r = est(["Rhystic Study", "Smothering Tithe", "Cyclonic Rift", "The One Ring"]); return eq([r.bracket, r.spellbookTag, r.label, r.cedhByIntent, reason(r, "gameChanger").bracket], [4, "R", "4 (5 is intent)", true, 4]); });
+check("GC 3: labelled with WotC's name, 3 (Clash)", () => eq(est(["Rhystic Study", "Smothering Tithe", "Cyclonic Rift"]).label, "3 (Clash)"));
+check("GC 4: bracket 4 (Spellbook R), labelled 4 (High Power), no 'or 5' hint", () => { const r = est(["Rhystic Study", "Smothering Tithe", "Cyclonic Rift", "The One Ring"]); return eq([r.bracket, r.spellbookTag, r.label, "cedhByIntent" in r, reason(r, "gameChanger").bracket], [4, "R", "4 (High Power)", false, 4]); });
+const GC6 = ["Rhystic Study", "Smothering Tithe", "Cyclonic Rift", "The One Ring", "Demonic Tutor", "Mystical Tutor"];
+check("GC 6: still 4", () => { const r = est(GC6); return eq([r.bracket, r.floor, reason(r, "gameChanger").bracket, reason(r, "gameChanger").detail], [4, 4, 4, "6 Game Changers (bracket 3 allows up to 3)"]); });
+check("GC 7: bracket 5 (Unlimited), the reason names bracket 4's cap", () => { const r = est([...GC6, "Enlightened Tutor"]); return eq([r.bracket, r.floor, r.label, reason(r, "gameChanger").bracket, reason(r, "gameChanger").detail], [5, 5, "5 (Unlimited)", 5, "7 Game Changers (bracket 4 allows up to 6)"]); });
+check("GC 7 by copies: 5", () => eq(est([{ name: "Rhystic Study", count: 7 }]).bracket, 5));
+check("the engine's and the data's flag bits and category names are the same (two copies, one meaning)", () => eq([BE.F, BE.GC_CATEGORY_NAME], [BD.F, BD.GC_CATEGORY_NAME]));
+check("bracket names: WotC's of 2026-12-14", () => eq(BE.BRACKET_NAME, { 1: "Exhibition", 2: "Battlecruiser", 3: "Clash", 4: "High Power", 5: "Unlimited" }));
+
+// ───────── permanent fast mana: M 0 vs 1, 3 vs 4 ─────────
+check("fast mana M 0 with G 3: 3, no fast-mana reason", () => { const r = est(["Rhystic Study", "Smothering Tithe", "Cyclonic Rift"]); return eq([r.bracket, !!reason(r, "fastMana")], [3, false]); });
+check("fast mana M 1 (G 1): 4", () => { const r = est(["Mox Opal"]); return eq([r.bracket, reason(r, "fastMana").bracket, reason(r, "fastMana").cards, reason(r, "gameChanger").bracket], [4, 4, ["Mox Opal"], 3]); });
+check("fast mana M 1 with G 3: 4", () => eq(est(["Mox Opal", "Rhystic Study", "Smothering Tithe"]).bracket, 4));
+check("fast mana M 3: 4", () => { const r = est(["Mox Opal", "Mox Amber", "Chrome Mox"]); return eq([r.bracket, reason(r, "fastMana").bracket, reason(r, "fastMana").detail], [4, 4, "3 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3)"]); });
+check("fast mana M 4: 5", () => { const r = est(["Mox Opal", "Mox Amber", "Chrome Mox", "Mana Vault"]); return eq([r.bracket, reason(r, "fastMana").bracket], [5, 5]); });
+check("fast mana M 4 by copies: 5", () => eq(est([{ name: "Mox Opal", count: 4 }]).bracket, 5));
+check("fast mana: the flag without the Game Changer flag doesn't count (M counts Game Changers)", () => eq(BE.estimate({ cards: ["Mox Opal"], commanders: [] }, { ...INDEX, cards: { ...cards, "Mox Opal": F.FAST_MANA } }).bracket, 2));
+check("fast mana: Sol Ring is never on the list", () => eq([BD.FAST_MANA.has("Sol Ring"), BD.FAST_MANA.size, est(["Sol Ring"]).bracket], [false, 12, 2]));
 check("GC: copies count (4 of one Game Changer is 4)", () => eq(est([{ name: "Rhystic Study", count: 4 }]).bracket, 4));
 check("GC: a Game Changer commander counts", () => eq(est(["Rhystic Study", "Smothering Tithe", "Cyclonic Rift"], ["Kykar, Wind's Fury", "The One Ring"]).bracket, 4));
 
 // ───────── mass land denial ─────────
 check("MLD absent: 2 or lower", () => eq(est(["Strip Mine"]).bracket, 2));
-check("MLD card: bracket 4", () => { const r = est(["Armageddon"]); return eq([r.bracket, r.spellbookTag, kinds(r)], [4, "R", ["massLandDenial"]]); });
-check("MLD combo: bracket 4", () => { const r = est(["Strip Mine", "Crucible of Worlds"]); return eq([r.bracket, r.spellbookTag, kinds(r)], [4, "R", ["massLandDenialCombo"]]); });
+check("MLD card: bracket 5, said 'bracket 5 only'", () => { const r = est(["Armageddon"]); return eq([r.bracket, r.spellbookTag, kinds(r), reason(r, "massLandDenial").bracket, /bracket 5 only/.test(reason(r, "massLandDenial").detail)], [5, "R", ["massLandDenial"], 5, true]); });
+check("MLD combo: bracket 5", () => { const r = est(["Strip Mine", "Crucible of Worlds"]); return eq([r.bracket, r.spellbookTag, kinds(r), reason(r, "massLandDenialCombo").bracket, /bracket 5 only/.test(reason(r, "massLandDenialCombo").detail)], [5, "R", ["massLandDenialCombo"], 5, true]); });
 
 // ───────── extra turns ─────────
-check("one extra-turn card: 2 (Core), not 1", () => { const r = est(["Time Warp"]); return eq([r.bracket, r.orLower, r.spellbookTag], [2, false, "C"]); });
-// house rules (2026-12-09): one-shots never raise past 2 on their own; others' extra turns aren't the deck's; a repeat
-// engine makes it 3 with a warning; only an infinite-turns combo makes it 4
-check("two one-shot extra-turn cards: 2 (Spellbook's own letter still R)", () => { const r = est(["Time Warp", "Temporal Manipulation"]); return eq([r.bracket, r.orLower, r.tag, r.spellbookTag, reason(r, "extraTurns").bracket], [2, false, "C", "R", 2]); });
-check("four one-shot extra-turn cards: still 2", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Ral Zarek"]).bracket, 2));
-check("one-shots with 1-3 Game Changers: 3, never 4", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Rhystic Study"]).bracket, 3));
-check("gift and vote cards alone: not the deck's, 2 or lower, listed as info", () => { const r = est(["Perch Protection", "Expropriate"]); const x = reason(r, "extraTurnsForOthers"); return eq([r.bracket, r.orLower, kinds(r), x && x.info, x && x.cards], [2, true, [], true, ["Perch Protection", "Expropriate"]]); });
-check("gift and vote cards don't count: Time Warp + Perch + Expropriate is one extra-turn card", () => { const r = est(["Time Warp", "Perch Protection", "Expropriate"]); return eq([r.bracket, reason(r, "extraTurns").cards], [2, ["Time Warp"]]); });
-check("chain: Time Warp + Arcane Bombardment -> 3 with a warning naming both", () => { const r = est(["Time Warp", "Arcane Bombardment"]); const w = reason(r, "extraTurnChain"); return eq([r.bracket, w && w.warning, w && w.bracket, w && /Time Warp can chain with Arcane Bombardment/.test(w.detail)], [3, true, 3, true]); });
-check("chain: no engine, no warning", () => eq([est(["Time Warp"]).bracket, !!reason(est(["Time Warp"]), "extraTurnChain")], [2, false]));
-check("chain: the engine alone, no warning", () => eq([est(["Arcane Bombardment"]).bracket, !!reason(est(["Arcane Bombardment"]), "extraTurnChain")], [2, false]));
-check("chain: a non-spell extra turn (a planeswalker) isn't copied", () => eq(!!reason(est(["Ral Zarek", "Arcane Bombardment"]), "extraTurnChain"), false));
-check("chain: a gift extra turn isn't the deck's to chain", () => eq(!!reason(est(["Perch Protection", "Arcane Bombardment"]), "extraTurnChain"), false));
-check("chain: an engine commander counts", () => eq(est(["Temporal Mastery"], ["Narset, Enlightened Exile"]).bracket, 3));
-check("chain: many extra turns plus an engine stay 3", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Arcane Bombardment"]).bracket, 3));
+// WotC 2026-12-14: brackets 1-3 allow one intended extra turn, not recurred; others' extra turns aren't the deck's; a vote is
+check("one extra-turn card: no floor (2 or lower), listed as info", () => { const r = est(["Time Warp"]); const x = reason(r, "extraTurns"); return eq([r.bracket, r.orLower, r.floor, r.tag, r.spellbookTag, kinds(r), x.info, x.bracket, x.cards], [2, true, 1, "E", "C", [], true, null, ["Time Warp"]]); });
+check("two extra-turn cards: 4 (Spellbook's own letter R)", () => { const r = est(["Time Warp", "Temporal Manipulation"]); return eq([r.bracket, r.spellbookTag, reason(r, "extraTurns").bracket, reason(r, "extraTurns").detail], [4, "R", 4, "2 extra-turn cards (brackets 1-3 allow one)"]); });
+check("two copies of one extra-turn card: 4", () => eq(est([{ name: "Time Warp", count: 2 }]).bracket, 4));
+check("four extra-turn cards (one a land): 4, never 5", () => eq(est(["Time Warp", "Temporal Manipulation", "Temporal Mastery", "Magosi, the Waterveil"]).bracket, 4));
+check("a non-spell extra-turn card is one too: Time Warp + Magosi: 4", () => eq(est(["Time Warp", "Magosi, the Waterveil"]).bracket, 4));
+check("gift card: not the deck's, listed as info; a vote alone is the deck's one", () => { const r = est(["Perch Protection", "Expropriate"]); const x = reason(r, "extraTurnsForOthers"); return eq([r.bracket, r.orLower, kinds(r), x && x.info, x && x.cards, reason(r, "extraTurns").cards, /a vote's extra turn is the caster's/.test(reason(r, "extraTurns").detail)], [2, true, [], true, ["Perch Protection"], ["Expropriate"], true]); });
+check("a vote counts: Time Warp + Perch + Expropriate is two of the deck's own: 4", () => { const r = est(["Time Warp", "Perch Protection", "Expropriate"]); return eq([r.bracket, reason(r, "extraTurns").cards], [4, ["Time Warp", "Expropriate"]]); });
+check("chain: Time Warp + Arcane Bombardment -> 4, no warning, naming both", () => { const r = est(["Time Warp", "Arcane Bombardment"]); const w = reason(r, "extraTurnChain"); return eq([r.bracket, w && w.warning, w && w.bracket, w && w.detail], [4, undefined, 4, "extra turns recurred: Time Warp with Arcane Bombardment (brackets 1-3 allow one extra turn, not recurred)"]); });
+check("chain: no engine, no chain", () => eq([est(["Time Warp"]).bracket, !!reason(est(["Time Warp"]), "extraTurnChain")], [2, false]));
+check("chain: the engine alone, no chain", () => eq([est(["Arcane Bombardment"]).bracket, !!reason(est(["Arcane Bombardment"]), "extraTurnChain")], [2, false]));
+check("chain: a non-spell extra turn (a land) isn't copied", () => eq([est(["Magosi, the Waterveil", "Arcane Bombardment"]).bracket, !!reason(est(["Magosi, the Waterveil", "Arcane Bombardment"]), "extraTurnChain")], [2, false]));
+check("chain: a gift extra turn isn't the deck's to chain", () => eq([est(["Perch Protection", "Arcane Bombardment"]).bracket, !!reason(est(["Perch Protection", "Arcane Bombardment"]), "extraTurnChain")], [2, false]));
+check("chain: an engine commander counts", () => eq(est(["Temporal Mastery"], ["Narset, Enlightened Exile"]).bracket, 4));
+check("chain: a vote with an engine: 4", () => eq(est(["Expropriate", "Arcane Bombardment"]).bracket, 4));
+check("recur sources: 1 is not enough (Time Warp + Reiterate: 2 or lower)", () => { const r = est(["Time Warp", "Reiterate"]); return eq([r.bracket, !!reason(r, "extraTurnChain")], [2, false]); });
+check("recur sources: 2 chain it (Time Warp + Reiterate + Snapcaster Mage: 4, naming all three)", () => { const r = est(["Time Warp", "Reiterate", "Snapcaster Mage"]); const w = reason(r, "extraTurnChain"); return eq([r.bracket, w && w.bracket, w && w.cards, w && w.detail], [4, 4, ["Time Warp", "Reiterate", "Snapcaster Mage"], "extra turns recurred: Time Warp with Reiterate, Snapcaster Mage (brackets 1-3 allow one extra turn, not recurred)"]); });
+check("recur sources: 2 copies of one recur source are still one source", () => eq(est(["Time Warp", { name: "Reiterate", count: 2 }]).bracket, 2));
+check("recur sources: a legend's name is said short (Jin-Gitaxias), the card list keeps it whole", () => { const w = reason(est(["Temporal Manipulation", "Jin-Gitaxias, Progress Tyrant", "Mizzix's Mastery"]), "extraTurnChain"); return eq([w && /with Jin-Gitaxias, Mizzix's Mastery \(/.test(w.detail), w && w.cards.includes("Jin-Gitaxias, Progress Tyrant")], [true, true]); });
+check("recur sources alone, no extra turn: nothing", () => eq(est(["Reiterate", "Snapcaster Mage", "Mizzix's Mastery", "Stormchaser's Talent"]).bracket, 2));
+check("recur sources with a non-spell extra turn: no chain", () => eq(est(["Magosi, the Waterveil", "Reiterate", "Snapcaster Mage"]).bracket, 2));
+// spec §4b G1: permanents that repeat on their own; planeswalkers with only an ultimate
+check("repeats: one Sage of Hours alone: 4, named", () => { const r = est(["Sage of Hours"]); const x = reason(r, "extraTurnRepeat"); return eq([r.bracket, x && x.bracket, x && x.detail], [4, 4, "Sage of Hours gives extra turns again and again on its own (brackets 1-3 allow one extra turn)"]); });
+check("repeats: a one-shot non-spell (Magosi) alone: no floor", () => { const r = est(["Magosi, the Waterveil"]); return eq([r.bracket, r.orLower, !!reason(r, "extraTurnRepeat")], [2, true, false]); });
+check("repeats: a repeating commander counts (Medomai)", () => eq(est([], ["Medomai the Ageless"]).bracket, 4));
+check("repeats: the list (2026-12-14)", () => eq([...BE.ET_REPEATS].sort(), ["Lighthouse Chronologist", "Magistrate's Scepter", "Medomai the Ageless", "Sage of Hours", "Teferi, Master of Time", "Time Vault", "Wanderwine Prophets"]));
+check("unlikely: Ral Zarek + Time Warp is one extra-turn card (2 or lower), Ral listed as info", () => { const r = est(["Ral Zarek", "Time Warp"]); const x = reason(r, "extraTurnsUnlikely"); return eq([r.bracket, r.orLower, reason(r, "extraTurns").cards, x && x.info, x && x.cards], [2, true, ["Time Warp"], true, ["Ral Zarek"]]); });
+check("unlikely: three ultimate-only planeswalkers: no floor", () => { const r = est(["Ral Zarek", "Mu Yanling", "Teferi, Timebender"]); return eq([r.bracket, r.orLower, !!reason(r, "extraTurns")], [2, true, false]); });
+check("unlikely: the list (2026-12-14)", () => eq([...BE.ET_UNLIKELY].sort(), ["Mu Yanling", "Ral Zarek", "Teferi, Timebender"]));
+// spec §4b G3: WotC's Game Changer categories, named in the reason
+check("categories: shown in the reason when the index has them", () => { const r = BE.estimate(deck(["Rhystic Study", "Demonic Tutor", "Mox Opal"]), { ...INDEX, gcCategories: { "Rhystic Study": "R", "Demonic Tutor": "T", "Mox Opal": "F" } }); const x = reason(r, "gameChanger"); return eq([x.cards, x.shown], [["Rhystic Study", "Demonic Tutor", "Mox Opal"], ["Rhystic Study (Resource Advantage)", "Demonic Tutor (Tutor)", "Mox Opal (Permanent Fast Mana)"]]); });
+check("categories: an index without them shows the names alone", () => eq(reason(est(["Rhystic Study"]), "gameChanger").shown, ["Rhystic Study"]));
+check("categories: the five lists hold WotC's 59 (12/17/15/11/4), each once; the pacts are Tutors; fast mana is its list", () => {
+  const L = BD.GC_CATEGORY_LISTS;
+  return eq([["F", "D", "T", "R", "C"].map((k) => L[k].length), BD.GC_CATEGORY.size, BD.GC_EXPECTED, BD.GC_CATEGORY.get("Tainted Pact"), BD.GC_CATEGORY.get("Demonic Consultation"), [...BD.FAST_MANA].sort().join("|") === [...L.F].sort().join("|")],
+    [[12, 17, 15, 11, 4], 59, 59, "T", "T", true]);
+});
+check("Kykar-like: GC 3, a vote, a gift, Bombardment, 4 recur sources -> 4, the chain names them all", () => {
+  const r = est(["Enlightened Tutor", "Rhystic Study", "Smothering Tithe", "Expropriate", "Perch Protection", "Arcane Bombardment", "Reiterate", "Jin-Gitaxias, Progress Tyrant", "Snapcaster Mage", "Stormchaser's Talent"]);
+  const w = reason(r, "extraTurnChain");
+  return eq([r.bracket, w && w.detail], [4, "extra turns recurred: Expropriate with Arcane Bombardment, Reiterate, Jin-Gitaxias, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred)"]);
+});
 check("an infinite-turns combo: 4", () => { const r = est(["Time Sieve", "Thopter Assembly"]); return eq([r.bracket, r.tag, r.officialFloor, kinds(r)], [4, "R", 4, ["extraTurnCombo"]]); });
 
 // ───────── two-card combos: early vs late ─────────
-check("early two-card combo (mana 4): 4", () => { const r = est(["Dramatic Reversal", "Isochron Scepter"]); return eq([r.bracket, r.spellbookTag, r.comboCount, reason(r, "twoCardCombo").bracket], [4, "R", 1, 4]); });
+check("early two-card combo (mana 4): 4", () => { const r = est(["Dramatic Reversal", "Isochron Scepter"]); return eq([r.bracket, r.spellbookTag, r.comboCount, reason(r, "twoCardCombo").bracket, reason(r, "twoCardCombo").detail], [4, "R", 1, 4, "two-card combo: Infinite colored mana (mana value needed 4)"]); });
 check("half a combo: nothing", () => eq([est(["Dramatic Reversal"]).bracket, est(["Dramatic Reversal"]).comboCount], [2, 0]));
-check("mid two-card combo (mana 5): 3 (P)", () => { const r = est(["Peregrine Drake", "Deadeye Navigator"]); return eq([r.bracket, r.spellbookTag], [3, "P"]); });
-check("late two-card combo (mana 7): Spellbook C, WotC's rule makes it 3", () => { const r = est(["Exquisite Blood", "Sanguine Bond"]); return eq([r.bracket, r.spellbookTag, r.spellbookBracket, r.officialFloor, /WotC allows no two-card combo/.test(reason(r, "twoCardCombo").detail)], [3, "C", 2, 3, true]); });
+check("mid two-card combo (mana 5): 4 at any speed (Spellbook P)", () => { const r = est(["Peregrine Drake", "Deadeye Navigator"]); return eq([r.bracket, r.spellbookTag, reason(r, "twoCardCombo").bracket], [4, "P", 4]); });
+check("late two-card combo (mana 7): Spellbook C, WotC's rule makes it 4; no speed word", () => { const r = est(["Exquisite Blood", "Sanguine Bond"]); const d = reason(r, "twoCardCombo").detail; return eq([r.bracket, r.spellbookTag, r.spellbookBracket, r.officialFloor, d, /fast|slow|mid-speed/.test(d)], [4, "C", 2, 4, "two-card combo: Infinite damage (mana value needed 7); Spellbook says Core, WotC allows two-card combos from bracket 4", false]); });
 check("speed: an inaccurate mana figure is one step faster (5 -> fast)", () => { const r = est(["Academy Ruins", "Aether Vial"]); return eq([r.bracket, r.spellbookTag], [4, "R"]); });
 check("speed mapping 0/4/6/8", () => eq([0, 4, 5, 6, 7, 8, 9].map((mv) => BE.speedOf(mv, 0)), [5, 4, 3, 3, 2, 2, 1]));
 check("a library piece doesn't count: 3 cards, two-card", () => { const r = est(["Hermit Druid", "Dread Return", "Sutured Ghoul"]); return eq([r.bracket, r.spellbookTag], [4, "R"]); });
 check("notable prerequisites: arguable, so only S (3)", () => { const r = est(["Ad Nauseam", "Angel's Grace"]); return eq([r.bracket, r.spellbookTag], [3, "S"]); });
 check("borderline (contextual only) fast two-card: S (3)", () => eq(est(["Bloom Tender", "Freed from the Real"]).spellbookTag, "S"));
 check("helper-only combo: E", () => { const r = est(["Pili-Pala", "Grand Architect"]); return eq([r.spellbookTag, r.comboCount, r.bracket], ["E", 1, 2]); });
-check("lock combo: S (3)", () => { const r = est(["Knowledge Pool", "Mindslaver"]); return eq([r.bracket, r.spellbookTag, kinds(r)], [3, "S", ["lockCombo"]]); });
+check("two-card lock combo: 4 (Spellbook S)", () => { const r = est(["Knowledge Pool", "Mindslaver"]); return eq([r.bracket, r.spellbookTag, kinds(r), reason(r, "lockCombo").bracket, /^two-card lock/.test(reason(r, "lockCombo").detail)], [4, "S", ["lockCombo"], 4, true]); });
+check("an Oddball combo (borderline, arguably two-card, mid speed): plain 2 (Battlecruiser), not 'or lower'", () => { const r = est(["Pemmin's Aura", "Faeburrow Elder"]); return eq([r.bracket, r.orLower, r.floor, r.label, r.spellbookTag], [2, false, 2, "2 (Battlecruiser)", "O"]); });
+check("three-card lock combo: still 3 (Spellbook S)", () => { const r = est(["Winter Orb", "Static Orb", "Hokori, Dust Drinker"]); return eq([r.bracket, r.spellbookTag, kinds(r), reason(r, "lockCombo").bracket], [3, "S", ["lockCombo"], 3]); });
 
 // ───────── commanders ─────────
 check("commander combo, Niv is the commander: 4", () => { const r = est(["Curiosity"], ["Niv-Mizzet, Parun"]); return eq([r.bracket, r.comboCount], [4, 1]); });
@@ -139,7 +191,8 @@ check("no banned card: no banned reason", () => eq(kinds(est(["Sol Ring"])), [])
 // ───────── info lines ─────────
 check("tutors: listed, never raise", () => { const r = est(["Diabolic Tutor"]); return eq([r.bracket, reason(r, "tutors").info, reason(r, "tutors").cards], [2, true, ["Diabolic Tutor"]]); });
 check("unknown names: counted and listed, never raise", () => { const r = est(["Not A Real Card", "Sol Ring"]); return eq([r.bracket, r.unknownCards, reason(r, "unknownCards").cards], [2, 1, ["Not A Real Card"]]); });
-check("never bracket 5, never 1", () => { const all = Object.keys(cards).filter((n) => !(cards[n] & (F.BANNED | F.NOT_LEGAL))); const r = est(all, null); return eq([r.bracket, r.floor], [4, 4]); });
+check("every flagged card at once: 5 (a card-list fact now), never 1 or 6", () => { const all = Object.keys(cards).filter((n) => !(cards[n] & (F.BANNED | F.NOT_LEGAL))); const r = est(all, null); return eq([r.bracket, r.floor, r.label], [5, 5, "5 (Unlimited)"]); });
+check("under every cap: at most 4 (GC 6, M 3, two-card combo, 2 extra turns)", () => eq(est(["Mox Opal", "Mox Amber", "Chrome Mox", "Rhystic Study", "Smothering Tithe", "Cyclonic Rift", "Dramatic Reversal", "Isochron Scepter", "Time Warp", "Temporal Mastery"]).bracket, 4));
 
 // ───────── names ─────────
 check("names: case, accents, curly apostrophes, split and double-faced halves", () => {
@@ -219,6 +272,11 @@ const SC_CARDS = [
   sc("Armageddon", { type_line: "Sorcery", cmc: 4 }),
   sc("Ravages of War", { type_line: "Sorcery", cmc: 4 }),
   sc("Time Warp", { type_line: "Sorcery", cmc: 5, oracle_text: "Target player takes an extra turn after this one." }),
+  sc("Expropriate", { type_line: "Sorcery", cmc: 9, oracle_text: "Will of the council — Starting with you, each player votes for time or money. For each time vote, take an extra turn after this one. For each money vote, choose a permanent owned by the voter and gain control of it. Exile Expropriate." }),
+  sc("Mox Opal", { type_line: "Legendary Artifact", cmc: 0, game_changer: true }), sc("Sol Ring", { type_line: "Artifact", cmc: 1 }),
+  // as Scryfall had them the morning of 2026-12-14 (before WotC's update): for the dated override
+  sc("Griselbrand", { type_line: "Legendary Creature — Demon", cmc: 8, legalities: { commander: "banned" } }), sc("Biorhythm", { type_line: "Sorcery", cmc: 8, game_changer: true }),
+  sc("Entomb", { type_line: "Instant", cmc: 1 }),
   sc("Perch Protection", { type_line: "Instant", oracle_text: "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)\nCreate four 1/1 white Bird creature tokens with flying." }),
   sc("Ral Zarek", { type_line: "Legendary Planeswalker — Ral", oracle_text: "−7: Flip five coins. Take an extra turn after this one for each coin that comes up heads." }),
   sc("Demonic Tutor", { cmc: 2, game_changer: true, type_line: "Sorcery" }),
@@ -238,7 +296,7 @@ const SC_CARDS = [
 const tag = (id, slug, ids, parents = [], aliases = []) => ({ object: "tag", id, slug, parent_ids: parents, aliases, taggings: ids.map((n) => ({ oracle_id: "o-" + n })) });
 const SC_TAGS = [
   tag("t-mld", "mass-land-denial", ["Armageddon"]), tag("t-mld-child", "mass-land-destruction-sorcery", ["Ravages of War"], ["t-mld"]),
-  tag("t-et", "extra-turn", ["Time Warp", "Perch Protection", "Ral Zarek"]),
+  tag("t-et", "extra-turn", ["Time Warp", "Perch Protection", "Ral Zarek", "Expropriate"]),
   tag("t-tutor", "tutor", []), tag("t-tutor-any", "tutor-any", ["Demonic Tutor", "Diabolic Intent", "Rune-Scarred Demon"], ["t-tutor"]),
   tag("t-tutor-land", "tutor-land", ["Rampant Growth"], ["t-tutor"]), tag("t-seek", "seek", ["Diabolic Intent"], ["t-tutor"], ["tutor-seek"]),
 ];
@@ -256,20 +314,28 @@ const iter = (a) => (async function* () { yield* a; })();
 const built = BD.buildIndex({ cards: iter(SC_CARDS), tags: iter(SC_TAGS), variants: iter(SB_VARIANTS), meta: { oracleCardsDate: "2026-12-08T22:02:03+00:00", oracleTagsDate: "2026-12-08T22:00:31+00:00", spellbookDate: "2026-12-09T02:14:53+00:00", builtAt: "2026-12-09T03:00:00Z" } });
 const withBuilt = (fn) => built.then(fn);
 check("build: flags from Scryfall (GC, banned, restricted, not legal, unreleased, commander)", () => withBuilt((ix) => eq(["Rhystic Study", "Mana Crypt", "Restricted Thing", "Blacker Lotus", "Previewed Card", "Kykar, Wind's Fury"].map((n) => ix.cards[n] & ~F.SPELL), [F.GC, F.BANNED, F.BANNED, F.NOT_LEGAL, 0, F.COMMANDER])));
-check("build: extra turns: Time Warp is the deck's spell; a gift goes to others; a planeswalker's isn't a spell", () => withBuilt((ix) => eq(["Time Warp", "Perch Protection", "Ral Zarek"].map((n) => ix.cards[n]), [F.ET | F.SPELL, F.ET | F.ET_OTHER | F.SPELL, F.ET])));
+check("build: extra turns: Time Warp is the deck's spell; a gift goes to others; a planeswalker's isn't a spell; a vote is the deck's, marked", () => withBuilt((ix) => eq(["Time Warp", "Perch Protection", "Ral Zarek", "Expropriate"].map((n) => ix.cards[n]), [F.ET | F.SPELL, F.ET | F.ET_OTHER | F.SPELL, F.ET, F.ET | F.ET_VOTE | F.SPELL])));
+const builtOverride = BD.buildIndex({ cards: iter(SC_CARDS), tags: iter(SC_TAGS), variants: iter(SB_VARIANTS), meta: { builtAt: "2026-12-14T03:00:00Z" }, override: BD.GC_OVERRIDE_2026_12 });
+check("build: the dated override fixes what Scryfall hasn't caught up on (adds, removes, unbans; a commander again), says which", () => builtOverride.then((ix) => eq(
+  [ix.cards.Griselbrand, ix.cards.Biorhythm & F.GC, ix.cards.Entomb & F.GC, ix.cards["Rhystic Study"], ix.override, ix.gcCategories.Griselbrand, ix.gcCategories.Biorhythm],
+  [F.GC | F.COMMANDER, 0, F.GC, F.GC, { date: "2026-12-14", changed: ["Biorhythm", "Entomb", "Griselbrand"] }, "R", undefined])));
+check("build: no override given: Scryfall's data as it is", () => withBuilt((ix) => eq([ix.cards.Griselbrand, ix.cards.Biorhythm & F.GC, ix.override], [F.BANNED, F.GC, null])));
+check("build: Game Changer categories stored for Game Changers only", () => withBuilt((ix) => eq([ix.gcCategories["Rhystic Study"], ix.gcCategories["Mox Opal"], ix.gcCategories["Demonic Tutor"], ix.gcCategories.Entomb, Object.keys(ix.gcCategories).length], ["R", "F", "T", undefined, 3])));
+check("build: permanent fast mana from the fixed list (Mox Opal), never Sol Ring; counted", () => withBuilt((ix) => eq([ix.cards["Mox Opal"], ix.cards["Sol Ring"], ix.counts.fastMana, ix.counts.extraTurnVote, ix.counts.extraTurnForOthers, ix.rules], [F.GC | F.FAST_MANA, 0, 1, 1, 1, BD.INDEX_RULES])));
 check("build: whose extra turn, by the text", () => eq([
   "Target player takes an extra turn after this one.", "Take an extra turn after this one.\nMiracle {1}{U}", "−7: You take an extra turn after this one.",
   "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)",
   "Will of the council — Starting with you, each player votes for time or money. For each time vote, take an extra turn after this one.",
   "Each opponent takes an extra turn after this one.",
-  // a vote decides it even when the text says "you take" (the opponents choose)
+  // a vote is the deck's (the caster votes first and can always vote time), whatever words follow
   "Will of the council — Starting with you, each player votes for time or money. If time gets more votes, you take an extra turn after this one.",
   "Gift an extra turn (You may promise an opponent a gift as you cast this spell. If you do, they take an extra turn after this one.)\nIf the gift wasn't promised, you take an extra turn after this one.",
   // an order after a comma is the deck's (Emrakul, Sage of Hours); "that player takes" / "target opponent takes" isn't
   "When you cast this spell, take an extra turn after this one.",
   "You gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.",
   "When this creature dies, target opponent takes an extra turn after this one.",
-].map(BD.extraTurnGoesToOthers), [false, false, false, true, true, true, true, true, false, true, true]));
+].map(BD.extraTurnGoesToOthers), [false, false, false, true, false, true, false, true, false, true, true]));
+check("build: a vote, by the text", () => eq(["Will of the council — each player votes for time or money.", "Council's dilemma — each player votes", "Target player takes an extra turn after this one.", "Gift an extra turn"].map(BD.extraTurnIsVote), [true, true, false, false]));
 check("build: tags roll up over child tags (MLD child, tutor family)", () => withBuilt((ix) => eq(["Armageddon", "Ravages of War", "Time Warp"].map((n) => ix.cards[n] & ~F.SPELL), [F.MLD, F.MLD, F.ET])));
 check("build: tutor = tutor family - tutor-land - seek, mana value 3 or less", () => withBuilt((ix) => eq(["Demonic Tutor", "Diabolic Intent", "Rampant Growth", "Rune-Scarred Demon"].map((n) => !!(ix.cards[n] & F.TUTOR)), [true, false, false, false])));
 check("build: tokens, vanguard and digital-only left out; faces map to the card", () => withBuilt((ix) => eq([ix.cards["Some Token"], ix.cards["Vanguard Card"], ix.cards["Astral Only"], ix.faces.fire, ix.faces.ice], [undefined, undefined, undefined, "Fire // Ice", "Fire // Ice"])));
@@ -286,13 +352,13 @@ check("build: results kept (standalone only), dates, data date = oldest source",
 check("build: the built index works in the engine end to end", () => withBuilt((ix) => { const r = BE.estimate({ cards: ["Dramatic Reversal", "Isochron Scepter", "Fire"], commanders: ["Kykar, Wind's Fury"] }, ix); return eq([r.bracket, r.comboCount, r.unknownCards], [4, 1, 0]); }));
 
 // ───────── data: refresh rules on a fake network ─────────
-function fakeNet({ failSpellbook = false, variants = SB_VARIANTS } = {}) {
+function fakeNet({ failSpellbook = false, variants = SB_VARIANTS, cards = SC_CARDS } = {}) {
   const calls = [];
   const gz = (s) => zlib.gzipSync(Buffer.from(s));
   const files = {
     "https://api.scryfall.com/bulk-data/oracle-cards?format=json": JSON.stringify({ updated_at: "2026-12-08T22:02:03+00:00", jsonl_download_uri: "https://data.example/oracle-cards.jsonl.gz" }),
     "https://api.scryfall.com/bulk-data/oracle-tags?format=json": JSON.stringify({ updated_at: "2026-12-08T22:00:31+00:00", jsonl_download_uri: "https://data.example/oracle-tags.jsonl.gz" }),
-    "https://data.example/oracle-cards.jsonl.gz": gz(SC_CARDS.map((c) => JSON.stringify(c)).join("\n")),
+    "https://data.example/oracle-cards.jsonl.gz": gz(cards.map((c) => JSON.stringify(c)).join("\n")),
     "https://data.example/oracle-tags.jsonl.gz": gz(SC_TAGS.map((c) => JSON.stringify(c)).join("\n")),
     [BD.SOURCES.spellbook]: gz(JSON.stringify({ timestamp: "2026-12-09T02:14:53+00:00", version: "7.4.4", variants, aliases: [{ id: "x", variant: null }] })),
   };
@@ -349,6 +415,43 @@ check("port drift: a refresh whose dump tags disagree with our port warns, recor
   return eq([r.ok, /^1 of 4 combos/.test(r.portDrift || ""), st.portDrift === r.portDrift, logs.some((l) => /warning: 1 of 4 combos/.test(l)), !!BD.loadIndex(dir), clean.portDrift, st2.portDrift],
     [true, true, true, true, true, null, null]);
 });
+check("refresh: logs the Game Changer count, a warning unless it is WotC's 59", () => eq([58, 59, 60].map((n) => BD.gameChangerCheck({ gameChangers: n })), [
+  "bracket data: warning: game changers: 58, WotC's list has 59 (Scryfall not caught up, or a newer WotC update: check bridge/bracket-data.js GC_EXPECTED)",
+  "bracket data: game changers: 59",
+  "bracket data: warning: game changers: 60, WotC's list has 59 (Scryfall not caught up, or a newer WotC update: check bridge/bracket-data.js GC_EXPECTED)"]));
+check("refresh: the Game Changer line is in the refresh's log", async () => {
+  const dir = tmpDir(), logs = [];
+  await BD.refresh({ dir, fetch: fakeNet().f, now: () => 1e12, sleep: async () => {}, allowSmall: true, log: (m) => logs.push(m) });
+  return logs.includes("bracket data: warning: game changers: 5, WotC's list has 59 (Scryfall not caught up, or a newer WotC update: check bridge/bracket-data.js GC_EXPECTED)") || logs.join(" | ");
+});
+check("refresh: the override is used while Scryfall disagrees, retires itself once it agrees, and never comes back", async () => {
+  const dir = tmpDir(), logs = [];
+  const stOf = () => JSON.parse(fs.readFileSync(path.join(dir, "refresh-state.json"), "utf8"));
+  const run = (cardsIn, t) => BD.refresh({ dir, force: true, fetch: fakeNet({ cards: cardsIn }).f, now: () => t, sleep: async () => {}, allowSmall: true, log: (m) => logs.push(m) });
+  await run(SC_CARDS, 1e12);
+  const lag = [logs.includes("bracket data: game changers: override in use (3 cards differ from Scryfall: Biorhythm, Entomb, Griselbrand)"), stOf().gcOverrideRetired, !!(BD.loadIndex(dir).cards.Entomb & F.GC)];
+  // Scryfall catches up
+  const caughtUp = SC_CARDS.map((c) => c.name === "Griselbrand" ? { ...c, game_changer: true, legalities: { commander: "legal" } } : c.name === "Biorhythm" ? { ...c, game_changer: false } : c.name === "Entomb" ? { ...c, game_changer: true } : c);
+  await run(caughtUp, 1e12 + 1000);
+  const agreed = [logs.includes("bracket data: game changers: override no longer needed (Scryfall agrees); retired"), stOf().gcOverrideRetired];
+  // a later WotC change (Entomb off the list) read from Scryfall is not overridden
+  const n = logs.length;
+  await run(caughtUp.map((c) => c.name === "Entomb" ? { ...c, game_changer: false } : c), 1e12 + 2000);
+  const later = [!!(BD.loadIndex(dir).cards.Entomb & F.GC), BD.loadIndex(dir).override, logs.slice(n).some((l) => /override/.test(l)), stOf().gcOverrideRetired];
+  return eq([lag, agreed, later], [[true, null, true], [true, "2001-09-09"], [false, null, false, "2001-09-09"]]);
+});
+check("refresh: an index built under older rules is rebuilt now, not after the day", async () => {
+  const dir = tmpDir(), net = fakeNet();
+  await BD.refresh({ dir, fetch: net.f, now: () => 1e12, sleep: async () => {}, allowSmall: true });
+  const stFile = path.join(dir, "refresh-state.json");
+  const st = JSON.parse(fs.readFileSync(stFile, "utf8")), firstRules = st.rules;
+  const same = await BD.refresh({ dir, fetch: net.f, now: () => 1e12 + 1000, sleep: async () => {}, allowSmall: true });
+  fs.writeFileSync(stFile, JSON.stringify({ ...st, rules: BD.INDEX_RULES - 1 }));
+  const older = await BD.refresh({ dir, fetch: net.f, now: () => 1e12 + 2000, sleep: async () => {}, allowSmall: true });
+  delete st.rules; fs.writeFileSync(stFile, JSON.stringify(st));
+  const none = await BD.refresh({ dir, fetch: net.f, now: () => 1e12 + 3000, sleep: async () => {}, allowSmall: true });
+  return eq([firstRules, same.skipped, older.ok && !older.skipped, none.ok && !none.skipped, JSON.parse(fs.readFileSync(stFile, "utf8")).rules], [BD.INDEX_RULES, "fresh", true, true, BD.INDEX_RULES]);
+});
 check("refresh: a short download is refused (too few cards)", async () => {
   const dir = tmpDir();
   const r = await BD.refresh({ dir, fetch: fakeNet().f, now: () => 1e12, sleep: async () => {} });
@@ -375,14 +478,15 @@ async function live() {
     const ms = Number(process.hrtime.bigint() - t) / 1e6;
     console.log(`live: ${f}: bracket ${r.label} (${r.spellbookTag}), ${r.comboCount} combos, ${r.unknownCards} unknown, ${ms.toFixed(1)} ms; ${r.reasons.filter((x) => !x.info).map((x) => x.kind).join(", ") || "no triggers"}`);
   }
-  check("live: the GC set is Scryfall's (53 on 2026-12-08, 40-80 accepted)", () => ix.counts.gameChangers >= 40 && ix.counts.gameChangers <= 80 ? true : `${ix.counts.gameChangers}`);
-  // the user's current Kykar build's flagged cards (2026-12-09; decks/kykar_winds_fury.json is an older list)
-  const kykar = { commanders: ["Kykar, Wind's Fury"], cards: ["Enlightened Tutor", "Gamble", "Rhystic Study", "Time Warp", "Temporal Mastery",
-    "Perch Protection", "Expropriate", "Arcane Bombardment", "Sol Ring", { name: "Island", count: 20 }, { name: "Plains", count: 10 }, { name: "Mountain", count: 10 }] };
+  check("live: the GC set is Scryfall's (59 on 2026-12-14, 40-80 accepted)", () => ix.counts.gameChangers >= 40 && ix.counts.gameChangers <= 80 ? true : `${ix.counts.gameChangers}`);
+  // a Kykar list of 2026-12-14 (tests/fixtures/bracket/kykar-flow-2026-12-14.txt): one vote extra turn (Expropriate),
+  // Arcane Bombardment and four recur sources: WotC's update makes it 4
+  const kykar = BE.parseDeckText(fs.readFileSync(path.join(__dirname, "fixtures", "bracket", "kykar-flow-2026-12-14.txt"), "utf8"));
   const kr = BE.estimate(kykar, ix);
-  console.log(`live: Kykar (current build's flagged cards): bracket ${kr.label}, Spellbook ${kr.spellbookTag}\n${kr.reasons.map((x) => `    ${x.warning ? "!" : x.info ? "i" : "-"} ${x.kind}: ${x.detail} — ${x.cards.join(", ")}`).join("\n")}`);
-  check("live: Kykar build reads 3 with the chain warning, gift/vote cards not its own", () => eq([kr.bracket, !!reason(kr, "extraTurnChain"), (reason(kr, "extraTurns") || {}).cards, ((reason(kr, "extraTurnsForOthers") || {}).cards || []).sort()],
-    [3, true, ["Time Warp", "Temporal Mastery"], ["Expropriate", "Perch Protection"]]));
+  console.log(`live: Kykar Flow: bracket ${kr.label}, Spellbook ${kr.spellbookTag}\n${kr.reasons.map((x) => `    ${x.info ? "i" : "-"} ${x.kind}: ${x.detail} — ${x.cards.join(", ")}`).join("\n")}`);
+  if (!ix.rules || ix.rules < BD.INDEX_RULES) console.log("skip live Kykar: the index was built under older rules (no vote flag); the next refresh rebuilds it");
+  else check("live: Kykar Flow reads 4 from Expropriate with Arcane Bombardment and the recur sources", () => eq([kr.bracket, (reason(kr, "extraTurnChain") || {}).detail, (reason(kr, "extraTurnsForOthers") || {}).cards],
+    [4, "extra turns recurred: Expropriate with Arcane Bombardment, Jin-Gitaxias, Reiterate, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred)", ["Perch Protection"]]));
   check("live: Thassa's Oracle + Demonic Consultation reads 4", () => eq(BE.estimate({ cards: ["Thassa's Oracle", "Demonic Consultation", "Island"], commanders: [] }, ix).bracket, 4));
 }
 

@@ -1,0 +1,2309 @@
+[
+ {
+  "name": "index with the 2026-12 override: what it changed",
+  "result": {
+   "date": "2026-12-14",
+   "changed": [
+    "Biorhythm",
+    "Sylvan Primordial"
+   ]
+  }
+ },
+ {
+  "name": "estimate with the override: Biorhythm and Sylvan Primordial",
+  "result": {
+   "bracket": 3,
+   "orLower": false,
+   "label": "3 (Clash)",
+   "floor": 3,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 3,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Sylvan Primordial"
+     ],
+     "shown": [
+      "Sylvan Primordial (Resource Advantage)"
+     ],
+     "detail": "1 Game Changer (bracket 3 allows up to 3)",
+     "bracket": 3
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": null,
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "index: card flags",
+  "result": [
+   [
+    "Ancient Tomb",
+    1025
+   ],
+   [
+    "Armageddon",
+    258
+   ],
+   [
+    "Biorhythm",
+    257
+   ],
+   [
+    "Chrome Mox",
+    1025
+   ],
+   [
+    "Counterspell",
+    256
+   ],
+   [
+    "Cyclonic Rift",
+    257
+   ],
+   [
+    "Demonic Tutor",
+    321
+   ],
+   [
+    "Diabolic Tutor",
+    256
+   ],
+   [
+    "Enlightened Tutor",
+    321
+   ],
+   [
+    "Entomb",
+    321
+   ],
+   [
+    "Expropriate",
+    772
+   ],
+   [
+    "Gamble",
+    321
+   ],
+   [
+    "Griselbrand",
+    33
+   ],
+   [
+    "Jin-Gitaxias, Progress Tyrant",
+    32
+   ],
+   [
+    "Kykar, Wind's Fury",
+    32
+   ],
+   [
+    "Magosi, the Waterveil",
+    4
+   ],
+   [
+    "Mana Crypt",
+    8
+   ],
+   [
+    "Mana Drain",
+    257
+   ],
+   [
+    "Mana Vault",
+    1025
+   ],
+   [
+    "Mizzix's Mastery",
+    256
+   ],
+   [
+    "Mox Amber",
+    1025
+   ],
+   [
+    "Mox Opal",
+    1025
+   ],
+   [
+    "Mystical Tutor",
+    321
+   ],
+   [
+    "Narset, Enlightened Exile",
+    32
+   ],
+   [
+    "Niv-Mizzet, Parun",
+    32
+   ],
+   [
+    "Perch Protection",
+    388
+   ],
+   [
+    "Plea for Power",
+    772
+   ],
+   [
+    "Ral Zarek",
+    4
+   ],
+   [
+    "Reiterate",
+    256
+   ],
+   [
+    "Rhystic Study",
+    1
+   ],
+   [
+    "Sage of Hours",
+    4
+   ],
+   [
+    "Smothering Tithe",
+    1
+   ],
+   [
+    "Sylvan Primordial",
+    8
+   ],
+   [
+    "Temporal Manipulation",
+    260
+   ],
+   [
+    "The One Ring",
+    1
+   ],
+   [
+    "Time Warp",
+    260
+   ],
+   [
+    "Timesifter",
+    132
+   ]
+  ]
+ },
+ {
+  "name": "index: counts",
+  "result": {
+   "cards": 63,
+   "names": 63,
+   "gameChangers": 17,
+   "fastMana": 5,
+   "massLandDenial": 1,
+   "extraTurn": 9,
+   "extraTurnForOthers": 2,
+   "extraTurnVote": 2,
+   "banned": 2,
+   "notLegal": 0,
+   "tutor": 5,
+   "combos": 10,
+   "variants": 10,
+   "kept": 10,
+   "skippedTemplate": 0,
+   "skippedStatus": 0,
+   "unknownCard": 0,
+   "inferredInaccurate": 0,
+   "tagMismatch": 1,
+   "tagMatch": 9
+  }
+ },
+ {
+  "name": "extraTurnGoesToOthers",
+  "result": [
+   [
+    "Will of the council — Starting with you,",
+    false
+   ],
+   [
+    "Target player takes an extra turn after ",
+    false
+   ],
+   [
+    "Gift an extra turn (... they take an ext",
+    true
+   ],
+   [
+    "Each opponent takes an extra turn after ",
+    true
+   ]
+  ]
+ },
+ {
+  "name": "estimate: nothing flagged",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "E",
+   "spellbookBracket": 1,
+   "officialFloor": 1,
+   "reasons": [],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: GC 1",
+  "result": {
+   "bracket": 3,
+   "orLower": false,
+   "label": "3 (Clash)",
+   "floor": 3,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 3,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)"
+     ],
+     "detail": "1 Game Changer (bracket 3 allows up to 3)",
+     "bracket": 3
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: GC 3",
+  "result": {
+   "bracket": 3,
+   "orLower": false,
+   "label": "3 (Clash)",
+   "floor": 3,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 3,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)"
+     ],
+     "detail": "3 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 3
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: GC 4",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift",
+      "The One Ring"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)",
+      "The One Ring (Resource Advantage)"
+     ],
+     "detail": "4 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: GC 6",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift",
+      "The One Ring",
+      "Demonic Tutor",
+      "Mystical Tutor"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)",
+      "The One Ring (Resource Advantage)",
+      "Demonic Tutor (Tutor)",
+      "Mystical Tutor (Tutor)"
+     ],
+     "detail": "6 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 4
+    },
+    {
+     "kind": "tutors",
+     "cards": [
+      "Demonic Tutor",
+      "Mystical Tutor"
+     ],
+     "detail": "2 tutors (no longer limit a bracket since 2025-10-21)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: GC 7",
+  "result": {
+   "bracket": 5,
+   "orLower": false,
+   "label": "5 (Unlimited)",
+   "floor": 5,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 5,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift",
+      "The One Ring",
+      "Demonic Tutor",
+      "Mystical Tutor",
+      "Enlightened Tutor"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)",
+      "The One Ring (Resource Advantage)",
+      "Demonic Tutor (Tutor)",
+      "Mystical Tutor (Tutor)",
+      "Enlightened Tutor (Tutor)"
+     ],
+     "detail": "7 Game Changers (bracket 4 allows up to 6)",
+     "bracket": 5
+    },
+    {
+     "kind": "tutors",
+     "cards": [
+      "Demonic Tutor",
+      "Mystical Tutor",
+      "Enlightened Tutor"
+     ],
+     "detail": "3 tutors (no longer limit a bracket since 2025-10-21)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: GC: 4 copies of one",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)"
+     ],
+     "detail": "4 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast mana 1 (G 1)",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mox Opal"
+     ],
+     "shown": [
+      "Mox Opal (Permanent Fast Mana)"
+     ],
+     "detail": "1 Game Changer (bracket 3 allows up to 3)",
+     "bracket": 3
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Mox Opal"
+     ],
+     "detail": "1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast mana 1 + GC 2 (G 3)",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mox Opal",
+      "Rhystic Study",
+      "Smothering Tithe"
+     ],
+     "shown": [
+      "Mox Opal (Permanent Fast Mana)",
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)"
+     ],
+     "detail": "3 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 3
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Mox Opal"
+     ],
+     "detail": "1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast mana 3 (G 3)",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Chrome Mox"
+     ],
+     "shown": [
+      "Mox Opal (Permanent Fast Mana)",
+      "Mox Amber (Permanent Fast Mana)",
+      "Chrome Mox (Permanent Fast Mana)"
+     ],
+     "detail": "3 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 3
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Chrome Mox"
+     ],
+     "detail": "3 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast mana 4 (G 4)",
+  "result": {
+   "bracket": 5,
+   "orLower": false,
+   "label": "5 (Unlimited)",
+   "floor": 5,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 5,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Chrome Mox",
+      "Mana Vault"
+     ],
+     "shown": [
+      "Mox Opal (Permanent Fast Mana)",
+      "Mox Amber (Permanent Fast Mana)",
+      "Chrome Mox (Permanent Fast Mana)",
+      "Mana Vault (Permanent Fast Mana)"
+     ],
+     "detail": "4 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 4
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Chrome Mox",
+      "Mana Vault"
+     ],
+     "detail": "4 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 5
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast mana 3 + GC 3 (G 6)",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Chrome Mox",
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift"
+     ],
+     "shown": [
+      "Mox Opal (Permanent Fast Mana)",
+      "Mox Amber (Permanent Fast Mana)",
+      "Chrome Mox (Permanent Fast Mana)",
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)"
+     ],
+     "detail": "6 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 4
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Chrome Mox"
+     ],
+     "detail": "3 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast mana 2 + GC 5 (G 7)",
+  "result": {
+   "bracket": 5,
+   "orLower": false,
+   "label": "5 (Unlimited)",
+   "floor": 5,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 5,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber",
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift",
+      "The One Ring",
+      "Demonic Tutor"
+     ],
+     "shown": [
+      "Mox Opal (Permanent Fast Mana)",
+      "Mox Amber (Permanent Fast Mana)",
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)",
+      "The One Ring (Resource Advantage)",
+      "Demonic Tutor (Tutor)"
+     ],
+     "detail": "7 Game Changers (bracket 4 allows up to 6)",
+     "bracket": 5
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Mox Opal",
+      "Mox Amber"
+     ],
+     "detail": "2 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 4
+    },
+    {
+     "kind": "tutors",
+     "cards": [
+      "Demonic Tutor"
+     ],
+     "detail": "1 tutor (no longer limit a bracket since 2025-10-21)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Ancient Tomb (fast-mana land)",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Ancient Tomb"
+     ],
+     "shown": [
+      "Ancient Tomb (Permanent Fast Mana)"
+     ],
+     "detail": "1 Game Changer (bracket 3 allows up to 3)",
+     "bracket": 3
+    },
+    {
+     "kind": "fastMana",
+     "cards": [
+      "Ancient Tomb"
+     ],
+     "detail": "1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Sol Ring only",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "E",
+   "spellbookBracket": 1,
+   "officialFloor": 1,
+   "reasons": [],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Mana Drain, Entomb, Griselbrand (new GCs)",
+  "result": {
+   "bracket": 3,
+   "orLower": false,
+   "label": "3 (Clash)",
+   "floor": 3,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 3,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Mana Drain",
+      "Entomb",
+      "Griselbrand"
+     ],
+     "shown": [
+      "Mana Drain (Resource Advantage)",
+      "Entomb (Tutor)",
+      "Griselbrand (Resource Advantage)"
+     ],
+     "detail": "3 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 3
+    },
+    {
+     "kind": "tutors",
+     "cards": [
+      "Entomb"
+     ],
+     "detail": "1 tutor (no longer limit a bracket since 2025-10-21)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: mass land denial card",
+  "result": {
+   "bracket": 5,
+   "orLower": false,
+   "label": "5 (Unlimited)",
+   "floor": 5,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 5,
+   "reasons": [
+    {
+     "kind": "massLandDenial",
+     "cards": [
+      "Armageddon"
+     ],
+     "detail": "mass land denial (bracket 5 only)",
+     "bracket": 5
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: mass land denial combo",
+  "result": {
+   "bracket": 5,
+   "orLower": false,
+   "label": "5 (Unlimited)",
+   "floor": 5,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 5,
+   "reasons": [
+    {
+     "kind": "massLandDenialCombo",
+     "cards": [
+      "Strip Mine",
+      "Crucible of Worlds"
+     ],
+     "comboId": "mldcombo",
+     "detail": "mass land denial combo (bracket 5 only): a combo (mana value needed 9)",
+     "bracket": 5
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: one extra-turn card",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: two extra-turn cards",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp",
+      "Temporal Manipulation"
+     ],
+     "detail": "2 extra-turn cards (brackets 1-3 allow one)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: an extra-turn planeswalker",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurnsUnlikely",
+     "cards": [
+      "Ral Zarek"
+     ],
+     "detail": "extra turns only from a planeswalker's ultimate: not counted",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: extra turn + Arcane Bombardment",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnChain",
+     "cards": [
+      "Time Warp",
+      "Arcane Bombardment"
+     ],
+     "detail": "extra turns recurred: Time Warp with Arcane Bombardment (brackets 1-3 allow one extra turn, not recurred)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: extra-turn planeswalker + Arcane Bombardment",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurnsUnlikely",
+     "cards": [
+      "Ral Zarek"
+     ],
+     "detail": "extra turns only from a planeswalker's ultimate: not counted",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: extra turn + 1 recur source",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: extra turn + 2 recur sources",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnChain",
+     "cards": [
+      "Time Warp",
+      "Reiterate",
+      "Snapcaster Mage"
+     ],
+     "detail": "extra turns recurred: Time Warp with Reiterate, Snapcaster Mage (brackets 1-3 allow one extra turn, not recurred)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: extra turn + Mizzix's Mastery + Stormchaser's Talent",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Temporal Manipulation"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnChain",
+     "cards": [
+      "Temporal Manipulation",
+      "Mizzix's Mastery",
+      "Stormchaser's Talent"
+     ],
+     "detail": "extra turns recurred: Temporal Manipulation with Mizzix's Mastery, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: recur sources alone",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "E",
+   "spellbookBracket": 1,
+   "officialFloor": 1,
+   "reasons": [],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Bombardment alone",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "E",
+   "spellbookBracket": 1,
+   "officialFloor": 1,
+   "reasons": [],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: gift alone",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurnsForOthers",
+     "cards": [
+      "Perch Protection"
+     ],
+     "detail": "extra turns that go to someone else (a gift, or a turn only an opponent takes): not this deck's",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: gift + Bombardment",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurnsForOthers",
+     "cards": [
+      "Perch Protection"
+     ],
+     "detail": "extra turns that go to someone else (a gift, or a turn only an opponent takes): not this deck's",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Timesifter",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurnsForOthers",
+     "cards": [
+      "Timesifter"
+     ],
+     "detail": "extra turns that go to someone else (a gift, or a turn only an opponent takes): not this deck's",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: vote alone (Expropriate)",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Expropriate"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one; a vote's extra turn is the caster's)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: two votes",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Expropriate",
+      "Plea for Power"
+     ],
+     "detail": "2 extra-turn cards (brackets 1-3 allow one; a vote's extra turn is the caster's)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Kykar-like: GC 3, Expropriate, Perch, Bombardment, 4 recur sources",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "P",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Enlightened Tutor",
+      "Gamble",
+      "Rhystic Study"
+     ],
+     "shown": [
+      "Enlightened Tutor (Tutor)",
+      "Gamble (Tutor)",
+      "Rhystic Study (Resource Advantage)"
+     ],
+     "detail": "3 Game Changers (bracket 3 allows up to 3)",
+     "bracket": 3
+    },
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Expropriate"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one; a vote's extra turn is the caster's)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnChain",
+     "cards": [
+      "Expropriate",
+      "Arcane Bombardment",
+      "Reiterate",
+      "Jin-Gitaxias, Progress Tyrant",
+      "Snapcaster Mage",
+      "Stormchaser's Talent"
+     ],
+     "detail": "extra turns recurred: Expropriate with Arcane Bombardment, Reiterate, Jin-Gitaxias, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred)",
+     "bracket": 4
+    },
+    {
+     "kind": "extraTurnsForOthers",
+     "cards": [
+      "Perch Protection"
+     ],
+     "detail": "extra turns that go to someone else (a gift, or a turn only an opponent takes): not this deck's",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "tutors",
+     "cards": [
+      "Enlightened Tutor",
+      "Gamble"
+     ],
+     "detail": "2 tutors (no longer limit a bracket since 2025-10-21)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: fast two-card combo",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Dramatic Reversal",
+      "Isochron Scepter"
+     ],
+     "comboId": "fast",
+     "detail": "two-card combo: Infinite colored mana (mana value needed 4)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: mid two-card combo",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "P",
+   "spellbookTag": "P",
+   "spellbookBracket": 3,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Peregrine Drake",
+      "Deadeye Navigator"
+     ],
+     "comboId": "mid",
+     "detail": "two-card combo: Infinite colored mana (mana value needed 5); Spellbook says Powerful, WotC allows two-card combos from bracket 4",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: slow two-card combo",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "C",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Exquisite Blood",
+      "Sanguine Bond"
+     ],
+     "comboId": "slow",
+     "detail": "two-card combo: Infinite damage (mana value needed 7); Spellbook says Core, WotC allows two-card combos from bracket 4",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: lock two-card combo",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "S",
+   "spellbookTag": "S",
+   "spellbookBracket": 3,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "lockCombo",
+     "cards": [
+      "Knowledge Pool",
+      "Mindslaver"
+     ],
+     "comboId": "lock",
+     "detail": "two-card lock: a combo (mana value needed 9)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: infinite turns combo",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurnCombo",
+     "cards": [
+      "Time Sieve",
+      "Thopter Assembly"
+     ],
+     "comboId": "turns",
+     "detail": "combo: Infinite turns (mana value needed 9)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: notable (arguably two-card)",
+  "result": {
+   "bracket": 3,
+   "orLower": false,
+   "label": "3 (Clash)",
+   "floor": 3,
+   "tag": "S",
+   "spellbookTag": "S",
+   "spellbookBracket": 3,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Ad Nauseam",
+      "Angel's Grace"
+     ],
+     "comboId": "notable",
+     "detail": "arguably two-card combo: Infinite damage (mana value needed 3)",
+     "bracket": 3
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: borderline fast two-card",
+  "result": {
+   "bracket": 3,
+   "orLower": false,
+   "label": "3 (Clash)",
+   "floor": 3,
+   "tag": "S",
+   "spellbookTag": "S",
+   "spellbookBracket": 3,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Bloom Tender",
+      "Freed from the Real"
+     ],
+     "comboId": "borderline",
+     "detail": "arguably two-card combo: a combo (mana value needed 2)",
+     "bracket": 3
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Niv combo, Niv commander",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Niv-Mizzet, Parun",
+      "Curiosity"
+     ],
+     "comboId": "niv",
+     "detail": "two-card combo: Infinite damage (mana value needed 4)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Niv combo, Niv in the 99",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "E",
+   "spellbookBracket": 1,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "needsCommander",
+     "cards": [
+      "Niv-Mizzet, Parun"
+     ],
+     "detail": "1 combo left out: they need a card as the commander that isn't",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: three-card combo, commander Kykar",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "R",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "twoCardCombo",
+     "cards": [
+      "Kykar, Wind's Fury",
+      "Basalt Monolith",
+      "Rings of Brighthearth"
+     ],
+     "comboId": "three",
+     "detail": "two-card combo: Infinite colored mana (mana value needed 4)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 1,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: banned card",
+  "result": {
+   "bracket": null,
+   "orLower": false,
+   "label": "not Commander-legal",
+   "floor": null,
+   "tag": "B",
+   "spellbookTag": "B",
+   "spellbookBracket": null,
+   "officialFloor": 1,
+   "bracketIfLegal": 2,
+   "reasons": [
+    {
+     "kind": "banned",
+     "cards": [
+      "Mana Crypt"
+     ],
+     "detail": "1 card banned in Commander",
+     "bracket": null
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: banned card + GC 7",
+  "result": {
+   "bracket": null,
+   "orLower": false,
+   "label": "not Commander-legal",
+   "floor": null,
+   "tag": "B",
+   "spellbookTag": "B",
+   "spellbookBracket": null,
+   "officialFloor": 5,
+   "bracketIfLegal": 5,
+   "reasons": [
+    {
+     "kind": "banned",
+     "cards": [
+      "Mana Crypt"
+     ],
+     "detail": "1 card banned in Commander",
+     "bracket": null
+    },
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Rhystic Study",
+      "Smothering Tithe",
+      "Cyclonic Rift",
+      "The One Ring",
+      "Demonic Tutor",
+      "Mystical Tutor",
+      "Enlightened Tutor"
+     ],
+     "shown": [
+      "Rhystic Study (Resource Advantage)",
+      "Smothering Tithe (Resource Advantage)",
+      "Cyclonic Rift (Disruption)",
+      "The One Ring (Resource Advantage)",
+      "Demonic Tutor (Tutor)",
+      "Mystical Tutor (Tutor)",
+      "Enlightened Tutor (Tutor)"
+     ],
+     "detail": "7 Game Changers (bracket 4 allows up to 6)",
+     "bracket": 5
+    },
+    {
+     "kind": "tutors",
+     "cards": [
+      "Demonic Tutor",
+      "Mystical Tutor",
+      "Enlightened Tutor"
+     ],
+     "detail": "3 tutors (no longer limit a bracket since 2025-10-21)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: banned card + Armageddon",
+  "result": {
+   "bracket": null,
+   "orLower": false,
+   "label": "not Commander-legal",
+   "floor": null,
+   "tag": "B",
+   "spellbookTag": "B",
+   "spellbookBracket": null,
+   "officialFloor": 5,
+   "bracketIfLegal": 5,
+   "reasons": [
+    {
+     "kind": "banned",
+     "cards": [
+      "Mana Crypt"
+     ],
+     "detail": "1 card banned in Commander",
+     "bracket": null
+    },
+    {
+     "kind": "massLandDenial",
+     "cards": [
+      "Armageddon"
+     ],
+     "detail": "mass land denial (bracket 5 only)",
+     "bracket": 5
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: commander Narset + one extra turn",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnChain",
+     "cards": [
+      "Time Warp",
+      "Narset, Enlightened Exile"
+     ],
+     "detail": "extra turns recurred: Time Warp with Narset (brackets 1-3 allow one extra turn, not recurred)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: a repeating extra-turn permanent (Sage of Hours)",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Sage of Hours"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnRepeat",
+     "cards": [
+      "Sage of Hours"
+     ],
+     "detail": "Sage of Hours gives extra turns again and again on its own (brackets 1-3 allow one extra turn)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: a one-shot extra-turn land (Magosi)",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "C",
+   "spellbookBracket": 2,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Magosi, the Waterveil"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Ral Zarek + Time Warp (an ultimate doesn't count)",
+  "result": {
+   "bracket": 2,
+   "orLower": true,
+   "label": "2 or lower",
+   "floor": 1,
+   "tag": "E",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 1,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Time Warp"
+     ],
+     "detail": "1 extra-turn card (brackets 1-3 allow one)",
+     "bracket": null,
+     "info": true
+    },
+    {
+     "kind": "extraTurnsUnlikely",
+     "cards": [
+      "Ral Zarek"
+     ],
+     "detail": "extra turns only from a planeswalker's ultimate: not counted",
+     "bracket": null,
+     "info": true
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Magosi + Time Warp",
+  "result": {
+   "bracket": 4,
+   "orLower": false,
+   "label": "4 (High Power)",
+   "floor": 4,
+   "tag": "E",
+   "spellbookTag": "R",
+   "spellbookBracket": 4,
+   "officialFloor": 4,
+   "reasons": [
+    {
+     "kind": "extraTurns",
+     "cards": [
+      "Magosi, the Waterveil",
+      "Time Warp"
+     ],
+     "detail": "2 extra-turn cards (brackets 1-3 allow one)",
+     "bracket": 4
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "estimate: Biorhythm and Sylvan Primordial as the bulk data has them",
+  "result": {
+   "bracket": null,
+   "orLower": false,
+   "label": "not Commander-legal",
+   "floor": null,
+   "tag": "B",
+   "spellbookTag": "B",
+   "spellbookBracket": null,
+   "officialFloor": 3,
+   "bracketIfLegal": 3,
+   "reasons": [
+    {
+     "kind": "banned",
+     "cards": [
+      "Sylvan Primordial"
+     ],
+     "detail": "1 card banned in Commander",
+     "bracket": null
+    },
+    {
+     "kind": "gameChanger",
+     "cards": [
+      "Biorhythm"
+     ],
+     "shown": [
+      "Biorhythm"
+     ],
+     "detail": "1 Game Changer (bracket 3 allows up to 3)",
+     "bracket": 3
+    }
+   ],
+   "comboCount": 0,
+   "dataDate": "2026-12-14",
+   "unknownCards": 0
+  }
+ },
+ {
+  "name": "deckBracket: nothing flagged",
+  "result": {
+   "bracket": 2,
+   "label": "2 or lower",
+   "orLower": true,
+   "floor": 1,
+   "top": [],
+   "short": "PC 2 or lower",
+   "flag": false,
+   "tip": "PC bracket 2 or lower: worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n- nothing in the list raises it\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 2 or lower (nothing in the list raises it). (mtg bracket: every reason)",
+   "alarm": null,
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: GC 3",
+  "result": {
+   "bracket": 3,
+   "label": "3 (Clash)",
+   "orLower": false,
+   "floor": 3,
+   "top": [
+    "3 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption)"
+   ],
+   "short": "PC 3",
+   "flag": false,
+   "tip": "PC bracket 3 (Clash): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n- 3 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption)\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 3: 3 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption). (mtg bracket: every reason)",
+   "alarm": null,
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: GC 4",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "4 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage)"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- 4 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage)\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: 4 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage). (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: 4 Game Changers (bracket 3 allows up to 3): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage).",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: GC 7",
+  "result": {
+   "bracket": 5,
+   "label": "5 (Unlimited)",
+   "orLower": false,
+   "floor": 5,
+   "top": [
+    "7 Game Changers (bracket 4 allows up to 6): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage), Demonic Tutor (Tutor), Mystical Tutor (Tutor), and 1 more"
+   ],
+   "short": "PC 5 !",
+   "flag": true,
+   "tip": "PC bracket 5 (Unlimited): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- 7 Game Changers (bracket 4 allows up to 6): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage), Demonic Tutor (Tutor), Mystical Tutor (Tutor), and 1 more\n- 3 tutors (no longer limit a bracket since 2025-10-21): Demonic Tutor, Mystical Tutor, Enlightened Tutor\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 5: 7 Game Changers (bracket 4 allows up to 6): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage), Demonic Tutor (Tutor), Mystical Tutor (Tutor), and 1 more. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 5 on the host's PC: 7 Game Changers (bracket 4 allows up to 6): Rhystic Study (Resource Advantage), Smothering Tithe (Resource Advantage), Cyclonic Rift (Disruption), The One Ring (Resource Advantage), Demonic Tutor (Tutor), Mystical Tutor (Tutor), and 1 more.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: fast mana 1 (G 1)",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3): Mox Opal",
+    "1 Game Changer (bracket 3 allows up to 3): Mox Opal (Permanent Fast Mana)"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- 1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3): Mox Opal\n- 1 Game Changer (bracket 3 allows up to 3): Mox Opal (Permanent Fast Mana)\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: 1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3): Mox Opal. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: 1 permanent fast mana Game Changer (bracket 3 allows none, bracket 4 up to 3): Mox Opal.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: fast mana 4 (G 4)",
+  "result": {
+   "bracket": 5,
+   "label": "5 (Unlimited)",
+   "orLower": false,
+   "floor": 5,
+   "top": [
+    "4 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3): Mox Opal, Mox Amber, Chrome Mox, Mana Vault",
+    "4 Game Changers (bracket 3 allows up to 3): Mox Opal (Permanent Fast Mana), Mox Amber (Permanent Fast Mana), Chrome Mox (Permanent Fast Mana), Mana Vault (Permanent Fast Mana)"
+   ],
+   "short": "PC 5 !",
+   "flag": true,
+   "tip": "PC bracket 5 (Unlimited): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- 4 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3): Mox Opal, Mox Amber, Chrome Mox, Mana Vault\n- 4 Game Changers (bracket 3 allows up to 3): Mox Opal (Permanent Fast Mana), Mox Amber (Permanent Fast Mana), Chrome Mox (Permanent Fast Mana), Mana Vault (Permanent Fast Mana)\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 5: 4 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3): Mox Opal, Mox Amber, Chrome Mox, Mana Vault. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 5 on the host's PC: 4 permanent fast mana Game Changers (bracket 3 allows none, bracket 4 up to 3): Mox Opal, Mox Amber, Chrome Mox, Mana Vault.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: mass land denial card",
+  "result": {
+   "bracket": 5,
+   "label": "5 (Unlimited)",
+   "orLower": false,
+   "floor": 5,
+   "top": [
+    "mass land denial (bracket 5 only): Armageddon"
+   ],
+   "short": "PC 5 !",
+   "flag": true,
+   "tip": "PC bracket 5 (Unlimited): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- mass land denial (bracket 5 only): Armageddon\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 5: mass land denial (bracket 5 only): Armageddon. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 5 on the host's PC: mass land denial (bracket 5 only): Armageddon.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: one extra-turn card",
+  "result": {
+   "bracket": 2,
+   "label": "2 or lower",
+   "orLower": true,
+   "floor": 1,
+   "top": [],
+   "short": "PC 2 or lower",
+   "flag": false,
+   "tip": "PC bracket 2 or lower: worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n- 1 extra-turn card (brackets 1-3 allow one): Time Warp\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 2 or lower (nothing in the list raises it). (mtg bracket: every reason)",
+   "alarm": null,
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: two extra-turn cards",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "2 extra-turn cards (brackets 1-3 allow one): Time Warp, Temporal Manipulation"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- 2 extra-turn cards (brackets 1-3 allow one): Time Warp, Temporal Manipulation\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: 2 extra-turn cards (brackets 1-3 allow one): Time Warp, Temporal Manipulation. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: 2 extra-turn cards (brackets 1-3 allow one): Time Warp, Temporal Manipulation.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: Kykar-like: GC 3, Expropriate, Perch, Bombardment, 4 recur sources",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "extra turns recurred: Expropriate with Arcane Bombardment, Reiterate, Jin-Gitaxias, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred)",
+    "3 Game Changers (bracket 3 allows up to 3): Enlightened Tutor (Tutor), Gamble (Tutor), Rhystic Study (Resource Advantage)"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- extra turns recurred: Expropriate with Arcane Bombardment, Reiterate, Jin-Gitaxias, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred)\n- 3 Game Changers (bracket 3 allows up to 3): Enlightened Tutor (Tutor), Gamble (Tutor), Rhystic Study (Resource Advantage)\n- 1 extra-turn card (brackets 1-3 allow one; a vote's extra turn is the caster's): Expropriate\n- extra turns that go to someone else (a gift, or a turn only an opponent takes): not this deck's: Perch Protection\n- 2 tutors (no longer limit a bracket since 2025-10-21): Enlightened Tutor, Gamble\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: extra turns recurred: Expropriate with Arcane Bombardment, Reiterate, Jin-Gitaxias, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred). (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: extra turns recurred: Expropriate with Arcane Bombardment, Reiterate, Jin-Gitaxias, Snapcaster Mage, Stormchaser's Talent (brackets 1-3 allow one extra turn, not recurred).",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: slow two-card combo",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "two-card combo: Infinite damage (mana value needed 7); Spellbook says Core, WotC allows two-card combos from bracket 4: Exquisite Blood, Sanguine Bond"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- two-card combo: Infinite damage (mana value needed 7); Spellbook says Core, WotC allows two-card combos from bracket 4: Exquisite Blood, Sanguine Bond\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: two-card combo: Infinite damage (mana value needed 7); Spellbook says Core, WotC allows two-card combos from bracket 4: Exquisite Blood, Sanguine Bond. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: two-card combo: Infinite damage (mana value needed 7); Spellbook says Core, WotC allows two-card combos from bracket 4: Exquisite Blood, Sanguine Bond.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: lock two-card combo",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "two-card lock: a combo (mana value needed 9): Knowledge Pool, Mindslaver"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- two-card lock: a combo (mana value needed 9): Knowledge Pool, Mindslaver\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: two-card lock: a combo (mana value needed 9): Knowledge Pool, Mindslaver. (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: two-card lock: a combo (mana value needed 9): Knowledge Pool, Mindslaver.",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: banned card",
+  "result": {
+   "bracket": null,
+   "label": "not Commander-legal",
+   "orLower": false,
+   "floor": null,
+   "top": [],
+   "short": "PC not legal",
+   "flag": false,
+   "tip": "PC bracket not Commander-legal: worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n- 1 card banned in Commander: Mana Crypt\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket: not Commander-legal: 1 card banned in Commander: Mana Crypt; without it: bracket 2. (mtg bracket: every reason)",
+   "alarm": null,
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: a repeating extra-turn permanent (Sage of Hours)",
+  "result": {
+   "bracket": 4,
+   "label": "4 (High Power)",
+   "orLower": false,
+   "floor": 4,
+   "top": [
+    "Sage of Hours gives extra turns again and again on its own (brackets 1-3 allow one extra turn)"
+   ],
+   "short": "PC 4 !",
+   "flag": true,
+   "tip": "PC bracket 4 (High Power): worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n! Moxfield says 3, below what the cards allow.\n- Sage of Hours gives extra turns again and again on its own (brackets 1-3 allow one extra turn)\n- 1 extra-turn card (brackets 1-3 allow one): Sage of Hours\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 4: Sage of Hours gives extra turns again and again on its own (brackets 1-3 allow one extra turn). (mtg bracket: every reason)",
+   "alarm": "Moxfield says 3, but the cards make it at least 4 on the host's PC: Sage of Hours gives extra turns again and again on its own (brackets 1-3 allow one extra turn).",
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ },
+ {
+  "name": "deckBracket: Ral Zarek + Time Warp (an ultimate doesn't count)",
+  "result": {
+   "bracket": 2,
+   "label": "2 or lower",
+   "orLower": true,
+   "floor": 1,
+   "top": [],
+   "short": "PC 2 or lower",
+   "flag": false,
+   "tip": "PC bracket 2 or lower: worked out on the host's PC from the card list (the card rules only; 1 vs 2 is about intent).\n- 1 extra-turn card (brackets 1-3 allow one): Time Warp\n- extra turns only from a planeswalker's ultimate: not counted: Ral Zarek\nCard data of 2026-12-14: Scryfall and Commander Spellbook.",
+   "readyLine": "PC bracket 2 or lower (nothing in the list raises it). (mtg bracket: every reason)",
+   "alarm": null,
+   "site": {
+    "bracket": 3,
+    "source": "Moxfield"
+   }
+  }
+ }
+]

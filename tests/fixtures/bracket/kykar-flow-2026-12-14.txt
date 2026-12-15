@@ -1,0 +1,90 @@
+1 Kykar, Wind's Fury
+1 Adarkar Wastes
+1 Akroma's Vengeance
+1 Akroma's Will
+1 Anointed Procession
+1 Anthropological Mission
+1 Arcane Adaptation
+1 Arcane Bombardment
+1 Arcane Denial
+1 Arcane Signet
+1 Battlefield Forge
+1 Brainstorm
+1 Brought Back
+1 Burn Down the House
+1 Cathars' Crusade
+1 Clever Concealment
+1 Clifftop Retreat
+1 Command Tower
+1 Consider
+1 Counterspell
+1 Crackle with Power
+1 Dollmaker's Shop // Porcelain Gallery
+1 Enlightened Tutor
+1 Expressive Iteration
+1 Expropriate
+1 Fact or Fiction
+1 Floodfarm Verge
+1 Frantic Search
+1 Gamble
+1 Generous Gift
+1 Ghostly Prison
+1 Glacial Fortress
+1 Greater Auramancy
+1 Guttersnipe
+1 Hallowed Fountain
+1 Harmonic Prodigy
+1 Hullbreaker Horror
+1 Idyllic Tutor
+1 Impact Tremors
+1 Improvisation Capstone
+1 Inspiring Vantage
+6 Island
+1 Izzet Signet
+1 Jeskai Ascendancy
+1 Jin-Gitaxias, Progress Tyrant
+1 Karn's Bastion
+1 Mindsplice Apparatus
+1 Monastery Mentor
+1 Mystic Monastery
+1 Mystic Remora
+1 Opt
+1 Path of Ancestry
+1 Path to Exile
+1 Perch Protection
+6 Plains
+1 Propaganda
+1 Pyroblast
+1 Ral, Storm Conduit
+1 Raugrin Triome
+1 Reiterate
+1 Reliquary Tower
+1 Remove Enchantments
+1 Render Silent
+1 Replenish
+1 Rhystic Study
+1 Riverpyre Verge
+1 Roaming Throne
+1 Sacred Foundry
+1 Sapphire Medallion
+1 Seachrome Coast
+1 Seething Song
+1 Shivan Reef
+1 Sink into Stupor // Soporific Springs
+1 Skullclamp
+1 Snapcaster Mage
+1 Sol Ring
+1 Solve the Equation
+1 Spirebluff Canal
+1 Steam Vents
+1 Stormchaser's Talent
+1 Sulfur Falls
+1 Swords to Plowshares
+1 Talisman of Creativity
+1 Talisman of Progress
+1 The Wandering Emperor
+1 Third Path Iconoclast
+1 Thought Vessel
+1 Training Center
+1 Vanishing
+1 Warleader's Call

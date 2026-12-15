@@ -33,14 +33,18 @@ const MUTATIONS = [
   ["no '!' in the label", L, "short: `PC ${words}${flag ? \" !\" : \"\"}`", "short: `PC ${words}`", T.local, "flag: PC 3, site 5 (2 above)"],
   ["'2 or lower' shown as 2", L, "r.orLower ? \"2 or lower\"", "r.orLower ? \"2\"", T.local, "label: nothing raises it"],
   ["reasons not highest first", L, ".sort((a, b) => b.bracket - a.bracket);", ";", T.local, "top: the floor's reason first"],
-  ["a warning not marked", L, "${r.warning ? \"! \" : \"\"}", "", T.local, "warning: an extra-turn spell"],
-  ["a chain's cards listed twice", L, "r.kind === \"extraTurnChain\" ? [] : ", "", T.local, "reason line: a chain's words"],
+  ["a warning not marked", L, "${r.warning ? \"! \" : \"\"}", "", T.local, "reason line: a chain's words"],
+  ["a chain's cards listed twice", L, "r.kind === \"extraTurnChain\" || r.kind === \"extraTurnRepeat\" ? [] : ", "", T.local, "reason line: a chain's words"],
+  // the 2026-12-14 update: categories in the Game Changer line; old site numbers (spec §4b G2)
+  ["Game Changer categories not shown", L, ": r.shown || r.cards || [];", ": r.cards || [];", T.local, "reason line: the Game Changer line names each card's category"],
+  ["old site numbers rule off", L, "const SITE_OLD_FOUR = true;", "const SITE_OLD_FOUR = false;", T.local, "flag: PC 5, site 4 (an old 4 covers 5)"],
+  ["old site 4 covers every bracket", L, "if (SITE_OLD_FOUR && site.bracket === 4 && pc.bracket === 5) return null;", "if (SITE_OLD_FOUR && site.bracket === 4) return null;", T.local, "flag: PC 2 or lower, site 4 (2 above)"],
   ["no card cap", L, "const CARDS_SHOWN = 6;", "const CARDS_SHOWN = 60;", T.local, "reason line: six cards"],
   ["no hover cap line", L, "if (lines.length > TIP_REASONS) tipLines.push(", "if (false) tipLines.push(", T.local, "hover: at most 8"],
   ["hover not ASCII", L, "tip: ascii(tip)", "tip", T.local, "ASCII: a name"],
   ["ready line not ASCII", L, "readyLine: ascii(readyLine)", "readyLine", T.local, "ASCII: the ready line and the alarm too"],
   ["alarm not ASCII", L, "alarm: alarm && ascii(alarm)", "alarm", T.local, "ASCII: the ready line and the alarm too"],
-  ["not legal: no card named", L, "blocking.length ? reasonLine(blocking[0]) : null", "null", T.local, "ready line: not legal"],
+  ["not legal: no card named", L, "const why = first ? reasonLine(first) : null;", "const why = null;", T.local, "ready line: not legal"],
   ["the host's file read without start()", L, "return cfg.enabled ? BD.loadIndex(cfg.dir || BD.defaultDir()) : null;", "return BD.loadIndex(cfg.dir || BD.defaultDir());", T.local, "no index: a bridge never started",
     "caught only on a PC that has the index (%APPDATA%\\MTG-TTS\\bracket-data)"],
   // bracket-local.js: the refresh
@@ -86,8 +90,8 @@ const before = Object.fromEntries(SOURCES.map((f) => [f, sha(path.join(ROOT, f))
 let save = null; // the built table, once (tests/golden/table-run.js buildSave)
 const rows = [];
 // every test must be green on the live files first, or every red below means nothing (a test that cannot start would
-// otherwise read as 'caught' on every row)
-for (const t of [...new Set(MUTATIONS.map((m) => m[4]))]) {
+// otherwise read as 'caught' on every row). With a label pattern: only the tests the chosen mutations run
+for (const t of [...new Set(MUTATIONS.filter((m) => !only || only.test(m[0])).map((m) => m[4]))]) {
   const b = spawnSync(process.execPath, [t], { cwd: ROOT, encoding: "utf8", timeout: 900000, maxBuffer: 1 << 26, env: { ...process.env, LIVE: "0" } });
   if (b.status !== 0) { console.error(`${t} is red on the live files (status ${b.status}); nothing below would mean anything:\n${((b.stdout || "") + (b.stderr || "")).slice(0, 1500)}`); process.exit(2); }
 }

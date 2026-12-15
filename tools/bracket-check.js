@@ -67,7 +67,7 @@ async function main() {
     console.log(`\n${fs.existsSync(d) ? path.basename(d) : "(list)"}: ${nCards} cards, commander ${deck.commanders ? deck.commanders.join(" + ") || "(none)" : "(unknown)"}`);
     console.log(`  Bracket ${r.label}   (ladder ${r.tag} ${BE.TAG_NAME[r.tag]}${r.spellbookTag !== r.tag ? `, Spellbook's own ${r.spellbookTag}` : ""}, WotC card floor ${r.officialFloor}; ${r.comboCount} combos; ${ms.toFixed(1)} ms)`);
     if (r.bracketIfLegal) console.log(`  without the illegal cards: bracket ${r.bracketIfLegal}`);
-    for (const x of r.reasons) console.log(`  ${x.warning ? "!" : x.info ? "i" : "-"} ${x.kind}${x.bracket ? ` [${x.bracket}]` : ""}: ${x.detail}${x.cards && x.cards.length ? ` — ${x.cards.join(", ")}` : ""}`);
+    for (const x of r.reasons) console.log(`  ${x.warning ? "!" : x.info ? "i" : "-"} ${x.kind}${x.bracket ? ` [${x.bracket}]` : ""}: ${x.detail}${x.cards && x.cards.length ? ` — ${(x.shown || x.cards).join(", ")}` : ""}`);
   }
 }
 main().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
