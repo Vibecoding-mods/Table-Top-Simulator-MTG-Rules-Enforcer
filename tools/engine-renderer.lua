@@ -1884,11 +1884,23 @@ function engineCmdDamageTip(guid, tip)
   for i = 11, 21 do pcall(function() o.editButton({ index = i, tooltip = text }) end) end
 end
 
+-- The original life counter draws an unseated colour's number at 20% white (its onload, again on every seat change);
+-- in an engine game an AI or an empty-but-playing seat is still a player, so its number is drawn in full white
+function engineLifeBright(o)
+  if o == nil then return end
+  local f = o.getVar("font1")
+  if type(f) == "table" and (f[4] or 1) >= 1 then return end
+  o.setVar("font1", { 1, 1, 1, 1 })
+  o.setVar("font2", { 1, 1, 1, 0.5 })
+  o.setVar("font3", { 1, 1, 1, 0.2 })
+  o.editButton({ index = 0, font_color = { 1, 1, 1, 1 } })
+end
 local function updateTrackers(m)
   for _, pl in ipairs(m.players or {}) do
     local color = pl.color
     if color ~= nil then
       setLife(color, pl.life)
+      pcall(engineLifeBright, getObjectFromGUID(LIFE_TRACKERS[color] or ""))
       if enginePlayerCounters ~= nil then pcall(enginePlayerCounters, getObjectFromGUID(LIFE_TRACKERS[color] or ""), pl) end
       if engineExtraTurnBadge ~= nil then pcall(engineExtraTurnBadge, getObjectFromGUID(LIFE_TRACKERS[color] or ""), pl) end
       if engineLifeTip ~= nil then pcall(engineLifeTip, getObjectFromGUID(LIFE_TRACKERS[color] or ""), pl) end
