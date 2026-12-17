@@ -153,7 +153,7 @@ const M = [
   ["pt3 scoop: box stays open after Scoop","  engineUI.setAttribute(\"eng_scoopask_\" .. player.color, \"active\", \"false\")\n  engineSend(\"concede\"","  engineSend(\"concede\""],
   ["pt3 scoop: Keep playing does nothing", "if id == \"eng_scoopno_\" .. player.color then engineUI.setAttribute(\"eng_scoopask_\" .. player.color, \"active\", \"false\") end", ""],
   ["pt3 scoop: not in the screen UI", "rewindXml(c) .. scoopXml(c)", "rewindXml(c)"],
-  ["pt3 hide: the die stays out","local HIDE_IN_ENGINE_MODE = { \"540e21\", \"ee33ec\", \"9065aa\", \"e8e28d\" }","local HIDE_IN_ENGINE_MODE = { \"540e21\", \"9065aa\", \"e8e28d\" }"],
+  ["pt3 hide: the die stays out","local HIDE_IN_ENGINE_MODE = { \"540e21\", \"ee33ec\" }","local HIDE_IN_ENGINE_MODE = { \"540e21\" }"],
   ["pt3 hide: lock not restored", "o.setLock(locked == \"true\")", "o.setLock(false)"],
   ["pt3 hide: a second hide overwrites home", "if o ~= nil and on and home == nil then", "if o ~= nil and on then"],
   ["pt3 hide: engine mode doesn't hide","  engineHideForEngine(on)\n  if not on and engineStatusParkAll","  if not on and engineStatusParkAll"],

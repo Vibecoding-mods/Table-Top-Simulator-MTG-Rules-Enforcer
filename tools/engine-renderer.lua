@@ -1910,7 +1910,9 @@ local function updateTrackers(m)
     lastTurnSet = engineTurnKey(m)
     local turnColor = engineTurnColor(m)
     if turnColor ~= nil and Turns.turn_color ~= turnColor then
-      pcall(function() Turns.enable = true Turns.turn_color = turnColor end)
+      -- (pass_turns off: TTS 2.0 draws an End Turn button for the turn system, and pressing it would move TTS's turn
+      -- colour without the engine's turn moving)
+      pcall(function() Turns.enable = true Turns.pass_turns = false Turns.turn_color = turnColor end)
     end
   end
 end
@@ -10240,11 +10242,17 @@ function engineDrawButtonSpot(color)
   end
   return best and Vector(best.x, m.y + 0.2, best.z) or nil
 end
--- Pirate Cannon, first-player die (the engine picks who goes first), the two "Screen bar keys" boxes (Ctrl + F1..F3)
-local HIDE_IN_ENGINE_MODE = { "540e21", "ee33ec", "9065aa", "e8e28d" }
+-- Pirate Cannon and the first-player die (the engine picks who goes first)
+local HIDE_IN_ENGINE_MODE = { "540e21", "ee33ec" }
 -- where each one was is kept in its memo (saved with the table, as text: see the JSON.encode freeze), so it goes back
 -- to the same spot and lock state even after a save and reload in engine mode
 function engineHideForEngine(on)
+  -- the two "Screen bar keys" boxes are gone for good: Tabletop Simulator 2.0 (2026-12-14) dropped the Ctrl + F1..F3
+  -- keys they listed, in either mode
+  for _, guid in ipairs({ "9065aa", "e8e28d" }) do
+    local o = getObjectFromGUID(guid)
+    if o ~= nil then o.destruct() end
+  end
   for _, guid in ipairs(HIDE_IN_ENGINE_MODE) do
     local o = getObjectFromGUID(guid)
     local home = o ~= nil and tostring(o.memo or ""):match("^mtghome (.+)$")
@@ -10258,13 +10266,7 @@ function engineHideForEngine(on)
       o.memo = ""
       o.setPosition({ tonumber(x), tonumber(y), tonumber(z) })
       o.setLock(locked == "true")
-      -- (the key boxes' text comes back with them: their onLoad draws it)
-      if (guid == "9065aa" or guid == "e8e28d") and #(o.getButtons() or {}) == 0 then pcall(function() o.call("onLoad") end) end
     end
-    -- the hidden key boxes keep no text: TTS on a Mac draws a button under the table through it, blown up across the
-    -- top of the screen (real player 2026-11-13); their onLoad redraws it on every load, so this also runs when the
-    -- table loads already in engine mode
-    if o ~= nil and on and (guid == "9065aa" or guid == "e8e28d") then o.clearButtons() end
   end
 end
 local setEngineModeWithoutButtons = setEngineMode
