@@ -1132,6 +1132,11 @@ guard("Reveal until type", "function deckSeachType", ["deckSeachType"], { global
 // line back as it was (Global.setLife; obj.call passes one table, sL takes two values). The line is a 0-size button,
 // and TTS doesn't draw a 0-size button's text (checked live 2026-10-22): it gets a size and a dark backing while it
 // shows, and goes back to 0 afterwards so it never sits over the counter catching clicks.
+// an unseated colour's life number is drawn at 20% white by the original counter; in an engine game every seat that
+// plays (AI included) is a player, so its number is full white (engineLifeBright in engine-renderer.lua does it once
+// a game; this keeps it through the onload a seat change reruns)
+patchScripts("Life counter: full white in engine mode", "  if Player[owner].seated and activePlayerList[owner] then\n",
+  `  if Global.getVar('ENGINE_MODE') or (Player[owner].seated and activePlayerList[owner]) then ${TAG}\n`, SEATS.length);
 patchScripts("Life counter: engineLifeChange", "function sL(l,n)\n",
   `function engineLifeChange(p) sL(p.life, p.delta) self.editButton({ index = 1, width = 760, height = 440, font_size = 420, color = { 0, 0, 0, 0.75 }, font_color = (p.delta or 0) < 0 and { 1, 0.3, 0.25 } or { 0.35, 1, 0.45 } }) if engineLifeColour ~= nil then Wait.stop(engineLifeColour) end engineLifeColour = Wait.time(function() engineLifeColour = nil self.editButton({ index = 1, label = '', width = 0, height = 0, font_size = 400, color = back, font_color = font1 }) end, 3.1) end ${TAG}\nfunction sL(l,n)\n`, SEATS.length);
 // The hand counters count the hand's objects every second, and caught cards the table was re-laying out ("1 card" with

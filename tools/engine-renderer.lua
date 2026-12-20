@@ -1885,11 +1885,14 @@ function engineCmdDamageTip(guid, tip)
 end
 
 -- The original life counter draws an unseated colour's number at 20% white (its onload, again on every seat change);
--- in an engine game an AI or an empty-but-playing seat is still a player, so its number is drawn in full white
+-- in an engine game an AI or an empty-but-playing seat is still a player, so its number is drawn in full white. Once
+-- per counter per engine game (engineLifeBrightDone, reset by setEngineMode): the counter's own onload is patched to
+-- draw full white in engine mode too (make-engine-copy.js), so a later seat change keeps it. (Not read back from the
+-- counter: a colour table read with getVar across scripts didn't index as {1,1,1,a} in live TTS, 2026-12-19.)
+engineLifeBrightDone = {}
 function engineLifeBright(o)
-  if o == nil then return end
-  local f = o.getVar("font1")
-  if type(f) == "table" and (f[4] or 1) >= 1 then return end
+  if o == nil or engineLifeBrightDone[o.getGUID()] then return end
+  engineLifeBrightDone[o.getGUID()] = true
   o.setVar("font1", { 1, 1, 1, 1 })
   o.setVar("font2", { 1, 1, 1, 0.5 })
   o.setVar("font3", { 1, 1, 1, 0.2 })
@@ -10284,6 +10287,7 @@ end
 local setEngineModeWithoutButtons = setEngineMode
 function setEngineMode(on)
   setEngineModeWithoutButtons(on)
+  engineLifeBrightDone = {}
   engineTableButtons(false) -- (back for everyone; READY hides a player's own set again)
   engineHideForEngine(on)
   if not on and engineStatusParkAll ~= nil then pcall(engineStatusParkAll) end -- (the normal table never shows them)
