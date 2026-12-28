@@ -452,6 +452,13 @@ const TAX_WORDS = { ask: "ask me each time", pay: "always pay another player's t
 function setTaxAuto(color, mode) { taxAuto[color] = mode === "pay" || mode === "no" ? mode : undefined; }
 const aiDeckChoice = []; // preset ids for the AI players, in order ("mtg aideck <id>")
 
+function deckListWords() {
+  const all = modePresets();
+  const folder = all.filter((d) => d.includes("/"));
+  const base = all.filter((d) => !d.includes("/")).join(", ");
+  return folder.length ? `${base}; and ${folder.length} more in folders such as ${folder[0].split("/")[0]}/ (the Table tools picker lists them; or name one, e.g. ${folder[0]})` : base;
+}
+
 function loadPreset(id) {
   const file = presetFile(id);
   const p = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -1868,9 +1875,9 @@ const aiSeatsText = (colors = TABLE_COLORS) => colors.filter((c) => aiSeatChoice
 function onAiSeatChat(text) {
   const [color, kind, ...more] = String(text || "").trim().split(/\s+/);
   const preset = more.join(" ");
-  if (!color || color === "list") return chat(`[MTG] AI seats: ${aiSeatsText() || "none set"}. Use  mtg ai <colour> harmless|forge [deck]  or  mtg ai <colour> off  (decks: ${modePresets().join(", ")}).`);
+  if (!color || color === "list") return chat(`[MTG] AI seats: ${aiSeatsText() || "none set"}. Use  mtg ai <colour> harmless|forge [deck]  or  mtg ai <colour> off  (decks: ${deckListWords()}).`);
   if (color === "clear") { for (const c of Object.keys(aiSeatChoice)) delete aiSeatChoice[c]; return chat("[MTG] AI seats cleared."); }
-  if (kind === "forge" && !preset) return chat(`[MTG] Name the Forge AI's deck:  mtg ai ${color} forge <deck>  (decks: ${modePresets().join(", ")}).`);
+  if (kind === "forge" && !preset) return chat(`[MTG] Name the Forge AI's deck:  mtg ai ${color} forge <deck>  (decks: ${deckListWords()}).`);
   const r = setAiSeat(color, kind, preset ? { preset } : {});
   chat(`[MTG] ${r.message}`);
 }
@@ -15069,7 +15076,7 @@ function onTTS(m) {
       // the list is replaced, one deck per AI player in order ("mtg aideck a b"): typing the same command again in the
       // next game added it a second time ("ai_passive_lands, ai_passive_lands", playtest 2026-10-26)
       else if (id && id.split(/[\s,]+/).every((x) => modePresets().includes(x))) { aiDeckChoice.splice(0, aiDeckChoice.length, ...id.split(/[\s,]+/)); chat(`[MTG] AI decks: ${aiDeckChoice.join(", ")} (before any deck lying in an empty seat).`); }
-      else chat(`[MTG] ${MODES[gameMode.mode].words} decks: ${modePresets().join(", ")}`);
+      else chat(`[MTG] ${MODES[gameMode.mode].words} decks: ${deckListWords()}`);
       break;
     }
     case "aiseat": // "mtg ai ..." (the host's, make-engine-copy.js)
@@ -15084,7 +15091,7 @@ function onTTS(m) {
       break;
     case "deck":
       if (m.deck && modePresets().includes(String(m.deck))) { deckChoice[m.color] = m.deck; chat(`[MTG] ${m.color} will play ${m.deck}.`); }
-      else chat(`[MTG] ${MODES[gameMode.mode].words} decks: ${modePresets().join(", ")}`, m.color);
+      else chat(`[MTG] ${MODES[gameMode.mode].words} decks: ${deckListWords()}`, m.color);
       break;
     case "decks":
       onDecks(m);
