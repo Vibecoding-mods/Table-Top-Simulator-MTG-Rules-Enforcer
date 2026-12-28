@@ -1,0 +1,325 @@
+{
+ "id": "precons/voc_spirit_squadron",
+ "label": "Precon: Spirit Squadron (VOC 2021): Millicent, Restless Revenant",
+ "commander": "Millicent, Restless Revenant",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Millicent, Restless Revenant",
+   "count": 1
+  },
+  {
+   "name": "Angel of Flight Alabaster",
+   "count": 1
+  },
+  {
+   "name": "Arcane Denial",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Azorius Chancery",
+   "count": 1
+  },
+  {
+   "name": "Azorius Locket",
+   "count": 1
+  },
+  {
+   "name": "Azorius Signet",
+   "count": 1
+  },
+  {
+   "name": "Benevolent Offering",
+   "count": 1
+  },
+  {
+   "name": "Boreas Charger",
+   "count": 1
+  },
+  {
+   "name": "Breath of the Sleepless",
+   "count": 1
+  },
+  {
+   "name": "Bygone Bishop",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Crush Contraband",
+   "count": 1
+  },
+  {
+   "name": "Custodi Soulbinders",
+   "count": 1
+  },
+  {
+   "name": "Custodi Squire",
+   "count": 1
+  },
+  {
+   "name": "Darksteel Mutation",
+   "count": 1
+  },
+  {
+   "name": "Disorder in the Court",
+   "count": 1
+  },
+  {
+   "name": "Distant Melody",
+   "count": 1
+  },
+  {
+   "name": "Donal, Herald of Wings",
+   "count": 1
+  },
+  {
+   "name": "Dovin, Grand Arbiter",
+   "count": 1
+  },
+  {
+   "name": "Drogskol Captain",
+   "count": 1
+  },
+  {
+   "name": "Drogskol Reinforcements",
+   "count": 1
+  },
+  {
+   "name": "Ethereal Investigator",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Fell the Mighty",
+   "count": 1
+  },
+  {
+   "name": "Field of Souls",
+   "count": 1
+  },
+  {
+   "name": "Flood of Tears",
+   "count": 1
+  },
+  {
+   "name": "Geist of Saint Traft",
+   "count": 1
+  },
+  {
+   "name": "Ghostly Pilferer",
+   "count": 1
+  },
+  {
+   "name": "Ghostly Prison",
+   "count": 1
+  },
+  {
+   "name": "Hallowed Spiritkeeper",
+   "count": 1
+  },
+  {
+   "name": "Hanged Executioner",
+   "count": 1
+  },
+  {
+   "name": "Haunted Library",
+   "count": 1
+  },
+  {
+   "name": "Haunting Imitation",
+   "count": 1
+  },
+  {
+   "name": "Imprisoned in the Moon",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 11
+  },
+  {
+   "name": "Kami of the Crescent Moon",
+   "count": 1
+  },
+  {
+   "name": "Karmic Guide",
+   "count": 1
+  },
+  {
+   "name": "Kirtar's Wrath",
+   "count": 1
+  },
+  {
+   "name": "Knight of the White Orchid",
+   "count": 1
+  },
+  {
+   "name": "Marble Diamond",
+   "count": 1
+  },
+  {
+   "name": "Mentor of the Meek",
+   "count": 1
+  },
+  {
+   "name": "Midnight Clock",
+   "count": 1
+  },
+  {
+   "name": "Mirror Entity",
+   "count": 1
+  },
+  {
+   "name": "Moorland Haunt",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Nebelgast Herald",
+   "count": 1
+  },
+  {
+   "name": "Occult Epiphany",
+   "count": 1
+  },
+  {
+   "name": "Oyobi, Who Split the Heavens",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 12
+  },
+  {
+   "name": "Port Town",
+   "count": 1
+  },
+  {
+   "name": "Prairie Stream",
+   "count": 1
+  },
+  {
+   "name": "Priest of the Blessed Graf",
+   "count": 1
+  },
+  {
+   "name": "Promise of Bunrei",
+   "count": 1
+  },
+  {
+   "name": "Rattlechains",
+   "count": 1
+  },
+  {
+   "name": "Reconnaissance Mission",
+   "count": 1
+  },
+  {
+   "name": "Remorseful Cleric",
+   "count": 1
+  },
+  {
+   "name": "Rhoda, Geist Avenger",
+   "count": 1
+  },
+  {
+   "name": "Shacklegeist",
+   "count": 1
+  },
+  {
+   "name": "Sire of the Storm",
+   "count": 1
+  },
+  {
+   "name": "Sky Diamond",
+   "count": 1
+  },
+  {
+   "name": "Skycloud Expanse",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Spectral Arcanist",
+   "count": 1
+  },
+  {
+   "name": "Spectral Sailor",
+   "count": 1
+  },
+  {
+   "name": "Spectral Shepherd",
+   "count": 1
+  },
+  {
+   "name": "Storm of Souls",
+   "count": 1
+  },
+  {
+   "name": "Sudden Salvation",
+   "count": 1
+  },
+  {
+   "name": "Supreme Phantom",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Temple of Enlightenment",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Timin, Youthful Geist",
+   "count": 1
+  },
+  {
+   "name": "Twilight Drover",
+   "count": 1
+  },
+  {
+   "name": "Unclaimed Territory",
+   "count": 1
+  },
+  {
+   "name": "Verity Circle",
+   "count": 1
+  },
+  {
+   "name": "Windborn Muse",
+   "count": 1
+  }
+ ]
+}

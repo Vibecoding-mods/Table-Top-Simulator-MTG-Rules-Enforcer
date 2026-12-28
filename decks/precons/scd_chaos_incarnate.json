@@ -1,0 +1,301 @@
+{
+ "id": "precons/scd_chaos_incarnate",
+ "label": "Precon: Chaos Incarnate (SCD 2022): Kardur, Doomscourge",
+ "commander": "Kardur, Doomscourge",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Kardur, Doomscourge",
+   "count": 1
+  },
+  {
+   "name": "Abrade",
+   "count": 1
+  },
+  {
+   "name": "Akoum Refuge",
+   "count": 1
+  },
+  {
+   "name": "Ambition's Cost",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Archfiend of Depravity",
+   "count": 1
+  },
+  {
+   "name": "Blasphemous Act",
+   "count": 1
+  },
+  {
+   "name": "Bloodfell Caves",
+   "count": 1
+  },
+  {
+   "name": "Bloodgift Demon",
+   "count": 1
+  },
+  {
+   "name": "Brash Taunter",
+   "count": 1
+  },
+  {
+   "name": "Breath of Malfegor",
+   "count": 1
+  },
+  {
+   "name": "Burnished Hart",
+   "count": 1
+  },
+  {
+   "name": "Chaos Warp",
+   "count": 1
+  },
+  {
+   "name": "Cinder Barrens",
+   "count": 1
+  },
+  {
+   "name": "Combustible Gearhulk",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Coveted Jewel",
+   "count": 1
+  },
+  {
+   "name": "Deadly Tempest",
+   "count": 1
+  },
+  {
+   "name": "Dictate of the Twin Gods",
+   "count": 1
+  },
+  {
+   "name": "Dredge the Mire",
+   "count": 1
+  },
+  {
+   "name": "Explosion of Riches",
+   "count": 1
+  },
+  {
+   "name": "Feed the Swarm",
+   "count": 1
+  },
+  {
+   "name": "Fiery Confluence",
+   "count": 1
+  },
+  {
+   "name": "Foreboding Ruins",
+   "count": 1
+  },
+  {
+   "name": "Geode Rager",
+   "count": 1
+  },
+  {
+   "name": "Guttersnipe",
+   "count": 1
+  },
+  {
+   "name": "Hate Mirage",
+   "count": 1
+  },
+  {
+   "name": "Indulgent Tormentor",
+   "count": 1
+  },
+  {
+   "name": "Kaervek the Merciless",
+   "count": 1
+  },
+  {
+   "name": "Kazuul, Tyrant of the Cliffs",
+   "count": 1
+  },
+  {
+   "name": "Lightning Greaves",
+   "count": 1
+  },
+  {
+   "name": "Magmatic Force",
+   "count": 1
+  },
+  {
+   "name": "Mana Geyser",
+   "count": 1
+  },
+  {
+   "name": "Molten Slagheap",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 14
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Nihil Spellbomb",
+   "count": 1
+  },
+  {
+   "name": "Ob Nixilis Reignited",
+   "count": 1
+  },
+  {
+   "name": "Profane Command",
+   "count": 1
+  },
+  {
+   "name": "Rakdos Charm",
+   "count": 1
+  },
+  {
+   "name": "Rakdos Signet",
+   "count": 1
+  },
+  {
+   "name": "Rakshasa Debaser",
+   "count": 1
+  },
+  {
+   "name": "Read the Bones",
+   "count": 1
+  },
+  {
+   "name": "Reign of the Pit",
+   "count": 1
+  },
+  {
+   "name": "Sangromancer",
+   "count": 1
+  },
+  {
+   "name": "Scythe Specter",
+   "count": 1
+  },
+  {
+   "name": "Sepulchral Primordial",
+   "count": 1
+  },
+  {
+   "name": "Sign in Blood",
+   "count": 1
+  },
+  {
+   "name": "Smoldering Marsh",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Solemn Simulacrum",
+   "count": 1
+  },
+  {
+   "name": "Soul Shatter",
+   "count": 1
+  },
+  {
+   "name": "Spiteful Visions",
+   "count": 1
+  },
+  {
+   "name": "Stensia Bloodhall",
+   "count": 1
+  },
+  {
+   "name": "Stormfist Crusader",
+   "count": 1
+  },
+  {
+   "name": "Sunbird's Invocation",
+   "count": 1
+  },
+  {
+   "name": "Swamp",
+   "count": 15
+  },
+  {
+   "name": "Syphon Mind",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Indulgence",
+   "count": 1
+  },
+  {
+   "name": "Tectonic Giant",
+   "count": 1
+  },
+  {
+   "name": "Temple of Malice",
+   "count": 1
+  },
+  {
+   "name": "Terminate",
+   "count": 1
+  },
+  {
+   "name": "Theater of Horrors",
+   "count": 1
+  },
+  {
+   "name": "Thermo-Alchemist",
+   "count": 1
+  },
+  {
+   "name": "Titan Hunter",
+   "count": 1
+  },
+  {
+   "name": "Unlicensed Disintegration",
+   "count": 1
+  },
+  {
+   "name": "Urborg Volcano",
+   "count": 1
+  },
+  {
+   "name": "Vampire Nighthawk",
+   "count": 1
+  },
+  {
+   "name": "Wayfarer's Bauble",
+   "count": 1
+  },
+  {
+   "name": "Wild Ricochet",
+   "count": 1
+  },
+  {
+   "name": "Wildfire Devils",
+   "count": 1
+  },
+  {
+   "name": "Worn Powerstone",
+   "count": 1
+  }
+ ]
+}

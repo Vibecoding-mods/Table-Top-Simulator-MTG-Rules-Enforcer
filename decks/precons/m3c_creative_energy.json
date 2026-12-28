@@ -1,0 +1,341 @@
+{
+ "id": "precons/m3c_creative_energy",
+ "label": "Precon: Creative Energy (M3C 2024): Satya, Aetherflux Genius",
+ "commander": "Satya, Aetherflux Genius",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Satya, Aetherflux Genius",
+   "count": 1
+  },
+  {
+   "name": "Aethergeode Miner",
+   "count": 1
+  },
+  {
+   "name": "Aethersquall Ancient",
+   "count": 1
+  },
+  {
+   "name": "Aetherstorm Roc",
+   "count": 1
+  },
+  {
+   "name": "Aethertide Whale",
+   "count": 1
+  },
+  {
+   "name": "Amped Raptor",
+   "count": 1
+  },
+  {
+   "name": "Angel of Invention",
+   "count": 1
+  },
+  {
+   "name": "Aurora Shifter",
+   "count": 1
+  },
+  {
+   "name": "Blaster Hulk",
+   "count": 1
+  },
+  {
+   "name": "Brudiclad, Telchor Engineer",
+   "count": 1
+  },
+  {
+   "name": "Burnished Hart",
+   "count": 1
+  },
+  {
+   "name": "Cayth, Famed Mechanist",
+   "count": 1
+  },
+  {
+   "name": "Combustible Gearhulk",
+   "count": 1
+  },
+  {
+   "name": "Goldspan Dragon",
+   "count": 1
+  },
+  {
+   "name": "Grenzo, Havoc Raiser",
+   "count": 1
+  },
+  {
+   "name": "Lightning Runner",
+   "count": 1
+  },
+  {
+   "name": "Myr Battlesphere",
+   "count": 1
+  },
+  {
+   "name": "Overclocked Electromancer",
+   "count": 1
+  },
+  {
+   "name": "Professional Face-Breaker",
+   "count": 1
+  },
+  {
+   "name": "Razorfield Ripper",
+   "count": 1
+  },
+  {
+   "name": "Roil Cartographer",
+   "count": 1
+  },
+  {
+   "name": "Salvation Colossus",
+   "count": 1
+  },
+  {
+   "name": "Silverquill Lecturer",
+   "count": 1
+  },
+  {
+   "name": "Skyclave Apparition",
+   "count": 1
+  },
+  {
+   "name": "Solemn Simulacrum",
+   "count": 1
+  },
+  {
+   "name": "Sphinx of the Revelation",
+   "count": 1
+  },
+  {
+   "name": "Whirler Virtuoso",
+   "count": 1
+  },
+  {
+   "name": "Aether Refinery",
+   "count": 1
+  },
+  {
+   "name": "Aethersphere Harvester",
+   "count": 1
+  },
+  {
+   "name": "Aetherworks Marvel",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Bespoke Battlewagon",
+   "count": 1
+  },
+  {
+   "name": "Bident of Thassa",
+   "count": 1
+  },
+  {
+   "name": "Coalition Relic",
+   "count": 1
+  },
+  {
+   "name": "Conversion Apparatus",
+   "count": 1
+  },
+  {
+   "name": "Coveted Jewel",
+   "count": 1
+  },
+  {
+   "name": "Decoction Module",
+   "count": 1
+  },
+  {
+   "name": "Filigree Racer",
+   "count": 1
+  },
+  {
+   "name": "Gonti's Aether Heart",
+   "count": 1
+  },
+  {
+   "name": "Hourglass of the Lost",
+   "count": 1
+  },
+  {
+   "name": "Izzet Generatorium",
+   "count": 1
+  },
+  {
+   "name": "Midnight Clock",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Solar Transformer",
+   "count": 1
+  },
+  {
+   "name": "Stone Idol Generator",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Conviction",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Creativity",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Progress",
+   "count": 1
+  },
+  {
+   "name": "Unstable Amulet",
+   "count": 1
+  },
+  {
+   "name": "Wayfarer's Bauble",
+   "count": 1
+  },
+  {
+   "name": "Era of Innovation",
+   "count": 1
+  },
+  {
+   "name": "Legion Loyalty",
+   "count": 1
+  },
+  {
+   "name": "Scurry of Gremlins",
+   "count": 1
+  },
+  {
+   "name": "Akroma's Will",
+   "count": 1
+  },
+  {
+   "name": "Glimmer of Genius",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Austere Command",
+   "count": 1
+  },
+  {
+   "name": "Confiscation Coup",
+   "count": 1
+  },
+  {
+   "name": "Farewell",
+   "count": 1
+  },
+  {
+   "name": "Jolted Awake",
+   "count": 1
+  },
+  {
+   "name": "Localized Destruction",
+   "count": 1
+  },
+  {
+   "name": "Tezzeret's Gambit",
+   "count": 1
+  },
+  {
+   "name": "Adarkar Wastes",
+   "count": 1
+  },
+  {
+   "name": "Aether Hub",
+   "count": 1
+  },
+  {
+   "name": "Azorius Chancery",
+   "count": 1
+  },
+  {
+   "name": "Battlefield Forge",
+   "count": 1
+  },
+  {
+   "name": "Castle Vantress",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Demolition Field",
+   "count": 1
+  },
+  {
+   "name": "Frostboil Snarl",
+   "count": 1
+  },
+  {
+   "name": "Furycalm Snarl",
+   "count": 1
+  },
+  {
+   "name": "Izzet Boilerworks",
+   "count": 1
+  },
+  {
+   "name": "Mystic Gate",
+   "count": 1
+  },
+  {
+   "name": "Mystic Monastery",
+   "count": 1
+  },
+  {
+   "name": "Port Town",
+   "count": 1
+  },
+  {
+   "name": "Prairie Stream",
+   "count": 1
+  },
+  {
+   "name": "Shivan Reef",
+   "count": 1
+  },
+  {
+   "name": "Temple of Enlightenment",
+   "count": 1
+  },
+  {
+   "name": "Temple of Epiphany",
+   "count": 1
+  },
+  {
+   "name": "Temple of Triumph",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 5
+  },
+  {
+   "name": "Mountain",
+   "count": 5
+  },
+  {
+   "name": "Plains",
+   "count": 10
+  }
+ ]
+}

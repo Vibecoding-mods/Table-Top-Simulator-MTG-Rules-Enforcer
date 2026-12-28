@@ -1,0 +1,313 @@
+{
+ "id": "precons/nec_upgrades_unleashed",
+ "label": "Precon: Upgrades Unleashed (NEC 2022): Chishiro, the Shattered Blade",
+ "commander": "Chishiro, the Shattered Blade",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Chishiro, the Shattered Blade",
+   "count": 1
+  },
+  {
+   "name": "Acidic Slime",
+   "count": 1
+  },
+  {
+   "name": "Agitator Ant",
+   "count": 1
+  },
+  {
+   "name": "Akki Battle Squad",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Ascendant Acolyte",
+   "count": 1
+  },
+  {
+   "name": "Bear Umbra",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Blackblade Reforged",
+   "count": 1
+  },
+  {
+   "name": "Bonehoard",
+   "count": 1
+  },
+  {
+   "name": "Chain Reaction",
+   "count": 1
+  },
+  {
+   "name": "Champion of Lambholt",
+   "count": 1
+  },
+  {
+   "name": "Chaos Warp",
+   "count": 1
+  },
+  {
+   "name": "Cinder Glade",
+   "count": 1
+  },
+  {
+   "name": "Collision of Realms",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Concord with the Kami",
+   "count": 1
+  },
+  {
+   "name": "Decimate",
+   "count": 1
+  },
+  {
+   "name": "Elemental Mastery",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Fertilid",
+   "count": 1
+  },
+  {
+   "name": "Fireshrieker",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 14
+  },
+  {
+   "name": "Forgotten Ancient",
+   "count": 1
+  },
+  {
+   "name": "Game Trail",
+   "count": 1
+  },
+  {
+   "name": "Genesis Hydra",
+   "count": 1
+  },
+  {
+   "name": "Goblin Razerunners",
+   "count": 1
+  },
+  {
+   "name": "Grumgully, the Generous",
+   "count": 1
+  },
+  {
+   "name": "Gruul Turf",
+   "count": 1
+  },
+  {
+   "name": "Hunter's Insight",
+   "count": 1
+  },
+  {
+   "name": "Invigorating Hot Spring",
+   "count": 1
+  },
+  {
+   "name": "Kaima, the Fractured Calm",
+   "count": 1
+  },
+  {
+   "name": "Kami of Celebration",
+   "count": 1
+  },
+  {
+   "name": "Kodama's Reach",
+   "count": 1
+  },
+  {
+   "name": "Komainu Battle Armor",
+   "count": 1
+  },
+  {
+   "name": "Kosei, Penitent Warlord",
+   "count": 1
+  },
+  {
+   "name": "Krenko, Tin Street Kingpin",
+   "count": 1
+  },
+  {
+   "name": "Loyal Guardian",
+   "count": 1
+  },
+  {
+   "name": "Mage Slayer",
+   "count": 1
+  },
+  {
+   "name": "Mossfire Valley",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 12
+  },
+  {
+   "name": "Nissa, Voice of Zendikar",
+   "count": 1
+  },
+  {
+   "name": "One with the Kami",
+   "count": 1
+  },
+  {
+   "name": "Opal Palace",
+   "count": 1
+  },
+  {
+   "name": "Oran-Rief, the Vastwood",
+   "count": 1
+  },
+  {
+   "name": "Ordeal of Nylea",
+   "count": 1
+  },
+  {
+   "name": "Orochi Merge-Keeper",
+   "count": 1
+  },
+  {
+   "name": "Ox of Agonas",
+   "count": 1
+  },
+  {
+   "name": "Primeval Protector",
+   "count": 1
+  },
+  {
+   "name": "Raging Ravine",
+   "count": 1
+  },
+  {
+   "name": "Rampant Growth",
+   "count": 1
+  },
+  {
+   "name": "Rampant Rejuvenator",
+   "count": 1
+  },
+  {
+   "name": "Rhythm of the Wild",
+   "count": 1
+  },
+  {
+   "name": "Rishkar's Expertise",
+   "count": 1
+  },
+  {
+   "name": "Rishkar, Peema Renegade",
+   "count": 1
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "count": 1
+  },
+  {
+   "name": "Shamanic Revelation",
+   "count": 1
+  },
+  {
+   "name": "Shifting Shadow",
+   "count": 1
+  },
+  {
+   "name": "Silkguard",
+   "count": 1
+  },
+  {
+   "name": "Smoke Spirits' Aid",
+   "count": 1
+  },
+  {
+   "name": "Snake Umbra",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Soul's Majesty",
+   "count": 1
+  },
+  {
+   "name": "Spearbreaker Behemoth",
+   "count": 1
+  },
+  {
+   "name": "Starstorm",
+   "count": 1
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "count": 1
+  },
+  {
+   "name": "Sword of Vengeance",
+   "count": 1
+  },
+  {
+   "name": "Tanuki Transplanter",
+   "count": 1
+  },
+  {
+   "name": "Taurean Mauler",
+   "count": 1
+  },
+  {
+   "name": "Temple of Abandon",
+   "count": 1
+  },
+  {
+   "name": "Towashi Guide-Bot",
+   "count": 1
+  },
+  {
+   "name": "Ulasht, the Hate Seed",
+   "count": 1
+  },
+  {
+   "name": "Unquenchable Fury",
+   "count": 1
+  },
+  {
+   "name": "Vastwood Surge",
+   "count": 1
+  },
+  {
+   "name": "Walking Skyscraper",
+   "count": 1
+  },
+  {
+   "name": "Whiptongue Hydra",
+   "count": 1
+  }
+ ]
+}

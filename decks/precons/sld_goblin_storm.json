@@ -1,0 +1,325 @@
+{
+ "id": "precons/sld_goblin_storm",
+ "label": "Precon: Goblin Storm (SLD 2026): Zada, Hedron Grinder",
+ "commander": "Zada, Hedron Grinder",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Zada, Hedron Grinder",
+   "count": 1
+  },
+  {
+   "name": "Ancestors' Aid",
+   "count": 1
+  },
+  {
+   "name": "Battle Hymn",
+   "count": 1
+  },
+  {
+   "name": "Brightstone Ritual",
+   "count": 1
+  },
+  {
+   "name": "Chaos Warp",
+   "count": 1
+  },
+  {
+   "name": "Crimson Wisps",
+   "count": 1
+  },
+  {
+   "name": "Expedite",
+   "count": 1
+  },
+  {
+   "name": "Fists of Flame",
+   "count": 1
+  },
+  {
+   "name": "Great Train Heist",
+   "count": 1
+  },
+  {
+   "name": "Sazacap's Brew",
+   "count": 1
+  },
+  {
+   "name": "Seething Song",
+   "count": 1
+  },
+  {
+   "name": "Arena of Glory",
+   "count": 1
+  },
+  {
+   "name": "Castle Embereth",
+   "count": 1
+  },
+  {
+   "name": "Den of the Bugbear",
+   "count": 1
+  },
+  {
+   "name": "Dwarven Mine",
+   "count": 1
+  },
+  {
+   "name": "Forgotten Cave",
+   "count": 1
+  },
+  {
+   "name": "Fountainport",
+   "count": 1
+  },
+  {
+   "name": "Goblin Burrows",
+   "count": 1
+  },
+  {
+   "name": "Hidden Volcano",
+   "count": 1
+  },
+  {
+   "name": "Kher Keep",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 22
+  },
+  {
+   "name": "Reliquary Tower",
+   "count": 1
+  },
+  {
+   "name": "Shinka, the Bloodsoaked Keep",
+   "count": 1
+  },
+  {
+   "name": "Smoldering Crater",
+   "count": 1
+  },
+  {
+   "name": "Spinerock Knoll",
+   "count": 1
+  },
+  {
+   "name": "War Room",
+   "count": 1
+  },
+  {
+   "name": "Idol of Oblivion",
+   "count": 1
+  },
+  {
+   "name": "Ruby Medallion",
+   "count": 1
+  },
+  {
+   "name": "Skullclamp",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "count": 1
+  },
+  {
+   "name": "Throne of Eldraine",
+   "count": 1
+  },
+  {
+   "name": "Blasphemous Act",
+   "count": 1
+  },
+  {
+   "name": "Daring Discovery",
+   "count": 1
+  },
+  {
+   "name": "Dragon Fodder",
+   "count": 1
+  },
+  {
+   "name": "Empty the Warrens",
+   "count": 1
+  },
+  {
+   "name": "Faithless Looting",
+   "count": 1
+  },
+  {
+   "name": "Glimpse the Impossible",
+   "count": 1
+  },
+  {
+   "name": "Goblin Negotiation",
+   "count": 1
+  },
+  {
+   "name": "Grapeshot",
+   "count": 1
+  },
+  {
+   "name": "Haze of Rage",
+   "count": 1
+  },
+  {
+   "name": "Krenko's Command",
+   "count": 1
+  },
+  {
+   "name": "Mana Geyser",
+   "count": 1
+  },
+  {
+   "name": "Past in Flames",
+   "count": 1
+  },
+  {
+   "name": "Renegade Tactics",
+   "count": 1
+  },
+  {
+   "name": "Spreading Insurrection",
+   "count": 1
+  },
+  {
+   "name": "Vandalblast",
+   "count": 1
+  },
+  {
+   "name": "Wild Ride",
+   "count": 1
+  },
+  {
+   "name": "Witch's Mark",
+   "count": 1
+  },
+  {
+   "name": "Broadside Bombardiers",
+   "count": 1
+  },
+  {
+   "name": "Conspicuous Snoop",
+   "count": 1
+  },
+  {
+   "name": "Gempalm Incinerator",
+   "count": 1
+  },
+  {
+   "name": "General Kreat, the Boltbringer",
+   "count": 1
+  },
+  {
+   "name": "Goblin Bushwhacker",
+   "count": 1
+  },
+  {
+   "name": "Goblin Chieftain",
+   "count": 1
+  },
+  {
+   "name": "Goblin Dark-Dwellers",
+   "count": 1
+  },
+  {
+   "name": "Goblin Lackey",
+   "count": 1
+  },
+  {
+   "name": "Goblin Matron",
+   "count": 1
+  },
+  {
+   "name": "Goblin Trashmaster",
+   "count": 1
+  },
+  {
+   "name": "Goblin Warchief",
+   "count": 1
+  },
+  {
+   "name": "Grenzo, Havoc Raiser",
+   "count": 1
+  },
+  {
+   "name": "Howlsquad Heavy",
+   "count": 1
+  },
+  {
+   "name": "Impulsive Pilferer",
+   "count": 1
+  },
+  {
+   "name": "Krenko, Mob Boss",
+   "count": 1
+  },
+  {
+   "name": "Mogg War Marshal",
+   "count": 1
+  },
+  {
+   "name": "Pashalik Mons",
+   "count": 1
+  },
+  {
+   "name": "Redcap Gutter-Dweller",
+   "count": 1
+  },
+  {
+   "name": "Roaming Throne",
+   "count": 1
+  },
+  {
+   "name": "Rundvelt Hordemaster",
+   "count": 1
+  },
+  {
+   "name": "Searslicer Goblin",
+   "count": 1
+  },
+  {
+   "name": "Siege-Gang Commander",
+   "count": 1
+  },
+  {
+   "name": "Siege-Gang Lieutenant",
+   "count": 1
+  },
+  {
+   "name": "Skirk Prospector",
+   "count": 1
+  },
+  {
+   "name": "Storm-Kiln Artist",
+   "count": 1
+  },
+  {
+   "name": "Boggart Shenanigans",
+   "count": 1
+  },
+  {
+   "name": "Frontline Heroism",
+   "count": 1
+  },
+  {
+   "name": "Goblin Bombardment",
+   "count": 1
+  },
+  {
+   "name": "Impact Tremors",
+   "count": 1
+  },
+  {
+   "name": "Quest for the Goblin Lord",
+   "count": 1
+  }
+ ]
+}

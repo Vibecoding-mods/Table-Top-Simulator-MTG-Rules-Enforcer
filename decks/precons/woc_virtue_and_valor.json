@@ -1,0 +1,301 @@
+{
+ "id": "precons/woc_virtue_and_valor",
+ "label": "Precon: Virtue and Valor (WOC 2023): Ellivere of the Wild Court",
+ "commander": "Ellivere of the Wild Court",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Ellivere of the Wild Court",
+   "count": 1
+  },
+  {
+   "name": "Ajani's Chosen",
+   "count": 1
+  },
+  {
+   "name": "Ancestral Mask",
+   "count": 1
+  },
+  {
+   "name": "Angelic Destiny",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Archon of Sun's Grace",
+   "count": 1
+  },
+  {
+   "name": "Aura Gnarlid",
+   "count": 1
+  },
+  {
+   "name": "Austere Command",
+   "count": 1
+  },
+  {
+   "name": "Bear Umbra",
+   "count": 1
+  },
+  {
+   "name": "Canopy Vista",
+   "count": 1
+  },
+  {
+   "name": "Careful Cultivation",
+   "count": 1
+  },
+  {
+   "name": "Castle Ardenvale",
+   "count": 1
+  },
+  {
+   "name": "Celestial Archon",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Danitha Capashen, Paragon",
+   "count": 1
+  },
+  {
+   "name": "Daybreak Coronet",
+   "count": 1
+  },
+  {
+   "name": "Destiny Spinner",
+   "count": 1
+  },
+  {
+   "name": "Eidolon of Blossoms",
+   "count": 1
+  },
+  {
+   "name": "Eidolon of Countless Battles",
+   "count": 1
+  },
+  {
+   "name": "Enchantress's Presence",
+   "count": 1
+  },
+  {
+   "name": "Ethereal Armor",
+   "count": 1
+  },
+  {
+   "name": "Fertile Ground",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 15
+  },
+  {
+   "name": "Fortified Village",
+   "count": 1
+  },
+  {
+   "name": "Generous Gift",
+   "count": 1
+  },
+  {
+   "name": "Giant Inheritance",
+   "count": 1
+  },
+  {
+   "name": "Gylwain, Casting Director",
+   "count": 1
+  },
+  {
+   "name": "Hall of Heliod's Generosity",
+   "count": 1
+  },
+  {
+   "name": "Indomitable Might",
+   "count": 1
+  },
+  {
+   "name": "Jukai Naturalist",
+   "count": 1
+  },
+  {
+   "name": "Kenrith's Transformation",
+   "count": 1
+  },
+  {
+   "name": "Knickknack Ouphe",
+   "count": 1
+  },
+  {
+   "name": "Kor Spiritdancer",
+   "count": 1
+  },
+  {
+   "name": "Krosan Verge",
+   "count": 1
+  },
+  {
+   "name": "Liberated Livestock",
+   "count": 1
+  },
+  {
+   "name": "Loamcrafter Faun",
+   "count": 1
+  },
+  {
+   "name": "Mantle of the Ancients",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Ox Drover",
+   "count": 1
+  },
+  {
+   "name": "Paradise Druid",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 14
+  },
+  {
+   "name": "Pollenbright Wings",
+   "count": 1
+  },
+  {
+   "name": "Realm-Cloaked Giant",
+   "count": 1
+  },
+  {
+   "name": "Retether",
+   "count": 1
+  },
+  {
+   "name": "Rishkar's Expertise",
+   "count": 1
+  },
+  {
+   "name": "Sage's Reverie",
+   "count": 1
+  },
+  {
+   "name": "Sanctum Weaver",
+   "count": 1
+  },
+  {
+   "name": "Setessan Champion",
+   "count": 1
+  },
+  {
+   "name": "Shalai, Voice of Plenty",
+   "count": 1
+  },
+  {
+   "name": "Siona, Captain of the Pyleas",
+   "count": 1
+  },
+  {
+   "name": "Snake Umbra",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Songbirds' Blessing",
+   "count": 1
+  },
+  {
+   "name": "Spectral Steel",
+   "count": 1
+  },
+  {
+   "name": "Starfield Mystic",
+   "count": 1
+  },
+  {
+   "name": "Sun Titan",
+   "count": 1
+  },
+  {
+   "name": "Sungrass Prairie",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Sylvan Ranger",
+   "count": 1
+  },
+  {
+   "name": "Syr Armont, the Redeemer",
+   "count": 1
+  },
+  {
+   "name": "Tanglespan Lookout",
+   "count": 1
+  },
+  {
+   "name": "Temple of Plenty",
+   "count": 1
+  },
+  {
+   "name": "Timber Paladin",
+   "count": 1
+  },
+  {
+   "name": "Timely Ward",
+   "count": 1
+  },
+  {
+   "name": "Tithe Taker",
+   "count": 1
+  },
+  {
+   "name": "Transcendent Envoy",
+   "count": 1
+  },
+  {
+   "name": "Umbra Mystic",
+   "count": 1
+  },
+  {
+   "name": "Unfinished Business",
+   "count": 1
+  },
+  {
+   "name": "Utopia Sprawl",
+   "count": 1
+  },
+  {
+   "name": "Verdant Embrace",
+   "count": 1
+  },
+  {
+   "name": "Vitu-Ghazi, the City-Tree",
+   "count": 1
+  },
+  {
+   "name": "Warbriar Blessing",
+   "count": 1
+  },
+  {
+   "name": "Winds of Rath",
+   "count": 1
+  }
+ ]
+}

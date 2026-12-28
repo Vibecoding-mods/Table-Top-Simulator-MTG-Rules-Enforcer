@@ -1,0 +1,345 @@
+{
+ "id": "precons/ltc_riders_of_rohan",
+ "label": "Precon: Riders of Rohan (LTC 2023): Éowyn, Shieldmaiden",
+ "commander": "Éowyn, Shieldmaiden",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Éowyn, Shieldmaiden",
+   "count": 1
+  },
+  {
+   "name": "Aragorn, King of Gondor",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Archivist of Gondor",
+   "count": 1
+  },
+  {
+   "name": "Banishing Light",
+   "count": 1
+  },
+  {
+   "name": "Bastion Protector",
+   "count": 1
+  },
+  {
+   "name": "Battlefield Forge",
+   "count": 1
+  },
+  {
+   "name": "Beregond of the Guard",
+   "count": 1
+  },
+  {
+   "name": "Boromir, Gondor's Hope",
+   "count": 1
+  },
+  {
+   "name": "Call for Aid",
+   "count": 1
+  },
+  {
+   "name": "Champions of Minas Tirith",
+   "count": 1
+  },
+  {
+   "name": "Clifftop Retreat",
+   "count": 1
+  },
+  {
+   "name": "Combat Celebrant",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Court of Ire",
+   "count": 1
+  },
+  {
+   "name": "Crown of Gondor",
+   "count": 1
+  },
+  {
+   "name": "Dearly Departed",
+   "count": 1
+  },
+  {
+   "name": "Denethor, Stone Seer",
+   "count": 1
+  },
+  {
+   "name": "Door of Destinies",
+   "count": 1
+  },
+  {
+   "name": "Earthquake",
+   "count": 1
+  },
+  {
+   "name": "Éomer, King of Rohan",
+   "count": 1
+  },
+  {
+   "name": "Erkenbrand, Lord of Westfold",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Faramir, Steward of Gondor",
+   "count": 1
+  },
+  {
+   "name": "Fealty to the Realm",
+   "count": 1
+  },
+  {
+   "name": "Field of Ruin",
+   "count": 1
+  },
+  {
+   "name": "Fiend Hunter",
+   "count": 1
+  },
+  {
+   "name": "Flamerush Rider",
+   "count": 1
+  },
+  {
+   "name": "Forth Eorlingas!",
+   "count": 1
+  },
+  {
+   "name": "Frontier Warmonger",
+   "count": 1
+  },
+  {
+   "name": "Frontline Medic",
+   "count": 1
+  },
+  {
+   "name": "Furycalm Snarl",
+   "count": 1
+  },
+  {
+   "name": "Gilraen, Dúnedain Protector",
+   "count": 1
+  },
+  {
+   "name": "Gimli of the Glittering Caves",
+   "count": 1
+  },
+  {
+   "name": "Glacial Fortress",
+   "count": 1
+  },
+  {
+   "name": "Grey Host Reinforcements",
+   "count": 1
+  },
+  {
+   "name": "Harsh Mentor",
+   "count": 1
+  },
+  {
+   "name": "Heirloom Blade",
+   "count": 1
+  },
+  {
+   "name": "Herald's Horn",
+   "count": 1
+  },
+  {
+   "name": "Humble Defector",
+   "count": 1
+  },
+  {
+   "name": "Increasing Devotion",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 5
+  },
+  {
+   "name": "Lossarnach Captain",
+   "count": 1
+  },
+  {
+   "name": "Lost to Legend",
+   "count": 1
+  },
+  {
+   "name": "Marshal's Anthem",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 5
+  },
+  {
+   "name": "Oath of Eorl",
+   "count": 1
+  },
+  {
+   "name": "Palace Jailer",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Path to Exile",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 9
+  },
+  {
+   "name": "Port Town",
+   "count": 1
+  },
+  {
+   "name": "Prairie Stream",
+   "count": 1
+  },
+  {
+   "name": "Prince Imrahil the Fair",
+   "count": 1
+  },
+  {
+   "name": "Riders of Rohan",
+   "count": 1
+  },
+  {
+   "name": "Rogue's Passage",
+   "count": 1
+  },
+  {
+   "name": "Secluded Courtyard",
+   "count": 1
+  },
+  {
+   "name": "Selfless Squire",
+   "count": 1
+  },
+  {
+   "name": "Shared Animosity",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Sulfur Falls",
+   "count": 1
+  },
+  {
+   "name": "Sunset Revelry",
+   "count": 1
+  },
+  {
+   "name": "Supreme Verdict",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Conviction",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Progress",
+   "count": 1
+  },
+  {
+   "name": "Taunt from the Rampart",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Théoden, King of Rohan",
+   "count": 1
+  },
+  {
+   "name": "Thought Vessel",
+   "count": 1
+  },
+  {
+   "name": "Throne of the High City",
+   "count": 1
+  },
+  {
+   "name": "Tranquil Cove",
+   "count": 1
+  },
+  {
+   "name": "Unbreakable Formation",
+   "count": 1
+  },
+  {
+   "name": "Vanquisher's Banner",
+   "count": 1
+  },
+  {
+   "name": "Verge Rangers",
+   "count": 1
+  },
+  {
+   "name": "Village Bell-Ringer",
+   "count": 1
+  },
+  {
+   "name": "Visions of Glory",
+   "count": 1
+  },
+  {
+   "name": "Wayfarer's Bauble",
+   "count": 1
+  },
+  {
+   "name": "Weathered Wayfarer",
+   "count": 1
+  },
+  {
+   "name": "Wind-Scarred Crag",
+   "count": 1
+  },
+  {
+   "name": "Windbrisk Heights",
+   "count": 1
+  },
+  {
+   "name": "Zealous Conscripts",
+   "count": 1
+  }
+ ]
+}

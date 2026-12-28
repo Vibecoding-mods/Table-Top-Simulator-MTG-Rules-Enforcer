@@ -1,0 +1,297 @@
+{
+ "id": "precons/scd_draconic_destruction",
+ "label": "Precon: Draconic Destruction (SCD 2022): Atarka, World Render",
+ "commander": "Atarka, World Render",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Atarka, World Render",
+   "count": 1
+  },
+  {
+   "name": "Akoum Hellkite",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Atarka Monument",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Blossoming Defense",
+   "count": 1
+  },
+  {
+   "name": "Chain Reaction",
+   "count": 1
+  },
+  {
+   "name": "Cinder Glade",
+   "count": 1
+  },
+  {
+   "name": "Clan Defiance",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Crucible of Fire",
+   "count": 1
+  },
+  {
+   "name": "Cultivate",
+   "count": 1
+  },
+  {
+   "name": "Demanding Dragon",
+   "count": 1
+  },
+  {
+   "name": "Draconic Disciple",
+   "count": 1
+  },
+  {
+   "name": "Dragon Mage",
+   "count": 1
+  },
+  {
+   "name": "Dragon Tempest",
+   "count": 1
+  },
+  {
+   "name": "Dragon's Hoard",
+   "count": 1
+  },
+  {
+   "name": "Dragonkin Berserker",
+   "count": 1
+  },
+  {
+   "name": "Dragonlord's Servant",
+   "count": 1
+  },
+  {
+   "name": "Dragonmaster Outcast",
+   "count": 1
+  },
+  {
+   "name": "Dragonspeaker Shaman",
+   "count": 1
+  },
+  {
+   "name": "Drakuseth, Maw of Flames",
+   "count": 1
+  },
+  {
+   "name": "Dream Pillager",
+   "count": 1
+  },
+  {
+   "name": "Drumhunter",
+   "count": 1
+  },
+  {
+   "name": "Elemental Bond",
+   "count": 1
+  },
+  {
+   "name": "Fires of Yavimaya",
+   "count": 1
+  },
+  {
+   "name": "Flameblast Dragon",
+   "count": 1
+  },
+  {
+   "name": "Foe-Razer Regent",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 12
+  },
+  {
+   "name": "Frontier Siege",
+   "count": 1
+  },
+  {
+   "name": "Furnace Whelp",
+   "count": 1
+  },
+  {
+   "name": "Game Trail",
+   "count": 1
+  },
+  {
+   "name": "Garruk's Uprising",
+   "count": 1
+  },
+  {
+   "name": "Harbinger of the Hunt",
+   "count": 1
+  },
+  {
+   "name": "Harmonize",
+   "count": 1
+  },
+  {
+   "name": "Haven of the Spirit Dragon",
+   "count": 1
+  },
+  {
+   "name": "Hoard-Smelter Dragon",
+   "count": 1
+  },
+  {
+   "name": "Hunter's Insight",
+   "count": 1
+  },
+  {
+   "name": "Hunter's Prowess",
+   "count": 1
+  },
+  {
+   "name": "Kazandu Refuge",
+   "count": 1
+  },
+  {
+   "name": "Loaming Shaman",
+   "count": 1
+  },
+  {
+   "name": "Magmaquake",
+   "count": 1
+  },
+  {
+   "name": "Mordant Dragon",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 18
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Primal Might",
+   "count": 1
+  },
+  {
+   "name": "Provoke the Trolls",
+   "count": 1
+  },
+  {
+   "name": "Rapacious Dragon",
+   "count": 1
+  },
+  {
+   "name": "Return to Nature",
+   "count": 1
+  },
+  {
+   "name": "Rugged Highlands",
+   "count": 1
+  },
+  {
+   "name": "Runehorn Hellkite",
+   "count": 1
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "count": 1
+  },
+  {
+   "name": "Sarkhan, the Dragonspeaker",
+   "count": 1
+  },
+  {
+   "name": "Savage Ventmaw",
+   "count": 1
+  },
+  {
+   "name": "Scourge of Valkas",
+   "count": 1
+  },
+  {
+   "name": "Shamanic Revelation",
+   "count": 1
+  },
+  {
+   "name": "Shivan Oasis",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Spit Flame",
+   "count": 1
+  },
+  {
+   "name": "Steel Hellkite",
+   "count": 1
+  },
+  {
+   "name": "Sweltering Suns",
+   "count": 1
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Impulse",
+   "count": 1
+  },
+  {
+   "name": "Temple of Abandon",
+   "count": 1
+  },
+  {
+   "name": "Thunderbreak Regent",
+   "count": 1
+  },
+  {
+   "name": "Thundermaw Hellkite",
+   "count": 1
+  },
+  {
+   "name": "Timber Gorge",
+   "count": 1
+  },
+  {
+   "name": "Tyrant's Familiar",
+   "count": 1
+  },
+  {
+   "name": "Unleash Fury",
+   "count": 1
+  },
+  {
+   "name": "Vandalblast",
+   "count": 1
+  },
+  {
+   "name": "Verix Bladewing",
+   "count": 1
+  }
+ ]
+}

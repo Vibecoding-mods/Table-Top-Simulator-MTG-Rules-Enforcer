@@ -1,0 +1,349 @@
+{
+ "id": "precons/cmm_planeswalker_party",
+ "label": "Precon: Planeswalker Party (CMM 2023): Commodore Guff",
+ "commander": "Commodore Guff",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Commodore Guff",
+   "count": 1
+  },
+  {
+   "name": "Ajani Steadfast",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Azorius Signet",
+   "count": 1
+  },
+  {
+   "name": "Blasphemous Act",
+   "count": 1
+  },
+  {
+   "name": "Boros Signet",
+   "count": 1
+  },
+  {
+   "name": "Cartographer's Hawk",
+   "count": 1
+  },
+  {
+   "name": "Cascade Bluffs",
+   "count": 1
+  },
+  {
+   "name": "Chandra, Awakened Inferno",
+   "count": 1
+  },
+  {
+   "name": "Chandra, Legacy of Fire",
+   "count": 1
+  },
+  {
+   "name": "Chandra, Torch of Defiance",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Deepglow Skate",
+   "count": 1
+  },
+  {
+   "name": "Deploy the Gatewatch",
+   "count": 1
+  },
+  {
+   "name": "Elspeth, Sun's Champion",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Fellwar Stone",
+   "count": 1
+  },
+  {
+   "name": "Flux Channeler",
+   "count": 1
+  },
+  {
+   "name": "Fog Bank",
+   "count": 1
+  },
+  {
+   "name": "Forge of Heroes",
+   "count": 1
+  },
+  {
+   "name": "Frostboil Snarl",
+   "count": 1
+  },
+  {
+   "name": "Furycalm Snarl",
+   "count": 1
+  },
+  {
+   "name": "Gatewatch Beacon",
+   "count": 1
+  },
+  {
+   "name": "Gideon Jura",
+   "count": 1
+  },
+  {
+   "name": "Grateful Apparition",
+   "count": 1
+  },
+  {
+   "name": "Guff Rewrites History",
+   "count": 1
+  },
+  {
+   "name": "Honor-Worn Shaku",
+   "count": 1
+  },
+  {
+   "name": "Interplanar Beacon",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 7
+  },
+  {
+   "name": "Izzet Signet",
+   "count": 1
+  },
+  {
+   "name": "Jace Beleren",
+   "count": 1
+  },
+  {
+   "name": "Jace, Architect of Thought",
+   "count": 1
+  },
+  {
+   "name": "Jace, Mirror Mage",
+   "count": 1
+  },
+  {
+   "name": "Jaya's Phoenix",
+   "count": 1
+  },
+  {
+   "name": "Karn's Bastion",
+   "count": 1
+  },
+  {
+   "name": "Kazuul, Tyrant of the Cliffs",
+   "count": 1
+  },
+  {
+   "name": "Leori, Sparktouched Hunter",
+   "count": 1
+  },
+  {
+   "name": "Mangara, the Diplomat",
+   "count": 1
+  },
+  {
+   "name": "Mobilized District",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 4
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Mystic Gate",
+   "count": 1
+  },
+  {
+   "name": "Mystic Monastery",
+   "count": 1
+  },
+  {
+   "name": "Nahiri, the Harbinger",
+   "count": 1
+  },
+  {
+   "name": "Narset of the Ancient Way",
+   "count": 1
+  },
+  {
+   "name": "Narset, Enlightened Master",
+   "count": 1
+  },
+  {
+   "name": "Narset, Parter of Veils",
+   "count": 1
+  },
+  {
+   "name": "Nevinyrral's Disk",
+   "count": 1
+  },
+  {
+   "name": "Norn's Annex",
+   "count": 1
+  },
+  {
+   "name": "Oath of Gideon",
+   "count": 1
+  },
+  {
+   "name": "Oath of Jace",
+   "count": 1
+  },
+  {
+   "name": "Oath of Teferi",
+   "count": 1
+  },
+  {
+   "name": "Onakke Oathkeeper",
+   "count": 1
+  },
+  {
+   "name": "Oreskos Explorer",
+   "count": 1
+  },
+  {
+   "name": "Path to Exile",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 7
+  },
+  {
+   "name": "Port Town",
+   "count": 1
+  },
+  {
+   "name": "Prairie Stream",
+   "count": 1
+  },
+  {
+   "name": "Promise of Loyalty",
+   "count": 1
+  },
+  {
+   "name": "Reliquary Tower",
+   "count": 1
+  },
+  {
+   "name": "Repeated Reverberation",
+   "count": 1
+  },
+  {
+   "name": "Rugged Prairie",
+   "count": 1
+  },
+  {
+   "name": "Saheeli, Sublime Artificer",
+   "count": 1
+  },
+  {
+   "name": "Sarkhan the Masterless",
+   "count": 1
+  },
+  {
+   "name": "Semester's End",
+   "count": 1
+  },
+  {
+   "name": "Silent Arbiter",
+   "count": 1
+  },
+  {
+   "name": "Skycloud Expanse",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Spark Double",
+   "count": 1
+  },
+  {
+   "name": "Sparkshaper Visionary",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Conviction",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Creativity",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Progress",
+   "count": 1
+  },
+  {
+   "name": "Temple of Enlightenment",
+   "count": 1
+  },
+  {
+   "name": "Temple of Epiphany",
+   "count": 1
+  },
+  {
+   "name": "Temple of Triumph",
+   "count": 1
+  },
+  {
+   "name": "Teyo, Geometric Tactician",
+   "count": 1
+  },
+  {
+   "name": "The Chain Veil",
+   "count": 1
+  },
+  {
+   "name": "The Wanderer",
+   "count": 1
+  },
+  {
+   "name": "Thrummingbird",
+   "count": 1
+  },
+  {
+   "name": "Urza's Ruinous Blast",
+   "count": 1
+  },
+  {
+   "name": "Vronos, Masked Inquisitor",
+   "count": 1
+  },
+  {
+   "name": "Wall of Denial",
+   "count": 1
+  },
+  {
+   "name": "Wayfarer's Bauble",
+   "count": 1
+  }
+ ]
+}

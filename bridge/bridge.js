@@ -54,7 +54,7 @@ const ROOM = arg("room", "tts-commander");
 const CLIENT_VERSION = "3.56.0"; // ≥ 3.17.0 → relay sends change-only patches
 const TTS_IN = Number(arg("tts-in", 39998)); // TTS sends to us here
 const TTS_OUT = Number(arg("tts-out", 39999)); // TTS listens here
-const { presetFile, presetIds } = require("./presets"); // decks/ (ours), then Manabrew's preset_decks
+const { presetFile, presetIds, pickerVisible, CUSTOM_PREFIX, customNameOk, customNames, readCustom, saveCustom, deleteCustom } = require("./presets"); // decks/ (ours), then Manabrew's preset_decks
 const COMPOSE = versions.COMPOSE;
 const DEFAULT_DECKS = ["neheb_minotaur_commander", "ashling_limitless_commander", "ramses_commander", "real_teval_commander"];
 
@@ -16373,7 +16373,8 @@ function toolsState() {
       return { color: c, person: !!game?.seats?.has(c), inGame: inGame.includes(c),
         ai: a ? { kind: a.kind, kindLabel: AI_KINDS[a.kind], deckName: a.deck.deckName, source: a.source } : null };
     }),
-    presets: modePresets(),
+    // (the AI seat picker: no test or rules-check decks; then the host's custom decks as "custom:<name>")
+    presets: [...modePresets().filter(pickerVisible), ...customNames().map((n) => CUSTOM_PREFIX + n)],
     debug: { on: debugTools, game: !runningTableGame().error, fix: !!game?.fix,
       players: game?.started ? Object.keys(game.slotColor).filter((s) => game.slotColor[s] && isPlaying(pub, s)).map((s) => ({ color: game.slotColor[s], name: nameOf(s) })) : [] },
     tools: Object.keys(DEBUG_TOOLS),
@@ -16386,11 +16387,29 @@ function toolsState() {
     }) },
   };
 }
+// The Custom deck section: save a pasted list under a name (checked as an AI seat's list is: every card known, a commander),
+// or delete one. The list is kept as the text pasted.
+function onCustomDeck(m) {
+  const name = String(m.name ?? "").trim();
+  if (!customNameOk(name)) return { ok: false, message: "Give the deck a name: letters, digits, spaces, _ . - (40 at most)." };
+  if (m.delete === true) { deleteCustom(name); return { ok: true, message: `Custom deck "${name}" deleted.` }; }
+  const list = String(m.list ?? "");
+  if (!list.trim()) return { ok: false, message: "Paste a deck list first." };
+  const r = aiSeatDeck({ list, name });
+  if (r.error) return { ok: false, message: `Not saved: ${r.error}.` };
+  try { saveCustom(name, list); } catch (e) { return { ok: false, message: `Could not save: ${String(e.message).slice(0, 80)}` }; }
+  return { ok: true, message: `Custom deck "${name}" saved (${r.deck.deckName}). Pick it as "custom:${name}" for an AI seat.` };
+}
 // a POST /tools body (already JSON) -> { ok, message }; a success is also said to the table
 function onToolsPost(m) {
   if (!isPlain(m)) return { ok: false, message: "Send one { ... } object." };
   let r;
-  if (m.kind === "ai-seat") r = setAiSeat(m.color, m.seat, { preset: m.preset || null, list: m.list || null, name: m.name || null });
+  if (m.kind === "ai-seat") {
+    const custom = typeof m.preset === "string" && m.preset.startsWith(CUSTOM_PREFIX) ? m.preset.slice(CUSTOM_PREFIX.length) : null;
+    let text = null;
+    if (custom !== null) { try { text = readCustom(custom); } catch { text = null; } if (text === null) return { ok: false, message: `No custom deck "${custom.slice(0, 40)}".` }; }
+    r = setAiSeat(m.color, m.seat, text !== null ? { list: text, name: custom } : { preset: m.preset || null, list: m.list || null, name: m.name || null });
+  } else if (m.kind === "custom-deck") return onCustomDeck(m);
   else if (m.kind === "debug-mode") return setDebugTools(m.on === true);
   else if (m.kind === "debug") r = runDebugTool(m);
   else if (m.kind === "gif-key") return onGifKey(m); // GIF frames: the host's provider key (bridge/gifs.js)

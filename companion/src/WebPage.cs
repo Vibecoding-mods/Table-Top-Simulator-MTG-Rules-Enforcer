@@ -369,6 +369,17 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
       <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>AI seats</h3>
       <p class='tt-note'>Who plays an empty seat in every game, while nobody sits there. A harmless bot keeps its hand, passes and never attacks or blocks; a Forge AI is a real opponent. The deck: one of the engine’s, or a pasted deck list (the commander under a Commander line, or marked *CMDR*), or a file.</p>
       <div id='tt-seats'></div>
+      <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>Custom deck</h3>
+      <p class='tt-note'>Save a deck once, then pick it as “My deck: name” in any seat’s Deck list. Paste the list (the commander under a Commander line, or marked *CMDR*) or load a file, give it a name, press Save. It is kept on this PC only. To remove one, type its name and press Delete.</p>
+      <div class='tt-list'>
+        <textarea id='tt-cd-list' rows='7' aria-label='Custom deck list' placeholder='Commander&#10;1 Neheb, the Worthy&#10;&#10;Deck&#10;1 Lightning Bolt&#10;...'></textarea>
+        <input type='text' id='tt-cd-name' placeholder='Deck name' aria-label='Custom deck name' autocomplete='off'>
+        <input type='file' id='tt-cd-file' accept='.txt,.dek,.dck,text/plain' aria-label='Custom deck list file'>
+      </div>
+      <div class='tt-line'>
+        <button type='button' class='btn' id='tt-cd-save' data-icon='check'>Save deck</button>
+        <button type='button' class='btn' id='tt-cd-delete' data-icon='stop'>Delete deck</button>
+      </div>
       <h3><span class='sico' data-icon='wrench' aria-hidden='true'></span>Debug tools</h3>
       <label class='switch' id='tt-debug-label'><input type='checkbox' id='tt-debug'> Debug tools on (the table is told)</label>
       <p class='tt-note' id='tt-debug-note'></p>
@@ -787,6 +798,11 @@ var MtgPage = (function () {
   var STATIC_TIPS = {
     'tablebox-sum': 'Table tools: opens the AI seat setup, the debug tools and the GIF frames’ GIPHY key. The bridge is asked only while this is open, so the engine must be running. Observe mode changes nothing here.',
     'logbox-sum': 'Log: shows the last lines of companion.log here, updated by themselves. Read only; Open logs folder has the whole file.',
+    'tt-cd-list': 'Custom deck list: paste a deck list here (Arena, Moxfield or plain “1 Card Name” lines). The commander goes under a Commander line or is marked *CMDR*. The bridge checks every card when you save.',
+    'tt-cd-name': 'Custom deck name: letters, digits, spaces, _ . - (40 at most). Saving under a name already used replaces that deck.',
+    'tt-cd-file': 'Load a deck list from a text file; the file name becomes the deck name when the name box is empty.',
+    'tt-cd-save': 'Save deck: the bridge checks the list (every card known, a commander) and keeps it on this PC. It then shows in each seat’s Deck list as “My deck: name”.',
+    'tt-cd-delete': 'Delete deck: removes the saved deck named in the name box. A seat already set with it keeps playing it.',
     'tt-gif-key': 'Your GIPHY API key (free at developers.giphy.com). Saved in a file in your user folder on this PC only: never in the table save, the table script or a package, and sent only to this PC’s bridge and, with each search, to GIPHY. The bridge searches for the players, at most 100 times an hour with a new key.',
     'tt-gif-save': 'Save key: hands the key to the bridge, which keeps it on this PC and tells the table its GIF frames are on.',
     'tt-gif-remove': 'Remove key: deletes the saved key; the table’s GIF frames go away.',
@@ -917,6 +933,17 @@ var MtgPage = (function () {
       if (utf8Bytes(JSON.stringify(b)) > MAX_BODY) return { error: 'That deck list is too long: the page can send 16 KB at most.' };
     } else if (deck) b.preset = deck;
     else if (kind === 'forge') return { error: 'Pick a deck for the Forge AI.' };
+    return b;
+  }
+
+  // the Custom deck section's Save / Delete -> the POST body, or { error }
+  function customRequest(name, list, del) {
+    var n = str(name).trim();
+    if (!n) return { error: 'Give the deck a name.' };
+    if (del) return { kind: 'custom-deck', name: n, delete: true };
+    if (!str(list).trim()) return { error: 'Paste a deck list, or pick a file, first.' };
+    var b = { kind: 'custom-deck', name: n, list: str(list) };
+    if (utf8Bytes(JSON.stringify(b)) > MAX_BODY) return { error: 'That deck list is too long: the page can send 16 KB at most.' };
     return b;
   }
 
@@ -1248,7 +1275,20 @@ var MtgPage = (function () {
       pairs.forEach(function (p) { opt(sel, p[0], p[1]); });
       if (pairs.some(function (p) { return p[0] === was; })) sel.value = was;
     }
-    function deckPairs(presets) { return [['', 'Deck: pick one']].concat(presets.map(function (p) { return [p, p]; }), [[LIST_CHOICE, 'Deck list or file…']]); }
+    // (the picker's order: the engine's own decks, then folders of ready-made decks as Precon: name (the id's folder,
+    // precons/x; another folder shows as Folder: name), then the host's saved My deck: name)
+    function deckLabel(p) {
+      if (p.indexOf('custom:') === 0) return 'My deck: ' + p.slice(7);
+      var k = p.indexOf('/');
+      if (k < 0) return p;
+      var dir = p.slice(0, k);
+      return (dir === 'precons' ? 'Precon' : dir.charAt(0).toUpperCase() + dir.slice(1)) + ': ' + p.slice(k + 1);
+    }
+    function deckRank(p) { return p.indexOf('custom:') === 0 ? 2 : p.indexOf('/') >= 0 ? 1 : 0; }
+    function deckPairs(presets) {
+      var sorted = presets.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return deckRank(a.p) - deckRank(b.p) || a.i - b.i; });
+      return [['', 'Deck: pick one']].concat(sorted.map(function (e) { return [e.p, deckLabel(e.p)]; }), [[LIST_CHOICE, 'Deck list or file…']]);
+    }
     function showList(r) {
       r.deck.hidden = r.kind.value === 'off';
       r.listBox.hidden = r.kind.value === 'off' || r.deck.value !== LIST_CHOICE;
@@ -1378,6 +1418,13 @@ var MtgPage = (function () {
     // in the box to be corrected)
     $('tt-gif-save').addEventListener('click', function () { toolsPost(gifKeyRequest($('tt-gif-key').value, false), function () { $('tt-gif-key').value = ''; }); });
     $('tt-gif-remove').addEventListener('click', function () { toolsPost(gifKeyRequest('', true)); });
+    $('tt-cd-file').addEventListener('change', function () {
+      var f = $('tt-cd-file').files && $('tt-cd-file').files[0];
+      if (!f || !env.readFile) return;
+      env.readFile(f, function (text) { $('tt-cd-list').value = str(text); if (!$('tt-cd-name').value) $('tt-cd-name').value = str(f.name).replace(/\.[^.]*$/, ''); });
+    });
+    $('tt-cd-save').addEventListener('click', function () { toolsPost(customRequest($('tt-cd-name').value, $('tt-cd-list').value, false)); });
+    $('tt-cd-delete').addEventListener('click', function () { toolsPost(customRequest($('tt-cd-name').value, '', true), function () { $('tt-cd-name').value = ''; }); });
     HAND_BOXES.forEach(function (id) { tip($(id), HAND_CARD_TIP); });
     function handPress(id, body) {
       if ($(id).getAttribute('aria-disabled') === 'true') { ttSay($('tt-debug-note').textContent || 'Not available now.', 'warn'); return; }
@@ -1401,7 +1448,7 @@ var MtgPage = (function () {
     T: T, NAMES: NAMES, stateOf: stateOf, connView: connView, lightButton: lightButton, menuButton: menuButton,
     lightView: lightView, gameView: gameView, updateView: updateView, openCheckDue: openCheckDue, viewModel: viewModel, clickPlan: clickPlan,
     answerPlan: answerPlan, afterPoll: afterPoll, reloadAllowed: reloadAllowed, headers: headers, start: start,
-    toolsView: toolsView, seatRequest: seatRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
+    toolsView: toolsView, seatRequest: seatRequest, customRequest: customRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
     debugTip: debugTip, seatTips: seatTips, STATIC_TIPS: STATIC_TIPS, NOW: NOW, manaDrift: manaDrift
   };
 

@@ -1,0 +1,361 @@
+{
+ "id": "precons/pip_mutant_menace",
+ "label": "Precon: Mutant Menace (PIP 2024): The Wise Mothman",
+ "commander": "The Wise Mothman",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "The Wise Mothman",
+   "count": 1
+  },
+  {
+   "name": "Agent Frank Horrigan",
+   "count": 1
+  },
+  {
+   "name": "Alpha Deathclaw",
+   "count": 1
+  },
+  {
+   "name": "Bloatfly Swarm",
+   "count": 1
+  },
+  {
+   "name": "Cathedral Acolyte",
+   "count": 1
+  },
+  {
+   "name": "Corpsejack Menace",
+   "count": 1
+  },
+  {
+   "name": "Feral Ghoul",
+   "count": 1
+  },
+  {
+   "name": "Glowing One",
+   "count": 1
+  },
+  {
+   "name": "Hancock, Ghoulish Mayor",
+   "count": 1
+  },
+  {
+   "name": "Harold and Bob, First Numens",
+   "count": 1
+  },
+  {
+   "name": "Infesting Radroach",
+   "count": 1
+  },
+  {
+   "name": "Jason Bright, Glowing Prophet",
+   "count": 1
+  },
+  {
+   "name": "Lily Bowen, Raging Grandma",
+   "count": 1
+  },
+  {
+   "name": "Lumbering Megasloth",
+   "count": 1
+  },
+  {
+   "name": "Marcus, Mutant Mayor",
+   "count": 1
+  },
+  {
+   "name": "The Master, Transcendent",
+   "count": 1
+  },
+  {
+   "name": "Mirelurk Queen",
+   "count": 1
+  },
+  {
+   "name": "Nightkin Ambusher",
+   "count": 1
+  },
+  {
+   "name": "Piper Wright, Publick Reporter",
+   "count": 1
+  },
+  {
+   "name": "Rampaging Yao Guai",
+   "count": 1
+  },
+  {
+   "name": "Raul, Trouble Shooter",
+   "count": 1
+  },
+  {
+   "name": "Screeching Scorchbeast",
+   "count": 1
+  },
+  {
+   "name": "Strong, The Brutish Thespian",
+   "count": 1
+  },
+  {
+   "name": "Tato Farmer",
+   "count": 1
+  },
+  {
+   "name": "Tireless Tracker",
+   "count": 1
+  },
+  {
+   "name": "Vexing Radgull",
+   "count": 1
+  },
+  {
+   "name": "Watchful Radstag",
+   "count": 1
+  },
+  {
+   "name": "Winding Constrictor",
+   "count": 1
+  },
+  {
+   "name": "Young Deathclaws",
+   "count": 1
+  },
+  {
+   "name": "Branching Evolution",
+   "count": 1
+  },
+  {
+   "name": "Fraying Sanity",
+   "count": 1
+  },
+  {
+   "name": "Guardian Project",
+   "count": 1
+  },
+  {
+   "name": "Hardened Scales",
+   "count": 1
+  },
+  {
+   "name": "Inexorable Tide",
+   "count": 1
+  },
+  {
+   "name": "Struggle for Project Purity",
+   "count": 1
+  },
+  {
+   "name": "Vault 12: The Necropolis",
+   "count": 1
+  },
+  {
+   "name": "Vault 87: Forced Evolution",
+   "count": 1
+  },
+  {
+   "name": "Atomize",
+   "count": 1
+  },
+  {
+   "name": "Biomass Mutation",
+   "count": 1
+  },
+  {
+   "name": "Contaminated Drink",
+   "count": 1
+  },
+  {
+   "name": "Inspiring Call",
+   "count": 1
+  },
+  {
+   "name": "Mutational Advantage",
+   "count": 1
+  },
+  {
+   "name": "Putrefy",
+   "count": 1
+  },
+  {
+   "name": "Radstorm",
+   "count": 1
+  },
+  {
+   "name": "Casualties of War",
+   "count": 1
+  },
+  {
+   "name": "Cultivate",
+   "count": 1
+  },
+  {
+   "name": "Farseek",
+   "count": 1
+  },
+  {
+   "name": "Find // Finality",
+   "count": 1
+  },
+  {
+   "name": "Harmonize",
+   "count": 1
+  },
+  {
+   "name": "Nuclear Fallout",
+   "count": 1
+  },
+  {
+   "name": "Rampant Growth",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Contagion Clasp",
+   "count": 1
+  },
+  {
+   "name": "Nuka-Nuke Launcher",
+   "count": 1
+  },
+  {
+   "name": "Power Fist",
+   "count": 1
+  },
+  {
+   "name": "Recon Craft Theta",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Strength Bobblehead",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Curiosity",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Dominance",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Resilience",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Darkwater Catacombs",
+   "count": 1
+  },
+  {
+   "name": "Drowned Catacomb",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Fetid Pools",
+   "count": 1
+  },
+  {
+   "name": "Hinterland Harbor",
+   "count": 1
+  },
+  {
+   "name": "Mariposa Military Base",
+   "count": 1
+  },
+  {
+   "name": "Mortuary Mire",
+   "count": 1
+  },
+  {
+   "name": "Nesting Grounds",
+   "count": 1
+  },
+  {
+   "name": "Opulent Palace",
+   "count": 1
+  },
+  {
+   "name": "Overflowing Basin",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Sunken Hollow",
+   "count": 1
+  },
+  {
+   "name": "Tainted Isle",
+   "count": 1
+  },
+  {
+   "name": "Tainted Wood",
+   "count": 1
+  },
+  {
+   "name": "Temple of Deceit",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Temple of Malady",
+   "count": 1
+  },
+  {
+   "name": "Temple of Mystery",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Viridescent Bog",
+   "count": 1
+  },
+  {
+   "name": "Woodland Cemetery",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 5
+  },
+  {
+   "name": "Island",
+   "count": 5
+  },
+  {
+   "name": "Swamp",
+   "count": 5
+  }
+ ]
+}

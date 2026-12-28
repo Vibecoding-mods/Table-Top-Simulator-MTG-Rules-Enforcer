@@ -1,0 +1,357 @@
+{
+ "id": "precons/ncc_cabaretti_cacophony",
+ "label": "Precon: Cabaretti Cacophony (NCC 2022): Kitt Kanto, Mayhem Diva",
+ "commander": "Kitt Kanto, Mayhem Diva",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Kitt Kanto, Mayhem Diva",
+   "count": 1
+  },
+  {
+   "name": "Agitator Ant",
+   "count": 1
+  },
+  {
+   "name": "Arasta of the Endless Web",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Artifact Mutation",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Assemble the Legion",
+   "count": 1
+  },
+  {
+   "name": "Aura Mutation",
+   "count": 1
+  },
+  {
+   "name": "Awakening Zone",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Beastmaster Ascension",
+   "count": 1
+  },
+  {
+   "name": "Bess, Soul Nourisher",
+   "count": 1
+  },
+  {
+   "name": "Bloodthirsty Blade",
+   "count": 1
+  },
+  {
+   "name": "Boros Charm",
+   "count": 1
+  },
+  {
+   "name": "Boss's Chauffeur",
+   "count": 1
+  },
+  {
+   "name": "Cabaretti Charm",
+   "count": 1
+  },
+  {
+   "name": "Cabaretti Confluence",
+   "count": 1
+  },
+  {
+   "name": "Cabaretti Courtyard",
+   "count": 1
+  },
+  {
+   "name": "Call the Coppercoats",
+   "count": 1
+  },
+  {
+   "name": "Camaraderie",
+   "count": 1
+  },
+  {
+   "name": "Canopy Vista",
+   "count": 1
+  },
+  {
+   "name": "Castle Ardenvale",
+   "count": 1
+  },
+  {
+   "name": "Castle Embereth",
+   "count": 1
+  },
+  {
+   "name": "Champion of Lambholt",
+   "count": 1
+  },
+  {
+   "name": "Cinder Glade",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Crash the Party",
+   "count": 1
+  },
+  {
+   "name": "Cultivate",
+   "count": 1
+  },
+  {
+   "name": "Duelist's Heritage",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "False Floor",
+   "count": 1
+  },
+  {
+   "name": "Felidar Retreat",
+   "count": 1
+  },
+  {
+   "name": "Fell the Mighty",
+   "count": 1
+  },
+  {
+   "name": "Fellwar Stone",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 8
+  },
+  {
+   "name": "Fortified Village",
+   "count": 1
+  },
+  {
+   "name": "Gahiji, Honored One",
+   "count": 1
+  },
+  {
+   "name": "Game Trail",
+   "count": 1
+  },
+  {
+   "name": "Grand Crescendo",
+   "count": 1
+  },
+  {
+   "name": "Harmonize",
+   "count": 1
+  },
+  {
+   "name": "Idol of Oblivion",
+   "count": 1
+  },
+  {
+   "name": "Indulge // Excess",
+   "count": 1
+  },
+  {
+   "name": "Intangible Virtue",
+   "count": 1
+  },
+  {
+   "name": "Jungle Shrine",
+   "count": 1
+  },
+  {
+   "name": "Kazuul, Tyrant of the Cliffs",
+   "count": 1
+  },
+  {
+   "name": "Killer Service",
+   "count": 1
+  },
+  {
+   "name": "Leafkin Druid",
+   "count": 1
+  },
+  {
+   "name": "Life of the Party",
+   "count": 1
+  },
+  {
+   "name": "Magus of the Wheel",
+   "count": 1
+  },
+  {
+   "name": "March of the Multitudes",
+   "count": 1
+  },
+  {
+   "name": "Martial Coup",
+   "count": 1
+  },
+  {
+   "name": "Master of Ceremonies",
+   "count": 1
+  },
+  {
+   "name": "Mossfire Valley",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 4
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Naya Panorama",
+   "count": 1
+  },
+  {
+   "name": "Orzhov Advokist",
+   "count": 1
+  },
+  {
+   "name": "Outpost Siege",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Path to Exile",
+   "count": 1
+  },
+  {
+   "name": "Phabine, Boss's Confidant",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 4
+  },
+  {
+   "name": "Prosperous Partnership",
+   "count": 1
+  },
+  {
+   "name": "Rose Room Treasurer",
+   "count": 1
+  },
+  {
+   "name": "Rugged Prairie",
+   "count": 1
+  },
+  {
+   "name": "Rumor Gatherer",
+   "count": 1
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "count": 1
+  },
+  {
+   "name": "Sandwurm Convergence",
+   "count": 1
+  },
+  {
+   "name": "Scepter of Celebration",
+   "count": 1
+  },
+  {
+   "name": "Scute Swarm",
+   "count": 1
+  },
+  {
+   "name": "Seize the Spotlight",
+   "count": 1
+  },
+  {
+   "name": "Selvala, Explorer Returned",
+   "count": 1
+  },
+  {
+   "name": "Shamanic Revelation",
+   "count": 1
+  },
+  {
+   "name": "Sizzling Soloist",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Sungrass Prairie",
+   "count": 1
+  },
+  {
+   "name": "Sylvan Offering",
+   "count": 1
+  },
+  {
+   "name": "Temple of Triumph",
+   "count": 1
+  },
+  {
+   "name": "Thriving Bluff",
+   "count": 1
+  },
+  {
+   "name": "Thriving Grove",
+   "count": 1
+  },
+  {
+   "name": "Thriving Heath",
+   "count": 1
+  },
+  {
+   "name": "Thunderfoot Baloth",
+   "count": 1
+  },
+  {
+   "name": "Vivien's Stampede",
+   "count": 1
+  },
+  {
+   "name": "Windbrisk Heights",
+   "count": 1
+  },
+  {
+   "name": "Wood Elves",
+   "count": 1
+  },
+  {
+   "name": "Zurzoth, Chaos Rider",
+   "count": 1
+  }
+ ]
+}

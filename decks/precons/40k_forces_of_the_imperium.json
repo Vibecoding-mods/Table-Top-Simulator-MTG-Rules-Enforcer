@@ -1,0 +1,341 @@
+{
+ "id": "precons/40k_forces_of_the_imperium",
+ "label": "Precon: Forces of the Imperium (40K 2022): Inquisitor Greyfax",
+ "commander": "Inquisitor Greyfax",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Inquisitor Greyfax",
+   "count": 1
+  },
+  {
+   "name": "And They Shall Know No Fear",
+   "count": 1
+  },
+  {
+   "name": "Arcane Sanctum",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Arco-Flagellant",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Assault Intercessor",
+   "count": 1
+  },
+  {
+   "name": "Bastion Protector",
+   "count": 1
+  },
+  {
+   "name": "Belisarius Cawl",
+   "count": 1
+  },
+  {
+   "name": "Birth of the Imperium",
+   "count": 1
+  },
+  {
+   "name": "Callidus Assassin",
+   "count": 1
+  },
+  {
+   "name": "Celestine, the Living Saint",
+   "count": 1
+  },
+  {
+   "name": "Choked Estuary",
+   "count": 1
+  },
+  {
+   "name": "Collective Effort",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Commissar Severina Raine",
+   "count": 1
+  },
+  {
+   "name": "Company Commander",
+   "count": 1
+  },
+  {
+   "name": "Cybernetica Datasmith",
+   "count": 1
+  },
+  {
+   "name": "Darkwater Catacombs",
+   "count": 1
+  },
+  {
+   "name": "Defenders of Humanity",
+   "count": 1
+  },
+  {
+   "name": "Deny the Witch",
+   "count": 1
+  },
+  {
+   "name": "Deploy to the Front",
+   "count": 1
+  },
+  {
+   "name": "Dismal Backwater",
+   "count": 1
+  },
+  {
+   "name": "Entrapment Maneuver",
+   "count": 1
+  },
+  {
+   "name": "Epistolary Librarian",
+   "count": 1
+  },
+  {
+   "name": "Everflowing Chalice",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Exterminatus",
+   "count": 1
+  },
+  {
+   "name": "Fell the Mighty",
+   "count": 1
+  },
+  {
+   "name": "For the Emperor!",
+   "count": 1
+  },
+  {
+   "name": "Grey Knight Paragon",
+   "count": 1
+  },
+  {
+   "name": "Hour of Reckoning",
+   "count": 1
+  },
+  {
+   "name": "Inquisitor Eisenhorn",
+   "count": 1
+  },
+  {
+   "name": "Inquisitorial Rosette",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 5
+  },
+  {
+   "name": "Knight Paladin",
+   "count": 1
+  },
+  {
+   "name": "Launch the Fleet",
+   "count": 1
+  },
+  {
+   "name": "Marneus Calgar",
+   "count": 1
+  },
+  {
+   "name": "Martial Coup",
+   "count": 1
+  },
+  {
+   "name": "Memorial to Glory",
+   "count": 1
+  },
+  {
+   "name": "Mind Stone",
+   "count": 1
+  },
+  {
+   "name": "Mortify",
+   "count": 1
+  },
+  {
+   "name": "Neyam Shai Murad",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 8
+  },
+  {
+   "name": "Port Town",
+   "count": 1
+  },
+  {
+   "name": "Prairie Stream",
+   "count": 1
+  },
+  {
+   "name": "Primaris Chaplain",
+   "count": 1
+  },
+  {
+   "name": "Primaris Eliminator",
+   "count": 1
+  },
+  {
+   "name": "Reaver Titan",
+   "count": 1
+  },
+  {
+   "name": "Reconnaissance Mission",
+   "count": 1
+  },
+  {
+   "name": "Redemptor Dreadnought",
+   "count": 1
+  },
+  {
+   "name": "Sanguinary Priest",
+   "count": 1
+  },
+  {
+   "name": "Scoured Barrens",
+   "count": 1
+  },
+  {
+   "name": "Sicarian Infiltrator",
+   "count": 1
+  },
+  {
+   "name": "Sister Hospitaller",
+   "count": 1
+  },
+  {
+   "name": "Sister of Silence",
+   "count": 1
+  },
+  {
+   "name": "Sister Repentia",
+   "count": 1
+  },
+  {
+   "name": "Skullclamp",
+   "count": 1
+  },
+  {
+   "name": "Skycloud Expanse",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Space Marine Devastator",
+   "count": 1
+  },
+  {
+   "name": "Space Marine Scout",
+   "count": 1
+  },
+  {
+   "name": "Sunken Hollow",
+   "count": 1
+  },
+  {
+   "name": "Swamp",
+   "count": 7
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Dominance",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Hierarchy",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Progress",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "The Flesh Is Weak",
+   "count": 1
+  },
+  {
+   "name": "The Golden Throne",
+   "count": 1
+  },
+  {
+   "name": "Thunderhawk Gunship",
+   "count": 1
+  },
+  {
+   "name": "Thunderwolf Cavalry",
+   "count": 1
+  },
+  {
+   "name": "Tranquil Cove",
+   "count": 1
+  },
+  {
+   "name": "Triumph of Saint Katherine",
+   "count": 1
+  },
+  {
+   "name": "Ultramarines Honour Guard",
+   "count": 1
+  },
+  {
+   "name": "Utter End",
+   "count": 1
+  },
+  {
+   "name": "Vanguard Suppressor",
+   "count": 1
+  },
+  {
+   "name": "Vexilus Praetor",
+   "count": 1
+  },
+  {
+   "name": "Zephyrim",
+   "count": 1
+  }
+ ]
+}

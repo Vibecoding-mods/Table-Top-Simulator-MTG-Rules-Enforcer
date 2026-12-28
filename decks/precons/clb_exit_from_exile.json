@@ -1,0 +1,325 @@
+{
+ "id": "precons/clb_exit_from_exile",
+ "label": "Precon: Exit from Exile (CLB 2022): Faldorn, Dread Wolf Herald",
+ "commander": "Faldorn, Dread Wolf Herald",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Faldorn, Dread Wolf Herald",
+   "count": 1
+  },
+  {
+   "name": "Arasta of the Endless Web",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Aurora Phoenix",
+   "count": 1
+  },
+  {
+   "name": "Battle Mammoth",
+   "count": 1
+  },
+  {
+   "name": "Beanstalk Giant",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Blighted Woodland",
+   "count": 1
+  },
+  {
+   "name": "Bloodbraid Elf",
+   "count": 1
+  },
+  {
+   "name": "Bonecrusher Giant",
+   "count": 1
+  },
+  {
+   "name": "Castle Embereth",
+   "count": 1
+  },
+  {
+   "name": "Chaos Wand",
+   "count": 1
+  },
+  {
+   "name": "Cinder Glade",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Cultivate",
+   "count": 1
+  },
+  {
+   "name": "Delayed Blast Fireball",
+   "count": 1
+  },
+  {
+   "name": "Demon Bolt",
+   "count": 1
+  },
+  {
+   "name": "Dire Fleet Daredevil",
+   "count": 1
+  },
+  {
+   "name": "Dream Pillager",
+   "count": 1
+  },
+  {
+   "name": "Durnan of the Yawning Portal",
+   "count": 1
+  },
+  {
+   "name": "Embereth Shieldbreaker",
+   "count": 1
+  },
+  {
+   "name": "End-Raze Forerunners",
+   "count": 1
+  },
+  {
+   "name": "Escape to the Wilds",
+   "count": 1
+  },
+  {
+   "name": "Etali, Primal Storm",
+   "count": 1
+  },
+  {
+   "name": "Explore",
+   "count": 1
+  },
+  {
+   "name": "Ezuri's Predation",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 12
+  },
+  {
+   "name": "Game Trail",
+   "count": 1
+  },
+  {
+   "name": "Greater Gargadon",
+   "count": 1
+  },
+  {
+   "name": "Green Slime",
+   "count": 1
+  },
+  {
+   "name": "Grumgully, the Generous",
+   "count": 1
+  },
+  {
+   "name": "Gruul Turf",
+   "count": 1
+  },
+  {
+   "name": "Highland Forest",
+   "count": 1
+  },
+  {
+   "name": "Hornet Queen",
+   "count": 1
+  },
+  {
+   "name": "Ignite the Future",
+   "count": 1
+  },
+  {
+   "name": "Izzet Chemister",
+   "count": 1
+  },
+  {
+   "name": "Jeska's Will",
+   "count": 1
+  },
+  {
+   "name": "Journey to the Lost City",
+   "count": 1
+  },
+  {
+   "name": "Kessig Wolf Run",
+   "count": 1
+  },
+  {
+   "name": "Kodama's Reach",
+   "count": 1
+  },
+  {
+   "name": "Laelia, the Blade Reforged",
+   "count": 1
+  },
+  {
+   "name": "Light Up the Stage",
+   "count": 1
+  },
+  {
+   "name": "Lovestruck Beast",
+   "count": 1
+  },
+  {
+   "name": "Managorger Hydra",
+   "count": 1
+  },
+  {
+   "name": "Mizzium Mortars",
+   "count": 1
+  },
+  {
+   "name": "Mossfire Valley",
+   "count": 1
+  },
+  {
+   "name": "Mosswort Bridge",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 11
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Nalfeshnee",
+   "count": 1
+  },
+  {
+   "name": "Natural Reclamation",
+   "count": 1
+  },
+  {
+   "name": "Nature's Lore",
+   "count": 1
+  },
+  {
+   "name": "Outpost Siege",
+   "count": 1
+  },
+  {
+   "name": "Passionate Archaeologist",
+   "count": 1
+  },
+  {
+   "name": "Primeval Bounty",
+   "count": 1
+  },
+  {
+   "name": "Raging Ravine",
+   "count": 1
+  },
+  {
+   "name": "Return of the Wildspeaker",
+   "count": 1
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "count": 1
+  },
+  {
+   "name": "Sandwurm Convergence",
+   "count": 1
+  },
+  {
+   "name": "Sarevok's Tome",
+   "count": 1
+  },
+  {
+   "name": "Search for Tomorrow",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Spinerock Knoll",
+   "count": 1
+  },
+  {
+   "name": "Stolen Strategy",
+   "count": 1
+  },
+  {
+   "name": "Sweet-Gum Recluse",
+   "count": 1
+  },
+  {
+   "name": "Tectonic Giant",
+   "count": 1
+  },
+  {
+   "name": "Temple of Abandon",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Terramorph",
+   "count": 1
+  },
+  {
+   "name": "Three Visits",
+   "count": 1
+  },
+  {
+   "name": "Tlincalli Hunter",
+   "count": 1
+  },
+  {
+   "name": "Urabrask the Hidden",
+   "count": 1
+  },
+  {
+   "name": "Venture Forth",
+   "count": 1
+  },
+  {
+   "name": "Vivien, Champion of the Wilds",
+   "count": 1
+  },
+  {
+   "name": "Volcanic Torrent",
+   "count": 1
+  },
+  {
+   "name": "Warstorm Surge",
+   "count": 1
+  },
+  {
+   "name": "Wild-Magic Sorcerer",
+   "count": 1
+  },
+  {
+   "name": "Xenagos, the Reveler",
+   "count": 1
+  }
+ ]
+}

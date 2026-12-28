@@ -1,0 +1,329 @@
+{
+ "id": "precons/onc_rebellion_rising",
+ "label": "Precon: Rebellion Rising (ONC 2023): Neyali, Suns' Vanguard",
+ "commander": "Neyali, Suns' Vanguard",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Neyali, Suns' Vanguard",
+   "count": 1
+  },
+  {
+   "name": "Elspeth Tirel",
+   "count": 1
+  },
+  {
+   "name": "Adriana, Captain of the Guard",
+   "count": 1
+  },
+  {
+   "name": "Dragonmaster Outcast",
+   "count": 1
+  },
+  {
+   "name": "Emeria Angel",
+   "count": 1
+  },
+  {
+   "name": "Goldnight Commander",
+   "count": 1
+  },
+  {
+   "name": "Harmonious Archon",
+   "count": 1
+  },
+  {
+   "name": "Jor Kadeen, the Prevailer",
+   "count": 1
+  },
+  {
+   "name": "Legion Warboss",
+   "count": 1
+  },
+  {
+   "name": "Loyal Apprentice",
+   "count": 1
+  },
+  {
+   "name": "Mentor of the Meek",
+   "count": 1
+  },
+  {
+   "name": "Myr Battlesphere",
+   "count": 1
+  },
+  {
+   "name": "Otharri, Suns' Glory",
+   "count": 1
+  },
+  {
+   "name": "Phantom General",
+   "count": 1
+  },
+  {
+   "name": "Prava of the Steel Legion",
+   "count": 1
+  },
+  {
+   "name": "Siege-Gang Commander",
+   "count": 1
+  },
+  {
+   "name": "Silverwing Squadron",
+   "count": 1
+  },
+  {
+   "name": "Solemn Simulacrum",
+   "count": 1
+  },
+  {
+   "name": "Boros Charm",
+   "count": 1
+  },
+  {
+   "name": "Call the Coppercoats",
+   "count": 1
+  },
+  {
+   "name": "Clever Concealment",
+   "count": 1
+  },
+  {
+   "name": "Flawless Maneuver",
+   "count": 1
+  },
+  {
+   "name": "Generous Gift",
+   "count": 1
+  },
+  {
+   "name": "Midnight Haunting",
+   "count": 1
+  },
+  {
+   "name": "Path to Exile",
+   "count": 1
+  },
+  {
+   "name": "White Sun's Zenith",
+   "count": 1
+  },
+  {
+   "name": "Battle Screech",
+   "count": 1
+  },
+  {
+   "name": "Chain Reaction",
+   "count": 1
+  },
+  {
+   "name": "Collective Effort",
+   "count": 1
+  },
+  {
+   "name": "Cut a Deal",
+   "count": 1
+  },
+  {
+   "name": "Finale of Glory",
+   "count": 1
+  },
+  {
+   "name": "Goldwardens' Gambit",
+   "count": 1
+  },
+  {
+   "name": "Hate Mirage",
+   "count": 1
+  },
+  {
+   "name": "Heroic Reinforcements",
+   "count": 1
+  },
+  {
+   "name": "Hordeling Outburst",
+   "count": 1
+  },
+  {
+   "name": "Hour of Reckoning",
+   "count": 1
+  },
+  {
+   "name": "Increasing Devotion",
+   "count": 1
+  },
+  {
+   "name": "Martial Coup",
+   "count": 1
+  },
+  {
+   "name": "Rip Apart",
+   "count": 1
+  },
+  {
+   "name": "Assemble the Legion",
+   "count": 1
+  },
+  {
+   "name": "Court of Grace",
+   "count": 1
+  },
+  {
+   "name": "Felidar Retreat",
+   "count": 1
+  },
+  {
+   "name": "Intangible Virtue",
+   "count": 1
+  },
+  {
+   "name": "Roar of Resistance",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Boros Signet",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Fellwar Stone",
+   "count": 1
+  },
+  {
+   "name": "Glimmer Lens",
+   "count": 1
+  },
+  {
+   "name": "Hexplate Wallbreaker",
+   "count": 1
+  },
+  {
+   "name": "Idol of Oblivion",
+   "count": 1
+  },
+  {
+   "name": "Kemba's Banner",
+   "count": 1
+  },
+  {
+   "name": "Loxodon Warhammer",
+   "count": 1
+  },
+  {
+   "name": "Mace of the Valiant",
+   "count": 1
+  },
+  {
+   "name": "Mask of Memory",
+   "count": 1
+  },
+  {
+   "name": "Maul of the Skyclaves",
+   "count": 1
+  },
+  {
+   "name": "Mind Stone",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Soul-Guide Lantern",
+   "count": 1
+  },
+  {
+   "name": "Staff of the Storyteller",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Conviction",
+   "count": 1
+  },
+  {
+   "name": "Vulshok Factory",
+   "count": 1
+  },
+  {
+   "name": "Boros Garrison",
+   "count": 1
+  },
+  {
+   "name": "Buried Ruin",
+   "count": 1
+  },
+  {
+   "name": "Castle Ardenvale",
+   "count": 1
+  },
+  {
+   "name": "Castle Embereth",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Forgotten Cave",
+   "count": 1
+  },
+  {
+   "name": "Furycalm Snarl",
+   "count": 1
+  },
+  {
+   "name": "Kher Keep",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Secluded Steppe",
+   "count": 1
+  },
+  {
+   "name": "Slayers' Stronghold",
+   "count": 1
+  },
+  {
+   "name": "Temple of Triumph",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Windbrisk Heights",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 11
+  },
+  {
+   "name": "Mountain",
+   "count": 11
+  }
+ ]
+}

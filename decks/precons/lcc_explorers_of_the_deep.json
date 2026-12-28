@@ -1,0 +1,337 @@
+{
+ "id": "precons/lcc_explorers_of_the_deep",
+ "label": "Precon: Explorers of the Deep (LCC 2023): Hakbal of the Surging Soul",
+ "commander": "Hakbal of the Surging Soul",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Hakbal of the Surging Soul",
+   "count": 1
+  },
+  {
+   "name": "Aetherize",
+   "count": 1
+  },
+  {
+   "name": "Alchemist's Refuge",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Benthic Biomancer",
+   "count": 1
+  },
+  {
+   "name": "Branching Evolution",
+   "count": 1
+  },
+  {
+   "name": "Bygone Marvels",
+   "count": 1
+  },
+  {
+   "name": "Cold-Eyed Selkie",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Commit // Memory",
+   "count": 1
+  },
+  {
+   "name": "Coralhelm Commander",
+   "count": 1
+  },
+  {
+   "name": "Curse of the Swine",
+   "count": 1
+  },
+  {
+   "name": "Deeproot Elite",
+   "count": 1
+  },
+  {
+   "name": "Deeproot Historian",
+   "count": 1
+  },
+  {
+   "name": "Deeproot Waters",
+   "count": 1
+  },
+  {
+   "name": "Emperor Mihail II",
+   "count": 1
+  },
+  {
+   "name": "Evolution Sage",
+   "count": 1
+  },
+  {
+   "name": "Explore",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 7
+  },
+  {
+   "name": "Growth Spiral",
+   "count": 1
+  },
+  {
+   "name": "Hardened Scales",
+   "count": 1
+  },
+  {
+   "name": "Herald of Secret Streams",
+   "count": 1
+  },
+  {
+   "name": "Hinterland Harbor",
+   "count": 1
+  },
+  {
+   "name": "Inspiring Call",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 13
+  },
+  {
+   "name": "Karn's Bastion",
+   "count": 1
+  },
+  {
+   "name": "Kindred Discovery",
+   "count": 1
+  },
+  {
+   "name": "Kiora's Follower",
+   "count": 1
+  },
+  {
+   "name": "Kodama's Reach",
+   "count": 1
+  },
+  {
+   "name": "Kopala, Warden of Waves",
+   "count": 1
+  },
+  {
+   "name": "Kumena, Tyrant of Orazca",
+   "count": 1
+  },
+  {
+   "name": "Llanowar Reborn",
+   "count": 1
+  },
+  {
+   "name": "Master of the Pearl Trident",
+   "count": 1
+  },
+  {
+   "name": "Merfolk Cave-Diver",
+   "count": 1
+  },
+  {
+   "name": "Merfolk Mistbinder",
+   "count": 1
+  },
+  {
+   "name": "Merfolk Skydiver",
+   "count": 1
+  },
+  {
+   "name": "Merfolk Sovereign",
+   "count": 1
+  },
+  {
+   "name": "Merrow Reejerey",
+   "count": 1
+  },
+  {
+   "name": "Metallic Mimic",
+   "count": 1
+  },
+  {
+   "name": "Mist Dancer",
+   "count": 1
+  },
+  {
+   "name": "Mosswort Bridge",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Nicanzil, Current Conductor",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Prime Speaker Zegana",
+   "count": 1
+  },
+  {
+   "name": "Quandrix Command",
+   "count": 1
+  },
+  {
+   "name": "Rapid Hybridization",
+   "count": 1
+  },
+  {
+   "name": "Ravenform",
+   "count": 1
+  },
+  {
+   "name": "Realmwalker",
+   "count": 1
+  },
+  {
+   "name": "Reflections of Littjara",
+   "count": 1
+  },
+  {
+   "name": "Reliquary Tower",
+   "count": 1
+  },
+  {
+   "name": "Ripples of Potential",
+   "count": 1
+  },
+  {
+   "name": "Rogue's Passage",
+   "count": 1
+  },
+  {
+   "name": "Ruinous Intrusion",
+   "count": 1
+  },
+  {
+   "name": "Sage of Fables",
+   "count": 1
+  },
+  {
+   "name": "Seafloor Oracle",
+   "count": 1
+  },
+  {
+   "name": "Secluded Courtyard",
+   "count": 1
+  },
+  {
+   "name": "Simic Ascendancy",
+   "count": 1
+  },
+  {
+   "name": "Simic Growth Chamber",
+   "count": 1
+  },
+  {
+   "name": "Simic Signet",
+   "count": 1
+  },
+  {
+   "name": "Singer of Swift Rivers",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Stonybrook Banneret",
+   "count": 1
+  },
+  {
+   "name": "Surgespanner",
+   "count": 1
+  },
+  {
+   "name": "Svyelun of Sea and Sky",
+   "count": 1
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "count": 1
+  },
+  {
+   "name": "Tatyova, Benthic Druid",
+   "count": 1
+  },
+  {
+   "name": "Temple of Mystery",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Thassa, God of the Sea",
+   "count": 1
+  },
+  {
+   "name": "Thieving Skydiver",
+   "count": 1
+  },
+  {
+   "name": "Tishana, Voice of Thunder",
+   "count": 1
+  },
+  {
+   "name": "Topography Tracker",
+   "count": 1
+  },
+  {
+   "name": "Tributary Instructor",
+   "count": 1
+  },
+  {
+   "name": "Unclaimed Territory",
+   "count": 1
+  },
+  {
+   "name": "Vineglimmer Snarl",
+   "count": 1
+  },
+  {
+   "name": "Vorel of the Hull Clade",
+   "count": 1
+  },
+  {
+   "name": "Wave Goodbye",
+   "count": 1
+  },
+  {
+   "name": "Xolatoyac, the Smiling Flood",
+   "count": 1
+  },
+  {
+   "name": "Zegana, Utopian Speaker",
+   "count": 1
+  }
+ ]
+}

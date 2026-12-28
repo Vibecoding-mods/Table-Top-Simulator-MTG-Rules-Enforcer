@@ -1,0 +1,365 @@
+{
+ "id": "precons/drc_eternal_might",
+ "label": "Precon: Eternal Might (DRC 2025): Temmet, Naktamun's Will",
+ "commander": "Temmet, Naktamun's Will",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Temmet, Naktamun's Will",
+   "count": 1
+  },
+  {
+   "name": "Liliana, Death's Majesty",
+   "count": 1
+  },
+  {
+   "name": "Angel of Sanctions",
+   "count": 1
+  },
+  {
+   "name": "Archfiend of Ifnir",
+   "count": 1
+  },
+  {
+   "name": "Binding Mummy",
+   "count": 1
+  },
+  {
+   "name": "Cemetery Reaper",
+   "count": 1
+  },
+  {
+   "name": "Champion of Wits",
+   "count": 1
+  },
+  {
+   "name": "Corpse Augur",
+   "count": 1
+  },
+  {
+   "name": "Corpse Knight",
+   "count": 1
+  },
+  {
+   "name": "Cryptbreaker",
+   "count": 1
+  },
+  {
+   "name": "Eternal Skylord",
+   "count": 1
+  },
+  {
+   "name": "Fleshbag Marauder",
+   "count": 1
+  },
+  {
+   "name": "Forgotten Creation",
+   "count": 1
+  },
+  {
+   "name": "Gempalm Polluter",
+   "count": 1
+  },
+  {
+   "name": "Gleaming Overseer",
+   "count": 1
+  },
+  {
+   "name": "God-Eternal Oketra",
+   "count": 1
+  },
+  {
+   "name": "Grave Titan",
+   "count": 1
+  },
+  {
+   "name": "Gravecrawler",
+   "count": 1
+  },
+  {
+   "name": "Hashaton, Scarab's Fist",
+   "count": 1
+  },
+  {
+   "name": "Lazotep Chancellor",
+   "count": 1
+  },
+  {
+   "name": "Lord of the Accursed",
+   "count": 1
+  },
+  {
+   "name": "Lost Monarch of Ifnir",
+   "count": 1
+  },
+  {
+   "name": "Midnight Reaper",
+   "count": 1
+  },
+  {
+   "name": "Murderous Rider",
+   "count": 1
+  },
+  {
+   "name": "Plague Belcher",
+   "count": 1
+  },
+  {
+   "name": "Priest of the Crossing",
+   "count": 1
+  },
+  {
+   "name": "Prophet of the Scarab",
+   "count": 1
+  },
+  {
+   "name": "Rhet-Tomb Mystic",
+   "count": 1
+  },
+  {
+   "name": "Rot Hulk",
+   "count": 1
+  },
+  {
+   "name": "The Scarab God",
+   "count": 1
+  },
+  {
+   "name": "Timeless Dragon",
+   "count": 1
+  },
+  {
+   "name": "Twisted Abomination",
+   "count": 1
+  },
+  {
+   "name": "Undead Augur",
+   "count": 1
+  },
+  {
+   "name": "Vizier of Many Faces",
+   "count": 1
+  },
+  {
+   "name": "Wayward Servant",
+   "count": 1
+  },
+  {
+   "name": "Wizened Mentor",
+   "count": 1
+  },
+  {
+   "name": "Zombie Master",
+   "count": 1
+  },
+  {
+   "name": "Damn",
+   "count": 1
+  },
+  {
+   "name": "Dread Summons",
+   "count": 1
+  },
+  {
+   "name": "Dusk // Dawn",
+   "count": 1
+  },
+  {
+   "name": "Never // Return",
+   "count": 1
+  },
+  {
+   "name": "Commence the Endgame",
+   "count": 1
+  },
+  {
+   "name": "Despark",
+   "count": 1
+  },
+  {
+   "name": "Pull from Tomorrow",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Cast Out",
+   "count": 1
+  },
+  {
+   "name": "Dreadhorde Invasion",
+   "count": 1
+  },
+  {
+   "name": "On Wings of Gold",
+   "count": 1
+  },
+  {
+   "name": "Renewed Solidarity",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Bontu's Monument",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Crowded Crypt",
+   "count": 1
+  },
+  {
+   "name": "Dimir Signet",
+   "count": 1
+  },
+  {
+   "name": "Gate to the Afterlife",
+   "count": 1
+  },
+  {
+   "name": "God-Pharaoh's Gift",
+   "count": 1
+  },
+  {
+   "name": "Maskwood Nexus",
+   "count": 1
+  },
+  {
+   "name": "Orzhov Signet",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Dominance",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Hierarchy",
+   "count": 1
+  },
+  {
+   "name": "Accursed Duneyard",
+   "count": 1
+  },
+  {
+   "name": "Adarkar Wastes",
+   "count": 1
+  },
+  {
+   "name": "Arcane Sanctum",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Caves of Koilos",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Desert of the Glorified",
+   "count": 1
+  },
+  {
+   "name": "Desert of the Mindful",
+   "count": 1
+  },
+  {
+   "name": "Desert of the True",
+   "count": 1
+  },
+  {
+   "name": "Drowned Catacomb",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Fetid Pools",
+   "count": 1
+  },
+  {
+   "name": "Glacial Fortress",
+   "count": 1
+  },
+  {
+   "name": "Irrigated Farmland",
+   "count": 1
+  },
+  {
+   "name": "Isolated Chapel",
+   "count": 1
+  },
+  {
+   "name": "Orzhov Basilica",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Prairie Stream",
+   "count": 1
+  },
+  {
+   "name": "Sunken Hollow",
+   "count": 1
+  },
+  {
+   "name": "Temple of Deceit",
+   "count": 1
+  },
+  {
+   "name": "Temple of Silence",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Underground River",
+   "count": 1
+  },
+  {
+   "name": "Unholy Grotto",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 5
+  },
+  {
+   "name": "Island",
+   "count": 4
+  },
+  {
+   "name": "Swamp",
+   "count": 5
+  }
+ ]
+}

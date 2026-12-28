@@ -1,0 +1,345 @@
+{
+ "id": "precons/dsc_jump_scare",
+ "label": "Precon: Jump Scare! (DSC 2024): Zimone, Mystery Unraveler",
+ "commander": "Zimone, Mystery Unraveler",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Zimone, Mystery Unraveler",
+   "count": 1
+  },
+  {
+   "name": "Aesi, Tyrant of Gyre Strait",
+   "count": 1
+  },
+  {
+   "name": "Arixmethes, Slumbering Isle",
+   "count": 1
+  },
+  {
+   "name": "Ashaya, Soul of the Wild",
+   "count": 1
+  },
+  {
+   "name": "Augur of Autumn",
+   "count": 1
+  },
+  {
+   "name": "Beanstalk Giant",
+   "count": 1
+  },
+  {
+   "name": "Body of Knowledge",
+   "count": 1
+  },
+  {
+   "name": "Citanul Hierophants",
+   "count": 1
+  },
+  {
+   "name": "Curator Beastie",
+   "count": 1
+  },
+  {
+   "name": "Deathmist Raptor",
+   "count": 1
+  },
+  {
+   "name": "Giggling Skitterspike",
+   "count": 1
+  },
+  {
+   "name": "Glitch Interpreter",
+   "count": 1
+  },
+  {
+   "name": "Greater Tanuki",
+   "count": 1
+  },
+  {
+   "name": "Hydra Omnivore",
+   "count": 1
+  },
+  {
+   "name": "Kefnet the Mindful",
+   "count": 1
+  },
+  {
+   "name": "Kheru Spellsnatcher",
+   "count": 1
+  },
+  {
+   "name": "Kianne, Corrupted Memory",
+   "count": 1
+  },
+  {
+   "name": "Multani, Yavimaya's Avatar",
+   "count": 1
+  },
+  {
+   "name": "Overgrown Zealot",
+   "count": 1
+  },
+  {
+   "name": "Rashmi, Eternities Crafter",
+   "count": 1
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "count": 1
+  },
+  {
+   "name": "Scute Swarm",
+   "count": 1
+  },
+  {
+   "name": "Shigeki, Jukai Visionary",
+   "count": 1
+  },
+  {
+   "name": "Shriekwood Devourer",
+   "count": 1
+  },
+  {
+   "name": "Skaab Ruinator",
+   "count": 1
+  },
+  {
+   "name": "Tatyova, Benthic Druid",
+   "count": 1
+  },
+  {
+   "name": "Temur War Shaman",
+   "count": 1
+  },
+  {
+   "name": "Thunderfoot Baloth",
+   "count": 1
+  },
+  {
+   "name": "Trygon Predator",
+   "count": 1
+  },
+  {
+   "name": "Whisperwood Elemental",
+   "count": 1
+  },
+  {
+   "name": "Worldspine Wurm",
+   "count": 1
+  },
+  {
+   "name": "Yavimaya Elder",
+   "count": 1
+  },
+  {
+   "name": "Yedora, Grave Gardener",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Biomass Mutation",
+   "count": 1
+  },
+  {
+   "name": "Cackling Counterpart",
+   "count": 1
+  },
+  {
+   "name": "Counterspell",
+   "count": 1
+  },
+  {
+   "name": "Dig Through Time",
+   "count": 1
+  },
+  {
+   "name": "Eureka Moment",
+   "count": 1
+  },
+  {
+   "name": "Growth Spiral",
+   "count": 1
+  },
+  {
+   "name": "Reality Shift",
+   "count": 1
+  },
+  {
+   "name": "Zimone's Hypothesis",
+   "count": 1
+  },
+  {
+   "name": "Aether Gale",
+   "count": 1
+  },
+  {
+   "name": "Cultivate",
+   "count": 1
+  },
+  {
+   "name": "Disorienting Choice",
+   "count": 1
+  },
+  {
+   "name": "Explosive Vegetation",
+   "count": 1
+  },
+  {
+   "name": "Ezuri's Predation",
+   "count": 1
+  },
+  {
+   "name": "Oversimplify",
+   "count": 1
+  },
+  {
+   "name": "Overwhelming Stampede",
+   "count": 1
+  },
+  {
+   "name": "Rampant Growth",
+   "count": 1
+  },
+  {
+   "name": "Experimental Lab // Staff Room",
+   "count": 1
+  },
+  {
+   "name": "Growing Dread",
+   "count": 1
+  },
+  {
+   "name": "Primordial Mist",
+   "count": 1
+  },
+  {
+   "name": "Retreat to Coralhelm",
+   "count": 1
+  },
+  {
+   "name": "Sandwurm Convergence",
+   "count": 1
+  },
+  {
+   "name": "They Came From the Pipes",
+   "count": 1
+  },
+  {
+   "name": "Trail of Mystery",
+   "count": 1
+  },
+  {
+   "name": "Wilderness Reclamation",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Scroll of Fate",
+   "count": 1
+  },
+  {
+   "name": "Simic Signet",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Castle Vantress",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Drownyard Temple",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Flooded Grove",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 9
+  },
+  {
+   "name": "Hinterland Harbor",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 9
+  },
+  {
+   "name": "Mosswort Bridge",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Overflowing Basin",
+   "count": 1
+  },
+  {
+   "name": "Quandrix Campus",
+   "count": 1
+  },
+  {
+   "name": "Reliquary Tower",
+   "count": 1
+  },
+  {
+   "name": "Simic Growth Chamber",
+   "count": 1
+  },
+  {
+   "name": "Tangled Islet",
+   "count": 1
+  },
+  {
+   "name": "Temple of Mystery",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Thornwood Falls",
+   "count": 1
+  },
+  {
+   "name": "Vineglimmer Snarl",
+   "count": 1
+  },
+  {
+   "name": "Yavimaya Coast",
+   "count": 1
+  }
+ ]
+}

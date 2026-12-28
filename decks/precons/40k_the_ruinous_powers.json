@@ -1,0 +1,325 @@
+{
+ "id": "precons/40k_the_ruinous_powers",
+ "label": "Precon: The Ruinous Powers (40K 2022): Abaddon the Despoiler",
+ "commander": "Abaddon the Despoiler",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Abaddon the Despoiler",
+   "count": 1
+  },
+  {
+   "name": "Aspiring Champion",
+   "count": 1
+  },
+  {
+   "name": "Assault Suit",
+   "count": 1
+  },
+  {
+   "name": "Barren Moor",
+   "count": 1
+  },
+  {
+   "name": "Be'lakor, the Dark Master",
+   "count": 1
+  },
+  {
+   "name": "Bile Blight",
+   "count": 1
+  },
+  {
+   "name": "Bituminous Blast",
+   "count": 1
+  },
+  {
+   "name": "Blasphemous Act",
+   "count": 1
+  },
+  {
+   "name": "Blight Grenade",
+   "count": 1
+  },
+  {
+   "name": "Blood for the Blood God!",
+   "count": 1
+  },
+  {
+   "name": "Bloodcrusher of Khorne",
+   "count": 1
+  },
+  {
+   "name": "Bloodthirster",
+   "count": 1
+  },
+  {
+   "name": "Brainstorm",
+   "count": 1
+  },
+  {
+   "name": "Chaos Defiler",
+   "count": 1
+  },
+  {
+   "name": "Chaos Mutation",
+   "count": 1
+  },
+  {
+   "name": "Chaos Terminator Lord",
+   "count": 1
+  },
+  {
+   "name": "Chaos Warp",
+   "count": 1
+  },
+  {
+   "name": "Chromatic Lantern",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Crumbling Necropolis",
+   "count": 1
+  },
+  {
+   "name": "Dark Apostle",
+   "count": 1
+  },
+  {
+   "name": "Dark Ritual",
+   "count": 1
+  },
+  {
+   "name": "Decree of Pain",
+   "count": 1
+  },
+  {
+   "name": "Deny Reality",
+   "count": 1
+  },
+  {
+   "name": "Dismal Backwater",
+   "count": 1
+  },
+  {
+   "name": "Drach'Nyen",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exalted Flamer of Tzeentch",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Foreboding Ruins",
+   "count": 1
+  },
+  {
+   "name": "Forgotten Cave",
+   "count": 1
+  },
+  {
+   "name": "Great Unclean One",
+   "count": 1
+  },
+  {
+   "name": "Helbrute",
+   "count": 1
+  },
+  {
+   "name": "Herald of Slaanesh",
+   "count": 1
+  },
+  {
+   "name": "Heralds of Tzeentch",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 8
+  },
+  {
+   "name": "Keeper of Secrets",
+   "count": 1
+  },
+  {
+   "name": "Khârn the Betrayer",
+   "count": 1
+  },
+  {
+   "name": "Kill! Maim! Burn!",
+   "count": 1
+  },
+  {
+   "name": "Knight Rampager",
+   "count": 1
+  },
+  {
+   "name": "Let the Galaxy Burn",
+   "count": 1
+  },
+  {
+   "name": "Lord of Change",
+   "count": 1
+  },
+  {
+   "name": "Lucius the Eternal",
+   "count": 1
+  },
+  {
+   "name": "Magnus the Red",
+   "count": 1
+  },
+  {
+   "name": "Mandate of Abaddon",
+   "count": 1
+  },
+  {
+   "name": "Molten Slagheap",
+   "count": 1
+  },
+  {
+   "name": "Mortarion, Daemon Primarch",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 8
+  },
+  {
+   "name": "Mutalith Vortex Beast",
+   "count": 1
+  },
+  {
+   "name": "Noise Marine",
+   "count": 1
+  },
+  {
+   "name": "Nurgle's Conscription",
+   "count": 1
+  },
+  {
+   "name": "Nurgle's Rot",
+   "count": 1
+  },
+  {
+   "name": "Past in Flames",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Pink Horror",
+   "count": 1
+  },
+  {
+   "name": "Plague Drone",
+   "count": 1
+  },
+  {
+   "name": "Poxwalkers",
+   "count": 1
+  },
+  {
+   "name": "Reverberate",
+   "count": 1
+  },
+  {
+   "name": "Seeker of Slaanesh",
+   "count": 1
+  },
+  {
+   "name": "Sloppity Bilepiper",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Sunken Hollow",
+   "count": 1
+  },
+  {
+   "name": "Swamp",
+   "count": 8
+  },
+  {
+   "name": "Swiftwater Cliffs",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Creativity",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Dominance",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Indulgence",
+   "count": 1
+  },
+  {
+   "name": "Tallyman of Nurgle",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "The Horus Heresy",
+   "count": 1
+  },
+  {
+   "name": "The Lost and the Damned",
+   "count": 1
+  },
+  {
+   "name": "The Ruinous Powers",
+   "count": 1
+  },
+  {
+   "name": "Tzaangor Shaman",
+   "count": 1
+  },
+  {
+   "name": "Venomcrawler",
+   "count": 1
+  },
+  {
+   "name": "Warstorm Surge",
+   "count": 1
+  },
+  {
+   "name": "Wayfarer's Bauble",
+   "count": 1
+  },
+  {
+   "name": "Worn Powerstone",
+   "count": 1
+  }
+ ]
+}

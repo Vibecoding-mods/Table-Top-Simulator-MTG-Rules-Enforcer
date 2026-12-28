@@ -1,0 +1,345 @@
+{
+ "id": "precons/ltc_the_host_of_mordor",
+ "label": "Precon: The Host of Mordor (LTC 2023): Sauron, Lord of the Rings",
+ "commander": "Sauron, Lord of the Rings",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Sauron, Lord of the Rings",
+   "count": 1
+  },
+  {
+   "name": "Anger",
+   "count": 1
+  },
+  {
+   "name": "Arcane Denial",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Basalt Monolith",
+   "count": 1
+  },
+  {
+   "name": "Bitter Downfall",
+   "count": 1
+  },
+  {
+   "name": "Blasphemous Act",
+   "count": 1
+  },
+  {
+   "name": "Boon of the Wish-Giver",
+   "count": 1
+  },
+  {
+   "name": "Cavern-Hoard Dragon",
+   "count": 1
+  },
+  {
+   "name": "Choked Estuary",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Consider",
+   "count": 1
+  },
+  {
+   "name": "Corsairs of Umbar",
+   "count": 1
+  },
+  {
+   "name": "Crumbling Necropolis",
+   "count": 1
+  },
+  {
+   "name": "Decree of Pain",
+   "count": 1
+  },
+  {
+   "name": "Deep Analysis",
+   "count": 1
+  },
+  {
+   "name": "Desolate Lighthouse",
+   "count": 1
+  },
+  {
+   "name": "Dragonskull Summit",
+   "count": 1
+  },
+  {
+   "name": "Drowned Catacomb",
+   "count": 1
+  },
+  {
+   "name": "Everflowing Chalice",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Extract from Darkness",
+   "count": 1
+  },
+  {
+   "name": "Fact or Fiction",
+   "count": 1
+  },
+  {
+   "name": "Faithless Looting",
+   "count": 1
+  },
+  {
+   "name": "Feed the Swarm",
+   "count": 1
+  },
+  {
+   "name": "Field of Ruin",
+   "count": 1
+  },
+  {
+   "name": "Fiery Inscription",
+   "count": 1
+  },
+  {
+   "name": "Forbidden Alchemy",
+   "count": 1
+  },
+  {
+   "name": "Foreboding Ruins",
+   "count": 1
+  },
+  {
+   "name": "Frostboil Snarl",
+   "count": 1
+  },
+  {
+   "name": "Goblin Cratermaker",
+   "count": 1
+  },
+  {
+   "name": "Goblin Dark-Dwellers",
+   "count": 1
+  },
+  {
+   "name": "Gríma, Saruman's Footman",
+   "count": 1
+  },
+  {
+   "name": "Grishnákh, Brash Instigator",
+   "count": 1
+  },
+  {
+   "name": "Guttersnipe",
+   "count": 1
+  },
+  {
+   "name": "Hostage Taker",
+   "count": 1
+  },
+  {
+   "name": "In the Darkness Bind Them",
+   "count": 1
+  },
+  {
+   "name": "Inferno Titan",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 6
+  },
+  {
+   "name": "Knollspine Dragon",
+   "count": 1
+  },
+  {
+   "name": "Languish",
+   "count": 1
+  },
+  {
+   "name": "Lidless Gaze",
+   "count": 1
+  },
+  {
+   "name": "Living Death",
+   "count": 1
+  },
+  {
+   "name": "Lord of the Nazgûl",
+   "count": 1
+  },
+  {
+   "name": "Merciless Executioner",
+   "count": 1
+  },
+  {
+   "name": "Mind Stone",
+   "count": 1
+  },
+  {
+   "name": "Monstrosity of the Lake",
+   "count": 1
+  },
+  {
+   "name": "Moria Scavenger",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 7
+  },
+  {
+   "name": "Notion Thief",
+   "count": 1
+  },
+  {
+   "name": "Orcish Siegemaster",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Rampaging War Mammoth",
+   "count": 1
+  },
+  {
+   "name": "Reanimate",
+   "count": 1
+  },
+  {
+   "name": "Relic of Sauron",
+   "count": 1
+  },
+  {
+   "name": "Revenge of Ravens",
+   "count": 1
+  },
+  {
+   "name": "Rogue's Passage",
+   "count": 1
+  },
+  {
+   "name": "Saruman, the White Hand",
+   "count": 1
+  },
+  {
+   "name": "Scourge of the Throne",
+   "count": 1
+  },
+  {
+   "name": "Shelob, Dread Weaver",
+   "count": 1
+  },
+  {
+   "name": "Shiny Impetus",
+   "count": 1
+  },
+  {
+   "name": "Siege-Gang Commander",
+   "count": 1
+  },
+  {
+   "name": "Smoldering Marsh",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Subjugate the Hobbits",
+   "count": 1
+  },
+  {
+   "name": "Sulfur Falls",
+   "count": 1
+  },
+  {
+   "name": "Sulfurous Springs",
+   "count": 1
+  },
+  {
+   "name": "Summons of Saruman",
+   "count": 1
+  },
+  {
+   "name": "Sunken Hollow",
+   "count": 1
+  },
+  {
+   "name": "Swamp",
+   "count": 6
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "The Balrog of Moria",
+   "count": 1
+  },
+  {
+   "name": "The Black Gate",
+   "count": 1
+  },
+  {
+   "name": "The Mouth of Sauron",
+   "count": 1
+  },
+  {
+   "name": "Thrill of Possibility",
+   "count": 1
+  },
+  {
+   "name": "Too Greedily, Too Deep",
+   "count": 1
+  },
+  {
+   "name": "Treason of Isengard",
+   "count": 1
+  },
+  {
+   "name": "Treasure Nabber",
+   "count": 1
+  },
+  {
+   "name": "Troll of Khazad-dûm",
+   "count": 1
+  },
+  {
+   "name": "Underground River",
+   "count": 1
+  },
+  {
+   "name": "Voracious Fell Beast",
+   "count": 1
+  },
+  {
+   "name": "Wake the Dragon",
+   "count": 1
+  },
+  {
+   "name": "Worn Powerstone",
+   "count": 1
+  }
+ ]
+}

@@ -1,0 +1,409 @@
+{
+ "id": "precons/m3c_eldrazi_incursion",
+ "label": "Precon: Eldrazi Incursion (M3C 2024): Ulalek, Fused Atrocity",
+ "commander": "Ulalek, Fused Atrocity",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Ulalek, Fused Atrocity",
+   "count": 1
+  },
+  {
+   "name": "Ugin, the Ineffable",
+   "count": 1
+  },
+  {
+   "name": "Angelic Aberration",
+   "count": 1
+  },
+  {
+   "name": "Artisan of Kozilek",
+   "count": 1
+  },
+  {
+   "name": "Azlask, the Swelling Scourge",
+   "count": 1
+  },
+  {
+   "name": "Benthic Anomaly",
+   "count": 1
+  },
+  {
+   "name": "Bismuth Mindrender",
+   "count": 1
+  },
+  {
+   "name": "Chittering Dispatcher",
+   "count": 1
+  },
+  {
+   "name": "Deepfathom Skulker",
+   "count": 1
+  },
+  {
+   "name": "Drowner of Hope",
+   "count": 1
+  },
+  {
+   "name": "Elder Deep-Fiend",
+   "count": 1
+  },
+  {
+   "name": "Eldrazi Displacer",
+   "count": 1
+  },
+  {
+   "name": "Endbringer",
+   "count": 1
+  },
+  {
+   "name": "Glaring Fleshraker",
+   "count": 1
+  },
+  {
+   "name": "Hideous Taskmaster",
+   "count": 1
+  },
+  {
+   "name": "Inversion Behemoth",
+   "count": 1
+  },
+  {
+   "name": "Morophon, the Boundless",
+   "count": 1
+  },
+  {
+   "name": "Mutated Cultist",
+   "count": 1
+  },
+  {
+   "name": "Oblivion Sower",
+   "count": 1
+  },
+  {
+   "name": "Sifter of Skulls",
+   "count": 1
+  },
+  {
+   "name": "Sire of Stagnation",
+   "count": 1
+  },
+  {
+   "name": "Snapping Voidcraw",
+   "count": 1
+  },
+  {
+   "name": "Spawnbed Protector",
+   "count": 1
+  },
+  {
+   "name": "Titans' Vanguard",
+   "count": 1
+  },
+  {
+   "name": "Twins of Discord",
+   "count": 1
+  },
+  {
+   "name": "Ulamog's Crusher",
+   "count": 1
+  },
+  {
+   "name": "Ulamog's Dreadsire",
+   "count": 1
+  },
+  {
+   "name": "Ulamog's Nullifier",
+   "count": 1
+  },
+  {
+   "name": "Vile Redeemer",
+   "count": 1
+  },
+  {
+   "name": "Wastescape Battlemage",
+   "count": 1
+  },
+  {
+   "name": "World Breaker",
+   "count": 1
+  },
+  {
+   "name": "All Is Dust",
+   "count": 1
+  },
+  {
+   "name": "Ancient Stirrings",
+   "count": 1
+  },
+  {
+   "name": "Rishkar's Expertise",
+   "count": 1
+  },
+  {
+   "name": "Selective Obliteration",
+   "count": 1
+  },
+  {
+   "name": "Skittering Invasion",
+   "count": 1
+  },
+  {
+   "name": "Ugin's Insight",
+   "count": 1
+  },
+  {
+   "name": "Crib Swap",
+   "count": 1
+  },
+  {
+   "name": "Eldrazi Confluence",
+   "count": 1
+  },
+  {
+   "name": "Eldritch Immunity",
+   "count": 1
+  },
+  {
+   "name": "Kozilek's Return",
+   "count": 1
+  },
+  {
+   "name": "Return of the Wildspeaker",
+   "count": 1
+  },
+  {
+   "name": "Suffer the Past",
+   "count": 1
+  },
+  {
+   "name": "Warping Wail",
+   "count": 1
+  },
+  {
+   "name": "Awakening Zone",
+   "count": 1
+  },
+  {
+   "name": "Eldrazi Conscription",
+   "count": 1
+  },
+  {
+   "name": "Garruk's Uprising",
+   "count": 1
+  },
+  {
+   "name": "Imprisoned in the Moon",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Dreamstone Hedron",
+   "count": 1
+  },
+  {
+   "name": "Eldrazi Monument",
+   "count": 1
+  },
+  {
+   "name": "Everflowing Chalice",
+   "count": 1
+  },
+  {
+   "name": "Forsaken Monument",
+   "count": 1
+  },
+  {
+   "name": "Hedron Archive",
+   "count": 1
+  },
+  {
+   "name": "Herald's Horn",
+   "count": 1
+  },
+  {
+   "name": "Idol of Oblivion",
+   "count": 1
+  },
+  {
+   "name": "Mystic Forge",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Curiosity",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Dominance",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Impulse",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Resilience",
+   "count": 1
+  },
+  {
+   "name": "Adarkar Wastes",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Battlefield Forge",
+   "count": 1
+  },
+  {
+   "name": "Bonders' Enclave",
+   "count": 1
+  },
+  {
+   "name": "Brushland",
+   "count": 1
+  },
+  {
+   "name": "Cascading Cataracts",
+   "count": 1
+  },
+  {
+   "name": "Caves of Koilos",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Corrupted Crossroads",
+   "count": 1
+  },
+  {
+   "name": "Eldrazi Temple",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Karplusan Forest",
+   "count": 1
+  },
+  {
+   "name": "Llanowar Wastes",
+   "count": 1
+  },
+  {
+   "name": "Opal Palace",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Reliquary Tower",
+   "count": 1
+  },
+  {
+   "name": "Ruins of Oran-Rief",
+   "count": 1
+  },
+  {
+   "name": "Secluded Courtyard",
+   "count": 1
+  },
+  {
+   "name": "Shivan Reef",
+   "count": 1
+  },
+  {
+   "name": "Shrine of the Forsaken Gods",
+   "count": 1
+  },
+  {
+   "name": "Spawning Bed",
+   "count": 1
+  },
+  {
+   "name": "Sulfurous Springs",
+   "count": 1
+  },
+  {
+   "name": "Tectonic Edge",
+   "count": 1
+  },
+  {
+   "name": "Temple of Malady",
+   "count": 1
+  },
+  {
+   "name": "Temple of Silence",
+   "count": 1
+  },
+  {
+   "name": "Tendo Ice Bridge",
+   "count": 1
+  },
+  {
+   "name": "Tomb of the Spirit Dragon",
+   "count": 1
+  },
+  {
+   "name": "Tranquil Landscape",
+   "count": 1
+  },
+  {
+   "name": "Twisted Landscape",
+   "count": 1
+  },
+  {
+   "name": "Unclaimed Territory",
+   "count": 1
+  },
+  {
+   "name": "Underground River",
+   "count": 1
+  },
+  {
+   "name": "Yavimaya Coast",
+   "count": 1
+  },
+  {
+   "name": "Wastes",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 1
+  },
+  {
+   "name": "Swamp",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 1
+  }
+ ]
+}

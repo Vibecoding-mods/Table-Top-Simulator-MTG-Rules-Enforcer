@@ -1,0 +1,401 @@
+{
+ "id": "precons/sld_from_cute_to_brute",
+ "label": "Precon: From Cute to Brute (SLD 2023): Esika, God of the Tree",
+ "commander": "Esika, God of the Tree",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Esika, God of the Tree",
+   "count": 1
+  },
+  {
+   "name": "Altar of the Pantheon",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Archangel Avacyn",
+   "count": 1
+  },
+  {
+   "name": "Arlinn Kord",
+   "count": 1
+  },
+  {
+   "name": "Arlinn, the Pack's Hope",
+   "count": 1
+  },
+  {
+   "name": "Azor's Gateway",
+   "count": 1
+  },
+  {
+   "name": "Bala Ged Recovery",
+   "count": 1
+  },
+  {
+   "name": "Barkchannel Pathway",
+   "count": 1
+  },
+  {
+   "name": "Beast Whisperer",
+   "count": 1
+  },
+  {
+   "name": "Beast Within",
+   "count": 1
+  },
+  {
+   "name": "Blightstep Pathway",
+   "count": 1
+  },
+  {
+   "name": "Bloodline Keeper",
+   "count": 1
+  },
+  {
+   "name": "Branchloft Pathway",
+   "count": 1
+  },
+  {
+   "name": "Brightclimb Pathway",
+   "count": 1
+  },
+  {
+   "name": "Butcher of Malakir",
+   "count": 1
+  },
+  {
+   "name": "Chandra, Fire of Kaladesh",
+   "count": 1
+  },
+  {
+   "name": "Chromatic Lantern",
+   "count": 1
+  },
+  {
+   "name": "Clearwater Pathway",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Sphere",
+   "count": 1
+  },
+  {
+   "name": "Cosima, God of the Voyage",
+   "count": 1
+  },
+  {
+   "name": "Cragcrown Pathway",
+   "count": 1
+  },
+  {
+   "name": "Darkbore Pathway",
+   "count": 1
+  },
+  {
+   "name": "Dennick, Pious Apprentice",
+   "count": 1
+  },
+  {
+   "name": "Diluvian Primordial",
+   "count": 1
+  },
+  {
+   "name": "Dowsing Dagger",
+   "count": 1
+  },
+  {
+   "name": "Elbrus, the Binding Blade",
+   "count": 1
+  },
+  {
+   "name": "Emmara, Soul of the Accord",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Farseek",
+   "count": 1
+  },
+  {
+   "name": "Fellwar Stone",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 3
+  },
+  {
+   "name": "Frontier Bivouac",
+   "count": 1
+  },
+  {
+   "name": "Garruk Relentless",
+   "count": 1
+  },
+  {
+   "name": "Guardian Project",
+   "count": 1
+  },
+  {
+   "name": "Hadana's Climb",
+   "count": 1
+  },
+  {
+   "name": "Hagra Mauling",
+   "count": 1
+  },
+  {
+   "name": "Harmonize",
+   "count": 1
+  },
+  {
+   "name": "Hengegate Pathway",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 1
+  },
+  {
+   "name": "Jace, Vryn's Prodigy",
+   "count": 1
+  },
+  {
+   "name": "Jolrael, Mwonvuli Recluse",
+   "count": 1
+  },
+  {
+   "name": "Journey to Eternity",
+   "count": 1
+  },
+  {
+   "name": "Jungle Shrine",
+   "count": 1
+  },
+  {
+   "name": "Kinnan, Bonder Prodigy",
+   "count": 1
+  },
+  {
+   "name": "Kolvori, God of Kinship",
+   "count": 1
+  },
+  {
+   "name": "Kytheon, Hero of Akros",
+   "count": 1
+  },
+  {
+   "name": "Legion's Landing",
+   "count": 1
+  },
+  {
+   "name": "Liliana, Heretical Healer",
+   "count": 1
+  },
+  {
+   "name": "Ludevic, Necrogenius",
+   "count": 1
+  },
+  {
+   "name": "Meteor Golem",
+   "count": 1
+  },
+  {
+   "name": "Mila, Crafty Companion",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 1
+  },
+  {
+   "name": "Needleverge Pathway",
+   "count": 1
+  },
+  {
+   "name": "Nicol Bolas, the Ravager",
+   "count": 1
+  },
+  {
+   "name": "Nissa, Vastwood Seer",
+   "count": 1
+  },
+  {
+   "name": "Ondu Inversion",
+   "count": 1
+  },
+  {
+   "name": "Opulent Palace",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 1
+  },
+  {
+   "name": "Plargg, Dean of Chaos",
+   "count": 1
+  },
+  {
+   "name": "Pongify",
+   "count": 1
+  },
+  {
+   "name": "Putrefy",
+   "count": 1
+  },
+  {
+   "name": "Rhys the Redeemed",
+   "count": 1
+  },
+  {
+   "name": "Rimewood Falls",
+   "count": 1
+  },
+  {
+   "name": "Riverglide Pathway",
+   "count": 1
+  },
+  {
+   "name": "Sandsteppe Citadel",
+   "count": 1
+  },
+  {
+   "name": "Sandstone Oracle",
+   "count": 1
+  },
+  {
+   "name": "Savage Lands",
+   "count": 1
+  },
+  {
+   "name": "Scattered Groves",
+   "count": 1
+  },
+  {
+   "name": "Search for Azcanta",
+   "count": 1
+  },
+  {
+   "name": "Seaside Citadel",
+   "count": 1
+  },
+  {
+   "name": "Shaile, Dean of Radiance",
+   "count": 1
+  },
+  {
+   "name": "Sheltered Thicket",
+   "count": 1
+  },
+  {
+   "name": "Sisay, Weatherlight Captain",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Sphinx of the Second Sun",
+   "count": 1
+  },
+  {
+   "name": "Swamp",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Thaumatic Compass",
+   "count": 1
+  },
+  {
+   "name": "The World Tree",
+   "count": 1
+  },
+  {
+   "name": "Time Wipe",
+   "count": 1
+  },
+  {
+   "name": "Tireless Provisioner",
+   "count": 1
+  },
+  {
+   "name": "Tovolar's Huntmaster",
+   "count": 1
+  },
+  {
+   "name": "Treasure Map",
+   "count": 1
+  },
+  {
+   "name": "Triplicate Titan",
+   "count": 1
+  },
+  {
+   "name": "Urza's Ruinous Blast",
+   "count": 1
+  },
+  {
+   "name": "Utter End",
+   "count": 1
+  },
+  {
+   "name": "Valakut Awakening",
+   "count": 1
+  },
+  {
+   "name": "Valentin, Dean of the Vein",
+   "count": 1
+  },
+  {
+   "name": "Valki, God of Lies",
+   "count": 1
+  },
+  {
+   "name": "Vivid Grove",
+   "count": 1
+  },
+  {
+   "name": "Voldaren Pariah",
+   "count": 1
+  },
+  {
+   "name": "Westvale Abbey",
+   "count": 1
+  },
+  {
+   "name": "Woodland Chasm",
+   "count": 1
+  },
+  {
+   "name": "Zetalpa, Primal Dawn",
+   "count": 1
+  }
+ ]
+}

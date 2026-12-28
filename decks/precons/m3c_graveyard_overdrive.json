@@ -1,0 +1,373 @@
+{
+ "id": "precons/m3c_graveyard_overdrive",
+ "label": "Precon: Graveyard Overdrive (M3C 2024): Disa the Restless",
+ "commander": "Disa the Restless",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Disa the Restless",
+   "count": 1
+  },
+  {
+   "name": "Accursed Marauder",
+   "count": 1
+  },
+  {
+   "name": "Anger",
+   "count": 1
+  },
+  {
+   "name": "Archon of Cruelty",
+   "count": 1
+  },
+  {
+   "name": "Barrowgoyf",
+   "count": 1
+  },
+  {
+   "name": "Bloodbraid Challenger",
+   "count": 1
+  },
+  {
+   "name": "Bloodbraid Elf",
+   "count": 1
+  },
+  {
+   "name": "Brawn",
+   "count": 1
+  },
+  {
+   "name": "Broodmate Tyrant",
+   "count": 1
+  },
+  {
+   "name": "Burnished Hart",
+   "count": 1
+  },
+  {
+   "name": "Coram, the Undertaker",
+   "count": 1
+  },
+  {
+   "name": "Exterminator Magmarch",
+   "count": 1
+  },
+  {
+   "name": "Eternal Witness",
+   "count": 1
+  },
+  {
+   "name": "Gluttonous Hellkite",
+   "count": 1
+  },
+  {
+   "name": "Graveshifter",
+   "count": 1
+  },
+  {
+   "name": "Ignoble Hierarch",
+   "count": 1
+  },
+  {
+   "name": "Infested Thrinax",
+   "count": 1
+  },
+  {
+   "name": "Izoni, Thousand-Eyed",
+   "count": 1
+  },
+  {
+   "name": "Junji, the Midnight Sky",
+   "count": 1
+  },
+  {
+   "name": "Lhurgoyf",
+   "count": 1
+  },
+  {
+   "name": "Mortivore",
+   "count": 1
+  },
+  {
+   "name": "Necrogoyf",
+   "count": 1
+  },
+  {
+   "name": "Pyrogoyf",
+   "count": 1
+  },
+  {
+   "name": "Polygoyf",
+   "count": 1
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "count": 1
+  },
+  {
+   "name": "Sawhorn Nemesis",
+   "count": 1
+  },
+  {
+   "name": "Selvala, Heart of the Wilds",
+   "count": 1
+  },
+  {
+   "name": "Siege-Gang Lieutenant",
+   "count": 1
+  },
+  {
+   "name": "Stitcher's Supplier",
+   "count": 1
+  },
+  {
+   "name": "Syr Konrad, the Grim",
+   "count": 1
+  },
+  {
+   "name": "Yavimaya Elder",
+   "count": 1
+  },
+  {
+   "name": "Ziatora, the Incinerator",
+   "count": 1
+  },
+  {
+   "name": "Garruk, Apex Predator",
+   "count": 1
+  },
+  {
+   "name": "Grist, the Hunger Tide",
+   "count": 1
+  },
+  {
+   "name": "Liliana, Death's Majesty",
+   "count": 1
+  },
+  {
+   "name": "Altar of the Goyf",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Lightning Greaves",
+   "count": 1
+  },
+  {
+   "name": "Maskwood Nexus",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Impulse",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Indulgence",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Resilience",
+   "count": 1
+  },
+  {
+   "name": "The Reaver Cleaver",
+   "count": 1
+  },
+  {
+   "name": "Deadbridge Chant",
+   "count": 1
+  },
+  {
+   "name": "Deathreap Ritual",
+   "count": 1
+  },
+  {
+   "name": "Tarmogoyf Nest",
+   "count": 1
+  },
+  {
+   "name": "Bituminous Blast",
+   "count": 1
+  },
+  {
+   "name": "Grapple with the Past",
+   "count": 1
+  },
+  {
+   "name": "Grisly Salvage",
+   "count": 1
+  },
+  {
+   "name": "Kolaghan's Command",
+   "count": 1
+  },
+  {
+   "name": "Riveteers Charm",
+   "count": 1
+  },
+  {
+   "name": "Tempt with Mayhem",
+   "count": 1
+  },
+  {
+   "name": "Terminate",
+   "count": 1
+  },
+  {
+   "name": "Chandra's Ignition",
+   "count": 1
+  },
+  {
+   "name": "Faithless Looting",
+   "count": 1
+  },
+  {
+   "name": "Final Act",
+   "count": 1
+  },
+  {
+   "name": "Find // Finality",
+   "count": 1
+  },
+  {
+   "name": "Maelstrom Pulse",
+   "count": 1
+  },
+  {
+   "name": "Rampant Growth",
+   "count": 1
+  },
+  {
+   "name": "Syphon Mind",
+   "count": 1
+  },
+  {
+   "name": "Canyon Slough",
+   "count": 1
+  },
+  {
+   "name": "Cinder Glade",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Dakmor Salvage",
+   "count": 1
+  },
+  {
+   "name": "Demolition Field",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Forgotten Cave",
+   "count": 1
+  },
+  {
+   "name": "Kessig Wolf Run",
+   "count": 1
+  },
+  {
+   "name": "Mossfire Valley",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Raging Ravine",
+   "count": 1
+  },
+  {
+   "name": "Riveteers Overlook",
+   "count": 1
+  },
+  {
+   "name": "Savage Lands",
+   "count": 1
+  },
+  {
+   "name": "Shadowblood Ridge",
+   "count": 1
+  },
+  {
+   "name": "Sheltered Thicket",
+   "count": 1
+  },
+  {
+   "name": "Smoldering Marsh",
+   "count": 1
+  },
+  {
+   "name": "Tainted Peak",
+   "count": 1
+  },
+  {
+   "name": "Tainted Wood",
+   "count": 1
+  },
+  {
+   "name": "Temple of Abandon",
+   "count": 1
+  },
+  {
+   "name": "Temple of Malady",
+   "count": 1
+  },
+  {
+   "name": "Temple of Malice",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Tranquil Thicket",
+   "count": 1
+  },
+  {
+   "name": "Twisted Landscape",
+   "count": 1
+  },
+  {
+   "name": "Viridescent Bog",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 5
+  },
+  {
+   "name": "Mountain",
+   "count": 3
+  },
+  {
+   "name": "Swamp",
+   "count": 4
+  }
+ ]
+}

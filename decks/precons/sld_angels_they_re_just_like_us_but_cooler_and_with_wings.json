@@ -1,0 +1,293 @@
+{
+ "id": "precons/sld_angels_they_re_just_like_us_but_cooler_and_with_wings",
+ "label": "Precon: Angels: They're Just Like Us, but Cooler and with Wings (SLD 2023): Bruna, the Fading Light",
+ "commander": "Bruna, the Fading Light",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Bruna, the Fading Light",
+   "count": 1
+  },
+  {
+   "name": "Ajani, Strength of the Pride",
+   "count": 1
+  },
+  {
+   "name": "Angel of Destiny",
+   "count": 1
+  },
+  {
+   "name": "Angel of Finality",
+   "count": 1
+  },
+  {
+   "name": "Angel of Serenity",
+   "count": 1
+  },
+  {
+   "name": "Angel of the Ruins",
+   "count": 1
+  },
+  {
+   "name": "Angel of Vitality",
+   "count": 1
+  },
+  {
+   "name": "Angelic Accord",
+   "count": 1
+  },
+  {
+   "name": "Angelic Field Marshal",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Arch of Orazca",
+   "count": 1
+  },
+  {
+   "name": "Archangel of Thune",
+   "count": 1
+  },
+  {
+   "name": "Archangel of Tithes",
+   "count": 1
+  },
+  {
+   "name": "Arden Angel",
+   "count": 1
+  },
+  {
+   "name": "Austere Command",
+   "count": 1
+  },
+  {
+   "name": "Bishop of Wings",
+   "count": 1
+  },
+  {
+   "name": "Bonders' Enclave",
+   "count": 1
+  },
+  {
+   "name": "Breathkeeper Seraph",
+   "count": 1
+  },
+  {
+   "name": "Cleansing Nova",
+   "count": 1
+  },
+  {
+   "name": "Commander's Plate",
+   "count": 1
+  },
+  {
+   "name": "Cosmos Elixir",
+   "count": 1
+  },
+  {
+   "name": "Court of Grace",
+   "count": 1
+  },
+  {
+   "name": "Dawn of Hope",
+   "count": 1
+  },
+  {
+   "name": "Dawnbreak Reclaimer",
+   "count": 1
+  },
+  {
+   "name": "Dismantling Wave",
+   "count": 1
+  },
+  {
+   "name": "Emeria Shepherd",
+   "count": 1
+  },
+  {
+   "name": "Emeria, the Sky Ruin",
+   "count": 1
+  },
+  {
+   "name": "Endless Atlas",
+   "count": 1
+  },
+  {
+   "name": "Entreat the Angels",
+   "count": 1
+  },
+  {
+   "name": "Everflowing Chalice",
+   "count": 1
+  },
+  {
+   "name": "Giada, Font of Hope",
+   "count": 1
+  },
+  {
+   "name": "Gisela, the Broken Blade",
+   "count": 1
+  },
+  {
+   "name": "Griffin Aerie",
+   "count": 1
+  },
+  {
+   "name": "Heirloom Blade",
+   "count": 1
+  },
+  {
+   "name": "Invoke the Divine",
+   "count": 1
+  },
+  {
+   "name": "Karoo",
+   "count": 1
+  },
+  {
+   "name": "Keeper of the Accord",
+   "count": 1
+  },
+  {
+   "name": "Kindred Boon",
+   "count": 1
+  },
+  {
+   "name": "Lightning Greaves",
+   "count": 1
+  },
+  {
+   "name": "Marble Diamond",
+   "count": 1
+  },
+  {
+   "name": "Mazemind Tome",
+   "count": 1
+  },
+  {
+   "name": "Mind Stone",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Nykthos Paragon",
+   "count": 1
+  },
+  {
+   "name": "Nykthos, Shrine to Nyx",
+   "count": 1
+  },
+  {
+   "name": "Oketra's Monument",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Path to Exile",
+   "count": 1
+  },
+  {
+   "name": "Pearl Medallion",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 30
+  },
+  {
+   "name": "Righteous Valkyrie",
+   "count": 1
+  },
+  {
+   "name": "Search for Glory",
+   "count": 1
+  },
+  {
+   "name": "Sephara, Sky's Blade",
+   "count": 1
+  },
+  {
+   "name": "Seraph Sanctuary",
+   "count": 1
+  },
+  {
+   "name": "Serra Ascendant",
+   "count": 1
+  },
+  {
+   "name": "Shattered Angel",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Speaker of the Heavens",
+   "count": 1
+  },
+  {
+   "name": "Starnheim Aspirant",
+   "count": 1
+  },
+  {
+   "name": "Sunblast Angel",
+   "count": 1
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "count": 1
+  },
+  {
+   "name": "Sword of the Animist",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Thalia's Lancers",
+   "count": 1
+  },
+  {
+   "name": "The Book of Exalted Deeds",
+   "count": 1
+  },
+  {
+   "name": "Tome of Legends",
+   "count": 1
+  },
+  {
+   "name": "Urza's Incubator",
+   "count": 1
+  },
+  {
+   "name": "Valkyrie Harbinger",
+   "count": 1
+  },
+  {
+   "name": "Vanquisher's Banner",
+   "count": 1
+  },
+  {
+   "name": "War Room",
+   "count": 1
+  },
+  {
+   "name": "Well of Lost Dreams",
+   "count": 1
+  }
+ ]
+}

@@ -1,0 +1,385 @@
+{
+ "id": "precons/eoc_counter_intelligence",
+ "label": "Precon: Counter Intelligence (EOC 2025): Inspirit, Flagship Vessel",
+ "commander": "Inspirit, Flagship Vessel",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Inspirit, Flagship Vessel",
+   "count": 1
+  },
+  {
+   "name": "Insight Engine",
+   "count": 1
+  },
+  {
+   "name": "Uthros Research Craft",
+   "count": 1
+  },
+  {
+   "name": "Long-Range Sensor",
+   "count": 1
+  },
+  {
+   "name": "Moxite Refinery",
+   "count": 1
+  },
+  {
+   "name": "Solar Array",
+   "count": 1
+  },
+  {
+   "name": "Cloud Key",
+   "count": 1
+  },
+  {
+   "name": "Gavel of the Righteous",
+   "count": 1
+  },
+  {
+   "name": "Astral Cornucopia",
+   "count": 1
+  },
+  {
+   "name": "Darksteel Reactor",
+   "count": 1
+  },
+  {
+   "name": "Empowered Autogenerator",
+   "count": 1
+  },
+  {
+   "name": "Lux Artillery",
+   "count": 1
+  },
+  {
+   "name": "Lux Cannon",
+   "count": 1
+  },
+  {
+   "name": "Titan Forge",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Pentad Prism",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Everflowing Chalice",
+   "count": 1
+  },
+  {
+   "name": "Golem Foundry",
+   "count": 1
+  },
+  {
+   "name": "Soul-Guide Lantern",
+   "count": 1
+  },
+  {
+   "name": "Kilo, Apogee Mind",
+   "count": 1
+  },
+  {
+   "name": "Patrolling Peacemaker",
+   "count": 1
+  },
+  {
+   "name": "Depthshaker Titan",
+   "count": 1
+  },
+  {
+   "name": "Surge Conductor",
+   "count": 1
+  },
+  {
+   "name": "Angel of the Ruins",
+   "count": 1
+  },
+  {
+   "name": "Chrome Host Seedshark",
+   "count": 1
+  },
+  {
+   "name": "Cyberdrive Awakener",
+   "count": 1
+  },
+  {
+   "name": "Deepglow Skate",
+   "count": 1
+  },
+  {
+   "name": "Emry, Lurker of the Loch",
+   "count": 1
+  },
+  {
+   "name": "Kappa Cannoneer",
+   "count": 1
+  },
+  {
+   "name": "Phyrexian Metamorph",
+   "count": 1
+  },
+  {
+   "name": "Tekuthal, Inquiry Dominus",
+   "count": 1
+  },
+  {
+   "name": "Thought Monitor",
+   "count": 1
+  },
+  {
+   "name": "Alibou, Ancient Witness",
+   "count": 1
+  },
+  {
+   "name": "Jhoira, Weatherlight Captain",
+   "count": 1
+  },
+  {
+   "name": "Crystalline Crawler",
+   "count": 1
+  },
+  {
+   "name": "Hangarback Walker",
+   "count": 1
+  },
+  {
+   "name": "Steel Overseer",
+   "count": 1
+  },
+  {
+   "name": "Threefold Thunderhulk",
+   "count": 1
+  },
+  {
+   "name": "Etherium Sculptor",
+   "count": 1
+  },
+  {
+   "name": "Thrummingbird",
+   "count": 1
+  },
+  {
+   "name": "Enthusiastic Mechanaut",
+   "count": 1
+  },
+  {
+   "name": "Coretapper",
+   "count": 1
+  },
+  {
+   "name": "Etched Oracle",
+   "count": 1
+  },
+  {
+   "name": "Mindless Automaton",
+   "count": 1
+  },
+  {
+   "name": "Swan Song",
+   "count": 1
+  },
+  {
+   "name": "Chaos Warp",
+   "count": 1
+  },
+  {
+   "name": "Pull from Tomorrow",
+   "count": 1
+  },
+  {
+   "name": "Ripples of Potential",
+   "count": 1
+  },
+  {
+   "name": "Swords to Plowshares",
+   "count": 1
+  },
+  {
+   "name": "Thirst for Knowledge",
+   "count": 1
+  },
+  {
+   "name": "Dispatch",
+   "count": 1
+  },
+  {
+   "name": "Experimental Augury",
+   "count": 1
+  },
+  {
+   "name": "Fumigate",
+   "count": 1
+  },
+  {
+   "name": "Organic Extinction",
+   "count": 1
+  },
+  {
+   "name": "Universal Surveillance",
+   "count": 1
+  },
+  {
+   "name": "Chain Reaction",
+   "count": 1
+  },
+  {
+   "name": "Wake the Past",
+   "count": 1
+  },
+  {
+   "name": "Tezzeret's Gambit",
+   "count": 1
+  },
+  {
+   "name": "Resourceful Defense",
+   "count": 1
+  },
+  {
+   "name": "Glittering Massif",
+   "count": 1
+  },
+  {
+   "name": "Radiant Summit",
+   "count": 1
+  },
+  {
+   "name": "Battlefield Forge",
+   "count": 1
+  },
+  {
+   "name": "Adarkar Wastes",
+   "count": 1
+  },
+  {
+   "name": "Cascade Bluffs",
+   "count": 1
+  },
+  {
+   "name": "Clifftop Retreat",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Glacial Fortress",
+   "count": 1
+  },
+  {
+   "name": "Irrigated Farmland",
+   "count": 1
+  },
+  {
+   "name": "Karn's Bastion",
+   "count": 1
+  },
+  {
+   "name": "The Mycosynth Gardens",
+   "count": 1
+  },
+  {
+   "name": "Rugged Prairie",
+   "count": 1
+  },
+  {
+   "name": "Shivan Reef",
+   "count": 1
+  },
+  {
+   "name": "Skycloud Expanse",
+   "count": 1
+  },
+  {
+   "name": "Spire of Industry",
+   "count": 1
+  },
+  {
+   "name": "Sulfur Falls",
+   "count": 1
+  },
+  {
+   "name": "Temple of Enlightenment",
+   "count": 1
+  },
+  {
+   "name": "Temple of Epiphany",
+   "count": 1
+  },
+  {
+   "name": "Temple of Triumph",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Ancient Den",
+   "count": 1
+  },
+  {
+   "name": "Buried Ruin",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Great Furnace",
+   "count": 1
+  },
+  {
+   "name": "Lonely Sandbar",
+   "count": 1
+  },
+  {
+   "name": "Mystic Monastery",
+   "count": 1
+  },
+  {
+   "name": "Razortide Bridge",
+   "count": 1
+  },
+  {
+   "name": "Rustvale Bridge",
+   "count": 1
+  },
+  {
+   "name": "Seat of the Synod",
+   "count": 1
+  },
+  {
+   "name": "Secluded Steppe",
+   "count": 1
+  },
+  {
+   "name": "Silverbluff Bridge",
+   "count": 1
+  },
+  {
+   "name": "Plains",
+   "count": 3
+  },
+  {
+   "name": "Island",
+   "count": 3
+  },
+  {
+   "name": "Mountain",
+   "count": 3
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "id": "precons/40k_tyranid_swarm",
+ "label": "Precon: Tyranid Swarm (40K 2022): The Swarmlord",
+ "commander": "The Swarmlord",
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "The Swarmlord",
+   "count": 1
+  },
+  {
+   "name": "Aberrant",
+   "count": 1
+  },
+  {
+   "name": "Abundance",
+   "count": 1
+  },
+  {
+   "name": "Acolyte Hybrid",
+   "count": 1
+  },
+  {
+   "name": "Aetherize",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Ash Barrens",
+   "count": 1
+  },
+  {
+   "name": "Atalan Jackal",
+   "count": 1
+  },
+  {
+   "name": "Biophagus",
+   "count": 1
+  },
+  {
+   "name": "Bone Sabres",
+   "count": 1
+  },
+  {
+   "name": "Bred for the Hunt",
+   "count": 1
+  },
+  {
+   "name": "Broodlord",
+   "count": 1
+  },
+  {
+   "name": "Cave of Temptation",
+   "count": 1
+  },
+  {
+   "name": "Cinder Glade",
+   "count": 1
+  },
+  {
+   "name": "Clamavus",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Cultivate",
+   "count": 1
+  },
+  {
+   "name": "Death's Presence",
+   "count": 1
+  },
+  {
+   "name": "Deathleaper, Terror Weapon",
+   "count": 1
+  },
+  {
+   "name": "Evolving Wilds",
+   "count": 1
+  },
+  {
+   "name": "Exocrine",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Explore",
+   "count": 1
+  },
+  {
+   "name": "Farseek",
+   "count": 1
+  },
+  {
+   "name": "Forest",
+   "count": 8
+  },
+  {
+   "name": "Frontier Bivouac",
+   "count": 1
+  },
+  {
+   "name": "Game Trail",
+   "count": 1
+  },
+  {
+   "name": "Gargoyle Flock",
+   "count": 1
+  },
+  {
+   "name": "Genestealer Locus",
+   "count": 1
+  },
+  {
+   "name": "Genestealer Patriarch",
+   "count": 1
+  },
+  {
+   "name": "Ghyrson Starn, Kelermorph",
+   "count": 1
+  },
+  {
+   "name": "Goliath Truck",
+   "count": 1
+  },
+  {
+   "name": "Hardened Scales",
+   "count": 1
+  },
+  {
+   "name": "Harrow",
+   "count": 1
+  },
+  {
+   "name": "Haruspex",
+   "count": 1
+  },
+  {
+   "name": "Herald's Horn",
+   "count": 1
+  },
+  {
+   "name": "Hierophant Bio-Titan",
+   "count": 1
+  },
+  {
+   "name": "Hormagaunt Horde",
+   "count": 1
+  },
+  {
+   "name": "Hull Breach",
+   "count": 1
+  },
+  {
+   "name": "Icon of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Inspiring Call",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 7
+  },
+  {
+   "name": "Lictor",
+   "count": 1
+  },
+  {
+   "name": "Magus Lucea Kane",
+   "count": 1
+  },
+  {
+   "name": "Malanthrope",
+   "count": 1
+  },
+  {
+   "name": "Mawloc",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 7
+  },
+  {
+   "name": "New Horizons",
+   "count": 1
+  },
+  {
+   "name": "Nexos",
+   "count": 1
+  },
+  {
+   "name": "Old One Eye",
+   "count": 1
+  },
+  {
+   "name": "Opal Palace",
+   "count": 1
+  },
+  {
+   "name": "Overgrowth",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Purestrain Genestealer",
+   "count": 1
+  },
+  {
+   "name": "Rampant Growth",
+   "count": 1
+  },
+  {
+   "name": "Ravener",
+   "count": 1
+  },
+  {
+   "name": "Rugged Highlands",
+   "count": 1
+  },
+  {
+   "name": "Screamer-Killer",
+   "count": 1
+  },
+  {
+   "name": "Shadow in the Warp",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Sporocyst",
+   "count": 1
+  },
+  {
+   "name": "Starstorm",
+   "count": 1
+  },
+  {
+   "name": "Temple of Abandon",
+   "count": 1
+  },
+  {
+   "name": "Temple of Epiphany",
+   "count": 1
+  },
+  {
+   "name": "Temple of Mystery",
+   "count": 1
+  },
+  {
+   "name": "Termagant Swarm",
+   "count": 1
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "count": 1
+  },
+  {
+   "name": "Tervigon",
+   "count": 1
+  },
+  {
+   "name": "The First Tyrannic War",
+   "count": 1
+  },
+  {
+   "name": "The Red Terror",
+   "count": 1
+  },
+  {
+   "name": "Thornwood Falls",
+   "count": 1
+  },
+  {
+   "name": "Toxicrene",
+   "count": 1
+  },
+  {
+   "name": "Trygon Prime",
+   "count": 1
+  },
+  {
+   "name": "Tyranid Harridan",
+   "count": 1
+  },
+  {
+   "name": "Tyranid Invasion",
+   "count": 1
+  },
+  {
+   "name": "Tyranid Prime",
+   "count": 1
+  },
+  {
+   "name": "Tyrant Guard",
+   "count": 1
+  },
+  {
+   "name": "Unclaimed Territory",
+   "count": 1
+  },
+  {
+   "name": "Venomthrope",
+   "count": 1
+  },
+  {
+   "name": "Winged Hive Tyrant",
+   "count": 1
+  },
+  {
+   "name": "Zoanthrope",
+   "count": 1
+  }
+ ]
+}

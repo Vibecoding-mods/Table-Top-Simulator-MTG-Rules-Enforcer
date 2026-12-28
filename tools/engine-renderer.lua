@@ -1890,13 +1890,32 @@ end
 -- draw full white in engine mode too (make-engine-copy.js), so a later seat change keeps it. (Not read back from the
 -- counter: a colour table read with getVar across scripts didn't index as {1,1,1,a} in live TTS, 2026-12-19.)
 engineLifeBrightDone = {}
+engineLifeBrightAt = {} -- counter guid -> os.clock() of the last colour write (a re-check at most every 2 s)
+-- The number's own button (index 0) is checked on every update, not once: a latch that wrote it once didn't survive
+-- live (the counter's onload, a seat change or a reload rebuilds the button in its original dim colour after the
+-- write). Its colour is read back (getButtons: a Color with r,g,b,a or an array) and rewritten, three components like
+-- every other white text on this table, whenever it is not full white.
+function engineLifeBrightIsWhite(c)
+  if type(c) ~= "table" then return false end
+  local r, g, b, a = c.r or c[1], c.g or c[2], c.b or c[3], c.a or c[4] or 1
+  return (tonumber(r) or 0) >= 0.99 and (tonumber(g) or 0) >= 0.99 and (tonumber(b) or 0) >= 0.99 and (tonumber(a) or 0) >= 0.99
+end
 function engineLifeBright(o)
-  if o == nil or engineLifeBrightDone[o.getGUID()] then return end
-  engineLifeBrightDone[o.getGUID()] = true
-  o.setVar("font1", { 1, 1, 1, 1 })
-  o.setVar("font2", { 1, 1, 1, 0.5 })
-  o.setVar("font3", { 1, 1, 1, 0.2 })
-  o.editButton({ index = 0, font_color = { 1, 1, 1, 1 } })
+  if o == nil then return end
+  local guid = o.getGUID()
+  if not engineLifeBrightDone[guid] then
+    engineLifeBrightDone[guid] = true
+    o.setVar("font1", { 1, 1, 1, 1 })
+    o.setVar("font2", { 1, 1, 1, 0.5 })
+    o.setVar("font3", { 1, 1, 1, 0.2 })
+  end
+  local main = (o.getButtons() or {})[1]
+  if main == nil or main.click_function ~= "option" then return end
+  if engineLifeBrightIsWhite(main.font_color) then return end
+  local now = os.clock()
+  if engineLifeBrightAt[guid] ~= nil and now - engineLifeBrightAt[guid] < 2 then return end
+  engineLifeBrightAt[guid] = now
+  o.editButton({ index = 0, font_color = { 1, 1, 1 } })
 end
 local function updateTrackers(m)
   for _, pl in ipairs(m.players or {}) do
