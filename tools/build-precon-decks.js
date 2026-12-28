@@ -49,15 +49,17 @@ for (const f of fs.readdirSync(src).filter((n) => n.toLowerCase().endsWith(".dck
   const [, name, set, year] = m;
   const commanderCards = d.commanders.reduce((n, e) => n + e.count, 0);
   const total = commanderCards + d.main.reduce((n, e) => n + e.count, 0);
-  if (d.commanders.length !== 1 || commanderCards !== 1) { skipped.push(`${f}: ${d.commanders.length} commander lines (${commanderCards} cards)`); continue; }
+  if (commanderCards < 1 || commanderCards > 2 || d.commanders.some((e) => e.count !== 1)) { skipped.push(`${f}: ${d.commanders.length} commander lines (${commanderCards} cards)`); continue; }
   if (total !== 99 && total !== 100) { skipped.push(`${f}: ${total} cards`); continue; }
   const unknown = d.commanders.concat(d.main).filter((e) => !known(e.name)).map((e) => e.name);
   if (unknown.length) { skipped.push(`${f}: card(s) the engine does not know: ${unknown.join("; ")}`); continue; }
-  decks.push({ name, set: set.toUpperCase(), year: Number(year), commander: d.commanders[0].name, commanders: d.commanders, main: d.main, total });
+  decks.push({ name, set: set.toUpperCase(), year: Number(year), commander: d.commanders.map((e) => e.name).join(" & "), commanders: d.commanders, main: d.main, total });
 }
 
 decks.sort((a, b) => b.year - a.year || b.set.localeCompare(a.set) || a.name.localeCompare(b.name));
-const chosen = decks.slice(0, COUNT);
+// the newest <count> one-commander decks, and every two-commander deck besides (the owner, 2026-12-28)
+const single = decks.filter((d) => d.commanders.length === 1);
+const chosen = single.slice(0, COUNT).concat(decks.filter((d) => d.commanders.length === 2));
 
 const out = path.join(__dirname, "..", "decks", "precons");
 fs.mkdirSync(out, { recursive: true });
@@ -70,10 +72,10 @@ for (const d of chosen) {
   const add = (e) => { const hit = cards.find((c) => c.name === e.name); if (hit) hit.count += e.count; else cards.push({ name: e.name, count: e.count }); };
   d.commanders.forEach(add);
   d.main.forEach(add);
-  const json = { id: `precons/${id}`, label: `Precon: ${d.name} (${d.set} ${d.year}): ${d.commander}`, commander: d.commander, format: "commander", source: "Forge commanderprecons (GPL-3.0)", cards };
+  const json = { id: `precons/${id}`, label: `Precon: ${d.name} (${d.set} ${d.year}): ${d.commander}`, commander: d.commanders[0].name, ...(d.commanders.length === 2 ? { commanders: d.commanders.map((e) => e.name) } : {}), format: "commander", source: "Forge commanderprecons (GPL-3.0)", cards };
   fs.writeFileSync(path.join(out, `${id}.json`), JSON.stringify(json, null, 1) + "\n");
 }
 console.log(`wrote ${chosen.length} decks of ${decks.length} usable to ${out}`);
-if (decks.length > chosen.length) console.log(`first left out: ${decks[chosen.length].name} (${decks[chosen.length].set} ${decks[chosen.length].year})`);
+if (single.length > COUNT) console.log(`first left out: ${single[COUNT].name} (${single[COUNT].set} ${single[COUNT].year})`);
 console.log(`skipped ${skipped.length}:`);
 for (const s of skipped) console.log("  " + s);

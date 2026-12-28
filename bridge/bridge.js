@@ -468,16 +468,17 @@ function loadPreset(id) {
     supertypes: e.supertypes || [], colorIdentity: e.colorIdentity || [], text: e.text || "", uris: {},
   });
   const cards = [];
-  let commander = null;
+  const commanders = [];
+  const wanted = Array.isArray(p.commanders) && p.commanders.length ? p.commanders : (p.commander ? [p.commander] : []);
   for (const e of p.cards) {
-    if (p.commander && e.name === p.commander && !commander) { commander = toCard(e); continue; }
+    if (wanted.includes(e.name) && !commanders.some((c) => c.identity.name === e.name)) { commanders.push(toCard(e)); continue; }
     for (let k = 0; k < (e.count || 1); k++) cards.push(toCard(e));
   }
   // (a Standard deck's file has its sideboard too: decks/standard_*.json)
   const sideboard = [];
   for (const e of p.sideboard || []) for (let k = 0; k < (e.count || 1); k++) sideboard.push(toCard(e));
   const deck = { name: p.label, cards, sideboard, format: p.format || "commander" };
-  if (commander) deck.commanders = [commander];
+  if (commanders.length) deck.commanders = commanders;
   return { deckName: p.label, deck, commanderName: p.commander || null };
 }
 

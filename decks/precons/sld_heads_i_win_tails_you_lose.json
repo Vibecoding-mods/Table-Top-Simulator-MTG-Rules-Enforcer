@@ -1,0 +1,361 @@
+{
+ "id": "precons/sld_heads_i_win_tails_you_lose",
+ "label": "Precon: Heads I Win, Tails You Lose (SLD 2021): Okaun, Eye of Chaos & Zndrsplt, Eye of Wisdom",
+ "commander": "Okaun, Eye of Chaos",
+ "commanders": [
+  "Okaun, Eye of Chaos",
+  "Zndrsplt, Eye of Wisdom"
+ ],
+ "format": "commander",
+ "source": "Forge commanderprecons (GPL-3.0)",
+ "cards": [
+  {
+   "name": "Okaun, Eye of Chaos",
+   "count": 1
+  },
+  {
+   "name": "Zndrsplt, Eye of Wisdom",
+   "count": 1
+  },
+  {
+   "name": "Academy Ruins",
+   "count": 1
+  },
+  {
+   "name": "Arcane Signet",
+   "count": 1
+  },
+  {
+   "name": "Blasphemous Act",
+   "count": 1
+  },
+  {
+   "name": "Bloodsworn Steward",
+   "count": 1
+  },
+  {
+   "name": "Boompile",
+   "count": 1
+  },
+  {
+   "name": "Buried Ruin",
+   "count": 1
+  },
+  {
+   "name": "Cascade Bluffs",
+   "count": 1
+  },
+  {
+   "name": "Chance Encounter",
+   "count": 1
+  },
+  {
+   "name": "Chandra's Ignition",
+   "count": 1
+  },
+  {
+   "name": "Chaos Warp",
+   "count": 1
+  },
+  {
+   "name": "Command Tower",
+   "count": 1
+  },
+  {
+   "name": "Commander's Plate",
+   "count": 1
+  },
+  {
+   "name": "Counterspell",
+   "count": 1
+  },
+  {
+   "name": "Crooked Scales",
+   "count": 1
+  },
+  {
+   "name": "Daretti, Scrap Savant",
+   "count": 1
+  },
+  {
+   "name": "Desolate Lighthouse",
+   "count": 1
+  },
+  {
+   "name": "Embercleave",
+   "count": 1
+  },
+  {
+   "name": "Exotic Orchard",
+   "count": 1
+  },
+  {
+   "name": "Fabricate",
+   "count": 1
+  },
+  {
+   "name": "Fiery Gambit",
+   "count": 1
+  },
+  {
+   "name": "Flamekin Village",
+   "count": 1
+  },
+  {
+   "name": "Footfall Crater",
+   "count": 1
+  },
+  {
+   "name": "Frenetic Sliver",
+   "count": 1
+  },
+  {
+   "name": "Gamble",
+   "count": 1
+  },
+  {
+   "name": "Goblin Archaeologist",
+   "count": 1
+  },
+  {
+   "name": "Goblin Engineer",
+   "count": 1
+  },
+  {
+   "name": "Goblin Kaboomist",
+   "count": 1
+  },
+  {
+   "name": "Great Furnace",
+   "count": 1
+  },
+  {
+   "name": "Impulsive Maneuvers",
+   "count": 1
+  },
+  {
+   "name": "Inventors' Fair",
+   "count": 1
+  },
+  {
+   "name": "Island",
+   "count": 7
+  },
+  {
+   "name": "Izzet Boilerworks",
+   "count": 1
+  },
+  {
+   "name": "Izzet Signet",
+   "count": 1
+  },
+  {
+   "name": "Karplusan Minotaur",
+   "count": 1
+  },
+  {
+   "name": "Krark's Thumb",
+   "count": 1
+  },
+  {
+   "name": "Krark, the Thumbless",
+   "count": 1
+  },
+  {
+   "name": "Lightning Greaves",
+   "count": 1
+  },
+  {
+   "name": "Long-Term Plans",
+   "count": 1
+  },
+  {
+   "name": "Mind Stone",
+   "count": 1
+  },
+  {
+   "name": "Mirror March",
+   "count": 1
+  },
+  {
+   "name": "Mogg Assassin",
+   "count": 1
+  },
+  {
+   "name": "Mountain",
+   "count": 8
+  },
+  {
+   "name": "Muddle the Mixture",
+   "count": 1
+  },
+  {
+   "name": "Myriad Landscape",
+   "count": 1
+  },
+  {
+   "name": "Negate",
+   "count": 1
+  },
+  {
+   "name": "Niv-Mizzet, Parun",
+   "count": 1
+  },
+  {
+   "name": "Path of Ancestry",
+   "count": 1
+  },
+  {
+   "name": "Planar Chaos",
+   "count": 1
+  },
+  {
+   "name": "Ponder",
+   "count": 1
+  },
+  {
+   "name": "Preordain",
+   "count": 1
+  },
+  {
+   "name": "Propaganda",
+   "count": 1
+  },
+  {
+   "name": "Ral Zarek",
+   "count": 1
+  },
+  {
+   "name": "Reliquary Tower",
+   "count": 1
+  },
+  {
+   "name": "Reshape",
+   "count": 1
+  },
+  {
+   "name": "Risky Move",
+   "count": 1
+  },
+  {
+   "name": "Rogue's Passage",
+   "count": 1
+  },
+  {
+   "name": "Sakashima the Impostor",
+   "count": 1
+  },
+  {
+   "name": "Seize the Day",
+   "count": 1
+  },
+  {
+   "name": "Serum Visions",
+   "count": 1
+  },
+  {
+   "name": "Shadowspear",
+   "count": 1
+  },
+  {
+   "name": "Shivan Reef",
+   "count": 1
+  },
+  {
+   "name": "Slip Through Space",
+   "count": 1
+  },
+  {
+   "name": "Sol Ring",
+   "count": 1
+  },
+  {
+   "name": "Spark Double",
+   "count": 1
+  },
+  {
+   "name": "Spinerock Knoll",
+   "count": 1
+  },
+  {
+   "name": "Squee's Revenge",
+   "count": 1
+  },
+  {
+   "name": "Stitch in Time",
+   "count": 1
+  },
+  {
+   "name": "Sulfur Falls",
+   "count": 1
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "count": 1
+  },
+  {
+   "name": "Sword of Vengeance",
+   "count": 1
+  },
+  {
+   "name": "Talisman of Creativity",
+   "count": 1
+  },
+  {
+   "name": "Tavern Scoundrel",
+   "count": 1
+  },
+  {
+   "name": "Temple of Epiphany",
+   "count": 1
+  },
+  {
+   "name": "Temple of the False God",
+   "count": 1
+  },
+  {
+   "name": "Temur Battle Rage",
+   "count": 1
+  },
+  {
+   "name": "The Locust God",
+   "count": 1
+  },
+  {
+   "name": "Thought Vessel",
+   "count": 1
+  },
+  {
+   "name": "Tolaria West",
+   "count": 1
+  },
+  {
+   "name": "Training Center",
+   "count": 1
+  },
+  {
+   "name": "Tribute Mage",
+   "count": 1
+  },
+  {
+   "name": "Vandalblast",
+   "count": 1
+  },
+  {
+   "name": "Wandering Fumarole",
+   "count": 1
+  },
+  {
+   "name": "Whir of Invention",
+   "count": 1
+  },
+  {
+   "name": "Whispersilk Cloak",
+   "count": 1
+  },
+  {
+   "name": "Yusri, Fortune's Flame",
+   "count": 1
+  }
+ ]
+}

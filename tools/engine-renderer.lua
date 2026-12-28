@@ -5066,7 +5066,7 @@ ENGINE_AB_MAX = 6
 function engineAbPanelXml(c)
   local rows = {}
   for k = 1, ENGINE_AB_MAX do
-    rows[#rows + 1] = '<Button id="eng_abp_' .. c .. '_' .. k .. '" onClick="onMtgAbPanel" preferredHeight="40" fontSize="14" textAlignment="MiddleLeft" color="#262626" textColor="#ffffff" active="false"> </Button>'
+    rows[#rows + 1] = '<Button id="eng_abp_' .. c .. '_' .. k .. '" onClick="onMtgAbPanel" preferredHeight="40" fontSize="14" textAlignment="MiddleLeft" padding="14 14 4 4" color="#262626" textColor="#ffffff" active="false"> </Button>'
   end
   return '<Panel id="eng_abp_' .. c .. '" visibility="' .. c .. '" width="440" height="320" rectAlignment="LowerRight" offsetXY="-20 272" color="#161616F0" active="false">'
     .. '<VerticalLayout padding="8 8 6 6" spacing="4" childForceExpandHeight="false" childAlignment="LowerCenter">'
@@ -5120,7 +5120,7 @@ end
 local function panelXml(color)
   local slots = {}
   for k = 1, POOL do
-    slots[#slots + 1] = string.format('<Button id="eng_opt_%s_%d" onClick="onMtgSlot" active="false" minHeight="32" fontSize="14" color="#262626" textColor="#ffffff"> </Button>', color, k)
+    slots[#slots + 1] = string.format('<Button id="eng_opt_%s_%d" onClick="onMtgSlot" active="false" minHeight="32" fontSize="14" padding="12 12 5 5" color="#262626" textColor="#ffffff"> </Button>', color, k)
   end
   local c = color
   -- The dock (batch B, docs/engine-ui-spec.md 3): the window's tabs and the log's switch in one row at the top left,
@@ -13157,9 +13157,9 @@ function engineAbRowLabel(r)
   local cut = engineCut(rest, math.max(20, room))
   if #cut < #rest then cut = cut:gsub("%s+%S*$", "") .. "…" end
   if r.opt == nil then
-    return " " .. (head and (head .. ": ") or "") .. cut .. "  <i><color=#E0B060>" .. tostring(r.why or "") .. "</color></i>"
+    return (head and (head .. ": ") or "") .. cut .. "  <i>" .. tostring(r.why or "") .. "</i>"
   end
-  return " " .. (head and ("<b><color=#FFD27A>" .. head .. ":</color></b> ") or "") .. cut
+  return (head and ("<b>" .. head .. ":</b> ") or "") .. cut
 end
 function engineAbPanelHide(color)
   if engineAbPanelFor[color] ~= nil then setAttr("eng_abp_" .. color, "active", "false") end

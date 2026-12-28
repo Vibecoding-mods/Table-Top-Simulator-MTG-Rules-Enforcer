@@ -23,7 +23,9 @@ for (const f of files) {
   ok(`${f} format`, d.format === "commander", d.format);
   const total = (d.cards || []).reduce((n, c) => n + (c.count || 0), 0);
   ok(`${f} size`, total === 99 || total === 100, total);
-  ok(`${f} commander in the list`, (d.cards || []).some((c) => c.name === d.commander), d.commander);
+  const cmds = d.commanders || [d.commander];
+  ok(`${f} commanders: one, or two listed`, cmds.length >= 1 && cmds.length <= 2 && cmds[0] === d.commander, JSON.stringify(cmds));
+  ok(`${f} commanders in the list`, cmds.every((n) => (d.cards || []).some((c) => c.name === n && c.count === 1)), cmds.join(" & "));
   ok(`${f} names only`, (d.cards || []).every((c) => Object.keys(c).sort().join() === "count,name"), JSON.stringify(d.cards && d.cards[0]));
   const unknown = (d.cards || []).filter((c) => !known(c.name)).map((c) => c.name);
   ok(`${f} every card known`, unknown.length === 0, unknown.join("; "));
