@@ -559,7 +559,7 @@ const LIST = "Commander\n1 Neheb, the Worthy\n\nDeck\n1x Lightning Bolt (M10) 14
     try {
       const g = await call("GET");
       const st = JSON.parse(g.body || "{}");
-      ok("GET /tools: 200, the four seats and the presets", g.status === 200 && st.seats?.length === 4 && st.presets?.includes("ai_passive_lands"), g.body.slice(0, 200));
+      ok("GET /tools: 200, the four seats and the presets (test decks hidden)", g.status === 200 && st.seats?.length === 4 && st.presets?.includes("ai_bigboard") && !st.presets.includes("ai_passive_lands"), g.body.slice(0, 200));
       const on = await call("POST", JSON.stringify({ kind: "debug-mode", on: true }));
       same("POST /tools: an answer, 200 with ok", [on.status, JSON.parse(on.body || "{}").ok], [200, true]);
       const no = await call("POST", JSON.stringify({ kind: "debug", tool: "life", color: "Blue", n: 3 }));
