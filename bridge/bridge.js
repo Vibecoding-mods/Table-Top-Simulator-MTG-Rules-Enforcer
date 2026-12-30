@@ -1397,13 +1397,46 @@ function noteSeatSteam(color, steam) {
   // (pictures kept by the colour exist only while no Steam ID was seen there: the first one seen is taken as the
   // player's who set them, unless that player has pictures of their own already)
   const seatKey = `seat:${color}`;
-  if (playerArt[seatKey]) { playerArt[`steam:${steam}`] ??= playerArt[seatKey]; delete playerArt[seatKey]; }
+  if (playerArt[seatKey]) { playerArt[`steam:${steam}`] ??= playerArt[seatKey]; delete playerArt[seatKey]; saveArt(); }
   seatSteam[color] = String(steam);
 }
 // whose pictures a colour's cards wear: the player last seen there, else the colour's own
 const artKeyOf = (color) => (seatSteam[color] ? `steam:${seatSteam[color]}` : `seat:${color}`);
+// The pictures of a player with a Steam ID are kept in a file beside the other player files, so they survive a bridge
+// restart: read once at start, written after every change. Seat-keyed pictures (no Steam ID seen yet) are not kept.
+// Each link goes through artProblem again on reading; a damaged or edited file is skipped, never fatal.
+const ART_FILE = process.env.MTG_TOKEN_ART
+  || (LIVE ? path.join(process.env.APPDATA || path.join(require("os").homedir(), ".config"), "MTG-TTS", "token-art.json") : null);
+function loadSavedArt() {
+  if (!ART_FILE) return;
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(ART_FILE, "utf8")); } catch (e) { if (e.code !== "ENOENT") log(`token art file not read: ${e.message}`); return; }
+  for (const [key, a] of Object.entries(raw && typeof raw === "object" ? raw : {})) {
+    if (!/^steam:\d{5,25}$/.test(key) || !a || typeof a !== "object") continue;
+    const mine = (playerArt[key] ??= { tokens: {}, backs: {}, names: {} });
+    for (const kind of ["tokens", "backs"]) {
+      for (const [k, link] of Object.entries(a[kind] && typeof a[kind] === "object" ? a[kind] : {}).slice(0, 40)) {
+        if (typeof link !== "string" || artProblem(link)) continue;
+        mine[kind][k] = link;
+        const said = a.names?.[k];
+        if (typeof said === "string") mine.names[k] = said.slice(0, 60);
+      }
+    }
+  }
+}
+function saveArt() {
+  if (!ART_FILE) return;
+  const out = {};
+  for (const [key, a] of Object.entries(playerArt)) if (key.startsWith("steam:") && (Object.keys(a.tokens).length || Object.keys(a.backs).length)) out[key] = a;
+  try {
+    fs.mkdirSync(path.dirname(ART_FILE), { recursive: true });
+    fs.writeFileSync(`${ART_FILE}.tmp`, JSON.stringify(out, null, 1));
+    fs.renameSync(`${ART_FILE}.tmp`, ART_FILE);
+  } catch (e) { log(`token art file not written: ${e.message}`); }
+}
 // a picture as the image lookups give one (tokenImage, imagesFor)
 const pictureEntry = (link) => ({ face: link, back: null });
+loadSavedArt();
 function playerArtOf(color) {
   if (!color || customArt.off) return null;
   const a = playerArt[artKeyOf(color)];
@@ -1421,6 +1454,12 @@ function flippedArt(name, mine, owner) {
 }
 function onArtSet(m) {
   const color = m.color;
+  // (several at once: "token Bird <link>; Copy <link>")
+  const pieces = String(m.text || "").split(";").filter((p, i) => i === 0 || p.trim());
+  if (pieces.length > 1 && pieces.length <= 40 && /^\s*token\s/i.test(pieces[0])) {
+    pieces.forEach((p, i) => onArtSet({ ...m, text: i ? `token ${p.trim()}` : p }));
+    return;
+  }
   const words = String(m.text || "").trim().split(/\s+/).filter(Boolean);
   const kind = (words.shift() || "").toLowerCase();
   noteSeatSteam(color, m.steam); // (who typed it: their own pictures, wherever they sit)
@@ -1431,6 +1470,7 @@ function onArtSet(m) {
   if (!words.length) return chat(Object.keys(list).length ? `[MTG] Your ${kind === "token" ? "token pictures" : "back pictures"}: ${Object.keys(list).map((k) => a.names[k] || k).join(", ")}.` : `[MTG] You have no ${kind === "token" ? "token pictures" : "back pictures"} set.`, color);
   if (words.length === 1 && words[0].toLowerCase() === "clear") {
     for (const k of Object.keys(list)) delete list[k];
+    saveArt();
     resend();
     return chat(`[MTG] ${color}: your ${kind === "token" ? "token pictures" : "back pictures"} are cleared.`, color);
   }
@@ -1444,6 +1484,7 @@ function onArtSet(m) {
   if (kind === "token") {
     list[normName(said)] = link;
     a.names[normName(said)] = said;
+    saveArt();
     resend();
     return chat(`[MTG] ${color}: your picture for your ${said} tokens.`);
   }
@@ -1451,6 +1492,7 @@ function onArtSet(m) {
   if (!engine) return chat(`[MTG] The engine doesn't know a card named "${said.slice(0, 60)}".`, color);
   list[normName(engine)] = link;
   a.names[normName(engine)] = engine;
+  saveArt();
   cachedImage(engine); // (its faces' names, for its transformed side: flippedArt)
   resend();
   return chat(`[MTG] ${color}: your back picture for ${engine} (on every copy you own).`);
