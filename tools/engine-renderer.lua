@@ -1911,11 +1911,15 @@ function engineLifeBright(o)
   end
   local main = (o.getButtons() or {})[1]
   if main == nil or main.click_function ~= "option" then return end
-  if engineLifeBrightIsWhite(main.font_color) then return end
+  -- (a dark backing behind the number: its font was already full white on the live table, 2026-12-28, and still drew
+  -- grey on the table's dark heart; with a half-clear black backing it draws bright white. Seen live on White's counter.)
+  local bc = main.color
+  local backed = type(bc) == "table" and (tonumber(bc.a or bc[4]) or 0) >= 0.5
+  if engineLifeBrightIsWhite(main.font_color) and backed then return end
   local now = os.clock()
   if engineLifeBrightAt[guid] ~= nil and now - engineLifeBrightAt[guid] < 2 then return end
   engineLifeBrightAt[guid] = now
-  o.editButton({ index = 0, font_color = { 1, 1, 1 } })
+  o.editButton({ index = 0, font_color = { 1, 1, 1 }, color = { 0, 0, 0, 0.55 } })
 end
 local function updateTrackers(m)
   for _, pl in ipairs(m.players or {}) do
