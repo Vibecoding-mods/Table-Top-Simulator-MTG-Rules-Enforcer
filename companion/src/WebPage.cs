@@ -373,7 +373,7 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
       <p class='tt-note'>Who plays an empty seat in every game, while nobody sits there. A harmless bot keeps its hand, passes and never attacks or blocks; a Forge AI is a real opponent. The deck: one of the engine’s, or a pasted deck list (the commander under a Commander line, or marked *CMDR*), or a file.</p>
       <div id='tt-seats'></div>
       <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>Custom deck</h3>
-      <p class='tt-note'>Save a deck once, then pick it as “My deck: name” in any seat’s Deck list. Paste the list (the commander under a Commander line, or marked *CMDR*) or load a file, give it a name, press Save. It is kept on this PC only. To remove one, type its name and press Delete.</p>
+      <p class='tt-note'>Save a deck once, then pick it as “My deck: name” in any seat’s Deck list. Paste the list (the commander under a Commander line, or marked *CMDR*) or load a file, give it a name, press Save. It is kept on this PC only. Your saved decks are listed below, each with a Delete button.</p>
       <div class='tt-list'>
         <textarea id='tt-cd-list' rows='7' aria-label='Custom deck list' placeholder='Commander&#10;1 Neheb, the Worthy&#10;&#10;Deck&#10;1 Lightning Bolt&#10;...'></textarea>
         <input type='text' id='tt-cd-name' placeholder='Deck name' aria-label='Custom deck name' autocomplete='off'>
@@ -383,6 +383,7 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
         <button type='button' class='btn' id='tt-cd-save' data-icon='check'>Save deck</button>
         <button type='button' class='btn' id='tt-cd-delete' data-icon='stop'>Delete deck</button>
       </div>
+      <div id='tt-cd-saved' class='tt-list'></div>
       <h3><span class='sico' data-icon='wrench' aria-hidden='true'></span>Debug tools</h3>
       <label class='switch' id='tt-debug-label'><input type='checkbox' id='tt-debug'> Debug tools on (the table is told)</label>
       <p class='tt-note' id='tt-debug-note'></p>
@@ -839,6 +840,7 @@ var MtgPage = (function () {
     'lb-import': 'Import ticked pods: adds the file’s games for the pods you ticked, skipping any game you already have. Tick only pods you played in. Undo takes it back.',
     'lb-undo': 'Undo last import: removes the games the last import added (a copy of the log is kept as games.jsonl.bak in the leaderboard folder).',
     'tt-cd-list': 'Custom deck list: paste a deck list here (Arena, Moxfield or plain “1 Card Name” lines). The commander goes under a Commander line or is marked *CMDR*. The bridge checks every card when you save.',
+    'tt-cd-saved': 'Your saved decks. Delete removes one from this PC; a seat already set with it keeps playing it.',
     'tt-cd-name': 'Custom deck name: letters, digits, spaces, _ . - (40 at most). Saving under a name already used replaces that deck.',
     'tt-cd-file': 'Load a deck list from a text file; the file name becomes the deck name when the name box is empty.',
     'tt-cd-save': 'Save deck: the bridge checks the list (every card known, a commander) and keeps it on this PC. It then shows in each seat’s Deck list as “My deck: name”.',
@@ -976,6 +978,11 @@ var MtgPage = (function () {
     return b;
   }
 
+  // a file's name made into a deck name the bridge takes: letters, digits, space _ . - (40 at most, starting with a letter or digit)
+  function deckNameOf(file) {
+    var n = str(file).replace(/\.[^.]*$/, '').replace(/[^A-Za-z0-9 _.\-]+/g, ' ').replace(/\.\.+/g, '.').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+/, '').slice(0, 40).replace(/[. ]+$/, '');
+    return n;
+  }
   // the Custom deck section's Save / Delete -> the POST body, or { error }
   function customRequest(name, list, del) {
     var n = str(name).trim();
@@ -1377,6 +1384,7 @@ var MtgPage = (function () {
         if (tt.presets !== null && tt.presets !== key) { fillSelect(r.deck, deckPairs(v.presets)); showList(r); }
       });
       tt.presets = key;
+      cdSavedDraw(v.presets);
       $('tt-debug').checked = v.debug.on;
       $('tt-debug').disabled = !v.ok;
       tip($('tt-debug'), debugSwitchTip(v), $('tt-debug-label'));
@@ -1392,6 +1400,24 @@ var MtgPage = (function () {
         b.hidden = v.debug.tools.indexOf(id) < 0;
         b.setAttribute('aria-disabled', v.debug.usable && !tt.busy ? 'false' : 'true');
         tip(b, debugTip(id, v, tt.busy));
+      });
+    }
+    // the saved custom decks, each with its own Delete (the name box and the Delete deck button still work)
+    function cdSavedDraw(presets) {
+      var mine = presets.filter(function (p) { return p.indexOf('custom:') === 0; }).map(function (p) { return p.slice(7); });
+      var key = mine.join('|');
+      if (key === tt.cdKey) return;
+      tt.cdKey = key;
+      var box = $('tt-cd-saved');
+      box.textContent = '';
+      if (!mine.length) { box.appendChild(el('p', 'tt-note', 'No saved decks yet.')); return; }
+      mine.forEach(function (n) {
+        var line = el('div', 'tt-line');
+        line.appendChild(el('strong', null, n));
+        var b = el('button', 'btn', 'Delete'); b.type = 'button'; b.setAttribute('data-icon', 'stop'); b.setAttribute('aria-label', 'Delete deck ' + n);
+        b.addEventListener('click', function () { toolsPost(customRequest(n, '', true)); });
+        line.appendChild(b);
+        box.appendChild(line);
       });
     }
     // the Starting hand box: the seats, the chosen seat's deck as suggestions, what is waiting (its boxes filled when that
@@ -1461,7 +1487,7 @@ var MtgPage = (function () {
     $('tt-cd-file').addEventListener('change', function () {
       var f = $('tt-cd-file').files && $('tt-cd-file').files[0];
       if (!f || !env.readFile) return;
-      env.readFile(f, function (text) { $('tt-cd-list').value = str(text); if (!$('tt-cd-name').value) $('tt-cd-name').value = str(f.name).replace(/\.[^.]*$/, ''); });
+      env.readFile(f, function (text) { $('tt-cd-list').value = str(text); if (!$('tt-cd-name').value) $('tt-cd-name').value = deckNameOf(f.name); });
     });
     $('tt-cd-save').addEventListener('click', function () { toolsPost(customRequest($('tt-cd-name').value, $('tt-cd-list').value, false)); });
     $('tt-cd-delete').addEventListener('click', function () { toolsPost(customRequest($('tt-cd-name').value, '', true), function () { $('tt-cd-name').value = ''; }); });
@@ -1659,7 +1685,7 @@ var MtgPage = (function () {
     T: T, NAMES: NAMES, stateOf: stateOf, connView: connView, lightButton: lightButton, menuButton: menuButton,
     lightView: lightView, gameView: gameView, updateView: updateView, openCheckDue: openCheckDue, viewModel: viewModel, clickPlan: clickPlan,
     answerPlan: answerPlan, afterPoll: afterPoll, reloadAllowed: reloadAllowed, headers: headers, start: start,
-    toolsView: toolsView, seatRequest: seatRequest, customRequest: customRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
+    deckNameOf: deckNameOf, toolsView: toolsView, seatRequest: seatRequest, customRequest: customRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
     debugTip: debugTip, seatTips: seatTips, STATIC_TIPS: STATIC_TIPS, NOW: NOW, manaDrift: manaDrift
   };
 

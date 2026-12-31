@@ -853,6 +853,32 @@ function boot(body) {
         && /paste it in chats/.test(host) && /everything else works/.test(host) && !/[A-Za-z0-9]{24,}/.test(host.replace(/https?:\S+/g, "")), host.slice(0, 120));
   }
   {
+    // saved custom decks: listed with a Delete each; a file's name made into a name the bridge takes
+    const { customNameOk } = require("../bridge/presets");
+    const names = ["Kykar (1).txt", "my deck.dek", "  .hidden.txt", "Neheb, the Worthy - v2.txt", "a..b.txt", "é.txt", "x".repeat(60) + ".txt", "...", "Deck.", "Güle Güle.txt"];
+    const got = names.map((n) => P.deckNameOf(n));
+    same("deck name from a file: only what the bridge takes", got.map((n) => n === "" || customNameOk(n)), got.map(() => true));
+    same("deck name from a file: the usual cases", [got[0], got[1], got[3], got[6].length, got[7], got[9]], ["Kykar 1", "my deck", "Neheb the Worthy - v2", 40, "", "G le G le"]);
+    const h = boot();
+    h.tools = { ...TOOLS(), presets: ["ai_passive_lands", "custom:Mine", "custom:Other deck"] };
+    await h.clock.advance(0);
+    h.$("tablebox").open = true;
+    h.$("tablebox").listeners.toggle.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    const box = h.$("tt-cd-saved");
+    same("saved decks: one line each, its name and a Delete", box.children.map((l) => [l.children[0].textContent, l.children[1].textContent]), [["Mine", "Delete"], ["Other deck", "Delete"]]);
+    h.answer = () => ({ ok: true, message: 'Custom deck "Other deck" deleted.' });
+    box.children[1].children[1].click();
+    for (let i = 0; i < 4; i++) await flush();
+    same("saved decks: its Delete posts that deck's name", h.posts.map((p) => p.body), [{ kind: "custom-deck", name: "Other deck", delete: true }]);
+    h.tools = { ...TOOLS(), presets: ["ai_passive_lands"] };
+    h.$("tt-cd-delete").click();
+    h.$("tt-cd-name").value = "x";
+    h.$("tablebox").listeners.toggle.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("saved decks: none left: said", h.$("tt-cd-saved").children.map((l) => l.textContent), ["No saved decks yet."]);
+  }
+  {
     const h = boot();
     h.tools = TOOLS();
     await h.clock.advance(0);
