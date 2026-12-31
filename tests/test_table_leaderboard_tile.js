@@ -22,7 +22,7 @@ const TILE = (mark, frames) => lua(`local out = {}
     end
   end
   local g = getObjectFromGUID("e40450")
-  return JSON.encode({ list = out, view = engineBoard.view, card = engineBoard.card, guide = g ~= nil and not g.isDestroyed() })`, mark, frames ?? 4);
+  return JSON.encode({ list = out, view = engineBoard.view, card = engineBoard.card, guide = g ~= nil and not g.isDestroyed(), named = (function() for _, o in ipairs(getObjects()) do if o.getName() == "Table Instructions" then return true end end return false end)() })`, mark, frames ?? 4);
 const CLICK = (id, mark) => lua(`engineBoardUiClick(Player.Blue, "-1", ${JSON.stringify(id)}) return "ok"`, mark, 2);
 const texts = (xml) => [...String(xml).matchAll(/<Text [^>]*>([^<]*)<\/Text>/g)].map((m) => m[1]);
 
@@ -32,6 +32,7 @@ const ALL = { title: "Everyone", rows: [{ h: "free for all", l: ["1. Cara  3-0  
 
 {
   const r = simulate({ save, seated: ["White", "Blue"], host: "Blue", steps: [
+    lua("spawnObjectData({ data = { Name = 'Custom_Tile', Nickname = 'Table Instructions', Transform = { posX = 5, posY = 22, posZ = 111.5, rotX = 82.9, rotY = 180, rotZ = 0, scaleX = 25, scaleY = 1, scaleZ = 25 } }, position = { 5, 22, 111.5 } }) return 'ok'", "extra guide", 3),
     TILE("before"),
     msg({ pod: POD, all: ALL }, 8), TILE("made"),
     msg({ pod: POD, all: ALL }, 8), TILE("said again"),
@@ -58,7 +59,7 @@ const ALL = { title: "Everyone", rows: [{ h: "free for all", l: ["1. Cara  3-0  
   const b = both.find((x) => x.notes === "mtglb2") || {};
   ok("the second tile is behind White and Red: the far edge, middle, same height, tilt and size, turned the other way", b.name === "Leaderboard" && b.locked === true && Math.abs(b.x) < 0.01 && Math.abs(b.y - 22) < 0.01 && Math.abs(b.z + 111.5) < 0.01 && Math.abs(b.rx - 82.9) < 0.1 && Math.abs(b.ry) < 0.1 && b.sx === 25, b);
   ok("the second tile shows the same words and buttons", JSON.stringify(texts(b.xml)) === JSON.stringify(texts((t[0] || {}).xml)) && (String(b.xml).match(/onClick="Global\/engineBoardUiClick"/g) || []).length === 2, b.xml);
-  ok("the old Table Instructions tile is gone after the first word, and was there before it", val(r, "made")?.guide === false && val(r, "before")?.guide === true, [val(r, "before")?.guide, val(r, "made")?.guide]);
+  ok("the old Table Instructions tile is gone after the first word, and was there before it", val(r, "made")?.guide === false && val(r, "made")?.named === false && val(r, "before")?.guide === true && val(r, "before")?.named === true, [val(r, "before")?.guide, val(r, "before")?.named, val(r, "made")?.guide, val(r, "made")?.named]);
   const a = t[0] || {};
   ok("the first tile is named, locked, behind Blue and Yellow (middle, 22 high, tilted, 25 wide)", a.name === "Leaderboard" && a.locked === true && Math.abs(a.x) < 0.01 && Math.abs(a.y - 22) < 0.01 && Math.abs(a.z - 111.5) < 0.01 && Math.abs(a.rx - 82.9) < 0.1 && Math.abs(a.ry - 180) < 0.1 && a.sx === 25, a);
   const T = texts(a.xml);

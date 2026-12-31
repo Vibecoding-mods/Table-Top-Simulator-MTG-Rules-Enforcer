@@ -14191,7 +14191,7 @@ end
 function engineBoard.xml()
   local B = engineBoard
   local x = {}
-  x[#x + 1] = '<Panel position="0 0 -11" rotation="0 0 180" scale="0.5 0.5 1" width="400" height="400" color="#10141CF2" raycastTarget="false">'
+  x[#x + 1] = '<Panel position="0 0 -11" rotation="0 0 180" scale="0.5 0.5 1" width="400" height="400" color="#10141CFF" raycastTarget="false">'
   x[#x + 1] = '<VerticalLayout padding="14 14 12 56" spacing="1" childForceExpandHeight="false" childAlignment="UpperLeft" raycastTarget="false">'
   for _, l in ipairs(B.lines()) do
     x[#x + 1] = '<Text fontSize="' .. (l.h and 17 or 15) .. '"' .. (l.h and ' fontStyle="Bold"' or '') .. ' color="' .. (l.h and "#F2C94C" or "#E8E8E8") .. '" alignment="MiddleLeft" preferredHeight="' .. (l.h and 22 or 19) .. '" raycastTarget="false">' .. l.t .. '</Text>'
@@ -14219,8 +14219,9 @@ end
 -- the old Table Instructions tile (GUID e40450) goes; each leaderboard tile is made at the middle of its table edge, 25 wide, tilted, 22 high
 function engineBoard.spawn()
   local B = engineBoard
-  local old = getObjectFromGUID("e40450")
-  if B.alive(old) then pcall(old.destruct) end
+  for _, o in ipairs(getObjects()) do
+    if o.getGUID() == "e40450" or o.getName() == "Table Instructions" then pcall(o.destruct) end
+  end
   B.spawnOne(B)
   B.spawnOne(B.twin)
 end
