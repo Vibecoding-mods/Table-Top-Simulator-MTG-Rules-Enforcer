@@ -130,6 +130,53 @@ const rows = (h, cat) => h.B._leaderboard.boards(null)[cat];
     h.B.onTTS({ t: "board", color: "Red", steam: BEN, text: "stats", host: false }); await h.flush();
     ok("a table with no stats game collector still logs and answers", /Ben: 0-1/.test(chats(h, n).join("|")), chats(h, n).join("|"));
   });
+  // a game that went through a bridge restart is logged with no stats (half a game would pass for a whole one)
+  await run(async (h) => {
+    const PS = require("../bridge/playerstats");
+    const mine = PS.newStats(); mine.cast.creature = 9;
+    table(h, { engineGameId: "lost-1", statsLost: true, statsC: { feed() {}, result: () => ({ "player-0": mine }) } });
+    h.B._recordGameResult(over("player-0"));
+    const g = h.B._leaderboard.exportPod(`${ANNE},${BEN}`).file.games[0];
+    ok("a resumed game: logged, with no stats", g && g.players.every((p) => p.stats == null), JSON.stringify(g?.players));
+  });
+  // the tile on the table: said at hello and after every logged game
+  await run(async (h) => {
+    const PS = require("../bridge/playerstats");
+    const tile = (from = 0) => h.effects.slice(from).filter((e) => e.tts?.t === "lb_tile").map((e) => e.tts);
+    table(h, { engineGameId: "tile-1" });
+    let n = h.effects.length;
+    h.B.onTTS({ t: "hello", color: "Blue" }); await h.flush();
+    let t = tile(n);
+    ok("hello: the table is sent the tile, even with no game yet", t.length === 1 && t[0].all.rows.length === 0 && t[0].all.stat === null, JSON.stringify(t));
+    same("hello: this table's pod is named, with no rows", [t[0].pod?.title, t[0].pod?.rows], ["This table's pod", []]);
+    const mine = PS.newStats(); mine.cast.creature = 4; mine.commanders = ["Krenko"];
+    table(h, { engineGameId: "tile-2", statsC: { feed() {}, result: () => ({ "player-0": mine, "player-1": PS.newStats() }) } });
+    n = h.effects.length;
+    h.B._recordGameResult(over("player-0")); await h.flush();
+    t = tile(n);
+    ok("a logged game: the tile is sent again, once", t.length === 1, t.length);
+    same("the pod's board: the rows, top first, with the record and percentage", [t[0].pod.rows.map((r) => r.h), t[0].pod.rows[0].l], [["1v1", "bracket 4"], ["1. Anne  1-0  (100%)", "2. Ben  0-1  (0%)"]]);
+    ok("everyone's board is the same games here", JSON.stringify(t[0].all.rows) === JSON.stringify(t[0].pod.rows), JSON.stringify(t[0].all.rows));
+    same("the stat card is the latest winner's", [t[0].pod.stat.title, t[0].pod.stat.lines.length, /4 creatures/.test(t[0].pod.stat.lines[1])], ["Anne, the latest winner", 4, true]);
+    // at most 3 rows a board
+    for (let i = 0; i < 7; i++) { const st = "7656119000000020" + i; h.B._leaderboard.record({ gameId: "extra" + i, players: [{ steam: ANNE, name: "Anne", result: "win" }, { steam: st, name: "P" + i, result: "loss" }] }); }
+    n = h.effects.length;
+    h.B.onTTS({ t: "hello", color: "Blue" }); await h.flush();
+    t = tile(n);
+    ok("at most 3 rows a board", t[0].all.rows.every((r) => r.l.length <= 3) && t[0].all.rows.some((r) => r.l.length === 3), JSON.stringify(t[0].all.rows.map((r) => r.l.length)));
+    // a table with no pod yet: no pod board, everyone's is there
+    table(h, { engineGameId: "tile-3", steam: { Blue: ANNE, Red: "" }, boardSteam: {} });
+    n = h.effects.length;
+    h.B.onTTS({ t: "hello", color: "Blue" }); await h.flush();
+    t = tile(n);
+    ok("no pod yet: pod is null, everyone's rows are there", t.length === 1 && t[0].pod === null && t[0].all.rows.length > 0, JSON.stringify(t).slice(0, 200));
+    // a draw as the latest game: no winner, so no stat card
+    table(h, { engineGameId: "tile-4" });
+    n = h.effects.length;
+    h.B._recordGameResult({ gameOver: true, winnerId: null, players: [{ id: "player-0", status: "lost" }, { id: "player-1", status: "lost" }] }); await h.flush();
+    t = tile(n);
+    ok("a draw as the latest game: no stat card, the boards still sent", t.length === 1 && t[0].pod.stat === null && t[0].pod.rows.length > 0, JSON.stringify(t).slice(0, 200));
+  });
   // not logged
   await run(async (h) => {
     table(h, { engineGameId: "ai-1", slotColor: { "player-0": "Blue", "player-1": "Green" } }); // (Green isn't a seat: an AI)

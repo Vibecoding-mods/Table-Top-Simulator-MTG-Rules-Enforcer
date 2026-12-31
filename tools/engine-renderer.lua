@@ -14132,6 +14132,162 @@ function engineOnMessage(m)
   end
   return engineGif.prevMsg(m)
 end
+-- ───── LEADERBOARD TILE (docs/leaderboard-tile-and-stats-spec.md) ─────
+-- One flat tile floating behind the Blue and Yellow seats, beside the "Table Instructions" tile (same size, tilt and height,
+-- between it and the "Chat Commands" tile). The bridge says what it shows (lb_tile: this table's pod, and everyone, each with
+-- its boards and a stat card); two buttons on it flip pod / everyone and board / stats for everybody. A global table, not a
+-- main-chunk local (the 200-local limit). Said again at every hello and every logged game; the tile is made on the first.
+engineBoard = { obj = nil, data = nil, view = "pod", card = "board", made = false, ready = false, MAXLINES = 15, WIDE = 56 }
+function engineBoard.alive(o) return o ~= nil and not o.isDestroyed() end
+function engineBoard.text(s, n)
+  s = tostring(s or ""):gsub("[<>&\"%c]", "")
+  if #s > n then s = s:sub(1, n - 1) .. "." end
+  return s
+end
+-- the tile already in the save (found by its notes), or nil; a second one is removed
+function engineBoard.find()
+  local B = engineBoard
+  if B.alive(B.obj) then return B.obj end
+  B.obj = nil
+  for _, o in ipairs(getObjects()) do
+    if tostring(o.getGMNotes()) == "mtglb" then
+      if B.obj ~= nil then o.destruct() else B.obj = o; B.made = true; B.ready = true end
+    end
+  end
+  return B.obj
+end
+function engineBoard.lines()
+  local B = engineBoard
+  local d = B.data
+  if d == nil then return { { t = "No games yet.", h = false } } end
+  local side = d[B.view]
+  if side == nil then side = d.all; B.view = "all" end
+  local out = {}
+  local function add(t, h) out[#out + 1] = { t = B.text(t, B.WIDE), h = h } end
+  add(side.title or "", true)
+  if B.card == "stat" then
+    local st = side.stat
+    if st == nil then add("No finished game with stats yet.", false)
+    else
+      add(st.title or "", true)
+      for _, l in ipairs(st.lines or {}) do add(l, false) end
+    end
+  elseif side.rows == nil or side.rows[1] == nil then
+    add("No games yet. Finish a game to start the board.", false)
+  else
+    for _, r in ipairs(side.rows) do
+      add(r.h or "", true)
+      for _, l in ipairs(r.l or {}) do add(l, false) end
+    end
+  end
+  if #out > B.MAXLINES then
+    while #out >= B.MAXLINES do out[#out] = nil end
+    add("(more boards: the companion app)", false)
+  end
+  return out
+end
+function engineBoard.xml()
+  local B = engineBoard
+  local x = {}
+  x[#x + 1] = '<Panel position="0 0 -11" rotation="0 0 180" scale="0.5 0.5 1" width="400" height="400" color="#10141CF2" raycastTarget="false">'
+  x[#x + 1] = '<VerticalLayout padding="14 14 12 56" spacing="1" childForceExpandHeight="false" childAlignment="UpperLeft" raycastTarget="false">'
+  for _, l in ipairs(B.lines()) do
+    x[#x + 1] = '<Text fontSize="' .. (l.h and 17 or 15) .. '"' .. (l.h and ' fontStyle="Bold"' or '') .. ' color="' .. (l.h and "#F2C94C" or "#E8E8E8") .. '" alignment="MiddleLeft" preferredHeight="' .. (l.h and 22 or 19) .. '" raycastTarget="false">' .. l.t .. '</Text>'
+  end
+  x[#x + 1] = '</VerticalLayout>'
+  local hasPod = B.data ~= nil and B.data.pod ~= nil
+  x[#x + 1] = '<Button id="lbview" rectAlignment="LowerLeft" offsetXY="14 10" width="180" height="36" fontSize="16" onClick="Global/engineBoardUiClick" tooltip="Switch between this table\'s pod and everyone">'
+    .. (B.view == "pod" and "Showing: this pod" or "Showing: everyone") .. (hasPod and "" or " (no pod yet)") .. '</Button>'
+  x[#x + 1] = '<Button id="lbcard" rectAlignment="LowerRight" offsetXY="-14 10" width="180" height="36" fontSize="16" onClick="Global/engineBoardUiClick" tooltip="Switch between the boards and a stat card">'
+    .. (B.card == "board" and "Show stats" or "Show boards") .. '</Button>'
+  x[#x + 1] = '</Panel>'
+  return table.concat(x)
+end
+function engineBoard.redraw()
+  local B = engineBoard
+  if B.made and not B.ready then return end -- (a new tile gets its first XML 2 frames after it exists, not in the frame it is made)
+  local o = B.find()
+  if o == nil then return end
+  pcall(o.UI.setXml, B.xml())
+end
+-- beside the Table Instructions tile when it is there (its size, tilt and height, at the middle), else at the same place
+function engineBoard.spawn()
+  local B = engineBoard
+  if B.made and B.ready and not B.alive(B.obj) then B.made = false; B.ready = false; B.obj = nil end -- (it was deleted: make it again)
+  if B.made or B.find() ~= nil then return end
+  B.made = true
+  B.ready = false
+  local pos, rot, scale = { x = 0, y = 22, z = 111.5 }, { x = 82.9, y = 180, z = 0 }, 25
+  local ref = getObjectFromGUID("e40450")
+  if B.alive(ref) then
+    local p, r, sc = ref.getPosition(), ref.getRotation(), ref.getScale()
+    pos = { x = 0, y = p.y, z = p.z }
+    rot = { x = r.x, y = r.y, z = r.z }
+    scale = sc.x
+  end
+  local made, res = pcall(spawnObjectData, {
+    data = { Name = "Custom_Tile", Nickname = "Leaderboard", Description = "Wins and losses by Steam player (companion app: Leaderboard).", GMNotes = "mtglb", Locked = true,
+      Transform = { posX = pos.x, posY = pos.y, posZ = pos.z, rotX = rot.x, rotY = rot.y, rotZ = rot.z, scaleX = scale, scaleY = 1, scaleZ = scale },
+      CustomImage = { ImageURL = ENGINE_BACK, ImageSecondaryURL = "", ImageScalar = 1, WidthScale = 0, CustomTile = { Type = 0, Thickness = 0.1, Stackable = false, Stretch = true } } },
+    position = { pos.x, pos.y, pos.z }, rotation = { rot.x, rot.y, rot.z }, scale = { scale, 1, scale },
+    callback_function = function(o)
+      B.obj = o
+      Wait.frames(function() B.ready = true; B.redraw() end, 2)
+    end,
+  })
+  if not made then B.made = false end
+end
+function engineBoard.onMessage(m)
+  local B = engineBoard
+  if m.t ~= "lb_tile" then return end
+  local function side(v)
+    if type(v) ~= "table" then return nil end
+    local rows = {}
+    for i, r in ipairs(type(v.rows) == "table" and v.rows or {}) do
+      if i > 8 or type(r) ~= "table" then break end
+      local l = {}
+      for j, t in ipairs(type(r.l) == "table" and r.l or {}) do if j <= 5 then l[#l + 1] = tostring(t) end end
+      rows[#rows + 1] = { h = tostring(r.h or ""), l = l }
+    end
+    local st = nil
+    if type(v.stat) == "table" then
+      st = { title = tostring(v.stat.title or ""), lines = {} }
+      for j, t in ipairs(type(v.stat.lines) == "table" and v.stat.lines or {}) do if j <= 6 then st.lines[#st.lines + 1] = tostring(t) end end
+    end
+    return { title = tostring(v.title or ""), rows = rows, stat = st }
+  end
+  B.data = { pod = side(m.pod), all = side(m.all) }
+  if B.data.pod == nil and B.view == "pod" then B.view = "all" end
+  B.spawn()
+  B.redraw()
+end
+function engineBoardUiClick(player, value, id)
+  local B = engineBoard
+  local who = player ~= nil and player.color or "Grey"
+  if who == "Grey" or who == "Black" then return end -- (a spectator can't flip it for the table)
+  if id == "lbview" then
+    if B.data ~= nil and B.data.pod ~= nil then B.view = (B.view == "pod") and "all" or "pod" else B.view = "all" end
+  elseif id == "lbcard" then
+    B.card = (B.card == "board") and "stat" or "board"
+  else
+    return
+  end
+  pcall(B.redraw)
+end
+engineBoard.prevMsg = engineOnMessage
+function engineOnMessage(m)
+  if type(m) == "table" and m.t == "lb_tile" then
+    local d = m
+    if type(m.json) == "string" then
+      local ok, x = pcall(engineJsonDecode, m.json)
+      if not ok or type(x) ~= "table" then ok, x = pcall(JSON.decode, m.json) end
+      if not ok or type(x) ~= "table" then return end
+      d = x
+    end
+    return engineBoard.onMessage(d)
+  end
+  return engineBoard.prevMsg(m)
+end
 -- nobody but the owner moves a frame; nobody copies, deletes, flips or groups one; a click plays it again
 engineGif.prevAction = onPlayerAction
 function onPlayerAction(player, action, targets)

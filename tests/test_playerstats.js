@@ -124,6 +124,26 @@ const base = (extra = []) => [zone("battlefield", "player-0", [gob]), zone("batt
   same("a loss no damage explains is a death and nobody's kill", [e.result()["player-1"].deaths, e.result()["player-0"].kills], [1, 0]);
 }
 
+{
+  const c = S.createCollector();
+  c.feed(board(base(), []));
+  c.feed(board(base(), [ev(1, { kind: "damage", sourceCardId: "gob", targetPlayerId: "player-1", amount: 3 })]));
+  c.feed(board(base(), []));
+  c.feed(board(base(), []));
+  c.feed(board(base(), [], players("playing", "lost")));
+  same("old damage then a loss some boards later (poison, deck-out) is nobody's kill", [c.result()["player-1"].deaths, c.result()["player-0"].kills], [1, 0]);
+  const d = S.createCollector();
+  d.feed(board(base(), []));
+  d.feed(board(base(), [ev(1, { kind: "damage", sourceCardId: "gob", targetPlayerId: "player-1", amount: 3 })]));
+  d.feed(board(base(), [], players("playing", "lost")));
+  same("damage on the board before the loss still is the kill", d.result()["player-0"].kills, 1);
+  const e = S.createCollector();
+  const stolen = card("steal", "Bribed Bear", { cost: "{1}{G}" });
+  e.feed(board(base(), []));
+  e.feed(board([...base(), { zone: "stack", ownerId: "player-1", cards: [{ ...stolen, controllerId: "player-0" }] }], [ev(1, { kind: "move", cardId: "steal", from: "Hand", to: "Stack", ownerId: "player-1" })]));
+  same("a spell cast by someone else (Bribery) is the caster's, not the owner's", [e.result()["player-0"].cast.creature, e.result()["player-1"].cast.creature], [1, 0]);
+}
+
 // ── the feed fell behind, commanders, no feed ──
 {
   const c = S.createCollector();

@@ -165,6 +165,13 @@ function createLeaderboard(opts = {}) {
       return [...by.values()].sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1));
     },
     warm() { load(); }, // (read the log now, not at the end of the first game)
+    // the Steam ID of the winner of the latest game of a pod (a key) or of all of them, or null (no game, or it was a draw)
+    lastWinner(podKey) {
+      load();
+      let last = null;
+      for (const g of podKey ? games.filter((x) => podKeyOf(x.players) === podKey) : games) if (!last || g.at >= last.at) last = g;
+      return last?.players.find((p) => p.result === "win")?.steam || null;
+    },
     // one player's record and summed stats over the games of a pod (a key) or all of them: { name, record, stats } or null
     profile(steam, podKey) {
       load();

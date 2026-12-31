@@ -145952,6 +145952,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "gamelog",
      "lines": [
       "--- Blue's turn 2 ---",
@@ -147085,6 +147096,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "gamelog",
      "lines": [
       "--- Blue's turn 2 ---",
@@ -148182,6 +148204,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -148222,6 +148255,17 @@
    {
     "appendFile": "table-log.log",
     "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -149359,6 +149403,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -149396,6 +149451,17 @@
    {
     "appendFile": "table-log.log",
     "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -301360,6 +301426,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "started",
      "colors": {
       "player-0": "Blue",
@@ -302859,6 +302936,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "autostate",
      "color": "Blue",
      "phase": "",
@@ -302891,6 +302979,17 @@
    {
     "appendFile": "table-log.log",
     "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -857202,6 +857301,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "started",
      "colors": {
       "player-0": "Blue",
@@ -867130,6 +867240,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "started",
      "colors": {
       "player-0": "Blue",
@@ -870666,6 +870787,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "started",
      "colors": {
       "player-0": "Blue",
@@ -872090,6 +872222,17 @@
    {
     "appendFile": "table-log.log",
     "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -913999,6 +914142,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -914077,6 +914231,17 @@
    },
    {
     "log": "setup: seats Blue, bots 5, relay ws://127.0.0.1:9443"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -930177,6 +930342,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -932466,6 +932642,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -932478,6 +932665,17 @@
      "cards": 0,
      "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
      "changed": false
+    }
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
     }
    },
    {
@@ -963221,6 +963419,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -963279,6 +963488,17 @@
    },
    {
     "log": "setup: seats Blue, bots 5, relay ws://127.0.0.1:9443"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -993204,6 +993424,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "started",
      "colors": {
       "player-0": "Blue",
@@ -995844,6 +996075,17 @@
    {
     "appendFile": "table-log.log",
     "text": "[time] all    told: [MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".\n"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {

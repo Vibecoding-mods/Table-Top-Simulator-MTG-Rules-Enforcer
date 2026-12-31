@@ -2,7 +2,8 @@
 // their source card, moves with their cause) and the board's cards (docs/leaderboard-tile-and-stats-spec.md).
 // One collector per game: feed(pub) on every board, result() at the end gives { slot: stats }. Nothing here reads
 // or writes a file. A feed that has fallen behind (a gap in the numbers) is not guessed at: that stretch is skipped
-// and counted in `missed`, so a figure never claims more than it saw.
+// and counted in `missed` (a figure is never more than what was seen, and may be less: a spell that came and went
+// between two boards was never on one, so its cast, colours and damage are not counted).
 const TYPE_KEYS = ["creature", "instant", "sorcery", "enchantment", "artifact", "planeswalker"];
 const COLORS = ["W", "U", "B", "R", "G"];
 const FOG = /\bprevent all combat damage\b/i;
@@ -31,7 +32,8 @@ function createCollector() {
   let started = false;
   const of = (slot) => (slot ? (stats[slot] ??= newStats()) : null);
   const ctlOf = (id) => { const c = info.get(id); return c ? c.ctl || c.owner : null; };
-  const lastHit = {}; // player slot -> { by: slot, seq } the latest damage to them in the events fed
+  let feeds = 0; // boards fed so far
+  const lastHit = {}; // player slot -> { by: slot, feed } the latest damage to them
 
   function learn(pub) {
     for (const z of pub.zones || []) for (const c of z.cards || []) {
@@ -44,8 +46,8 @@ function createCollector() {
     }
   }
 
-  function noteCast(id, ownerSlot) {
-    const c = info.get(id), s = of(ownerSlot);
+  function noteCast(id, slot) {
+    const c = info.get(id), s = of(slot);
     if (!c || !s || c.types.includes("Land")) return;
     for (const t of TYPE_KEYS) if (c.types.some((x) => String(x).toLowerCase() === t)) s.cast[t]++;
     const pips = new Set([...c.cost.matchAll(/[WUBRG]/g)].map((m) => m[0]));
@@ -68,6 +70,7 @@ function createCollector() {
     // one board's pub (the zones, the players, the events since the last board)
     feed(pub) {
       learn(pub);
+      feeds++;
       const events = Array.isArray(pub.events) ? pub.events : null;
       // (the commanders: the command zone's non-plane cards, noted once per game, when the first board shows them)
       if (!started) {
@@ -93,25 +96,26 @@ function createCollector() {
           const s = of(dealer);
           s.dmg.total += e.amount;
           s.dmg[sourceKind(src.types)] += e.amount;
-          if (e.targetPlayerId) lastHit[e.targetPlayerId] = { by: dealer, seq: e.seq };
+          if (e.targetPlayerId) lastHit[e.targetPlayerId] = { by: dealer, feed: feeds };
           continue;
         }
         if (!e.cardId) continue;
-        if (e.to === "Stack" && e.from && e.from !== "Stack") { noteCast(e.cardId, e.ownerId || info.get(e.cardId)?.owner); continue; }
+        if (e.to === "Stack" && e.from && e.from !== "Stack") { noteCast(e.cardId, ctlOf(e.cardId) || e.ownerId); continue; } // (whoever controls it on the stack cast it: Bribery, Gonti)
         if (e.from === "Battlefield" && (e.how === "destroyed" || e.to === "Exile") && e.causeCardId && e.causeCardId !== e.cardId) {
           const by = ctlOf(e.causeCardId), mine = ctlOf(e.cardId);
           if (by && mine && by !== mine && !info.get(e.cardId)?.token) of(by).removal++;
         }
       }
       tokensPass(pub, true);
-      // (a player who is out now: a death; a kill only for the player whose damage was the last to hit them this feed)
+      // (a player who is out now: a death; a kill only for the player whose damage was the last to hit them, in this board or
+      // the one before: a poisoning or a deck-out long after some old damage is nobody's kill)
       for (const p of pub.players || []) {
         const s = of(p.id);
         if (!s || s.out || (p.status !== "lost" && p.status !== "conceded")) continue;
         s.out = true;
         s.deaths++;
         const hit = p.status === "lost" ? lastHit[p.id] : null;
-        if (hit && hit.by !== p.id) of(hit.by).kills++;
+        if (hit && hit.by !== p.id && hit.feed >= feeds - 1) of(hit.by).kills++;
       }
     },
     missed: () => missed,

@@ -2612,7 +2612,7 @@ function resumeGame(now = Date.now()) {
     clearResume();
     return false;
   }
-  game = { ...snap.game, deckNames: new Set(snap.game.deckNames || []), planeOwners: new Map(snap.game.planeOwners || []),
+  game = { ...snap.game, statsLost: true, deckNames: new Set(snap.game.deckNames || []), planeOwners: new Map(snap.game.planeOwners || []),
     schemesSeen: new Set(Array.isArray(snap.game.schemesSeen) ? snap.game.schemesSeen : []), seats: new Map(), started: true, closing: false,
     maxSet: true, botsRequested: true, startSent: true, resumed: true };
   game.timer ??= { ...timerSetting }; // (a game saved before the turn timer: on, as every new game)
@@ -7468,7 +7468,7 @@ function updateLog(pub) {
   game.logPrev = cur;
   const facts = engineFacts(pub.events);
   // (what each player did, for the leaderboard's stats: counted from the same events, playerstats.js)
-  try { (game.statsC ??= playerStatsLib.createCollector()).feed(pub); } catch (e) { log(`stats: a board was not counted (${e?.message || e})`); }
+  try { if (!game.statsLost) (game.statsC ??= playerStatsLib.createCollector()).feed(pub); } catch (e) { log(`stats: a board was not counted (${e?.message || e})`); }
   // (battlefield to exile, for the table's exile sound: see sendTable's exd)
   for (const [id, mv] of facts?.moves || []) if (mv.from === "Battlefield" && mv.to === "Exile") (game.fxExiled ??= new Set()).add(id);
   // (how many cards each player foretold since the last board, by Forge's word on the moves, for the FORETOLD n mark:
@@ -15027,6 +15027,7 @@ function onTTS(m) {
     try { m = { ...JSON.parse(m.json, latin ? tableText : undefined), t: m.t }; } catch { return log(`bad json payload for ${m.t}`); }
   }
   if (typeof m.t === "string" && m.t.startsWith("gif_")) return void guarded("gif message", () => onGifMessage(m)); // GIF frames (bridge/gifs.js)
+  if (m.t === "hello") sendBoardTile(); // the leaderboard tile on the table (docs/leaderboard-tile-and-stats-spec.md)
   if (m.t === "hello" && gifs.hasKey("giphy")) toTTS(gifConfig()); // GIF frames: a table with a key gets its frames (none said without one)
   const said = tlogIn(m);
   if (said) tlog(m.color, said);
@@ -15628,7 +15629,7 @@ function recordGameResult(pub) {
   if (game.teamMode || game.arch) return log("leaderboard: not logged (a team or Archenemy game)");
   const players = [];
   let statsBy = null;
-  try { statsBy = game.statsC?.result() || null; } catch (e) { log(`stats: could not be read (${e?.message || e})`); }
+  try { statsBy = game.statsLost ? null : game.statsC?.result() || null; } catch (e) { log(`stats: could not be read (${e?.message || e})`); }
   for (const p of pub.players || []) {
     const color = game.slotColor[p.id];
     if (!color || !game.seats.has(color)) return log("leaderboard: not logged (an AI seat is at the table)");
@@ -15644,6 +15645,7 @@ function recordGameResult(pub) {
   if (!r.ok) return log(`leaderboard: not logged (${r.why})`);
   if (!r.saved) chat("[MTG] Leaderboard: this game is counted for now but could not be saved to the disk, so it will be lost when the bridge restarts.");
   log(`leaderboard: logged ${r.game.mode}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}`);
+  sendBoardTile();
   if (r.saved) chat(`[MTG] Leaderboard: this game is logged (${r.game.mode === "1v1" ? "1v1" : "free for all"}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}). Type  mtg board  to see it.`);
 }
 // a pod's games as a file in exports/, and the file's text for the companion page
@@ -15668,6 +15670,24 @@ function boardLines(podKey, wanted) {
   const lines = cats.map((c) => (boards[c].length || wanted.length ? leaderboardLib.boardWords(boards[c], c) : null)).filter(Boolean);
   return lines.length ? lines : ["No games logged yet."];
 }
+// What the floating tile on the table shows (engine-renderer.lua, engineBoard): for this table's pod and for everyone, the top 5
+// rows of each board that has games, and a stat card (the latest winner's). The table flips between them itself.
+const TILE_ROWS = 3;
+function boardTile() {
+  const side = (pod, title) => {
+    const boards = leaderboard.boards(pod);
+    const rows = BOARD_CATS.filter((c) => boards[c].length).map((c) => ({
+      h: leaderboardLib.CATEGORY_WORDS[c],
+      l: boards[c].slice(0, TILE_ROWS).map((r, i) => `${i + 1}. ${r.name}  ${r.wins}-${r.losses}${r.draws ? `-${r.draws}` : ""}  (${r.winPct}%)`),
+    }));
+    const who = leaderboard.lastWinner(pod);
+    const prof = who ? leaderboard.profile(who, pod) : null;
+    return { title, rows, stat: prof ? { title: `${prof.name}, the latest winner`, lines: playerStatsLib.statsLines(prof.name, prof.record, prof.stats) } : null };
+  };
+  const pod = currentPodKey();
+  return { t: "lb_tile", pod: pod ? side(pod, "This table's pod") : null, all: side(null, "Everyone") };
+}
+function sendBoardTile() { try { toTTS(boardTile()); } catch (e) { log(`leaderboard: tile not sent (${e?.message || e})`); } }
 function onBoardCmd(m) {
   const color = m.color;
   noteSteam(color, m.steam);
