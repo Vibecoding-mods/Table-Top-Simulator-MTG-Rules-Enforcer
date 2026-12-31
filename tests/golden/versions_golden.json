@@ -76,6 +76,7 @@
    "gifs.js",
    "teams.js",
    "accomplishments.js",
+   "leaderboard.js",
    "legality.js",
    "legality-worker.js",
    "format-rules.js",

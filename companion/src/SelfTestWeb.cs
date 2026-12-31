@@ -442,6 +442,30 @@ namespace MtgCompanion
             Check("tools: observe: every POST refused, the bridge not asked; GET still shows", !J.Bool(oTool, "ok") && J.Str(oTool, "message") == "Observe mode: nothing is changed." && ocalls.Count == 0
                 && Send(ow, Get(ow, "/api/tools", ow.Token)).Status == 200 && ocalls.Count == 1, string.Join("|", ocalls));
 
+            sb.AppendLine("-- status page: leaderboard (/api/board)");
+            calls.Clear();
+            bridgeAnswer = HttpResult.Ok("{\"ok\":true,\"count\":0}");
+            Func<string, string> postBoard = json => Send(w, Post(w, json, w.Token).Replace("POST /api/action ", "POST /api/board ")).Body;
+            var bg = Send(w, Get(w, "/api/board?pod=76561190000000001,76561190000000002", w.Token));
+            Check("board: GET passes the bridge's GET /board?pod through", bg.Status == 200 && bg.Body == bridgeAnswer.Body && calls.Count == 1 && calls[0] == "GET /board?pod=76561190000000001,76561190000000002 ", string.Join("|", calls));
+            Check("board: GET without the token: 403; a bad pod: 400; neither asks the bridge", Send(w, Get(w, "/api/board", null)).Status == 403 && Send(w, Get(w, "/api/board?pod=abc", w.Token)).Status == 400
+                && Send(w, Get(w, "/api/board?pod=1,2/../x", w.Token)).Status == 400 && calls.Count == 1, string.Join("|", calls));
+            bridgeAnswer = HttpResult.Ok("{\"ok\":true,\"message\":\"3 games ready.\",\"file\":{\"games\":[]}}");
+            var bp = J.Parse(postBoard("{\"kind\":\"export\",\"pod\":\"76561190000000001,76561190000000002\",\"junk\":1}"));
+            Check("board: POST a known kind: passed on as parsed, the bridge's answer given whole (the file in it)", J.Bool(bp, "ok") && J.Has(bp, "file") && calls.Count == 2
+                && calls[1] == "POST /board {\"kind\":\"export\",\"pod\":\"76561190000000001,76561190000000002\",\"junk\":1}", string.Join("|", calls));
+            var bBad = Send(w, Post(w, "{\"kind\":\"format-c\"}", w.Token).Replace("POST /api/action ", "POST /api/board "));
+            Check("board: POST an unknown kind: 400, the bridge not asked; not JSON: 400; the wrong type: 415", bBad.Status == 400 && ErrorId(bBad) == "bad-body" && calls.Count == 2
+                && Send(w, Post(w, "kind=export", w.Token).Replace("POST /api/action ", "POST /api/board ")).Status == 400
+                && Send(w, Post(w, "{\"kind\":\"export\"}", w.Token, "", "text/plain").Replace("POST /api/action ", "POST /api/board ")).Status == 415 && calls.Count == 2);
+            bridgeAnswer = HttpResult.Of(HttpKind.Refused);
+            var bDown = Send(w, Get(w, "/api/board", w.Token));
+            Check("board: no bridge: 502, saying to start the engine", bDown.Status == 502 && ErrorId(bDown) == "no-bridge", bDown.Body);
+            ocalls.Clear();
+            var oBoard = J.Parse(Send(ow, Post(ow, "{\"kind\":\"import\",\"upload\":\"0123456789abcdef\",\"pods\":[]}", ow.Token).Replace("POST /api/action ", "POST /api/board ")).Body);
+            Check("board: observe: every POST refused, the bridge not asked; GET still shows", !J.Bool(oBoard, "ok") && J.Str(oBoard, "message") == "Observe mode: nothing is changed." && ocalls.Count == 0
+                && Send(ow, Get(ow, "/api/board", ow.Token)).Status == 200 && ocalls.Count == 1, string.Join("|", ocalls));
+
             sb.AppendLine("-- status page: the update section");
             var st0 = J.Parse(Send(w, Get(w, "/api/status", w.Token)).Body);
             var up0 = J.Get(st0, "update");

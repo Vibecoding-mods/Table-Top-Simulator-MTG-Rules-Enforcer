@@ -238,6 +238,9 @@ pre.log { margin: 0; padding: 12px 16px; max-height: 340px; overflow: auto; bord
 .tt { padding: 0 16px 16px; }
 .tt h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); margin: 16px 0 4px; font-weight: 650; }
 .tt h3 .sico { width: 18px; height: 18px; }
+.lb-row { padding: 2px 0; overflow-wrap: anywhere; }
+.lb-cat { margin: 10px 0 4px; }
+.lb-in { display: block; margin: 4px 0; overflow-wrap: anywhere; }
 .tt-note { margin: 4px 0 8px; color: var(--muted); overflow-wrap: anywhere; }
 .tt-seat { padding: 12px 0; border-top: 1px solid var(--line); }
 .tt-seat:first-child { border-top: 0; }
@@ -446,6 +449,30 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
       </details>
       <p class='tt-note' id='tt-gif-state'></p>
       <p class='toast' id='tt-toast' role='status' aria-live='polite'></p>
+    </div>
+  </details>
+
+  <details id='lbbox' class='card'>
+    <summary id='lb-sum'><span class='sum-ico' data-icon='spark' aria-hidden='true'></span><span>Leaderboard: wins and losses by Steam player</span></summary>
+    <p class='sum-help'>Every finished game of people only (no AI seat, every player with a Steam ID) is logged on this PC, with its date and time. Pick a pod, the exact group of players, or Everyone. Share a pod’s games with another host, or take theirs, with the buttons below.</p>
+    <div class='tt'>
+      <p class='tt-note' id='lb-state'>Open to ask the bridge.</p>
+      <div class='tt-line'>
+        <label id='lb-pod-label'>Board <select id='lb-pod'></select></label>
+      </div>
+      <div id='lb-boards'></div>
+      <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>Share with another host</h3>
+      <p class='tt-note'>Export makes a file of the chosen pod’s games to give to the other host (they must play with the same players). Import reads a file from them: it shows which pods are in it, and adds only the games you do not have yet, only for the pods you tick (nothing is ticked for you: anyone can make a file, so tick only a file you trust). A file is only ever read as a list of games, never run. Undo takes the last import back.</p>
+      <div class='tt-line'>
+        <button type='button' class='btn' id='lb-export' data-icon='check'>Export this pod</button>
+        <input type='file' id='lb-file' accept='.json,application/json' aria-label='Leaderboard file to import'>
+      </div>
+      <div id='lb-incoming'></div>
+      <div class='tt-line'>
+        <button type='button' class='btn' id='lb-import' data-icon='check' aria-disabled='true'>Import ticked pods</button>
+        <button type='button' class='btn' id='lb-undo' data-icon='stop' aria-disabled='true'>Undo last import</button>
+      </div>
+      <p class='toast' id='lb-toast' role='status' aria-live='polite'></p>
     </div>
   </details>
 
@@ -798,6 +825,12 @@ var MtgPage = (function () {
   var STATIC_TIPS = {
     'tablebox-sum': 'Table tools: opens the AI seat setup, the debug tools and the GIF frames’ GIPHY key. The bridge is asked only while this is open, so the engine must be running. Observe mode changes nothing here.',
     'logbox-sum': 'Log: shows the last lines of companion.log here, updated by themselves. Read only; Open logs folder has the whole file.',
+    'lb-sum': 'Leaderboard: wins, losses and draws by Steam player for every finished game of people only, kept on this PC. Opens the boards and the export and import buttons. The bridge is asked only while this is open, so the engine must be running.',
+    'lb-pod': 'Which games to show: one pod (the exact group of players: one different player is another pod), or Everyone, every game on this PC. The categories are 1v1, free for all and brackets 1 to 5 (the highest deck bracket at the table).',
+    'lb-export': 'Export this pod: makes a file of the chosen pod’s games to give to another host who played with the same players. It also saves a copy in the leaderboard folder (exports). Needs a pod picked, not Everyone.',
+    'lb-file': 'Choose a leaderboard file from another host. It is only read as a list of games: never run. Nothing is added until you press Import.',
+    'lb-import': 'Import ticked pods: adds the file’s games for the pods you ticked, skipping any game you already have. Tick only pods you played in. Undo takes it back.',
+    'lb-undo': 'Undo last import: removes the games the last import added (a copy of the log is kept as games.jsonl.bak in the leaderboard folder).',
     'tt-cd-list': 'Custom deck list: paste a deck list here (Arena, Moxfield or plain “1 Card Name” lines). The commander goes under a Commander line or is marked *CMDR*. The bridge checks every card when you save.',
     'tt-cd-name': 'Custom deck name: letters, digits, spaces, _ . - (40 at most). Saving under a name already used replaces that deck.',
     'tt-cd-file': 'Load a deck list from a text file; the file name becomes the deck name when the name box is empty.',
@@ -1434,6 +1467,130 @@ var MtgPage = (function () {
     $('tt-hand-clear').addEventListener('click', function () { handPress('tt-hand-clear', { kind: 'hand', color: $('tt-hand-color').value, clear: true }); });
     $('tt-hand-color').addEventListener('change', function () { tt.handChosen = $('tt-hand-color').value; if (tt.view) handDraw(tt.view); });
     $('tablebox').addEventListener('toggle', function () { tt.open = !!$('tablebox').open; if (tt.open) toolsLoad(); });
+    // ── Leaderboard: GET/POST /api/board, the bridge's /board passed through (bridge.js onBoardHttp). A file to import goes
+    // up in small pieces (the page's request limit), then is checked and imported by its upload id. ──
+    var lb = { open: false, seq: 0, view: null, pod: null, busy: false, upload: null, incoming: null, batch: null };
+    function lbSay(text, kind) { var t = $('lb-toast'); t.className = 'toast' + (kind ? ' ' + kind : ''); set(t, text); }
+    function lbCall(method, body, query) {
+      return new Promise(function (ok) {
+        var o = { method: method, cache: 'no-store', credentials: 'same-origin', headers: headers(st.token, method === 'POST') };
+        if (body) o.body = JSON.stringify(body);
+        ok(env.fetch('/api/board' + (query || ''), o));
+      }).then(function (r) { return r.json(); });
+    }
+    function lbLoad() {
+      var my = ++lb.seq;
+      lbCall('GET', null, lb.pod ? '?pod=' + encodeURIComponent(lb.pod) : '')
+        .then(function (j) { if (my === lb.seq) lbDraw(lb.view = j); }, function () { if (my === lb.seq) lbDraw(lb.view = null); })
+        .then(null, showError);
+    }
+    function lbDraw(j) {
+      var ok = !!(j && j.ok === true);
+      set($('lb-state'), !j ? 'The companion didn’t answer.' : ok ? j.count + ' game' + (j.count === 1 ? '' : 's') + ' logged on this PC' + (j.damaged ? ' (' + j.damaged + ' damaged line' + (j.damaged === 1 ? '' : 's') + ' skipped)' : '') + '.' : str(j.message || j.error) || 'The bridge isn’t there: start the engine first.');
+      var sel = $('lb-pod');
+      var want = lb.pod === null && lb.chosen === undefined ? (ok && j.current ? j.current : '') : (lb.pod || '');
+      var pairs = [['', 'Everyone (every pod)']];
+      if (ok) (j.pods || []).forEach(function (p) {
+        pairs.push([p.key, (p.players || []).map(function (x) { return str(x.name); }).join(' + ') + ' (' + p.games + ')']);
+      });
+      fillSelect(sel, pairs);
+      if (sel.value !== want && pairs.some(function (p) { return p[0] === want; })) sel.value = want;
+      var box = $('lb-boards');
+      box.textContent = '';
+      if (ok) (j.categories || []).forEach(function (cat) {
+        var rows = (j.boards && j.boards[cat]) || [];
+        if (!rows.length) return;
+        box.appendChild(el('h4', 'lb-cat', str((j.words || {})[cat] || cat)));
+        rows.forEach(function (r, i) {
+          box.appendChild(el('div', 'lb-row', (i + 1) + '. ' + str(r.name) + ' · ' + r.wins + '-' + r.losses + (r.draws ? '-' + r.draws : '') + ' · ' + r.winPct + '%'));
+        });
+      });
+      var podOk = ok && !!sel.value;
+      $('lb-export').setAttribute('aria-disabled', podOk && !lb.busy ? 'false' : 'true');
+    }
+    function lbPost(body) {
+      lb.busy = true;
+      return lbCall('POST', body).then(function (res) { lb.busy = false; return res; }, function (e) { lb.busy = false; throw e; });
+    }
+    function lbDownload(name, text) { if (env.download) env.download(name, text); }
+    // a file's text up in pieces, then its upload id: calls done(id) or lbSay
+    function lbSend(text, done) {
+      var id = '', i, n = Math.max(1, Math.ceil(text.length / 4000));
+      for (i = 0; i < 16; i++) id += '0123456789abcdef'.charAt(Math.floor(Math.random() * 16));
+      var k = 0;
+      function next() {
+        if (k >= n) return done(id);
+        lbPost({ kind: 'part', upload: id, i: k, n: n, text: text.slice(k * 4000, (k + 1) * 4000) }).then(function (res) {
+          if (!res || res.ok !== true) { lbSay(str(res && res.message) || 'The upload was refused.', 'warn'); return; }
+          k++;
+          next();
+        }, function () { lbSay('The companion didn’t answer.', 'bad'); });
+      }
+      next();
+    }
+    function lbIncoming(pods) {
+      var box = $('lb-incoming');
+      box.textContent = '';
+      lb.incoming = pods;
+      lb.ticks = [];
+      pods.forEach(function (p, i) {
+        var line = el('label', 'lb-in');
+        var c = doc.createElement('input'); c.type = 'checkbox'; c.checked = false;
+        lb.ticks.push(c);
+        tip(c, 'Tick to import this pod’s new games. Tick only pods you played in.');
+        line.appendChild(c);
+        line.appendChild(el('span', null, ' ' + (p.players || []).map(function (x) { return str(x.name); }).join(' + ') + ': ' + p.games + ' new game' + (p.games === 1 ? '' : 's') + (p.already ? ', ' + p.already + ' already here' : '') + (p.mine ? ' (a pod you have games in: tick it only if you trust where the file came from)' : ' (not a pod you have played: tick only if you were in it)')));
+        box.appendChild(line);
+      });
+      $('lb-import').setAttribute('aria-disabled', pods.length ? 'false' : 'true');
+    }
+    $('lb-pod').addEventListener('change', function () { lb.pod = $('lb-pod').value || null; lb.chosen = true; lbLoad(); });
+    $('lb-export').addEventListener('click', function () {
+      if ($('lb-export').getAttribute('aria-disabled') === 'true') { lbSay('Pick a pod first (not Everyone).', 'warn'); return; }
+      lbPost({ kind: 'export', pod: $('lb-pod').value }).then(function (res) {
+        if (!res || res.ok !== true) { lbSay(str(res && res.message) || 'Nothing exported.', 'warn'); return; }
+        lbDownload(str(res.name) || 'leaderboard-pod.json', JSON.stringify(res.file));
+        lbSay(str(res.message), 'ok');
+      }, function () { lbSay('The companion didn’t answer.', 'bad'); });
+    });
+    $('lb-file').addEventListener('change', function () {
+      var f = $('lb-file').files && $('lb-file').files[0];
+      if (!f || !env.readFile) return;
+      lbIncoming([]);
+      env.readFile(f, function (text) {
+        text = str(text);
+        if (text.length > 2000000) { lbSay('That file is too big for a leaderboard file.', 'warn'); return; }
+        lbSay('Reading the file…', '');
+        lbSend(text, function (id) {
+          lb.upload = id;
+          lbPost({ kind: 'inspect', upload: id }).then(function (res) {
+            if (!res || res.ok !== true) { lbSay(str(res && res.message) || 'That file was refused.', 'warn'); return; }
+            lbIncoming(res.pods || []);
+            lbSay((res.pods || []).length ? 'Tick the pods to import, then press Import.' : 'No games in that file.', (res.pods || []).length ? '' : 'warn');
+          }, function () { lbSay('The companion didn’t answer.', 'bad'); });
+        });
+      });
+    });
+    $('lb-import').addEventListener('click', function () {
+      if ($('lb-import').getAttribute('aria-disabled') === 'true' || !lb.upload || !lb.incoming) { lbSay('Choose a file first.', 'warn'); return; }
+      var pods = [];
+      lb.incoming.forEach(function (p, i) { if (lb.ticks[i] && lb.ticks[i].checked) pods.push(p.key); });
+      if (!pods.length) { lbSay('Tick at least one pod.', 'warn'); return; }
+      lbPost({ kind: 'import', upload: lb.upload, pods: pods }).then(function (res) {
+        if (res && res.ok === true) { lb.batch = res.batch || null; lb.upload = null; lbIncoming([]); $('lb-undo').setAttribute('aria-disabled', lb.batch ? 'false' : 'true'); }
+        lbSay(str(res && res.message) || 'Refused.', res && res.ok ? 'ok' : 'warn');
+        lbLoad();
+      }, function () { lbSay('The companion didn’t answer.', 'bad'); });
+    });
+    $('lb-undo').addEventListener('click', function () {
+      if ($('lb-undo').getAttribute('aria-disabled') === 'true' || !lb.batch) { lbSay('Nothing to take back.', 'warn'); return; }
+      lbPost({ kind: 'undo', batch: lb.batch }).then(function (res) {
+        if (res && res.ok === true) { lb.batch = null; $('lb-undo').setAttribute('aria-disabled', 'true'); }
+        lbSay(str(res && res.message) || 'Refused.', res && res.ok ? 'ok' : 'warn');
+        lbLoad();
+      }, function () { lbSay('The companion didn’t answer.', 'bad'); });
+    });
+    $('lbbox').addEventListener('toggle', function () { lb.open = !!$('lbbox').open; if (lb.open) lbLoad(); });
     // (the page's own controls: a control inside a label shows its tip when the label is hovered too)
     Object.keys(STATIC_TIPS).forEach(function (id) { tip($(id), STATIC_TIPS[id], $(id + '-label')); });
 
@@ -1485,6 +1642,14 @@ if (typeof document !== 'undefined' && document.getElementById('mtg-token')) {
     },
     onVisible: function (f) { document.addEventListener('visibilitychange', function () { if (!document.hidden) f(); }); },
     AbortController: window.AbortController,
+    download: function (name, text) {
+      var a = document.createElement('a');
+      a.href = window.URL.createObjectURL(new window.Blob([text], { type: 'application/json' }));
+      a.download = String(name).replace(/[^A-Za-z0-9._-]/g, '_');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    },
     readFile: function (file, done) {
       if (!window.FileReader) return;
       var fr = new window.FileReader();

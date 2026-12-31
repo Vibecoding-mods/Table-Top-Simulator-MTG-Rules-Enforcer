@@ -7509,6 +7509,15 @@ function engineSteamIds(colors)
   for _, c in ipairs(colors or {}) do out[c] = engineSteamOf(c) end
   return out
 end
+-- the seated players' Steam names, by colour (the leaderboard's labels; the bridge cleans them)
+function engineSteamNames(colors)
+  local out = {}
+  for _, c in ipairs(colors or {}) do
+    local ok, n = pcall(function() return Player[c].steam_name end)
+    if ok and n ~= nil and tostring(n) ~= "" then out[c] = tostring(n) end
+  end
+  return out
+end
 function onMtgTie(player, value, id)
   local c = player.color
   if id == "eng_tiehide" then

@@ -1090,6 +1090,10 @@ async function server() {
     check("answers: no-store, nosniff, frame DENY, no-referrer, Connection: close, no CORS header", [rawStatus, rawPage].every((x) => /\r\nCache-Control: no-store/i.test(x) && /\r\nX-Content-Type-Options: nosniff/i.test(x) && /\r\nX-Frame-Options: DENY/i.test(x) && /\r\nReferrer-Policy: no-referrer/i.test(x) && /\r\nConnection: close/i.test(x) && !/Access-Control/i.test(x)), rawStatus.slice(0, 400));
     r = json(await req("POST", "/api/tools", { "X-MTG-Token": w.token, "Content-Type": "application/json" }, '{"kind":"shell","cmd":"x"}'));
     check("tools: an unknown kind is refused, the bridge not asked", r && r.error === "bad-body", r);
+    r = json(await req("POST", "/api/board", { "X-MTG-Token": w.token, "Content-Type": "application/json" }, '{"kind":"shell","cmd":"x"}'));
+    check("board: an unknown kind is refused, the bridge not asked", r && r.error === "bad-body", r);
+    check("board: a bad pod in the query: 400", status(await req("GET", "/api/board?pod=abc", { "X-MTG-Token": w.token })) === 400);
+    check("board: no token: 403", status(await req("GET", "/api/board", {})) === 403);
   } catch (e) { check("server: no exception", false, e.stack); } finally { w.stop(); fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 

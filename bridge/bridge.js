@@ -3399,6 +3399,9 @@ function onGameStarted(msg) {
   // (the decks' own pictures for this game, by the table colour of the seat playing them: kept in the resume file, so a
   // restarted bridge shows each card as it was; readyDecks starts empty then. See imagesFor.)
   game.pictures = gamePictures(msg.player_order);
+  // (the leaderboard: this game's id, and each seat's deck bracket as the host PC worked it out)
+  game.engineGameId = String(msg.game_id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60) || null;
+  game.deckBrackets = Object.fromEntries([...game.seats.keys()].map((c) => [c, readyDecks[c]?.bracket?.bracket ?? null]));
   toTTS({ t: "gamelog", reset: true, lines: [] }); // (a new game: the last game's log lines go, playtest 2026-10-26)
   toTTS(startedMessage());
   // Ask Scryfall now for every deck card whose picture isn\'t cached yet (the links arrive with the board). TTS itself
@@ -7913,6 +7916,7 @@ function sendTable() {
   }));
   const phaseNo = phaseNumber(pub);
   noteClockBoard(pub);
+  try { recordGameResult(pub); } catch (e) { log(`leaderboard: ${e && e.message || e}`); } // (the leaderboard, once a game is over: never stops the table)
   const tableMsg = {
     t: "table", turn: pub.turn, step: pub.step, active: game.slotColor[pub.activePlayerId] || null,
     // (Two-Headed Giant Level 2: both partners' colours, the active player first; the table's whose-turn reads it.
@@ -15084,6 +15088,7 @@ function onTTS(m) {
         if (game && m.autoplay) game.autoplay = true;
         noteFirstPlayer(m); // (who goes first: the table's choice, Treachery's Leader)
         if (game) game.steam = steamIds(m.steam); // (the seated players' Steam IDs, for the accomplishments: noteSteam)
+        if (game) game.steamNames = steamNamesOf(m.steamNames); // (and their Steam names, the leaderboard's labels)
       };
       // the table's Start button (autoReset): a game left over from before is reset first, and a room that is still
       // restarting is waited for, instead of "type mtg reset" / "room not found" (the user had to type commands)
@@ -15292,6 +15297,9 @@ function onTTS(m) {
       break;
     case "accomplishments":
       onAccomplishments(m.color, m.steam);
+      break;
+    case "board": // "mtg board ..." (onBoardCmd)
+      onBoardCmd(m);
       break;
     case "concede":
       onConcede(m.color);
@@ -15577,6 +15585,176 @@ function onAccomplishments(color, steam) {
   const got = accomplishments.list(steam);
   chat(got.length ? `[MTG] Your accomplishments: ${got.map((e) => `${e.name} (${e.count}${e.count > 1 ? " times" : " time"}, last ${e.last})`).join("; ")}.`
     : "[MTG] No accomplishments yet. (A forced tie earns Stalemate.)", color);
+}
+// ───────── the leaderboard (docs/leaderboard-spec.md, bridge/leaderboard.js) ─────────
+// Each finished game of people only (every seat a person with a Steam ID, no AI, no team mode or Archenemy) is logged
+// once, on the host PC. "mtg board" says the boards in chat; the companion app's page shows them and moves a pod's
+// games to and from another host (the table's "mtg board export" / "mtg board import <file>" do the same by files in
+// the leaderboard folder: exports/ and inbox/). Whatever comes from outside is checked again by leaderboard.js; the
+// bridge reads a file only from its own inbox folder, by a plain file name.
+const leaderboardLib = require("./leaderboard");
+const BOARD_DIR = process.env.MTG_LEADERBOARD_DIR
+  || (LIVE ? path.join(process.env.APPDATA || path.join(require("os").homedir(), ".config"), "MTG-TTS", "leaderboard") : null);
+const leaderboard = leaderboardLib.createLeaderboard({ dir: BOARD_DIR, log: (s) => log(s) });
+const BOARD_FILE_MAX = 4 * 1024 * 1024;
+// the Steam names the table sent with the start (cleaned again by the leaderboard)
+function steamNamesOf(raw) {
+  const out = {};
+  for (const [c, n] of Object.entries(raw && typeof raw === "object" ? raw : {})) if (TABLE_COLORS.includes(c) && typeof n === "string") out[c] = n.slice(0, 80);
+  return out;
+}
+// the people at the table now, by Steam ID: { colour: steam }, or null when a seat has none
+function tableSteams() {
+  if (!game) return null;
+  const out = {};
+  for (const c of game.seats.keys()) { const s = game.steam?.[c]; if (!accomplishLib.steamKey(s)) return null; out[c] = String(s); }
+  return Object.keys(out).length >= 2 ? out : null;
+}
+const currentPodKey = () => { const t = tableSteams(); return t ? Object.values(t).sort().join(",") : null; };
+// the game that has just ended, logged once: { ok } or why not
+function recordGameResult(pub) {
+  if (!game || !pub?.gameOver || game.stopped || game.replay) return;
+  const gid = game.engineGameId;
+  if (!gid || game.boardLogged === gid) return;
+  game.boardLogged = gid;
+  if (game.teamMode || game.arch) return log("leaderboard: not logged (a team or Archenemy game)");
+  const players = [];
+  for (const p of pub.players || []) {
+    const color = game.slotColor[p.id];
+    if (!color || !game.seats.has(color)) return log("leaderboard: not logged (an AI seat is at the table)");
+    const steam = game.steam?.[color];
+    if (!accomplishLib.steamKey(steam)) {
+      chat(`[MTG] Leaderboard: this game isn't logged: ${color} has no Steam ID.`);
+      return log(`leaderboard: not logged (${color} has no Steam ID)`);
+    }
+    players.push({ steam: String(steam), name: game.steamNames?.[color] || color, deckBracket: game.deckBrackets?.[color] ?? null,
+      result: !pub.winnerId ? "draw" : p.id === pub.winnerId ? "win" : "loss", how: p.status === "conceded" ? "concede" : "normal" });
+  }
+  const r = leaderboard.record({ gameId: gid, players, format: game.mode });
+  if (!r.ok) return log(`leaderboard: not logged (${r.why})`);
+  log(`leaderboard: logged ${r.game.mode}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}`);
+  chat(`[MTG] Leaderboard: this game is logged (${r.game.mode === "1v1" ? "1v1" : "free for all"}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}). Type  mtg board  to see it.`);
+}
+// a pod's games as a file in exports/, and the file's text for the companion page
+function boardExport(podKey) {
+  const ex = leaderboard.exportPod(podKey);
+  if (!ex.ok) return ex;
+  const text = JSON.stringify(ex.file);
+  let name = null;
+  if (BOARD_DIR) {
+    name = `pod-${require("crypto").createHash("sha256").update(podKey).digest("hex").slice(0, 8)}-${new Date().toISOString().slice(0, 10)}.json`;
+    try {
+      fs.mkdirSync(path.join(BOARD_DIR, "exports"), { recursive: true });
+      fs.writeFileSync(path.join(BOARD_DIR, "exports", name), text);
+    } catch (e) { log(`leaderboard: export file not written (${e.code || e.name})`); name = null; }
+  }
+  return { ok: true, name, file: ex.file, games: ex.file.games.length };
+}
+const BOARD_CATS = leaderboardLib.CATEGORIES;
+function boardLines(podKey, wanted) {
+  const boards = leaderboard.boards(podKey);
+  const cats = wanted.length ? wanted : BOARD_CATS;
+  const lines = cats.map((c) => (boards[c].length || wanted.length ? leaderboardLib.boardWords(boards[c], c) : null)).filter(Boolean);
+  return lines.length ? lines : ["No games logged yet."];
+}
+function onBoardCmd(m) {
+  const color = m.color;
+  noteSteam(color, m.steam);
+  const said = String(m.text || "").trim().split(/\s+/).filter(Boolean);
+  const words = said.map((w) => w.toLowerCase());
+  const first = words[0] || "";
+  const tell = (s) => chat(`[MTG] ${s}`, color);
+  if (first === "export" || first === "import") {
+    if (m.host !== true) return tell("Only the host can move leaderboard files.");
+    if (!BOARD_DIR) return tell("This bridge keeps no leaderboard folder.");
+    if (first === "export") {
+      const pod = currentPodKey();
+      if (!pod) return tell("Seat the people first (every seat needs a Steam ID): the file is for this table's players.");
+      const r = boardExport(pod);
+      return tell(r.ok && r.name ? `Exported ${r.games} game${r.games === 1 ? "" : "s"} to ${path.join(BOARD_DIR, "exports", r.name)} (the companion app's leaderboard page has a Download button).` : `Nothing exported: ${r.why || "the file could not be written"}.`);
+    }
+    const name = said[1] || "";
+    if (!/^[A-Za-z0-9._-]{1,80}\.json$/.test(name)) return tell(`Use:  mtg board import <file name>.json  (put the file in ${path.join(BOARD_DIR, "inbox")}; the companion app's leaderboard page imports any file).`);
+    let file;
+    try {
+      const at = path.join(BOARD_DIR, "inbox", name);
+      if (fs.statSync(at).size > BOARD_FILE_MAX) return tell("That file is too big.");
+      file = JSON.parse(fs.readFileSync(at, "utf8"));
+    } catch (e) { return tell(e.code === "ENOENT" ? `No file ${name} in ${path.join(BOARD_DIR, "inbox")}.` : "That file couldn't be read as a leaderboard file."); }
+    const look = leaderboard.inspect(file);
+    if (!look.ok) return tell(`Not imported: ${look.why}.`);
+    const here = currentPodKey();
+    const pods = look.pods.filter((p) => p.mine || p.key === here).map((p) => p.key);
+    const r = leaderboard.importFile(file, { pods });
+    return tell(r.ok ? `Imported ${r.added} game${r.added === 1 ? "" : "s"} (${r.already} already here, ${r.skipped} for pods you don't play in${r.bad ? `, ${r.bad} refused` : ""}).` : `Not imported: ${r.why}.`);
+  }
+  if ((first === "pods" || words.includes("all")) && m.host !== true) return tell("Only the host sees every pod's games: type  mtg board  for this table's.");
+  if (first === "pods") {
+    const pods = leaderboard.pods().slice(0, 6);
+    return tell(pods.length ? `Pods: ${pods.map((p) => `${p.players.map((x) => x.name).join(" + ")} (${p.games})`).join("; ")}` : "No games logged yet.");
+  }
+  const all = words.includes("all");
+  const cats = words.filter((w) => BOARD_CATS.includes(w));
+  const rest = words.filter((w) => w !== "all" && !BOARD_CATS.includes(w));
+  if (rest.length) return tell("Use:  mtg board [1v1|ffa|b1..b5] [all]  /  mtg board pods  /  (host) mtg board export | import <file>.json");
+  const pod = all ? null : currentPodKey();
+  if (!all && !pod) return tell("This table has no pod yet (every seat needs a Steam ID). Type  mtg board all  for every game.");
+  boardLines(pod, cats).forEach((l, i) => tell(`${i === 0 ? (all ? "Everyone's leaderboard. " : "This pod's leaderboard. ") : ""}${l}`));
+}
+// A file the page sends in pieces (the companion's request limit is small): { upload, i, n, text } until all n have come,
+// then the parsed file waits under its upload id (5 minutes, 2 at a time, 2 MB) for an inspect or an import.
+const boardUploads = new Map(); // id -> { parts: [], n, size, at, file }
+const BOARD_UPLOAD_MAX = 2 * 1024 * 1024;
+function boardPart(b) {
+  const id = String(b.upload || ""), i = b.i, n = b.n, text = b.text;
+  if (!/^[0-9a-f]{8,16}$/.test(id) || !Number.isInteger(i) || !Number.isInteger(n) || n < 1 || n > 600 || i < 0 || i >= n || typeof text !== "string" || text.length > 9000) return { ok: false, message: "That upload piece isn't valid." };
+  for (const [k, u] of boardUploads) if (Date.now() - u.at > 300000) boardUploads.delete(k);
+  let u = boardUploads.get(id);
+  if (!u) {
+    if (boardUploads.size >= 2) return { ok: false, message: "Another upload is in progress: try again in a minute." };
+    u = { parts: new Array(n).fill(null), n, size: 0, at: Date.now(), file: null };
+    boardUploads.set(id, u);
+  }
+  if (u.n !== n || u.file) { boardUploads.delete(id); return { ok: false, message: "That upload doesn't match: start again." }; }
+  if (u.parts[i] === null) { u.parts[i] = text; u.size += text.length; }
+  if (u.size > BOARD_UPLOAD_MAX) { boardUploads.delete(id); return { ok: false, message: "That file is too big." }; }
+  if (u.parts.some((p) => p === null)) return { ok: true, complete: false };
+  try { u.file = JSON.parse(u.parts.join("")); } catch { boardUploads.delete(id); return { ok: false, message: "That file isn't JSON." }; }
+  u.parts = null;
+  return { ok: true, complete: true };
+}
+// the file a body means: an upload's, else (tests) one inline
+const boardFileOf = (b) => (b.upload != null ? boardUploads.get(String(b.upload))?.file : b.file);
+// the companion page's board: GET /board, GET /board?pod=..., POST /board {kind: part | export | inspect | import | undo}
+function onBoardHttp(url, method, body) {
+  const q = new URL(url, "http://x").searchParams;
+  if (method === "GET") {
+    const pod = q.get("pod");
+    if (pod && !/^\d{5,20}(,\d{5,20})+$/.test(pod)) return { ok: false, message: "No such pod." };
+    return { ok: true, count: leaderboard.count(), damaged: leaderboard.damaged(), current: currentPodKey(), dir: BOARD_DIR ? "the leaderboard folder" : null,
+      pods: leaderboard.pods(), boards: leaderboard.boards(pod || null), pod: pod || null, categories: BOARD_CATS, words: leaderboardLib.CATEGORY_WORDS };
+  }
+  const kind = body?.kind;
+  if (kind === "export") {
+    const r = boardExport(String(body.pod || ""));
+    return r.ok ? { ok: true, message: `${r.games} game${r.games === 1 ? "" : "s"} ready.${r.name ? ` Also saved as ${r.name} in the leaderboard folder's exports folder.` : ""}`, file: r.file, name: r.name } : { ok: false, message: `Nothing exported: ${r.why}.` };
+  }
+  if (kind === "part") return boardPart(body);
+  if (kind === "inspect") {
+    const r = leaderboard.inspect(boardFileOf(body));
+    return r.ok ? { ok: true, pods: r.pods, bad: r.bad } : { ok: false, message: `${r.why}.` };
+  }
+  if (kind === "import") {
+    const pods = Array.isArray(body.pods) ? body.pods.filter((p) => typeof p === "string" && /^\d{5,20}(,\d{5,20})+$/.test(p)) : [];
+    const r = leaderboard.importFile(boardFileOf(body), { pods });
+    if (body.upload != null) boardUploads.delete(String(body.upload));
+    return r.ok ? { ok: true, message: `Added ${r.added} game${r.added === 1 ? "" : "s"} (${r.already} already here, ${r.skipped} in pods not chosen${r.bad ? `, ${r.bad} refused` : ""}).`, added: r.added, batch: r.batch } : { ok: false, message: `Not imported: ${r.why}.` };
+  }
+  if (kind === "undo") {
+    const r = leaderboard.undoImport(String(body.batch || ""));
+    return r.ok ? { ok: true, message: `Took back ${r.removed} imported game${r.removed === 1 ? "" : "s"}.` } : { ok: false, message: `${r.why}.` };
+  }
+  return { ok: false, message: "Send {kind: part | export | inspect | import | undo}." };
 }
 // ───────── manual fix by vote (PLAN M7, docs/m7-manual-fix-spec.md) ─────────
 // For what a rewind can't fix (the engine got a rule wrong, or the mistake is older than the restore points): the
@@ -16840,6 +17018,16 @@ const debugServer = http.createServer((req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(r));
     });
+  } else if (req.url.split("?")[0] === "/board") {
+    // the companion page's leaderboard (onBoardHttp); a refusal is the answer, ok false
+    const answer = (r) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(r)); };
+    if (req.method === "GET") answer(onBoardHttp(req.url, "GET"));
+    else if (req.method === "POST") readBody(req, res, (body) => {
+      let r;
+      try { r = onBoardHttp(req.url, "POST", JSON.parse(body)); } catch (e) { r = { ok: false, message: e instanceof SyntaxError ? "The body isn't JSON." : `Failed: ${e.message}` }; log(`POST /board: ${e.message}`); }
+      answer(r);
+    });
+    else { res.writeHead(405); res.end(); }
   } else if (req.url === "/stats") {
     res.end(JSON.stringify(ttsStats));
   } else if (req.url === "/health") {
@@ -16993,7 +17181,7 @@ if (require.main === module) {
     alignment, tableCard, costNow, versionsNow, warnOutOfStep, Seat, onTTS, onTTSDebug, onPrompt, onRoomUpdate, onGameStarted, toTTS, fixWatchdog, debugServer, answerProblem, onIntent, onAnswer, whyNot, refuse, cardLabel, imgOf, displayText, shortUrl, ttsImage, payManaText, manaRank, otherwiseText, distinctLabels, saveResume, resumeGame,
     summarizeLands, swapWords, tokensCounted, orderSteps, costLeft, countWords, targetTitle, yesNoWords, arenaWords, scryPlaceSteps, damageSteps, prepareUi, sendTable, sendView, logSnapshot, logEvents, engineFacts, updateLog, gameLogLine, cardIndex, nameOf, notePlay, hasKeyword, playWindow,
     _setGame: (g) => { game = g; }, _getGame: () => game, _describesCard: describesCard, _skipStopsHere: skipStopsHere, _attackCostSum: attackCostSum, _gameIsOn: gameIsOn, _checkRestored: checkRestored, _exileLinkMatters: exileLinkMatters, _outbox: outbox, _readyDecks: readyDecks, _timerExpired: timerExpired, _timeoutChoice: timeoutChoice, _clockKindOf: clockKindOf, _stopTimer: stopTimer, _armTimer: armTimer, _clockState: clockState, _noteClockBoard: noteClockBoard, _onTimerVote: onTimerVote, _onMoreTime: onMoreTime, _tloopAction: TLOOP_ACTION,_playOutChoice: playOutChoice, _timerSetting: timerSetting, _friendlyCount: friendlyCount,
-    _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
+    _spellsMark: spellsMark, _actingFor: actingFor, _tokenRuns: (on) => { tableTokenRuns = !!on; }, _slimmer: slimmer, _tokenRunsOf: tokenRuns, _forgetRunSent: forgetRunSent, _packRunIds: packRunIds, _tieState: tieState, _stalemateEarners: stalemateEarners, _forcedTieEarned: forcedTieEarned, STALEMATE_EARNED_BY, _steamIds: steamIds, _harmlessVotes: harmlessVotes, _accomplishments: accomplishments, _leaderboard: leaderboard, _onBoardHttp: onBoardHttp, _recordGameResult: recordGameResult, _checkpointLabel: checkpointLabel, _rewindState: rewindState, _debugPrompt: debugPrompt, _debugChoice: debugChoice, deckListArt, _startConfig: () => startConfig(), _match: match, _matchWaiting: () => matchWaiting(),
     _archenemy: archenemy, _onArchenemy: onArchenemy, _onSchemes: onSchemes, _withArchenemy: withArchenemy, _forgeSchemes: forgeSchemes, ARCH_NO_UNDO, ARCH_SWITCH_OFF,
     _engineSetting: () => ({ RELAY, KEY, REMOTE_ENGINE }), _readBody: readBody, _execInTTS: execInTTS, _editorForward: editorForward, _ttsServer: server,
     parseDeckList, aiSeatDeck, setAiSeat, setPickedHand, splitHandText, handOps, onAiSeatChat, harmlessAnswer, HarmlessSeat, clockwiseOrder, gamePictures, startGame, runDebugTool, setDebugTools, toolsState, onToolsPost,

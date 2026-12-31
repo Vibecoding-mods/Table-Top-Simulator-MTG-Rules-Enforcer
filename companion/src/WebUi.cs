@@ -536,6 +536,8 @@ namespace MtgCompanion
                         return new HttpResp(res.Known ? 200 : 400, J.Write(res.ToJson()));
                     case "/api/tools":
                         return Tools(r);
+                    case "/api/board":
+                        return Board(r);
                     default:
                         return Refuse(404, "not-found", "Nothing here.");
                 }
@@ -976,6 +978,56 @@ namespace MtgCompanion
             if (answer == null) return Refuse(502, "no-bridge", NoBridge(res));
             Log.Write("status page: tools " + kind + ": " + (J.Bool(answer, "ok") ? "" : "refused: ") + Logic.Clip(J.Str(answer, "message") ?? "", 120));
             return new HttpResp(200, J.Write(new Dictionary<string, object> { { "ok", J.Bool(answer, "ok") }, { "message", J.Str(answer, "message") ?? "" } }));
+        }
+
+        // ───────────────────────────── leaderboard ─────────────────────────────
+        // The bridge's leaderboard (bridge GET/POST /board; docs/leaderboard-spec.md), passed through. GET /api/board
+        // (optionally ?pod=<comma-separated Steam IDs>) is its boards; POST /api/board one step of {kind: part | export |
+        // inspect | import | undo}. Only a body of a known kind is passed on, rewritten from what was parsed; observe
+        // mode refuses every POST. A file to import comes up in small pieces (MaxBody), the bridge checks all of it.
+        public static readonly string[] BoardKinds = { "part", "export", "inspect", "import", "undo" };
+
+        static bool PodKey(string pod)
+        {
+            if (string.IsNullOrEmpty(pod) || pod.Length > 400) return false;
+            int digits = 0, ids = 1;
+            foreach (char ch in pod)
+            {
+                if (ch >= '0' && ch <= '9') digits++;
+                else if (ch == ',' && digits >= 5 && digits <= 20) { digits = 0; ids++; }
+                else return false;
+            }
+            return digits >= 5 && digits <= 20 && ids >= 2;
+        }
+
+        HttpResp Board(HttpReq r)
+        {
+            if (r.Method == "GET")
+            {
+                string path = "/board";
+                int q = r.Target.IndexOf("?pod=", StringComparison.Ordinal);
+                if (q >= 0)
+                {
+                    string pod = Uri.UnescapeDataString(r.Target.Substring(q + 5));
+                    if (!PodKey(pod)) return Refuse(400, "bad-query", "That isn't a pod.");
+                    path += "?pod=" + pod;
+                }
+                var got = BridgeCall("GET", path, null);
+                if (got.Kind != HttpKind.Ok || got.Status != 200 || !(J.Parse(got.Body) is Dictionary<string, object>))
+                    return Refuse(502, "no-bridge", NoBridge(got));
+                return new HttpResp(200, got.Body);
+            }
+            if (r.Method != "POST") return Refuse(405, "method", "GET or POST only.");
+            if (!JsonType(r.Header("Content-Type"))) return Refuse(415, "content-type", "Send application/json.");
+            var body = J.Parse(r.Body) as Dictionary<string, object>;
+            string kind = J.Str(body, "kind");
+            if (body == null || !BoardKinds.Contains(kind)) return Refuse(400, "bad-body", "Send {\"kind\": \"part\" | \"export\" | \"inspect\" | \"import\" | \"undo\", ...}.");
+            if (c.Observe) return new HttpResp(200, J.Write(new Dictionary<string, object> { { "ok", false }, { "message", ObserveText } }));
+            var res = BridgeCall("POST", "/board", J.Write(body));
+            var answer = res.Kind == HttpKind.Ok ? J.Parse(res.Body) as Dictionary<string, object> : null;
+            if (answer == null) return Refuse(502, "no-bridge", NoBridge(res));
+            Log.Write("status page: leaderboard " + kind + ": " + (J.Bool(answer, "ok") ? "" : "refused: ") + Logic.Clip(J.Str(answer, "message") ?? "", 120));
+            return new HttpResp(200, res.Body);
         }
 
         static string NoBridge(HttpResult h)

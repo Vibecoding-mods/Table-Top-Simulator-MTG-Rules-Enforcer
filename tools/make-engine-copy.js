@@ -525,6 +525,7 @@ function engineStartGame(pl, rest, cleared)
   if ENGINE_TABLE_SEATS ~= nil then start.tableSeats = ENGINE_TABLE_SEATS end
   -- (the seated players' Steam IDs: the bridge keeps a forced tie's accomplishment by them)
   if engineSteamIds ~= nil then start.steam = engineSteamIds(seats) end
+  if engineSteamNames ~= nil then start.steamNames = engineSteamNames(seats) end
   -- (Treachery: who holds the Leader's identity card, who then goes first; nothing without identity cards)
   if engineTreacheryLeader ~= nil then start.treachery = engineTreacheryLeader() end
   engineSend("start", start)
@@ -793,6 +794,9 @@ function engineChat(message, pl)
     -- (and alone, the open offer's words again: its strip may be closed, engineTieDraw)
     elseif rest == "" and ENGINE_TIE_LAST ~= nil and engineTieWords ~= nil then pl.broadcast("[MTG] " .. engineTieWords(ENGINE_TIE_LAST, false))
     else pl.broadcast("[MTG] Use:  mtg tie yes  (accept the tie)  or  mtg tie no  (keep playing)") end
+  elseif cmd == "board" then
+    -- the leaderboard (bridge/leaderboard.js): mtg board [1v1|ffa|b1..b5] [all], mtg board pods, and the host's mtg board export / import
+    engineSend("board", { color = pl.color, steam = engineSteamOf ~= nil and engineSteamOf(pl.color) or "", host = isHost, text = message:sub(restAt) })
   elseif cmd == "accomplishments" then
     engineSend("accomplishments", { color = pl.color, steam = engineSteamOf ~= nil and engineSteamOf(pl.color) or "" })
   elseif cmd == "glow" then
@@ -830,6 +834,7 @@ function engineChat(message, pl)
       " mtg counters (host) - each life counter, tax label and commander damage tracker as it looks now (size, tilt, its buttons' fonts and sizes), to the chat and the table log: for when they show as giant numbers",
       " mtg undo [N] - rewind (the others vote); mtg vote yes/no",
       " mtg tie yes/no - answer a tie offer (a player who can't lose); mtg accomplishments - yours (a forced tie earns Stalemate)",
+      " mtg board [1v1|ffa|b1..b5] [all] - this table's leaderboard (all: every game); mtg board pods; host: mtg board export (a file for another host, the companion app does it too) / mtg board import <file name>",
       " mtg fix - pause the game to put the board right (the others vote); mtg fix yes/no/done/cancel; mtg fix token <what> [for <colour>]; mtg fix note <text> - what should have happened, for the log; mtg mana <n> - n mana of each colour until the end of the turn (a fix in one line)",
       " mtg debug <scenario> - a test board (20 lands out, the scenario's cards in hand); mtg debug list / off",
       " mtg hand <card>, <card> ... (debug tools on, against the AI) - your next game's starting hand, the rest dealt from your deck; mtg hand off",

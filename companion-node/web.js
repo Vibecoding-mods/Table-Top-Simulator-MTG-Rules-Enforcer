@@ -10,6 +10,8 @@
 //                       second press while the same one is queued or running answers "Already running")
 //   GET  /api/tools     the bridge's table tools, passed through from the bridge's GET /tools
 //   POST /api/tools     {"kind": "ai-seat"|"debug-mode"|"debug"|"gif-key", ...}: one change, passed to the bridge
+//   GET  /api/board     the bridge's leaderboard (?pod=<Steam IDs>), passed through from the bridge's GET /board
+//   POST /api/board     {"kind": "part"|"export"|"inspect"|"import"|"undo", ...}: one step, passed to the bridge
 //
 // Guards (DNS rebinding, CSRF): Host must be 127.0.0.1:<port> or localhost:<port>; an Origin, when sent, must be that
 // origin; /api/* needs the X-MTG-Token header (16 random bytes per run, only ever written into the served page) and
@@ -287,6 +289,7 @@ class WebUi {
         return { status: res.known === false ? 400 : 200, body: JSON.stringify({ ok: !!res.ok, message: res.message, needConfirm: !!res.needConfirm }) };
       }
       case "/api/tools": return this.tools(r);
+      case "/api/board": return this.board(r);
       default: return refuse(404, "not-found", "Nothing here.");
     }
   }
@@ -428,6 +431,34 @@ class WebUi {
 
   // ───────────────────────────── table tools (passed through to the bridge) ─────────────────────────────
 
+  // the leaderboard (bridge GET/POST /board, docs/leaderboard-spec.md), passed through; WebUi.cs Board() is the Windows app's
+  async board(r) {
+    if (r.method === "GET") {
+      let path = "/board";
+      const q = r.target.indexOf("?pod=");
+      if (q >= 0) {
+        let pod;
+        try { pod = decodeURIComponent(r.target.slice(q + 5)); } catch { pod = ""; }
+        if (!PodKey.test(pod) || pod.length > 400) return refuse(400, "bad-query", "That isn't a pod.");
+        path += "?pod=" + pod;
+      }
+      const got = await this.bridgeCall("GET", path, null);
+      if (got.kind !== "ok" || got.status !== 200 || !L.isObj(L.parseJson(got.body))) return refuse(502, "no-bridge", noBridge(got));
+      return { status: 200, body: got.body };
+    }
+    if (r.method !== "POST") return refuse(405, "method", "GET or POST only.");
+    if (!jsonType(r.headers["content-type"])) return refuse(415, "content-type", "Send application/json.");
+    const body = L.parseJson(r.body);
+    const kind = L.str(body, "kind");
+    if (!L.isObj(body) || !BoardKinds.includes(kind)) return refuse(400, "bad-body", "Send {\"kind\": \"part\" | \"export\" | \"inspect\" | \"import\" | \"undo\", ...}.");
+    if (this.c.observe) return { status: 200, body: JSON.stringify({ ok: false, message: ObserveText }) };
+    const res = await this.bridgeCall("POST", "/board", JSON.stringify(body));
+    const answer = res.kind === "ok" ? L.parseJson(res.body) : null;
+    if (!L.isObj(answer)) return refuse(502, "no-bridge", noBridge(res));
+    Log.write(`status page: leaderboard ${kind}: ${answer.ok === true ? "" : "refused: "}${L.clip(L.str(answer, "message") || "", 120)}`);
+    return { status: 200, body: res.body };
+  }
+
   async tools(r) {
     if (r.method === "GET") {
       const got = await this.bridgeCall("GET", "/tools", null);
@@ -448,6 +479,8 @@ class WebUi {
   }
 }
 
+const BoardKinds = ["part", "export", "inspect", "import", "undo"];
+const PodKey = /^\d{5,20}(,\d{5,20})+$/;
 const ToolKinds = ["ai-seat", "debug-mode", "debug", "gif-key"]; // (gif-key: the GIF frames' GIPHY key, kept by the bridge on this PC)
 const refuse = (status, error, message) => ({ status, body: JSON.stringify({ error, message }) });
 function noBridge(h) {

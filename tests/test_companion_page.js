@@ -410,6 +410,11 @@ function boot(body) {
       if (h.mode === "500") return resp(500, { error: "error", message: "The companion hit an error." });
       return resp(200, h.body);
     }
+    if (url.startsWith("/api/board")) {
+      h.boardCalls = h.boardCalls || [];
+      h.boardCalls.push({ url, method: opts.method, body: opts.body ? JSON.parse(opts.body) : null });
+      return resp(200, opts.method === "POST" ? h.boardAnswer(JSON.parse(opts.body)) : h.board);
+    }
     if (url === "/api/tools" && !opts.method) return h.toolsFail ? Promise.reject(new TypeError("Failed to fetch")) : resp(h.toolsStatus || 200, h.tools);
     const body = JSON.parse(opts.body);
     h.posts.push({ body, headers: opts.headers, method: opts.method, url });
@@ -422,6 +427,7 @@ function boot(body) {
     hidden: () => h.hidden, confirm: (t) => { h.confirms.push(t); return h.confirmQueue.length ? h.confirmQueue.shift() : h.confirmAnswer; }, reload: () => { h.reloads++; },
     storage: { get: (k) => (k in store ? store[k] : null), set: (k, v) => { store[k] = String(v); } },
     onVisible: (f) => { h.visible = f; },
+    downloads: [], download: (name, text) => { h.env.downloads.push([name, text]); }, readFile: (file, done) => done(file.text),
     AbortController: function () { const sig = { onabort: null }; this.signal = sig; this.abort = () => { h.aborts++; if (sig.onabort) sig.onabort(); }; },
   };
   h.aborts = 0;
@@ -1097,6 +1103,60 @@ function boot(body) {
     ok("mana: a pointer far outside is clamped to a quarter of the window", far.every((b) => Math.abs(b.x) <= 250 && Math.abs(b.y) <= 200) && far[0].x === 250 && far[0].y === 200);
     const corner = P.manaDrift(0, 0, 1000, 800);
     ok("mana: pointer on the white corner: white stays home and grows, the others lean toward it", corner[0].x === 0 && corner[0].y === 0 && corner[0].s === 1.18 && corner[4].x < 0 && corner[4].y < 0);
+  }
+
+  // ───────────────────────────── the leaderboard section (GET/POST /api/board) ─────────────────────────────
+  {
+    const h = boot();
+    const A = "76561190000000001", B = "76561190000000002";
+    h.board = { ok: true, count: 3, damaged: 0, current: A + "," + B, pods: [{ key: A + "," + B, players: [{ steam: A, name: "Anne" }, { steam: B, name: "Ben" }], games: 3, lastAt: "x" }],
+      categories: ["1v1", "ffa", "b1"], words: { "1v1": "1v1", ffa: "free for all", b1: "bracket 1" },
+      boards: { "1v1": [{ steam: A, name: "Anne", games: 3, wins: 2, losses: 1, draws: 0, winPct: 66.7 }, { steam: B, name: "Ben", games: 3, wins: 1, losses: 2, draws: 0, winPct: 33.3 }], ffa: [], b1: [] } };
+    await h.clock.advance(0);
+    ok("board: closed: the bridge is never asked", !(h.boardCalls || []).length);
+    h.$("lbbox").open = true;
+    h.$("lbbox").listeners.toggle.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("board: opened: GET /api/board with the token", [h.boardCalls[0].url, h.boardCalls[0].method], ["/api/board", "GET"]);
+    same("board: the state line and the pod's name in the picker", [h.$("lb-state").textContent, h.$("lb-pod").children.map((o) => o.textContent), h.$("lb-pod").value], ["3 games logged on this PC.", ["Everyone (every pod)", "Anne + Ben (3)"], A + "," + B]);
+    same("board: only categories with rows, a row each", h.$("lb-boards").children.map((e) => e.textContent), ["1v1", "1. Anne · 2-1 · 66.7%", "2. Ben · 1-2 · 33.3%"]);
+    same("board: a pod is chosen, so Export is on", h.$("lb-export").getAttribute("aria-disabled"), "false");
+    // export
+    h.boardAnswer = (b) => ({ ok: true, message: "3 games ready.", name: "pod-1.json", file: { format: "mtg-leaderboard", v: 1, games: [] } });
+    h.$("lb-export").click();
+    for (let i = 0; i < 4; i++) await flush();
+    same("board: export: POSTs the pod, downloads the file", [h.boardCalls[h.boardCalls.length - 1].body, h.env.downloads.map((d) => d[0]), h.$("lb-toast").textContent], [{ kind: "export", pod: A + "," + B }, ["pod-1.json"], "3 games ready."]);
+    // import: a file goes up in pieces, is inspected, then imported for the ticked pods only
+    const big = JSON.stringify({ pad: "x".repeat(14000) });
+    h.boardAnswer = (b) => (b.kind === "inspect" ? { ok: true, pods: [{ key: A + "," + B, players: [{ name: "Anne" }, { name: "Ben" }], games: 2, already: 1, mine: true }, { key: "1,2", players: [{ name: "Cat" }, { name: "Dan" }], games: 5, already: 0, mine: false }] } : b.kind === "import" ? { ok: true, message: "Added 2 games.", batch: "abcd1234" } : { ok: true, complete: true });
+    h.$("lb-file").files = [{ name: "f.json", text: big }];
+    h.$("lb-file").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 12; i++) await flush();
+    const parts = h.boardCalls.filter((c) => c.body && c.body.kind === "part");
+    same("board: import: 14 KB goes up in four pieces of 4000 at most, the same upload id", [parts.length, parts.every((c) => c.body.text.length <= 4000 && c.body.n === 4), new Set(parts.map((c) => c.body.upload)).size, /^[0-9a-f]{16}$/.test(parts[0].body.upload)], [4, true, 1, true]);
+    ok("board: import: the pieces rejoin to the file", parts.map((c) => c.body.text).join("") === big);
+    same("board: import: the file's pods listed, nothing ticked for you", [h.$("lb-incoming").children.length, h.$("lb-incoming").children[0].children[0].checked, h.$("lb-incoming").children[1].children[0].checked, h.$("lb-import").getAttribute("aria-disabled")], [2, false, false, "false"]);
+    h.$("lb-incoming").children[0].children[0].checked = true; // (the person ticks it)
+    h.$("lb-import").click();
+    for (let i = 0; i < 6; i++) await flush();
+    const imp = h.boardCalls.filter((c) => c.body && c.body.kind === "import")[0];
+    same("board: import: only the ticked pod is sent, with the upload id", [imp.body.pods, imp.body.upload === parts[0].body.upload], [[A + "," + B], true]);
+    same("board: import: said, undo now on", [h.$("lb-toast").textContent, h.$("lb-undo").getAttribute("aria-disabled")], ["Added 2 games.", "false"]);
+    h.boardAnswer = () => ({ ok: true, message: "Took back 2 imported games." });
+    h.$("lb-undo").click();
+    for (let i = 0; i < 6; i++) await flush();
+    same("board: undo: sends the batch, then off again", [h.boardCalls.filter((c) => c.body && c.body.kind === "undo")[0].body, h.$("lb-undo").getAttribute("aria-disabled")], [{ kind: "undo", batch: "abcd1234" }, "true"]);
+    // a refused file
+    h.boardAnswer = (b) => (b.kind === "inspect" ? { ok: false, message: "the file is damaged or was changed (its check value is wrong)." } : { ok: true, complete: true });
+    h.$("lb-file").files = [{ name: "g.json", text: "{}" }];
+    h.$("lb-file").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 8; i++) await flush();
+    ok("board: a refused file: the reason said, nothing to import", /check value/.test(h.$("lb-toast").textContent) && h.$("lb-import").getAttribute("aria-disabled") === "true", h.$("lb-toast").textContent);
+    // text in a name is text, never markup: the stub has no innerHTML, and the page uses textContent only
+    h.board = { ok: false, message: "The bridge isn’t there: start the engine first." };
+    h.$("lbbox").open = true; h.$("lbbox").listeners.toggle.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("board: no bridge: the words, no export", [h.$("lb-state").textContent, h.$("lb-export").getAttribute("aria-disabled")], ["The bridge isn’t there: start the engine first.", "true"]);
   }
 
   {

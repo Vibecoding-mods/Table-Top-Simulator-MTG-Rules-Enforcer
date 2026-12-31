@@ -1,0 +1,177 @@
+// bridge/leaderboard.js: the log, the pods, the categories, and the import checks (docs/leaderboard-spec.md).
+//   node tests/test_leaderboard.js
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const L = require("../bridge/leaderboard");
+
+let failed = 0, passed = 0;
+const ok = (name, cond, why) => { if (cond) passed++; else { failed++; process.stdout.write(`FAIL ${name}${why ? `: ${why}` : ""}\n`); } };
+const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+
+const A = "76561190000000001", B = "76561190000000002", C = "76561190000000003", D = "76561190000000004", E = "76561190000000005";
+const P = (steam, name, result, deckBracket, how) => ({ steam, name, result, deckBracket, ...(how ? { how } : {}) });
+let clock = Date.UTC(2026, 11, 30, 12, 0, 0);
+const mk = (opts = {}) => L.createLeaderboard({ now: () => (clock += 60000), newId: () => "aaaaaaaaaaaa", ...opts });
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "mtg-board-"));
+let n = 0;
+const game = (lb, players, extra = {}) => lb.record({ gameId: `g${++n}`, players, ...extra });
+const row = (rows, steam) => rows.find((r) => r.steam === steam);
+
+// ── what is logged ──
+{
+  const lb = mk();
+  const r = game(lb, [P(A, "Anne", "win", 3), P(B, "Ben", "loss", 4)]);
+  ok("1v1 logged", r.ok && r.game.mode === "1v1", JSON.stringify(r));
+  same("bracket is the highest deck at the table", r.game.bracket, 4);
+  const f = game(lb, [P(A, "Anne", "loss", 2), P(B, "Ben", "win", 2), P(C, "Cara", "loss", null), P(D, "Dan", "loss", 1)]);
+  ok("free for all logged", f.ok && f.game.mode === "ffa" && f.game.bracket === 2, JSON.stringify(f));
+  const u = game(lb, [P(A, "Anne", "win", null), P(B, "Ben", "loss", null)]);
+  same("no deck bracket: none", u.game.bracket, null);
+  same("a draw for everyone", game(lb, [P(A, "Anne", "draw", 5), P(B, "Ben", "draw", 5)]).ok, true);
+  ok("two winners refused", !game(lb, [P(A, "Anne", "win"), P(B, "Ben", "win")]).ok);
+  ok("no winner and a loss refused", !game(lb, [P(A, "Anne", "loss"), P(B, "Ben", "loss")]).ok);
+  ok("a draw with a winner refused", !game(lb, [P(A, "Anne", "win"), P(B, "Ben", "draw"), P(C, "Cara", "draw")]).ok);
+  ok("no Steam ID refused", !game(lb, [P(A, "Anne", "win"), P("", "Ben", "loss")]).ok);
+  ok("a Steam ID twice refused", !game(lb, [P(A, "Anne", "win"), P(A, "Anne", "loss")]).ok);
+  ok("one player refused", !game(lb, [P(A, "Anne", "win")]).ok);
+  ok("a colour is no Steam ID", !game(lb, [P("Blue", "Anne", "win"), P(B, "Ben", "loss")]).ok);
+  ok("the same game id twice is logged once", (() => { const x = lb.record({ gameId: "dup", players: [P(A, "Anne", "win"), P(B, "Ben", "loss")] }); return x.ok && !lb.record({ gameId: "dup", players: [P(A, "Anne", "win"), P(B, "Ben", "loss")] }).ok; })());
+}
+
+// ── categories, pods, the universal board ──
+{
+  const lb = mk();
+  game(lb, [P(A, "Anne", "win", 3), P(B, "Ben", "loss", 3)]); // 1v1, b3
+  game(lb, [P(A, "Anne", "win", 3), P(B, "Ben", "loss", 2)]); // 1v1, b3
+  game(lb, [P(A, "Anne", "loss", 4), P(B, "Ben", "win", 2), P(C, "Cara", "loss", 2)]); // ffa A,B,C, b4
+  game(lb, [P(A, "Anne", "loss", 1), P(B, "Ben", "loss", 1), P(C, "Cara", "win", 1), P(D, "Dan", "loss", 1)]); // ffa A..D, b1
+  const all = lb.boards(null);
+  same("universal 1v1: Anne 2-0", [row(all["1v1"], A).wins, row(all["1v1"], A).losses], [2, 0]);
+  same("universal 1v1 has only the two", all["1v1"].map((r) => r.steam).sort(), [A, B]);
+  same("universal ffa counts both ffa games", all.ffa.reduce((s, r) => s + r.games, 0), 7);
+  same("bracket 3 board: the two 1v1 games", all.b3.map((r) => r.games), [2, 2]);
+  same("bracket 4 board: the ffa", all.b4.reduce((s, r) => s + r.games, 0), 3);
+  same("bracket 2 board is empty", all.b2, []);
+  const podAB = lb.boards(`${A},${B}`);
+  same("pod A+B: only its two games", podAB["1v1"].reduce((s, r) => s + r.games, 0), 4);
+  same("pod A+B: no ffa", podAB.ffa, []);
+  const podABC = lb.boards(`${A},${B},${C}`);
+  same("pod A+B+C: its one ffa game", podABC.ffa.reduce((s, r) => s + r.games, 0), 3);
+  same("pod A+B+C: Ben won", row(podABC.ffa, B).wins, 1);
+  same("a different fourth player is another pod", lb.pods().map((p) => p.key).sort(), [`${A},${B}`, `${A},${B},${C}`, `${A},${B},${C},${D}`]);
+  same("sorted: most wins first", all["1v1"][0].steam, A);
+  same("win percent", row(all["1v1"], A).winPct, 100);
+}
+
+// ── names: the latest one seen; no markup ──
+{
+  const lb = mk();
+  game(lb, [P(A, "OldName", "win"), P(B, "Ben", "loss")]);
+  game(lb, [P(A, "New Name", "loss"), P(B, "Ben", "win")]);
+  same("latest name wins", row(lb.boards(null)["1v1"], A).name, "New Name");
+  const x = game(lb, [P(A, "<b>[ff0000]Evil\"`\\{x}&", "win"), P(B, "Ben", "loss")]);
+  ok("markup stripped from a name", x.ok && !/[<>\[\]"`\\{}&]/.test(x.game.players[0].name), x.game?.players[0].name);
+  same("a name is cut at 40", game(lb, [P(A, "x".repeat(200), "win"), P(B, "Ben", "loss")]).game.players[0].name.length, 40);
+}
+
+// ── the files: kept, reloaded, damaged lines ──
+{
+  const dir = tmp();
+  const lb = mk({ dir });
+  game(lb, [P(A, "Anne", "win", 3), P(B, "Ben", "loss", 3)]);
+  ok("a game is on disk with its time", /"at":"2026-12-30T\d\d:\d\d:\d\d/.test(fs.readFileSync(path.join(dir, "games.jsonl"), "utf8")));
+  const again = mk({ dir });
+  same("reloaded", again.count(), 1);
+  same("the host id is kept", again.hostId(), lb.hostId());
+  fs.appendFileSync(path.join(dir, "games.jsonl"), "not json\n{\"id\":\"x\"}\n");
+  const dmg = mk({ dir });
+  same("damaged lines skipped, good one kept", [dmg.count(), dmg.damaged()], [1, 2]);
+  ok("a game recorded after damage still saves", game(dmg, [P(A, "Anne", "win"), P(C, "Cara", "loss")]).ok && mk({ dir }).count() === 2);
+  // a folder that can't be read is never written over
+  const bad = path.join(dir, "games.jsonl");
+  fs.rmSync(bad); fs.mkdirSync(bad); // (a folder where the file should be: reading it fails, not ENOENT)
+  const stuck = mk({ dir });
+  ok("an unreadable log is left alone", !game(stuck, [P(A, "Anne", "win"), P(B, "Ben", "loss")]).ok);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// ── export and import ──
+{
+  const hostA = mk(), hostB = mk({ newId: () => "bbbbbbbbbbbb" });
+  game(hostA, [P(A, "Anne", "win", 3), P(B, "Ben", "loss", 3), P(C, "Cara", "loss", 3)]);
+  game(hostA, [P(A, "Anne", "loss", 3), P(B, "Ben", "win", 3), P(C, "Cara", "loss", 3)]);
+  game(hostA, [P(A, "Anne", "win", 2), P(D, "Dan", "loss", 2)]); // another pod
+  const key = `${A},${B},${C}`;
+  const ex = hostA.exportPod(key);
+  ok("export: only the pod's games", ex.ok && ex.file.games.length === 2 && ex.file.games.every((g) => L.podKeyOf(g.players) === key));
+  ok("export of a made-up pod refused", !hostA.exportPod("1,2").ok && !hostA.exportPod(`${A},${E}`).ok);
+  const file = JSON.parse(JSON.stringify(ex.file)); // (through a file: nothing shared by reference)
+  const look = hostB.inspect(file);
+  ok("inspect: one pod, 2 new, not mine yet", look.ok && look.pods.length === 1 && look.pods[0].games === 2 && look.pods[0].mine === false, JSON.stringify(look));
+  const none = hostB.importFile(file);
+  same("by default only pods already held: nothing for a new host", [none.ok, none.added, none.skipped], [true, 0, 2]);
+  const got = hostB.importFile(file, { pods: [key] });
+  same("the chosen pod is added", [got.ok, got.added, got.already], [true, 2, 0]);
+  const twice = hostB.importFile(file, { pods: [key] });
+  same("a second import adds nothing", [twice.added, twice.already], [0, 2]);
+  same("host B's pod board matches host A's", JSON.stringify(hostB.boards(key)), JSON.stringify(hostA.boards(key)));
+  // both ways: B's own game for the pod goes to A
+  game(hostB, [P(A, "Anne", "win", 3), P(B, "Ben", "loss", 3), P(C, "Cara", "loss", 3)]);
+  const back = hostA.importFile(hostB.exportPod(key).file);
+  same("B's own game reaches A (A holds the pod); the two A made are not doubled", [back.added, back.already], [1, 2]);
+  same("both boards equal after both ways", JSON.stringify(hostA.boards(key)), JSON.stringify(hostB.boards(key)));
+  // a default import only takes pods the host already has
+  const hostC = mk({ newId: () => "cccccccccccc" });
+  game(hostC, [P(A, "Anne", "win"), P(D, "Dan", "loss")]);
+  const mine = hostC.importFile(hostA.exportPod(`${A},${D}`).file);
+  same("a pod the host already has is taken by default", mine.added, 1);
+
+  // undo
+  const undo = hostB.undoImport(got.batch);
+  same("undo takes the imported games back", [undo.ok, undo.removed, hostB.count()], [true, 2, 1]);
+  ok("undo of nothing refused", !hostB.undoImport("deadbeef").ok && !hostB.undoImport("../x").ok);
+
+  // damage and tampering
+  const t1 = JSON.parse(JSON.stringify(file)); t1.games[0].players[0].result = "loss";
+  ok("a changed game is refused (check value)", !hostB.importFile(t1, { pods: [key] }).ok);
+  const t2 = JSON.parse(JSON.stringify(file)); t2.check = "0".repeat(64);
+  ok("a wrong check value is refused", !hostB.importFile(t2, { pods: [key] }).ok);
+  ok("not a leaderboard file", !hostB.importFile({ hello: 1 }).ok && !hostB.importFile(null).ok && !hostB.importFile("x").ok && !hostB.importFile([]).ok);
+  // a crafted file with a valid check value but bad games: each game checked again
+  const crypto = require("crypto");
+  const sign = (games) => ({ format: L.FORMAT, v: 1, games, check: crypto.createHash("sha256").update(JSON.stringify(games)).digest("hex") });
+  const evil = [
+    { id: "evil1", at: "2026-01-01T00:00:00Z", players: [{ steam: A, name: "x", result: "win" }, { steam: B, name: "y", result: "win" }] }, // two winners
+    { id: "../../etc/passwd", at: "2026-01-01T00:00:00Z", players: [{ steam: A, name: "x", result: "win" }, { steam: B, name: "y", result: "loss" }] }, // bad id
+    { id: "evil3", at: "yesterday", players: [{ steam: A, name: "x", result: "win" }, { steam: B, name: "y", result: "loss" }] }, // bad date
+    { id: "evil4", at: "2026-01-01T00:00:00Z", players: [{ steam: "Blue", name: "x", result: "win" }, { steam: B, name: "y", result: "loss" }] }, // no Steam ID
+    { id: "ok0001", at: "2026-01-01T00:00:00Z", __proto__: { polluted: 1 }, constructor: { x: 1 }, players: [{ steam: A, name: "<script>alert(1)</script>", result: "win", deckBracket: 99 }, { steam: B, name: "y", result: "loss", extra: "junk" }] },
+  ];
+  const h2 = mk({ newId: () => "dddddddddddd" });
+  const r2 = h2.importFile(sign(evil), { pods: [`${A},${B}`] });
+  same("crafted file: only the one valid game is added, the rest counted bad", [r2.ok, r2.added, r2.bad], [true, 1, 4]);
+  const kept = h2.boards(null)["1v1"];
+  ok("crafted file: a name with markup is cleaned", !/[<>]/.test(row(kept, A).name), row(kept, A).name);
+  ok("crafted file: no pollution of Object", ({}).polluted === undefined && ({}).x === undefined);
+  const g0 = h2.exportPod(`${A},${B}`).file.games[0];
+  same("crafted file: only known fields kept; a bracket of 99 dropped", [Object.keys(g0).sort().join(), g0.players[0].deckBracket, "extra" in g0.players[1]], ["at,bracket,id,imp,mode,players,v", null, false]);
+    // a forged file can't relabel a player by a far-future date, nor beat the host's own games for a label; a deep one is refused, not thrown
+  const future = sign([{ id: "fut0001", at: "2999-01-01T00:00:00Z", players: [{ steam: A, name: "Fake", result: "win" }, { steam: B, name: "y", result: "loss" }] }]);
+  same("a game dated far in the future is refused (bad)", [h2.importFile(future, { pods: [`${A},${B}`] }).added, h2.importFile(future, { pods: [`${A},${B}`] }).bad], [0, 1]);
+  const hostN = mk({ newId: () => "eeeeeeeeeeee" });
+  game(hostN, [P(A, "Real", "win"), P(B, "Ben", "loss")]);
+  const late = sign([{ id: "lbl0001", at: new Date(Date.now() + 3600000).toISOString().replace(/\.\d+Z$/, "Z"), players: [{ steam: A, name: "Relabelled", result: "win" }, { steam: B, name: "Ben", result: "loss" }] }]);
+  hostN.importFile(late, { pods: [`${A},${B}`] });
+  same("the host's own games name a player, not an imported later one", row(hostN.boards(null)["1v1"], A).name, "Real");
+  const deep = { format: L.FORMAT, v: 1, games: JSON.parse("[".repeat(5000) + "]".repeat(5000)), check: "x" };
+  ok("a deeply nested file is refused, not thrown", (() => { try { const r = hostN.inspect(deep); return !r.ok; } catch { return false; } })());
+  const dup = sign([evil[4], evil[4]]);
+  same("a game twice in one file counts once in the preview", hostN.inspect(dup).pods.map((p) => [p.games, p.already]), [[1, 1]]);
+  // limits
+  const many = sign(Array.from({ length: 5001 }, (_, i) => ({ id: `big${i}`, at: "2026-01-01T00:00:00Z", players: [] })));
+  ok("a file with too many games is refused", !h2.importFile(many).ok);
+}
+
+process.stdout.write(`${passed} passed, ${failed} failed\n`);
+process.exit(failed ? 1 : 0);
