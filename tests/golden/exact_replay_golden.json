@@ -2993,6 +2993,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -3078,6 +3089,17 @@
   "effects": [
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "chat",
      "text": "[MTG] Bridge connected (relay ws://127.0.0.1:9443). Type \"mtg help\".",
      "color": null
@@ -3104,6 +3126,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -3156,6 +3189,17 @@
      "cards": 0,
      "body": "Custom bans (house rules, every format): none. Host only.\nSearch with the box on the setup tile (or: mtg ban <text>). To pick from a list, change [ ] to [x], then press\nthe Custom bans button. To lift a ban, change its [x] to [ ] (or delete the line) and press the button.\nYou can also write new lines under \"Add:\" and press the button:\n  a card name or a Scryfall link | colour: blue | keyword: flying | text: that many\n\nAdd:\n\n\nBanned now:\n(none)",
      "changed": false
+    }
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
     }
    },
    {
@@ -3222,6 +3266,17 @@
   "effects": [
    {
     "log": "saves: offering 20261204-100000-engineerror (turn 4, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -3310,6 +3365,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -3497,6 +3563,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -3616,6 +3693,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -3772,6 +3860,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -3924,6 +4023,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -4044,6 +4154,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -4132,6 +4253,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -4230,6 +4362,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -4322,6 +4465,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -4429,6 +4583,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -4553,6 +4718,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -4848,6 +5024,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -4940,6 +5127,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -5064,6 +5262,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -5384,6 +5593,17 @@
    },
    {
     "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
+   },
+   {
+    "tts": {
      "t": "saveOffer",
      "id": "20261202-100000-open",
      "turn": 7,
@@ -5449,6 +5669,17 @@
      "t": "chat",
      "text": "[MTG] The saved game was put aside (Red put it aside).  mtg saves retry 20261202-100000-open  offers it again.",
      "color": null
+    }
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
     }
    },
    {
@@ -5535,6 +5766,17 @@
    },
    {
     "log": "saves: continuing 20261202-100000-open: White as tts-White-w1, Red as tts-Red-r1, Blue as tts-Blue-b1; harmless Yellow"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -12282,6 +12524,17 @@
    },
    {
     "log": "saves: continuing 20261202-100000-open: White as tts-White-w1, Red as tts-Red-r1, Blue as tts-Blue-b1; harmless Yellow"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
@@ -20313,6 +20566,17 @@
   "effects": [
    {
     "log": "saves: offering 20261202-100000-open (turn 7, table connected)"
+   },
+   {
+    "tts": {
+     "t": "lb_tile",
+     "pod": null,
+     "all": {
+      "title": "Everyone",
+      "rows": [],
+      "stat": null
+     }
+    }
    },
    {
     "tts": {
