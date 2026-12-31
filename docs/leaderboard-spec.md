@@ -13,11 +13,12 @@ categories. The host can merge another host's log in, both ways, for the same gr
 
 1. **Ranking is a plain win/loss record**: games, wins, losses, draws, win %. No rating number.
 2. **A game's bracket is the highest bracket among the readied decks at the table** (the host PC's own bracket for
-   each deck, `bracket-local.js`; the deck site's bracket if the PC has none). A game with no known bracket goes in
-   "unrated bracket" and appears in the other categories only.
+   each deck, from the readied deck). A game with no known bracket appears in the 1v1 / free-for-all category only (no
+   deck-site fallback was built).
 3. **What counts:**
    - Human players only: a game with any AI seat is **not logged**.
-   - A player who concedes or disconnects (not back before the game ends) **takes the loss**.
+   - A player who concedes **takes the loss** (`how:"concede"`). A disconnect is **not detected**: the bridge never hears
+     of a player leaving the TTS seat, so `how:"left"` is allowed in a file but nothing produces it (open item).
    - A forced tie (the existing tie offer) is logged as a **draw** for everyone.
 4. **Pods.** A *pod* is the exact set of Steam IDs that played. If even one player differs, it is a **different
    pod with its own leaderboard**. Plus one **universal leaderboard** across all pods, kept separate from the pod
@@ -35,21 +36,24 @@ One append-only file of games, `games.jsonl` (one JSON line per game), so a cras
 
     { "v":1, "id":"<game id>", "at":"2026-12-30T18:42:10Z", "mode":"ffa"|"1v1", "format":"Commander",
       "bracket":3|null, "players":[{"steam":"7656...","name":"label","deckBracket":3,"result":"win"|"loss"|"draw",
-      "how":"normal"|"concede"|"left"}], "host":"<host id>" }
+      "how":"normal"|"concede"|"left"}] }
 
-- `id` is made once at game start: a random value, so the same game on two hosts has the same id after a merge and
+- `id` is this host's random id with the engine's game id (`<hostId>:<engine game id>`), so the same game on two hosts has the same id after a merge and
   is **never counted twice**. (Where the id travels to the guests' host copy is the open item on merging.)
 - `pod` is not stored: it is computed as the sorted list of Steam IDs.
-- A small `index.json` (rebuilt from the log when missing or older) holds the totals so the board is fast.
+- No index file: the log is read once when the bridge starts and the boards are worked out in memory.
 - File is read-only to everything but the leaderboard module; a damaged line is skipped and counted, never fatal
   (same rule as `token-art.json` and `accomplishments.json`). A bad file is never overwritten.
 
 ## Where it hooks in
 
 - Start: `game.steam` already holds each seat's Steam ID (accomplishments use it). If **any seat lacks a Steam ID**,
-  or any seat is an AI, the game is not logged and the host is told once in chat why.
+  the game is not logged and the table is told once in chat why. An AI seat, a team game and Archenemy are not logged and
+  only the bridge's log says why.
 - End: the end-of-game handling already knows the winner and tie (`matchGameOver`, the tie offer). Log one line
-  there; a conceded or dropped seat is marked `how`.
+  there; a conceded seat is marked `how`. The engine id, Steam IDs, names and brackets are kept in the resume file, so a
+  game that goes through a bridge restart is still logged. The Steam IDs are those at the start (a later message from a
+  seat never changes them).
 - A multi-game match (Bo3) logs **each game**.
 - Viewing: chat command `mtg board` (the pod's board, categories by name: `mtg board ffa`, `mtg board 1v1`,
   `mtg board b3`, `mtg board all` for the universal one). The same lists in the companion app for the host.
@@ -103,12 +107,12 @@ other's rooms). That needs a new channel, so it is a separate piece of work.
   Steam names with the start (`start.steamNames`) for the labels.
 - **Companion app is the default way** (the page's *Leaderboard* section: the boards, Export this pod, choose a file to
   import and tick the pods, Undo last import), in the Windows app (`WebUi.cs`) and the Linux/Mac one (`web.js`), both
-  passing `/api/board` through to the bridge's `/board`. A file goes up in pieces of 6000 characters because the
+  passing `/api/board` through to the bridge's `/board`. A file goes up in pieces of 4000 ASCII characters (anything else is sent as a \\u escape) because the
   companion's request limit is 16 KB (kept as it was).
 - **The table too:** `mtg board [1v1|ffa|b1..b5] [all]`, `mtg board pods`, and for the host `mtg board export` (writes
   `exports/` in the leaderboard folder) and `mtg board import <name>.json` (reads `inbox/`, a plain file name only).
-- "Import for the same players": the page lists the pods in a file; pods this host already has are ticked, others are
-  not (a host who has never played them must tick them: they say they were in them). The table's import takes only pods
+- "Import for the same players": the page lists the pods in a file; nothing is ticked: the host chooses every pod
+  (a pod this host already has is marked as such). The table's import takes only pods
   the host already has or this table's own pod.
 - Friends running only the Windows app can leave the leaderboard alone: nothing changes for them.
 
@@ -124,10 +128,10 @@ An import file is **data, never code**, and comes from outside, so it is checked
   uses text only, never HTML).
 - A check value (SHA-256 of the games) refuses a half-copied or edited file. It is not a signature: anyone can make a
   consistent file. So **nothing is added without the host choosing**: the page shows the pods and counts first, pods the
-  host never played start unticked, a game already held is never counted twice, and **Undo last import** takes a whole
-  import back (the log is kept as `games.jsonl.bak`). The table's import takes only pods the host already has or the
+  nothing is pre-ticked, a game already held is never counted twice, and **Undo last import** takes a whole
+  import back (the log is kept as `games.jsonl.<import>.bak`; damaged lines are carried over). The table's import takes only pods the host already has or the
   table's own, and names must be a plain file name in `inbox/` (no folders).
-- Limits: 2 MB and 20,000 games per file; 2 uploads at a time that expire in 5 minutes; 200,000 games in the log.
+- Limits: 2 MB and 5,000 games per file (a pod of more games is not exported); 2 uploads at a time that expire in 5 minutes; 200,000 games in the log.
 - Where it listens: the bridge's `/board` is on the PC's own loopback only (the debug server refuses other hosts and any
   browser origin); the companion page refuses other sites, needs its per-run token, and in observe mode refuses every change.
 - An unreadable log is never written over; a damaged line is skipped and counted.

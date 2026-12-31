@@ -173,5 +173,89 @@ const row = (rows, steam) => rows.find((r) => r.steam === steam);
   ok("a file with too many games is refused", !h2.importFile(many).ok);
 }
 
+// ── limits and boundaries (found missing by the mutation pass) ──
+{
+  const crypto = require("crypto");
+  const sign = (games) => ({ format: L.FORMAT, v: 1, games, check: crypto.createHash("sha256").update(JSON.stringify(games)).digest("hex") });
+  const lb = mk();
+  ok("a Steam ID of 4 digits is refused", !game(lb, [P("1234", "x", "win"), P(B, "y", "loss")]).ok);
+  ok("a game id of 2 characters is refused", !L.checkGame({ id: "ab", at: "2026-01-01T00:00:00Z", players: [{ steam: A, result: "win" }, { steam: B, result: "loss" }] }).game);
+  ok("a game id of 3 characters is kept", !!L.checkGame({ id: "abc", at: "2026-01-01T00:00:00Z", players: [{ steam: A, result: "win" }, { steam: B, result: "loss" }] }).game);
+  const many = (k) => Array.from({ length: k }, (_, i) => P("765611900000001" + String(i).padStart(2, "0"), "p" + i, i ? "loss" : "win"));
+  ok("8 players are logged", game(lb, many(8)).ok);
+  ok("9 players are refused", !game(lb, many(9)).ok);
+  same("the pod key ignores the seat order", L.podKeyOf([{ steam: C }, { steam: A }, { steam: B }]), [A, B, C].join(","));
+  const lb2 = mk();
+  game(lb2, [P(B, "Ben", "win"), P(A, "Anne", "loss")]);
+  game(lb2, [P(A, "Anne", "win"), P(B, "Ben", "loss")]);
+  same("games with the seats the other way round land in one pod", [lb2.pods().length, lb2.boards([A, B].join(","))["1v1"].length], [1, 2]);
+  const br = (b) => L.checkGame({ id: "bb1", at: "2026-01-01T00:00:00Z", players: [{ steam: A, result: "win", deckBracket: b }, { steam: B, result: "loss" }] }).game.players[0].deckBracket;
+  same("deck brackets 0 and 6 are dropped, 1 and 5 kept", [br(0), br(6), br(1), br(5)], [null, null, 1, 5]);
+  ok("an empty name falls back to the Steam ID", game(lb, [P(A, "", "win"), P(B, "b", "loss")]).game.players[0].name === A);
+  ok("a name of 41 characters is cut to 40", L.checkGame({ id: "nm1", at: "2026-01-01T00:00:00Z", players: [{ steam: A, name: "x".repeat(41), result: "win" }, { steam: B, result: "loss" }] }).game.players[0].name.length === 40);
+  // win percent, draws, order
+  const lb3 = mk();
+  game(lb3, [P(A, "Zed", "win"), P(D, "Dan", "loss")]);
+  game(lb3, [P(B, "Amy", "win"), P(E, "Eve", "loss")]);
+  game(lb3, [P(B, "Amy", "draw"), P(C, "Cara", "draw")]);
+  const r3 = lb3.boards(null)["1v1"];
+  same("more wins first, then the higher win percent (Zed 100% before Amy 50%)", r3.slice(0, 2).map((r) => r.name), ["Zed", "Amy"]);
+  same("a draw is a draw, not a loss", [row(r3, B).draws, row(r3, B).losses, row(r3, B).wins], [1, 0, 1]);
+  const lb4 = mk();
+  game(lb4, [P(A, "a", "win"), P(B, "b", "loss")]); game(lb4, [P(A, "a", "loss"), P(B, "b", "win")]); game(lb4, [P(A, "a", "loss"), P(B, "b", "win")]);
+  same("the win percent has one decimal (1 of 3 is 33.3)", row(lb4.boards(null)["1v1"], A).winPct, 33.3);
+  // the pods, newest first
+  const lb5 = mk();
+  game(lb5, [P(A, "a", "win"), P(B, "b", "loss")]);
+  game(lb5, [P(C, "c", "win"), P(D, "d", "loss")]);
+  same("pods newest first", lb5.pods().map((p) => p.key), [[C, D].join(","), [A, B].join(",")]);
+  game(lb5, [P(A, "a", "win"), P(B, "b", "loss")]);
+  same("a pod played again moves to the front", lb5.pods().map((p) => p.key)[0], [A, B].join(","));
+  // a file of exactly 5000 games is accepted, 5001 refused (above)
+  const exact = sign(Array.from({ length: 5000 }, (_, i) => ({ id: "ok" + i, at: "2026-01-01T00:00:00Z", players: [{ steam: A, name: "a", result: "win" }, { steam: B, name: "b", result: "loss" }] })));
+  ok("a file of 5000 games is accepted", mk().inspect(exact).ok);
+}
+
+// ── the log on disk ──
+{
+  const dir = tmp();
+  const lb = mk({ dir });
+  const r = game(lb, [P(A, "Anne", "win"), P(B, "Ben", "loss")]);
+  same("a saved game says it was saved", r.saved, true);
+  const file = path.join(dir, "games.jsonl");
+  fs.appendFileSync(file, fs.readFileSync(file, "utf8")); // the same line twice
+  same("a line twice on the disk counts once", [mk({ dir }).count(), mk({ dir }).damaged()], [1, 0]);
+  // a torn last line: the next game must not be glued onto it
+  fs.appendFileSync(file, '{"v":1,"id":"torn');
+  const lb2 = mk({ dir });
+  ok("the torn line is counted as damaged", lb2.count() === 1 && lb2.damaged() === 1, lb2.count() + "/" + lb2.damaged());
+  ok("a game after a torn line is saved", game(lb2, [P(C, "Cara", "win"), P(D, "Dan", "loss")]).saved === true);
+  same("and read back: both games kept", [mk({ dir }).count(), mk({ dir }).damaged()], [2, 1]);
+  // an undo keeps the damaged line and a backup per import
+  const lb3 = mk({ dir });
+  const file2 = lb3.exportPod([A, B].join(",")).file;
+  const hostB = mk({ dir: tmp(), newId: () => "bbbbbbbbbbbb" });
+  game(hostB, [P(A, "Anne", "win"), P(B, "Ben", "loss")]);
+  const imp = lb3.importFile(file2, { pods: [[A, B].join(",")] });
+  ok("(nothing to add: the games are already here)", imp.ok && imp.added === 0);
+  const foreign = { ...hostB.exportPod([A, B].join(",")).file };
+  const imp2 = lb3.importFile(foreign, { pods: [[A, B].join(",")] });
+  ok("a game from another host is added", imp2.ok && imp2.added === 1, JSON.stringify(imp2));
+  const un = lb3.undoImport(imp2.batch);
+  ok("undo takes it back", un.ok && un.removed === 1);
+  ok("undo keeps the damaged line in the log", fs.readFileSync(file, "utf8").includes('"id":"torn'));
+  ok("undo keeps a backup named for the import", fs.existsSync(file + "." + imp2.batch + ".bak"));
+  // a log that cannot be written says so
+  const blocker = path.join(tmp(), "afile"); fs.writeFileSync(blocker, "x");
+  const lb4 = mk({ dir: path.join(blocker, "sub") });
+  const bad = game(lb4, [P(A, "Anne", "win"), P(B, "Ben", "loss")]);
+  ok("a game the disk refused is counted but not saved", bad.ok && bad.saved === false, JSON.stringify(bad));
+  // a pod with more games than a file holds is not exported
+  const big = mk();
+  for (let i = 0; i < 5001; i++) big.record({ gameId: "b" + i, at: "2026-01-01T00:00:00Z", players: [P(A, "a", "win"), P(B, "b", "loss")] });
+  ok("a pod over 5000 games is not exported (it could not be imported)", !big.exportPod([A, B].join(",")).ok);
+  ok("isPodKey: ids, a comma, 2 or more", L.isPodKey([A, B].join(",")) && !L.isPodKey(A) && !L.isPodKey("a,b") && !L.isPodKey(null));
+}
+
 process.stdout.write(`${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);

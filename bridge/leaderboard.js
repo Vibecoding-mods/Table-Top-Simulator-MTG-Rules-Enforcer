@@ -8,8 +8,9 @@
 // a bracket, in that one too.
 // A host can export a pod's games (a file) and another host can import it (importFile): only games with an id the
 // importer lacks, only pods the importer chose (by default the pods it already has), each game checked again.
-// Nothing here reads or writes any file but its own folder's games.jsonl and meta.json. A damaged line is skipped
-// and counted; a folder that could not be read is never written over.
+// Nothing here reads or writes any file but its own folder's games.jsonl and meta.json (and the .tmp / .bak copies an
+// undo makes). A damaged line is skipped and counted (an undo carries it over); a folder that could not be read is
+// never written over.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -28,6 +29,7 @@ const steamKey = (s) => { const v = String(s ?? ""); return /^\d{5,20}$/.test(v)
 const cleanName = (n) => String(n ?? "").replace(/<[^>]*>/g, "").replace(/[\x00-\x1f\x7f<>\[\]"`\\&{}]/g, "").trim().slice(0, 40);
 const isoOk = (s) => typeof s === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(s) && !Number.isNaN(Date.parse(s)) && Date.parse(s) <= Date.now() + FUTURE_MS;
 const podKeyOf = (players) => players.map((p) => p.steam).sort().join(",");
+const isPodKey = (k) => typeof k === "string" && k.length <= 400 && /^\d{5,20}(,\d{5,20})+$/.test(k);
 const sortedUnique = (a) => new Set(a).size === a.length;
 
 // A game as it is kept, or { problem }. Used for a game the bridge ends and again for every imported one.
@@ -65,6 +67,8 @@ function createLeaderboard(opts = {}) {
   let hostId = null;
   let readFailed = false;
   let damaged = 0;
+  let badLines = []; // the raw damaged lines (an undo keeps them)
+  let needNewline = false; // the log ends in a torn line: the next game starts on a fresh one
 
   const file = () => path.join(dir, "games.jsonl");
   function load() {
@@ -81,21 +85,24 @@ function createLeaderboard(opts = {}) {
     }
     let text = "";
     try { text = fs.readFileSync(file(), "utf8"); } catch (e) { if (e.code !== "ENOENT") { readFailed = true; log(`leaderboard: can't read the log (${e.code || e.name})`); } }
+    needNewline = text.length > 0 && !text.endsWith("\n");
     for (const line of text.split("\n")) {
       if (!line.trim()) continue;
       let parsed;
-      try { parsed = JSON.parse(line); } catch { damaged++; continue; }
+      try { parsed = JSON.parse(line); } catch { damaged++; badLines.push(line); continue; }
       const c = checkGame(parsed);
-      if (c.problem || ids.has(c.game.id)) { if (c.problem) damaged++; continue; }
+      if (c.problem || ids.has(c.game.id)) { if (c.problem) { damaged++; badLines.push(line); } continue; }
       games.push(c.game); ids.add(c.game.id);
     }
     if (damaged) log(`leaderboard: ${damaged} damaged line(s) skipped`);
   }
   function append(g) {
-    if (!dir || readFailed) return false;
+    if (readFailed) return false;
+    if (!dir) return true; // (kept in memory only: nothing to save)
     try {
       fs.mkdirSync(dir, { recursive: true });
-      fs.appendFileSync(file(), `${JSON.stringify(g)}\n`);
+      fs.appendFileSync(file(), `${needNewline ? "\n" : ""}${JSON.stringify(g)}\n`);
+      needNewline = false;
       return true;
     } catch (e) { log(`leaderboard: can't save a game (${e.code || e.name})`); return false; }
   }
@@ -112,15 +119,14 @@ function createLeaderboard(opts = {}) {
     if (games.length >= MAX_GAMES) return { ok: false, why: "the log is full" };
     if (readFailed) return { ok: false, why: "the log could not be read, so it is left alone" };
     games.push(c.game); ids.add(c.game.id);
-    append(c.game);
-    return { ok: true, game: c.game };
+    return { ok: true, game: c.game, saved: append(c.game) };
   }
 
   const latestNames = (list) => {
     const names = new Map();
     // (the host's own games name a player before any imported game's label can: imported games are laid down first)
-    const order = (a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
-    for (const g of [...list.filter((x) => x.imp), ...list.filter((x) => !x.imp)].sort((a, b) => (!!a.imp === !!b.imp ? order(a, b) : a.imp ? -1 : 1))) for (const p of g.players) names.set(p.steam, p.name);
+    const rank = (g) => (g.imp ? 0 : 1);
+    for (const g of [...list].sort((a, b) => rank(a) - rank(b) || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))) for (const p of g.players) names.set(p.steam, p.name);
     return names;
   };
   const rowsOf = (list) => {
@@ -156,16 +162,17 @@ function createLeaderboard(opts = {}) {
       }
       return [...by.values()].sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1));
     },
-    // the pods this host plays in, for a person who is one of them (the page's "mine" pick)
+    warm() { load(); }, // (read the log now, not at the end of the first game)
     count() { load(); return games.length; },
     damaged() { load(); return damaged; },
     hostId() { load(); return hostId; },
     // a file for another host: the games of one pod, with a check value so a half-copied file is refused
     exportPod(podKey) {
       load();
-      if (!/^\d{5,20}(,\d{5,20})+$/.test(String(podKey))) return { ok: false, why: "no such pod" };
+      if (!isPodKey(podKey)) return { ok: false, why: "no such pod" };
       const list = games.filter((g) => podKeyOf(g.players) === podKey);
       if (!list.length) return { ok: false, why: "that pod has no games" };
+      if (list.length > MAX_FILE_GAMES) return { ok: false, why: `that pod has more than ${MAX_FILE_GAMES} games, which is more than one file can hold` };
       const body = JSON.stringify(list);
       return { ok: true, file: { format: FORMAT, v: 1, pod: podKey, host: hostId, at: new Date(now()).toISOString(), games: list, check: crypto.createHash("sha256").update(body).digest("hex") } };
     },
@@ -192,18 +199,18 @@ function createLeaderboard(opts = {}) {
       if (readFailed) return { ok: false, why: "the log could not be read, so it is left alone" };
       const mine = new Set(games.map((g) => podKeyOf(g.players)));
       const take = new Set(Array.isArray(pods) ? pods.map(String) : [...mine]);
-      let added = 0, already = 0, skipped = 0;
+      let added = 0, already = 0, skipped = 0, unsaved = 0;
       const batch = crypto.randomBytes(4).toString("hex"); // (every game this import adds carries it: undoImport)
       for (const g of r.games) {
         if (!take.has(podKeyOf(g.players))) { skipped++; continue; }
         if (ids.has(g.id)) { already++; continue; }
         if (games.length >= MAX_GAMES) break;
         const kept = { ...g, imp: batch };
-        games.push(kept); ids.add(kept.id); append(kept); added++;
+        games.push(kept); ids.add(kept.id); if (!append(kept)) unsaved++; added++;
       }
-      return { ok: true, added, already, skipped, bad: r.bad, batch: added ? batch : null };
+      return { ok: true, added, already, skipped, unsaved, bad: r.bad, batch: added ? batch : null };
     },
-    // takes one import back; the log is rewritten whole and the old one kept as games.jsonl.bak
+    // takes one import back; the log is rewritten whole (damaged lines kept) and the old one kept as games.jsonl.<batch>.bak
     undoImport(batch) {
       load();
       if (!/^[0-9a-f]{8}$/.test(String(batch))) return { ok: false, why: "no such import" };
@@ -212,12 +219,13 @@ function createLeaderboard(opts = {}) {
       if (!removed) return { ok: false, why: "no such import" };
       if (dir) {
         try {
-          fs.copyFileSync(file(), `${file()}.bak`);
-          fs.writeFileSync(`${file()}.tmp`, keep.map((g) => JSON.stringify(g)).join("\n") + (keep.length ? "\n" : ""));
+          const lines = [...badLines, ...keep.map((g) => JSON.stringify(g))];
+          fs.copyFileSync(file(), `${file()}.${batch}.bak`);
+          fs.writeFileSync(`${file()}.tmp`, lines.join("\n") + (lines.length ? "\n" : ""));
           fs.renameSync(`${file()}.tmp`, file());
         } catch (e) { log(`leaderboard: can't undo an import (${e.code || e.name})`); return { ok: false, why: "the log could not be rewritten" }; }
       }
-      games = keep; ids = new Set(keep.map((g) => g.id));
+      games = keep; ids = new Set(keep.map((g) => g.id)); needNewline = false;
       return { ok: true, removed };
     },
   };
@@ -242,4 +250,4 @@ function boardWords(rows, cat, limit = 8) {
   return `${CATEGORY_WORDS[cat]}: ${rows.slice(0, limit).map((r, i) => `${i + 1}. ${r.name} ${r.wins}-${r.losses}${r.draws ? `-${r.draws}` : ""} (${r.winPct}%)`).join("; ")}`;
 }
 
-module.exports = { createLeaderboard, checkGame, podKeyOf, boardWords, steamKey, CATEGORIES, CATEGORY_WORDS, FORMAT };
+module.exports = { createLeaderboard, checkGame, podKeyOf, isPodKey, boardWords, steamKey, CATEGORIES, CATEGORY_WORDS, FORMAT };

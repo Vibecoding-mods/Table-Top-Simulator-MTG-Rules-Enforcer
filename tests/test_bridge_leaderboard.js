@@ -15,7 +15,7 @@ function table(h, over = {}) {
   for (const c of ["Blue", "Red"]) { const s = new h.B.Seat(c, "neheb_minotaur_commander"); s.slot = c === "Blue" ? "player-0" : "player-1"; seats.set(c, s); }
   h.B._setGame({ seats, bots: 0, total: 2, playerOrder: ["a", "b"], slotNames: { "player-0": "Blue", "player-1": "Red" }, slotColor: { "player-0": "Blue", "player-1": "Red" },
     started: true, closing: false, fromTable: true, sentStatic: {}, sentZones: {}, engineGameId: "game-1", steam: { Blue: ANNE, Red: BEN },
-    steamNames: { Blue: "Anne", Red: "<b>Ben</b>" }, deckBrackets: { Blue: 3, Red: 4 }, mode: "commander", ...over });
+    steamNames: { Blue: "Anne", Red: "<b>Ben</b>" }, deckBrackets: { Blue: 3, Red: 4 }, mode: "commander", boardSteam: { ...(over.steam || { Blue: ANNE, Red: BEN }) }, ...over });
 }
 const over = (winner, extra = {}) => ({ gameOver: true, winnerId: winner, players: [{ id: "player-0", status: winner === "player-0" ? "won" : "lost" }, { id: "player-1", status: winner === "player-1" ? "won" : "lost", ...extra }] });
 const run = async (fn) => { const h = harness.load({}); try { return await fn(h); } finally { harness.restore(); } };
@@ -46,6 +46,58 @@ const rows = (h, cat) => h.B._leaderboard.boards(null)[cat];
     h.B._recordGameResult({ gameOver: true, winnerId: null, players: [{ id: "player-0", status: "lost" }, { id: "player-1", status: "lost" }] });
     const g = h.B._leaderboard.exportPod(`${ANNE},${BEN}`).file.games[0];
     same("no winner is a draw for both", g.players.map((p) => p.result), ["draw", "draw"]);
+  });
+  // a seat's Steam ID is the one at the start: someone else typing from that colour later changes nothing
+  await run(async (h) => {
+    table(h, { engineGameId: "frozen-1" });
+    h.B.onTTS({ t: "board", color: "Red", steam: "76561190000000099", text: "", host: false }); await h.flush();
+    same("a later message from a seated colour keeps the start's pod", h.B._onBoardHttp("/board", "GET").current, [ANNE, BEN].sort().join(","));
+    h.B._recordGameResult(over("player-0"));
+    same("the game is logged for the people at the start", h.B._leaderboard.pods().map((p) => p.key), [[ANNE, BEN].sort().join(",")]);
+  });
+  // a game with no engine id says so; an AI seat gives no "no Steam ID" chat; the name falls back to the colour
+  await run(async (h) => {
+    table(h, { engineGameId: null });
+    h.B._recordGameResult(over("player-0"));
+    same("no engine id: not logged", h.B._leaderboard.count(), 0);
+    table(h, { engineGameId: "ai-2", slotColor: { "player-0": "Blue", "player-1": "Green" } });
+    const n = h.effects.length;
+    h.B._recordGameResult(over("player-0")); await h.flush();
+    ok("an AI seat: no misleading Steam ID chat", !chats(h, n).some((c) => /no Steam ID/.test(c)), chats(h, n).join("|"));
+    table(h, { engineGameId: "names-1", steamNames: {} });
+    h.B._recordGameResult(over("player-0"));
+    const g = h.B._leaderboard.exportPod([ANNE, BEN].sort().join(",")).file.games[0];
+    same("no Steam name: the colour is the label", g.players.map((p) => p.name).sort(), ["Blue", "Red"]);
+    same("the format is kept", g.format, "commander");
+  });
+  // the same game logged twice says so once; a game the disk refused is announced as not saved
+  await run(async (h) => {
+    table(h, { engineGameId: "once-1" });
+    const n = h.effects.length;
+    h.B._recordGameResult(over("player-0")); h.B._recordGameResult(over("player-0")); await h.flush();
+    same("one chat line per game", chats(h, n).filter((c) => /this game is logged/.test(c)).length, 1);
+    table(h, { engineGameId: "nosave-1" });
+    const real = h.B._leaderboard.record;
+    h.B._leaderboard.record = (x) => { const r = real(x); return r.ok ? { ...r, saved: false } : r; };
+    const m = h.effects.length;
+    h.B._recordGameResult(over("player-0")); await h.flush();
+    h.B._leaderboard.record = real;
+    ok("a game the disk refused is not announced as logged", !chats(h, m).some((c) => /this game is logged/.test(c)) && chats(h, m).some((c) => /could not be saved/.test(c)), chats(h, m).join("|"));
+  });
+  // the current pod does not depend on the seat order
+  await run(async (h) => {
+    table(h, { steam: { Blue: BEN, Red: ANNE } });
+    same("the pod is sorted whatever the seats", h.B._onBoardHttp("/board", "GET").current, [ANNE, BEN].sort().join(","));
+  });
+  // a restart mid-game keeps the leaderboard's facts
+  await run(async (h) => {
+    table(h, { engineGameId: "resume-1" });
+    const fs = require("fs"), fake = fs.writeFile;
+    let saved = null;
+    fs.writeFile = (p, d, cb) => { saved = String(d); if (cb) cb(null); };
+    try { h.B.saveResume(); await h.flush(); } finally { fs.writeFile = fake; }
+    const g = JSON.parse(saved || "{}").game || {};
+    same("the resume file keeps the engine id, Steam IDs, names and brackets", [g.engineGameId, g.boardSteam, g.steamNames?.Blue, g.deckBrackets], ["resume-1", { Blue: ANNE, Red: BEN }, "Anne", { Blue: 3, Red: 4 }]);
   });
   // not logged
   await run(async (h) => {

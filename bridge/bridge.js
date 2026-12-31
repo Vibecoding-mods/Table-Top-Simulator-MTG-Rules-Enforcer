@@ -2575,6 +2575,9 @@ function saveResume() {
       ...modeField(), // (a Standard game stays one: the table hides the commander pieces, startGame's mode)
       ...(game.rules ? { rules: game.rules } : {}), // (a format's game keeps its rules: the game-over line, sideboarding)
       ...(game.teamMode ? { teamMode: game.teamMode } : {}), // (a team game's mode: the board's Juggernaut, teamsField)
+      // (the leaderboard's: the engine's game id, the people's Steam IDs and names, the decks' brackets, so a game that
+      // went through a restart is still logged when it ends)
+      ...(game.engineGameId ? { engineGameId: game.engineGameId, deckBrackets: game.deckBrackets, steamNames: game.steamNames, boardSteam: game.boardSteam } : {}),
       // (who went out when, and each library as last seen in the game: a true deck-out is still said after a restart,
       // noteOuts; and the printed P/T seen for each name, so a copy's badge stays as it was, notePrinted)
       outOrder: game.outOrder, outStamp: game.outStamp, outWhere: game.outWhere, inLibrary: game.inLibrary, emptyAt: game.emptyAt, printedPT: game.printedPT,
@@ -15087,7 +15090,7 @@ function onTTS(m) {
         startGame(asList(m.seats), Number(m.bots) || 0, !!m.requireReady, m.autoplay ? false : (m.fromTable ?? !!m.requireReady), asList(m.aiSeats), m.friendly, noteMode(m), ...(({ teams, mode, jugg, turns, arch }) => [teams, mode || "2hg", jugg, turns, arch || null])(withArchenemy(teams2hg.setupOf(m, TABLE_COLORS))));
         if (game && m.autoplay) game.autoplay = true;
         noteFirstPlayer(m); // (who goes first: the table's choice, Treachery's Leader)
-        if (game) game.steam = steamIds(m.steam); // (the seated players' Steam IDs, for the accomplishments: noteSteam)
+        if (game) { game.steam = steamIds(m.steam); game.boardSteam = { ...game.steam }; } // (the seated players' Steam IDs, for the accomplishments: noteSteam; boardSteam is the leaderboard's own copy, which a later message never replaces)
         if (game) game.steamNames = steamNamesOf(m.steamNames); // (and their Steam names, the leaderboard's labels)
       };
       // the table's Start button (autoReset): a game left over from before is reset first, and a room that is still
@@ -15499,7 +15502,7 @@ function steamIds(raw) {
 // a Steam ID the table sent with a message from that player (a vote, a look at the list)
 function noteSteam(color, steam) {
   noteSeatSteam(color, steam); // (and whose card pictures that colour's cards wear)
-  if (game && color && accomplishLib.steamKey(steam)) (game.steam ??= {})[color] = String(steam);
+  if (game && color && accomplishLib.steamKey(steam)) { (game.steam ??= {})[color] = String(steam); (game.boardSteam ??= {})[color] ??= String(steam); }
 }
 // the tie offer as the table shows it: who is locked and why, who is still to answer (colours, and the people by name),
 // the state, and the rounds without progress since a no
@@ -15596,6 +15599,7 @@ const leaderboardLib = require("./leaderboard");
 const BOARD_DIR = process.env.MTG_LEADERBOARD_DIR
   || (LIVE ? path.join(process.env.APPDATA || path.join(require("os").homedir(), ".config"), "MTG-TTS", "leaderboard") : null);
 const leaderboard = leaderboardLib.createLeaderboard({ dir: BOARD_DIR, log: (s) => log(s) });
+try { leaderboard.warm(); } catch (e) { log(`leaderboard: could not read the log at start (${e?.message || e})`); } // (the log is read now, not at the end of the first game)
 const BOARD_FILE_MAX = 4 * 1024 * 1024;
 // the Steam names the table sent with the start (cleaned again by the leaderboard)
 function steamNamesOf(raw) {
@@ -15607,7 +15611,7 @@ function steamNamesOf(raw) {
 function tableSteams() {
   if (!game) return null;
   const out = {};
-  for (const c of game.seats.keys()) { const s = game.steam?.[c]; if (!accomplishLib.steamKey(s)) return null; out[c] = String(s); }
+  for (const c of game.seats.keys()) { const s = game.boardSteam?.[c]; if (!accomplishLib.steamKey(s)) return null; out[c] = String(s); }
   return Object.keys(out).length >= 2 ? out : null;
 }
 const currentPodKey = () => { const t = tableSteams(); return t ? Object.values(t).sort().join(",") : null; };
@@ -15615,14 +15619,15 @@ const currentPodKey = () => { const t = tableSteams(); return t ? Object.values(
 function recordGameResult(pub) {
   if (!game || !pub?.gameOver || game.stopped || game.replay) return;
   const gid = game.engineGameId;
-  if (!gid || game.boardLogged === gid) return;
+  if (!gid) return log("leaderboard: not logged (this game has no engine id)");
+  if (game.boardLogged === gid) return;
   game.boardLogged = gid;
   if (game.teamMode || game.arch) return log("leaderboard: not logged (a team or Archenemy game)");
   const players = [];
   for (const p of pub.players || []) {
     const color = game.slotColor[p.id];
     if (!color || !game.seats.has(color)) return log("leaderboard: not logged (an AI seat is at the table)");
-    const steam = game.steam?.[color];
+    const steam = game.boardSteam?.[color];
     if (!accomplishLib.steamKey(steam)) {
       chat(`[MTG] Leaderboard: this game isn't logged: ${color} has no Steam ID.`);
       return log(`leaderboard: not logged (${color} has no Steam ID)`);
@@ -15632,8 +15637,9 @@ function recordGameResult(pub) {
   }
   const r = leaderboard.record({ gameId: gid, players, format: game.mode });
   if (!r.ok) return log(`leaderboard: not logged (${r.why})`);
+  if (!r.saved) chat("[MTG] Leaderboard: this game is counted for now but could not be saved to the disk, so it will be lost when the bridge restarts.");
   log(`leaderboard: logged ${r.game.mode}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}`);
-  chat(`[MTG] Leaderboard: this game is logged (${r.game.mode === "1v1" ? "1v1" : "free for all"}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}). Type  mtg board  to see it.`);
+  if (r.saved) chat(`[MTG] Leaderboard: this game is logged (${r.game.mode === "1v1" ? "1v1" : "free for all"}${r.game.bracket ? `, bracket ${r.game.bracket}` : ""}). Type  mtg board  to see it.`);
 }
 // a pod's games as a file in exports/, and the file's text for the companion page
 function boardExport(podKey) {
@@ -15671,7 +15677,7 @@ function onBoardCmd(m) {
       const pod = currentPodKey();
       if (!pod) return tell("Seat the people first (every seat needs a Steam ID): the file is for this table's players.");
       const r = boardExport(pod);
-      return tell(r.ok && r.name ? `Exported ${r.games} game${r.games === 1 ? "" : "s"} to ${path.join(BOARD_DIR, "exports", r.name)} (the companion app's leaderboard page has a Download button).` : `Nothing exported: ${r.why || "the file could not be written"}.`);
+      return tell(r.ok && r.name ? `Exported ${r.games} game${r.games === 1 ? "" : "s"} to ${path.join(BOARD_DIR, "exports", r.name)} (the companion app's leaderboard page has an Export this pod button).` : `Nothing exported: ${r.why || "the file could not be written"}.`);
     }
     const name = said[1] || "";
     if (!/^[A-Za-z0-9._-]{1,80}\.json$/.test(name)) return tell(`Use:  mtg board import <file name>.json  (put the file in ${path.join(BOARD_DIR, "inbox")}; the companion app's leaderboard page imports any file).`);
@@ -15727,10 +15733,13 @@ function boardPart(b) {
 const boardFileOf = (b) => (b.upload != null ? boardUploads.get(String(b.upload))?.file : b.file);
 // the companion page's board: GET /board, GET /board?pod=..., POST /board {kind: part | export | inspect | import | undo}
 function onBoardHttp(url, method, body) {
+  try { return onBoardHttpUnsafe(url, method, body); } catch (e) { log(`leaderboard: /board failed (${e?.message || e})`); return { ok: false, message: "The leaderboard could not answer." }; }
+}
+function onBoardHttpUnsafe(url, method, body) {
   const q = new URL(url, "http://x").searchParams;
   if (method === "GET") {
     const pod = q.get("pod");
-    if (pod && !/^\d{5,20}(,\d{5,20})+$/.test(pod)) return { ok: false, message: "No such pod." };
+    if (pod && !leaderboardLib.isPodKey(pod)) return { ok: false, message: "No such pod." };
     return { ok: true, count: leaderboard.count(), damaged: leaderboard.damaged(), current: currentPodKey(), dir: BOARD_DIR ? "the leaderboard folder" : null,
       pods: leaderboard.pods(), boards: leaderboard.boards(pod || null), pod: pod || null, categories: BOARD_CATS, words: leaderboardLib.CATEGORY_WORDS };
   }
@@ -15742,13 +15751,14 @@ function onBoardHttp(url, method, body) {
   if (kind === "part") return boardPart(body);
   if (kind === "inspect") {
     const r = leaderboard.inspect(boardFileOf(body));
+    if (!r.ok && body.upload != null) boardUploads.delete(String(body.upload));
     return r.ok ? { ok: true, pods: r.pods, bad: r.bad } : { ok: false, message: `${r.why}.` };
   }
   if (kind === "import") {
-    const pods = Array.isArray(body.pods) ? body.pods.filter((p) => typeof p === "string" && /^\d{5,20}(,\d{5,20})+$/.test(p)) : [];
+    const pods = Array.isArray(body.pods) ? body.pods.filter((p) => leaderboardLib.isPodKey(p)) : [];
     const r = leaderboard.importFile(boardFileOf(body), { pods });
     if (body.upload != null) boardUploads.delete(String(body.upload));
-    return r.ok ? { ok: true, message: `Added ${r.added} game${r.added === 1 ? "" : "s"} (${r.already} already here, ${r.skipped} in pods not chosen${r.bad ? `, ${r.bad} refused` : ""}).`, added: r.added, batch: r.batch } : { ok: false, message: `Not imported: ${r.why}.` };
+    return r.ok ? { ok: true, message: `Added ${r.added} game${r.added === 1 ? "" : "s"} (${r.already} already here, ${r.skipped} in pods not chosen${r.bad ? `, ${r.bad} refused` : ""}).${r.unsaved ? ` ${r.unsaved} could not be saved to the disk.` : ""}`, added: r.added, batch: r.batch } : { ok: false, message: `Not imported: ${r.why}.` };
   }
   if (kind === "undo") {
     const r = leaderboard.undoImport(String(body.batch || ""));

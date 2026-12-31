@@ -1515,6 +1515,8 @@ var MtgPage = (function () {
     function lbDownload(name, text) { if (env.download) env.download(name, text); }
     // a file's text up in pieces, then its upload id: calls done(id) or lbSay
     function lbSend(text, done) {
+      // (every character past plain ASCII goes as a \uXXXX escape first, so a cut never lands inside a pair)
+      text = text.replace(/[\u0080-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); });
       var id = '', i, n = Math.max(1, Math.ceil(text.length / 4000));
       for (i = 0; i < 16; i++) id += '0123456789abcdef'.charAt(Math.floor(Math.random() * 16));
       var k = 0;

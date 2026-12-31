@@ -150634,7 +150634,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 432
+    "bytes": 481
    },
    {
     "rename": [
@@ -172829,7 +172829,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 668
+    "bytes": 732
    },
    {
     "rename": [
@@ -172924,7 +172924,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 860
+    "bytes": 947
    },
    {
     "rename": [
@@ -173005,7 +173005,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 420
+    "bytes": 469
    },
    {
     "rename": [
@@ -179023,7 +179023,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 579
+    "bytes": 673
    },
    {
     "rename": [
@@ -179121,7 +179121,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 579
+    "bytes": 673
    },
    {
     "rename": [
@@ -930045,7 +930045,7 @@
    },
    {
     "writeFile": "mtg-bridge-game-test.json.tmp",
-    "bytes": 6788
+    "bytes": 6870
    },
    {
     "rename": [
@@ -980841,6 +980841,9 @@
     "text": "[time] Everyone accepted the tie: the game is a draw.\n"
    },
    {
+    "log": "leaderboard: not logged (this game has no engine id)"
+   },
+   {
     "tts": {
      "t": "chat",
      "text": "[MTG] Everyone accepted the tie: the game is a draw.",
@@ -984216,6 +984219,9 @@
     "log": "accomplishment: Yellow has no Steam ID, so Stalemate isn't kept"
    },
    {
+    "log": "leaderboard: not logged (this game has no engine id)"
+   },
+   {
     "tts": {
      "t": "chat",
      "text": "[MTG] 3 rounds without progress: the game is a forced tie.",
@@ -985630,6 +985636,9 @@
     "log": "accomplishment: Yellow has no Steam ID, so Stalemate isn't kept"
    },
    {
+    "log": "leaderboard: not logged (this game has no engine id)"
+   },
+   {
     "tts": {
      "t": "chat",
      "text": "[MTG] 3 rounds without progress: the game is a forced tie.",
@@ -985787,6 +985796,12 @@
     }
    },
    {
+    "log": "leaderboard: not logged (this game has no engine id)"
+   },
+   {
+    "log": "leaderboard: not logged (this game has no engine id)"
+   },
+   {
     "tts": {
      "t": "table",
      "turn": 1,
@@ -985902,6 +985917,9 @@
    {
     "appendFile": "game-log.txt",
     "text": "[time] 3 rounds without progress: the game is a forced tie.\n"
+   },
+   {
+    "log": "leaderboard: not logged (this game has no engine id)"
    },
    {
     "tts": {
