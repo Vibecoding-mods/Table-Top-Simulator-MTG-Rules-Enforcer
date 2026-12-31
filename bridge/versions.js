@@ -11,7 +11,7 @@ const home = require("./home");
 const ROOT = path.join(__dirname, "..");
 const MANIFEST = home.data("stack", "deployed.json");
 const COMPOSE = home.data("stack", "compose.yml");
-const BRIDGE_FILES = ["bridge.js", "state-delta.js", "presets.js", "versions.js", "editor-forward.js", "home.js", "gifs.js", "teams.js", "accomplishments.js", "leaderboard.js", "legality.js", "legality-worker.js", "format-rules.js", "custom-bans.js", "bracket-local.js", "bracket-engine.js", "bracket-data.js", "bracket-worker.js"].map((f) => path.join(__dirname, f));
+const BRIDGE_FILES = ["bridge.js", "state-delta.js", "presets.js", "versions.js", "editor-forward.js", "home.js", "gifs.js", "teams.js", "accomplishments.js", "leaderboard.js", "playerstats.js", "legality.js", "legality-worker.js", "format-rules.js", "custom-bans.js", "bracket-local.js", "bracket-engine.js", "bracket-data.js", "bracket-worker.js"].map((f) => path.join(__dirname, f));
 // the table's source: every file that makes it (tools/make-table.js PATCHER_FILES). Until 2026-12-08 only the two Lua
 // files make-engine-copy.js appends to Global were counted, so a change to make-engine-copy.js's own patches (the
 // Scryfall User-Agent one) left the hash equal while the table changed

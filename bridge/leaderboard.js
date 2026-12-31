@@ -14,6 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const playerStats = require("./playerstats");
 
 const FORMAT = "mtg-leaderboard";
 const MAX_GAMES = 200000; // the log's size cap (a game is ~300 bytes)
@@ -44,7 +45,8 @@ function checkGame(g) {
     if (!steam) return { problem: "a player has no Steam ID" };
     if (!RESULTS.has(p.result)) return { problem: "a player has no result" };
     const deckBracket = Number.isInteger(p.deckBracket) && p.deckBracket >= 1 && p.deckBracket <= 5 ? p.deckBracket : null;
-    players.push({ steam, name: cleanName(p.name) || steam, result: p.result, how: HOW.has(p.how) ? p.how : "normal", deckBracket });
+    const stats = p.stats ? playerStats.cleanStats(p.stats) : null;
+    players.push({ steam, name: cleanName(p.name) || steam, result: p.result, how: HOW.has(p.how) ? p.how : "normal", deckBracket, ...(stats ? { stats } : {}) });
   }
   if (!sortedUnique(players.map((p) => p.steam))) return { problem: "a player twice" };
   const wins = players.filter((p) => p.result === "win").length, draws = players.filter((p) => p.result === "draw").length;
@@ -163,6 +165,16 @@ function createLeaderboard(opts = {}) {
       return [...by.values()].sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1));
     },
     warm() { load(); }, // (read the log now, not at the end of the first game)
+    // one player's record and summed stats over the games of a pod (a key) or all of them: { name, record, stats } or null
+    profile(steam, podKey) {
+      load();
+      const list = (podKey ? games.filter((g) => podKeyOf(g.players) === podKey) : games).filter((g) => g.players.some((p) => p.steam === steam));
+      if (!list.length) return null;
+      const rec = { wins: 0, losses: 0, draws: 0 };
+      const mine = list.map((g) => g.players.find((p) => p.steam === steam));
+      for (const p of mine) rec[p.result === "win" ? "wins" : p.result === "loss" ? "losses" : "draws"]++;
+      return { steam, name: latestNames(list).get(steam), games: list.length, record: rec, stats: playerStats.addUp(mine.map((p) => p.stats).filter(Boolean)) };
+    },
     count() { load(); return games.length; },
     damaged() { load(); return damaged; },
     hostId() { load(); return hostId; },

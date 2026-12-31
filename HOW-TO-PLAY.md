@@ -463,7 +463,7 @@ Each answer is said in chat. Your own cards' "unless you pay" (Mystic Remora's u
 | `mtg winner <colour>` | host, Treachery: name the winner |
 | `mtg tie yes` / `mtg tie no` | answer a tie offer (a player who can't lose), the same as the pop-up's Tie / Keep playing |
 | `mtg accomplishments` | your accomplishments (a forced tie earns Stalemate) |
-| `mtg board [1v1\|ffa\|b1..b5] [all]` | this table's leaderboard (all: every game); `mtg board pods` lists the pods; the host's `mtg board export` / `mtg board import <file>.json` move a pod's games to or from another host (the companion app's Leaderboard section does it with buttons) |
+| `mtg board [1v1\|ffa\|b1..b5] [all]` | this table's leaderboard (all: every game); `mtg board stats [colour\|all]` a player's card (casts, damage, kills, most played); `mtg board pods` lists the pods; the host's `mtg board export` / `mtg board import <file>.json` move a pod's games to or from another host (the companion app's Leaderboard section does it with buttons) |
 | `mtg team <colour> 1\|2` | host, after `mtg mode 2hg` or `mtg mode 2v2`: move a seat to team 1 or 2 (in Two-Headed Giant partners must sit next to each other in turn order; 2v2 takes any 2 + 2) |
 | `mtg engine on` / `off` | anyone seated: the rules engine on or off |
 | `mtg ai <colour> harmless\|forge [deck]` / `mtg ai <colour> off` | host: who plays an empty seat, in every game while nobody sits there: `forge` a Forge AI player (with the deck named, or one of its own), `harmless` a test player that keeps its hand, passes every priority and never attacks or blocks; `off` frees the seat again. The companion's page sets the same |

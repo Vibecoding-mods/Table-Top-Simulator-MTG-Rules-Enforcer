@@ -461,6 +461,12 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
         <label id='lb-pod-label'>Board <select id='lb-pod'></select></label>
       </div>
       <div id='lb-boards'></div>
+      <h3><span class='sico' data-icon='spark' aria-hidden='true'></span>Player stats</h3>
+      <p class='tt-note'>What one player did in the games shown above: casts by type, tokens, fogs, destroy and exile effects, damage by what dealt it, kills and deaths, and what they play most. Counted from the engine’s own event list.</p>
+      <div class='tt-line'>
+        <label id='lb-player-label'>Player <select id='lb-player'></select></label>
+      </div>
+      <div id='lb-stats'></div>
       <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>Share with another host</h3>
       <p class='tt-note'>Export makes a file of the chosen pod’s games to give to the other host (they must play with the same players). Import reads a file from them: it shows which pods are in it, and adds only the games you do not have yet, only for the pods you tick (nothing is ticked for you: anyone can make a file, so tick only a file you trust). A file is only ever read as a list of games, never run. Undo takes the last import back.</p>
       <div class='tt-line'>
@@ -827,6 +833,7 @@ var MtgPage = (function () {
     'logbox-sum': 'Log: shows the last lines of companion.log here, updated by themselves. Read only; Open logs folder has the whole file.',
     'lb-sum': 'Leaderboard: wins, losses and draws by Steam player for every finished game of people only, kept on this PC. Opens the boards and the export and import buttons. The bridge is asked only while this is open, so the engine must be running.',
     'lb-pod': 'Which games to show: one pod (the exact group of players: one different player is another pod), or Everyone, every game on this PC. The categories are 1v1, free for all and brackets 1 to 5 (the highest deck bracket at the table).',
+    'lb-player': 'Player stats: pick someone to see what they did in the games shown (casts by type, tokens, fogs, destroy and exile effects, damage by source, kills and deaths, most played colour, creature type, spell type and commander).',
     'lb-export': 'Export this pod: makes a file of the chosen pod’s games to give to another host who played with the same players. It also saves a copy in the leaderboard folder (exports). Needs a pod picked, not Everyone.',
     'lb-file': 'Choose a leaderboard file from another host. It is only read as a list of games: never run. Nothing is added until you press Import.',
     'lb-import': 'Import ticked pods: adds the file’s games for the pods you ticked, skipping any game you already have. Tick only pods you played in. Undo takes it back.',
@@ -1469,7 +1476,7 @@ var MtgPage = (function () {
     $('tablebox').addEventListener('toggle', function () { tt.open = !!$('tablebox').open; if (tt.open) toolsLoad(); });
     // ── Leaderboard: GET/POST /api/board, the bridge's /board passed through (bridge.js onBoardHttp). A file to import goes
     // up in small pieces (the page's request limit), then is checked and imported by its upload id. ──
-    var lb = { open: false, seq: 0, view: null, pod: null, busy: false, upload: null, incoming: null, batch: null };
+    var lb = { open: false, seq: 0, sseq: 0, view: null, pod: null, busy: false, upload: null, incoming: null, batch: null };
     function lbSay(text, kind) { var t = $('lb-toast'); t.className = 'toast' + (kind ? ' ' + kind : ''); set(t, text); }
     function lbCall(method, body, query) {
       return new Promise(function (ok) {
@@ -1481,14 +1488,19 @@ var MtgPage = (function () {
     function lbLoad() {
       var my = ++lb.seq;
       lbCall('GET', null, lb.pod ? '?pod=' + encodeURIComponent(lb.pod) : '')
-        .then(function (j) { if (my === lb.seq) lbDraw(lb.view = j); }, function () { if (my === lb.seq) lbDraw(lb.view = null); })
+        .then(function (j) {
+          if (my !== lb.seq) return;
+          // (the first answer: show this table's own pod, when it has games, not everyone's)
+          if (lb.chosen === undefined && j && j.ok === true && j.current && (j.pods || []).some(function (p) { return p.key === j.current; })) { lb.pod = j.current; lb.chosen = true; lbLoad(); return; }
+          lbDraw(lb.view = j);
+        }, function () { if (my === lb.seq) lbDraw(lb.view = null); })
         .then(null, showError);
     }
     function lbDraw(j) {
       var ok = !!(j && j.ok === true);
       set($('lb-state'), !j ? 'The companion didn’t answer.' : ok ? j.count + ' game' + (j.count === 1 ? '' : 's') + ' logged on this PC' + (j.damaged ? ' (' + j.damaged + ' damaged line' + (j.damaged === 1 ? '' : 's') + ' skipped)' : '') + '.' : str(j.message || j.error) || 'The bridge isn’t there: start the engine first.');
       var sel = $('lb-pod');
-      var want = lb.pod === null && lb.chosen === undefined ? (ok && j.current ? j.current : '') : (lb.pod || '');
+      var want = lb.pod || '';
       var pairs = [['', 'Everyone (every pod)']];
       if (ok) (j.pods || []).forEach(function (p) {
         pairs.push([p.key, (p.players || []).map(function (x) { return str(x.name); }).join(' + ') + ' (' + p.games + ')']);
@@ -1505,8 +1517,47 @@ var MtgPage = (function () {
           box.appendChild(el('div', 'lb-row', (i + 1) + '. ' + str(r.name) + ' · ' + r.wins + '-' + r.losses + (r.draws ? '-' + r.draws : '') + ' · ' + r.winPct + '%'));
         });
       });
+      // (the players of the pod shown, or of every pod, for the stats)
+      var pl = $('lb-player'), keep = pl.value, seen = {}, who = [['', 'Choose a player']];
+      if (ok) (j.pods || []).forEach(function (p) {
+        if (sel.value && p.key !== sel.value) return;
+        (p.players || []).forEach(function (x) { if (!seen[str(x.steam)]) { seen[str(x.steam)] = 1; who.push([str(x.steam), str(x.name)]); } });
+      });
+      fillSelect(pl, who);
+      if (keep && seen[keep]) { pl.value = keep; lbStats(); } else lbStatsClear();
       var podOk = ok && !!sel.value;
       $('lb-export').setAttribute('aria-disabled', podOk && !lb.busy ? 'false' : 'true');
+    }
+    function lbStatsClear() { lb.sseq++; $('lb-stats').textContent = ''; }
+    function lbStats() {
+      var who = $('lb-player').value, box = $('lb-stats'), my = ++lb.sseq;
+      box.textContent = '';
+      if (!who) return;
+      lbCall('GET', null, '?stats=' + encodeURIComponent(who) + (lb.pod ? '&pod=' + encodeURIComponent(lb.pod) : ''))
+        .then(function (j) {
+          if (my !== lb.sseq) return;
+          box.textContent = '';
+          if (!j || j.ok !== true || !j.profile) { box.appendChild(el('div', 'lb-row', str(j && j.message) || 'No stats yet.')); return; }
+          lbStatsDraw(box, j.profile);
+        }, function () { if (my === lb.sseq) box.appendChild(el('div', 'lb-row', 'The companion didn’t answer.')); })
+        .then(null, showError);
+    }
+    function lbStatsDraw(box, p) {
+      var t = p.stats || {}, c = t.cast || {}, d = t.dmg || {}, m = t.most || {}, r = p.record || {};
+      var CW = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green', C: 'colourless' };
+      function row(label, text) { box.appendChild(el('div', 'lb-row', label + ': ' + text)); }
+      box.appendChild(el('h4', 'lb-cat', str(p.name) + ' · ' + r.wins + '-' + r.losses + (r.draws ? '-' + r.draws : '') + ' in ' + p.games + ' game' + (p.games === 1 ? '' : 's')));
+      if (!t.games) { box.appendChild(el('div', 'lb-row', 'No stats were counted for these games.')); return; }
+      row('Cast', (c.creature || 0) + ' creatures, ' + (c.instant || 0) + ' instants, ' + (c.sorcery || 0) + ' sorceries, ' + (c.enchantment || 0) + ' enchantments, ' + (c.artifact || 0) + ' artifacts, ' + (c.planeswalker || 0) + ' planeswalkers');
+      row('Tokens created', String(t.tokens || 0));
+      row('Fog effects', String(t.fogs || 0));
+      row('Destroy / exile effects used', String(t.removal || 0));
+      row('Damage dealt', (d.total || 0) + ' (creatures ' + (d.creature || 0) + ', planeswalkers ' + (d.planeswalker || 0) + ', instants and sorceries ' + (d.spell || 0) + ', enchantments ' + (d.enchantment || 0) + ', other ' + (d.other || 0) + ')');
+      row('Players killed / deaths', (t.kills || 0) + ' / ' + (t.deaths || 0));
+      row('Most played colour', m.color ? CW[m.color] || str(m.color) : 'none yet');
+      row('Most played creature type', str(m.creatureType) || 'none yet');
+      row('Most played spell type', str(m.spellType) || 'none yet');
+      row('Most played commander', str(m.commander) || 'none yet');
     }
     function lbPost(body) {
       lb.busy = true;
@@ -1547,6 +1598,7 @@ var MtgPage = (function () {
       $('lb-import').setAttribute('aria-disabled', pods.length ? 'false' : 'true');
     }
     $('lb-pod').addEventListener('change', function () { lb.pod = $('lb-pod').value || null; lb.chosen = true; lbLoad(); });
+    $('lb-player').addEventListener('change', lbStats);
     $('lb-export').addEventListener('click', function () {
       if ($('lb-export').getAttribute('aria-disabled') === 'true') { lbSay('Pick a pod first (not Everyone).', 'warn'); return; }
       lbPost({ kind: 'export', pod: $('lb-pod').value }).then(function (res) {

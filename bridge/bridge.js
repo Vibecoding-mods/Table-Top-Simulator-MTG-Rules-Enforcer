@@ -7467,6 +7467,8 @@ function updateLog(pub) {
   const prev = game.logPrev;
   game.logPrev = cur;
   const facts = engineFacts(pub.events);
+  // (what each player did, for the leaderboard's stats: counted from the same events, playerstats.js)
+  try { (game.statsC ??= playerStatsLib.createCollector()).feed(pub); } catch (e) { log(`stats: a board was not counted (${e?.message || e})`); }
   // (battlefield to exile, for the table's exile sound: see sendTable's exd)
   for (const [id, mv] of facts?.moves || []) if (mv.from === "Battlefield" && mv.to === "Exile") (game.fxExiled ??= new Set()).add(id);
   // (how many cards each player foretold since the last board, by Forge's word on the moves, for the FORETOLD n mark:
@@ -15596,6 +15598,7 @@ function onAccomplishments(color, steam) {
 // the leaderboard folder: exports/ and inbox/). Whatever comes from outside is checked again by leaderboard.js; the
 // bridge reads a file only from its own inbox folder, by a plain file name.
 const leaderboardLib = require("./leaderboard");
+const playerStatsLib = require("./playerstats");
 const BOARD_DIR = process.env.MTG_LEADERBOARD_DIR
   || (LIVE ? path.join(process.env.APPDATA || path.join(require("os").homedir(), ".config"), "MTG-TTS", "leaderboard") : null);
 const leaderboard = leaderboardLib.createLeaderboard({ dir: BOARD_DIR, log: (s) => log(s) });
@@ -15624,6 +15627,8 @@ function recordGameResult(pub) {
   game.boardLogged = gid;
   if (game.teamMode || game.arch) return log("leaderboard: not logged (a team or Archenemy game)");
   const players = [];
+  let statsBy = null;
+  try { statsBy = game.statsC?.result() || null; } catch (e) { log(`stats: could not be read (${e?.message || e})`); }
   for (const p of pub.players || []) {
     const color = game.slotColor[p.id];
     if (!color || !game.seats.has(color)) return log("leaderboard: not logged (an AI seat is at the table)");
@@ -15632,7 +15637,7 @@ function recordGameResult(pub) {
       chat(`[MTG] Leaderboard: this game isn't logged: ${color} has no Steam ID.`);
       return log(`leaderboard: not logged (${color} has no Steam ID)`);
     }
-    players.push({ steam: String(steam), name: game.steamNames?.[color] || color, deckBracket: game.deckBrackets?.[color] ?? null,
+    players.push({ steam: String(steam), name: game.steamNames?.[color] || color, deckBracket: game.deckBrackets?.[color] ?? null, stats: statsBy?.[p.id],
       result: !pub.winnerId ? "draw" : p.id === pub.winnerId ? "win" : "loss", how: p.status === "conceded" ? "concede" : "normal" });
   }
   const r = leaderboard.record({ gameId: gid, players, format: game.mode });
@@ -15694,6 +15699,18 @@ function onBoardCmd(m) {
     const r = leaderboard.importFile(file, { pods });
     return tell(r.ok ? `Imported ${r.added} game${r.added === 1 ? "" : "s"} (${r.already} already here, ${r.skipped} for pods you don't play in${r.bad ? `, ${r.bad} refused` : ""}).` : `Not imported: ${r.why}.`);
   }
+  if (first === "stats") {
+    const arg = words[1] || "";
+    const everyone = arg === "all";
+    const colour = TABLE_COLORS.find((c) => c.toLowerCase() === arg);
+    if (arg && !everyone && !colour) return tell("Use:  mtg board stats [colour | all]  (your own, a seated colour's, or yours across every pod)");
+    const steam = colour ? game?.boardSteam?.[colour] : m.steam;
+    if (!accomplishLib.steamKey(steam)) return tell(colour ? `${colour} has no Steam ID, so there are no stats.` : "No Steam ID for you, so there are no stats.");
+    const pod = everyone ? null : currentPodKey();
+    const prof = leaderboard.profile(String(steam), pod);
+    if (!prof) return tell(pod ? "No stats yet for this pod: finish a game first. (mtg board stats all: across every pod)" : "No stats yet.");
+    return playerStatsLib.statsLines(prof.name || colour || color, prof.record, prof.stats).forEach((l, i) => tell(`${i === 0 ? (everyone ? "Across every pod. " : "This pod. ") : ""}${l}`));
+  }
   if ((first === "pods" || words.includes("all")) && m.host !== true) return tell("Only the host sees every pod's games: type  mtg board  for this table's.");
   if (first === "pods") {
     const pods = leaderboard.pods().slice(0, 6);
@@ -15702,7 +15719,7 @@ function onBoardCmd(m) {
   const all = words.includes("all");
   const cats = words.filter((w) => BOARD_CATS.includes(w));
   const rest = words.filter((w) => w !== "all" && !BOARD_CATS.includes(w));
-  if (rest.length) return tell("Use:  mtg board [1v1|ffa|b1..b5] [all]  /  mtg board pods  /  (host) mtg board export | import <file>.json");
+  if (rest.length) return tell("Use:  mtg board [1v1|ffa|b1..b5] [all]  /  mtg board stats [colour|all]  /  mtg board pods  /  (host) mtg board export | import <file>.json");
   const pod = all ? null : currentPodKey();
   if (!all && !pod) return tell("This table has no pod yet (every seat needs a Steam ID). Type  mtg board all  for every game.");
   boardLines(pod, cats).forEach((l, i) => tell(`${i === 0 ? (all ? "Everyone's leaderboard. " : "This pod's leaderboard. ") : ""}${l}`));
@@ -15740,6 +15757,12 @@ function onBoardHttpUnsafe(url, method, body) {
   if (method === "GET") {
     const pod = q.get("pod");
     if (pod && !leaderboardLib.isPodKey(pod)) return { ok: false, message: "No such pod." };
+    const who = q.get("stats");
+    if (who != null) {
+      if (!accomplishLib.steamKey(who)) return { ok: false, message: "No such player." };
+      const prof = leaderboard.profile(who, pod || null);
+      return prof ? { ok: true, profile: prof } : { ok: false, message: "No stats for that player yet." };
+    }
     return { ok: true, count: leaderboard.count(), damaged: leaderboard.damaged(), current: currentPodKey(), dir: BOARD_DIR ? "the leaderboard folder" : null,
       pods: leaderboard.pods(), boards: leaderboard.boards(pod || null), pod: pod || null, categories: BOARD_CATS, words: leaderboardLib.CATEGORY_WORDS };
   }

@@ -435,12 +435,19 @@ class WebUi {
   async board(r) {
     if (r.method === "GET") {
       let path = "/board";
-      const q = r.target.indexOf("?pod=");
-      if (q >= 0) {
-        let pod;
-        try { pod = decodeURIComponent(r.target.slice(q + 5)); } catch { pod = ""; }
-        if (!PodKey.test(pod) || pod.length > 400) return refuse(400, "bad-query", "That isn't a pod.");
-        path += "?pod=" + pod;
+      const qi = r.target.indexOf("?");
+      if (qi >= 0) {
+        const got = {};
+        for (const part of r.target.slice(qi + 1).split("&")) {
+          const eq = part.indexOf("=");
+          let k = "", v = "";
+          try { k = eq < 0 ? part : part.slice(0, eq); v = eq < 0 ? "" : decodeURIComponent(part.slice(eq + 1)); } catch { return refuse(400, "bad-query", "That isn't a leaderboard query."); }
+          if (k !== "pod" && k !== "stats") return refuse(400, "bad-query", "That isn't a leaderboard query.");
+          got[k] = v;
+        }
+        if ("pod" in got && (!PodKey.test(got.pod) || got.pod.length > 400)) return refuse(400, "bad-query", "That isn't a pod.");
+        if ("stats" in got && !SteamId.test(got.stats)) return refuse(400, "bad-query", "That isn't a player.");
+        path += "?" + ["stats" in got ? "stats=" + got.stats : null, "pod" in got ? "pod=" + got.pod : null].filter(Boolean).join("&");
       }
       const got = await this.bridgeCall("GET", path, null);
       if (got.kind !== "ok" || got.status !== 200 || !L.isObj(L.parseJson(got.body))) return refuse(502, "no-bridge", noBridge(got));
@@ -481,6 +488,7 @@ class WebUi {
 
 const BoardKinds = ["part", "export", "inspect", "import", "undo"];
 const PodKey = /^\d{5,20}(,\d{5,20})+$/;
+const SteamId = /^\d{5,20}$/;
 const ToolKinds = ["ai-seat", "debug-mode", "debug", "gif-key"]; // (gif-key: the GIF frames' GIPHY key, kept by the bridge on this PC)
 const refuse = (status, error, message) => ({ status, body: JSON.stringify({ error, message }) });
 function noBridge(h) {

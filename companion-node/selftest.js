@@ -1094,6 +1094,8 @@ async function server() {
     check("board: an unknown kind is refused, the bridge not asked", r && r.error === "bad-body", r);
     check("board: a bad pod in the query: 400", status(await req("GET", "/api/board?pod=abc", { "X-MTG-Token": w.token })) === 400);
     check("board: no token: 403", status(await req("GET", "/api/board", {})) === 403);
+    check("board: a bad player, a short id and an unknown query key: 400", [await req("GET", "/api/board?stats=abc", { "X-MTG-Token": w.token }), await req("GET", "/api/board?stats=1", { "X-MTG-Token": w.token }), await req("GET", "/api/board?x=1", { "X-MTG-Token": w.token })].every((x) => status(x) === 400));
+    check("board: a good player and pod pass the query check (no bridge: 502, not 400)", status(await req("GET", "/api/board?stats=76561190000000001&pod=76561190000000001,76561190000000002", { "X-MTG-Token": w.token })) === 502);
   } catch (e) { check("server: no exception", false, e.stack); } finally { w.stop(); fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 

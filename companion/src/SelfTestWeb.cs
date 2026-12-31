@@ -450,6 +450,13 @@ namespace MtgCompanion
             Check("board: GET passes the bridge's GET /board?pod through", bg.Status == 200 && bg.Body == bridgeAnswer.Body && calls.Count == 1 && calls[0] == "GET /board?pod=76561190000000001,76561190000000002 ", string.Join("|", calls));
             Check("board: GET without the token: 403; a bad pod: 400; neither asks the bridge", Send(w, Get(w, "/api/board", null)).Status == 403 && Send(w, Get(w, "/api/board?pod=abc", w.Token)).Status == 400
                 && Send(w, Get(w, "/api/board?pod=1,2/../x", w.Token)).Status == 400 && calls.Count == 1, string.Join("|", calls));
+            calls.Clear();
+            Send(w, Get(w, "/api/board?stats=76561190000000001&pod=76561190000000001,76561190000000002", w.Token));
+            bool statsPassed = calls.Count == 1 && calls[0] == "GET /board?stats=76561190000000001&pod=76561190000000001,76561190000000002 ";
+            calls.Clear();
+            Check("board: GET ?stats= passes a player and pod on; a bad player, a short id and an unknown key: 400, the bridge not asked", statsPassed && Send(w, Get(w, "/api/board?stats=abc", w.Token)).Status == 400
+                && Send(w, Get(w, "/api/board?stats=1", w.Token)).Status == 400 && Send(w, Get(w, "/api/board?x=1", w.Token)).Status == 400 && calls.Count == 0, string.Join("|", calls));
+            calls.Add("(the stats check above)");
             bridgeAnswer = HttpResult.Ok("{\"ok\":true,\"message\":\"3 games ready.\",\"file\":{\"games\":[]}}");
             var bp = J.Parse(postBoard("{\"kind\":\"export\",\"pod\":\"76561190000000001,76561190000000002\",\"junk\":1}"));
             Check("board: POST a known kind: passed on as parsed, the bridge's answer given whole (the file in it)", J.Bool(bp, "ok") && J.Has(bp, "file") && calls.Count == 2

@@ -1000,17 +1000,38 @@ namespace MtgCompanion
             return digits >= 5 && digits <= 20 && ids >= 2;
         }
 
+        static bool SteamId(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length < 5 || s.Length > 20) return false;
+            foreach (char ch in s) if (ch < '0' || ch > '9') return false;
+            return true;
+        }
+
         HttpResp Board(HttpReq r)
         {
             if (r.Method == "GET")
             {
                 string path = "/board";
-                int q = r.Target.IndexOf("?pod=", StringComparison.Ordinal);
-                if (q >= 0)
+                int qi = r.Target.IndexOf('?');
+                if (qi >= 0)
                 {
-                    string pod = Uri.UnescapeDataString(r.Target.Substring(q + 5));
-                    if (!PodKey(pod)) return Refuse(400, "bad-query", "That isn't a pod.");
-                    path += "?pod=" + pod;
+                    string pod = null, stats = null;
+                    foreach (string part in r.Target.Substring(qi + 1).Split('&'))
+                    {
+                        int eq = part.IndexOf('=');
+                        string k = eq < 0 ? part : part.Substring(0, eq), v = "";
+                        try { v = eq < 0 ? "" : Uri.UnescapeDataString(part.Substring(eq + 1)); }
+                        catch (UriFormatException) { return Refuse(400, "bad-query", "That isn't a leaderboard query."); }
+                        if (k == "pod") pod = v;
+                        else if (k == "stats") stats = v;
+                        else return Refuse(400, "bad-query", "That isn't a leaderboard query.");
+                    }
+                    if (pod != null && !PodKey(pod)) return Refuse(400, "bad-query", "That isn't a pod.");
+                    if (stats != null && !SteamId(stats)) return Refuse(400, "bad-query", "That isn't a player.");
+                    var qs = new List<string>();
+                    if (stats != null) qs.Add("stats=" + stats);
+                    if (pod != null) qs.Add("pod=" + pod);
+                    path += "?" + string.Join("&", qs);
                 }
                 var got = BridgeCall("GET", path, null);
                 if (got.Kind != HttpKind.Ok || got.Status != 200 || !(J.Parse(got.Body) is Dictionary<string, object>))

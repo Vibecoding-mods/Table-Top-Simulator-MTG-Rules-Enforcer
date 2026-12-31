@@ -413,7 +413,7 @@ function boot(body) {
     if (url.startsWith("/api/board")) {
       h.boardCalls = h.boardCalls || [];
       h.boardCalls.push({ url, method: opts.method, body: opts.body ? JSON.parse(opts.body) : null });
-      return resp(200, opts.method === "POST" ? h.boardAnswer(JSON.parse(opts.body)) : h.board);
+      return resp(200, opts.method === "POST" ? h.boardAnswer(JSON.parse(opts.body)) : /[?&]stats=/.test(url) && h.statsAnswer ? h.statsAnswer(url) : h.board);
     }
     if (url === "/api/tools" && !opts.method) return h.toolsFail ? Promise.reject(new TypeError("Failed to fetch")) : resp(h.toolsStatus || 200, h.tools);
     const body = JSON.parse(opts.body);
@@ -1121,6 +1121,41 @@ function boot(body) {
     same("board: the state line and the pod's name in the picker", [h.$("lb-state").textContent, h.$("lb-pod").children.map((o) => o.textContent), h.$("lb-pod").value], ["3 games logged on this PC.", ["Everyone (every pod)", "Anne + Ben (3)"], A + "," + B]);
     same("board: only categories with rows, a row each", h.$("lb-boards").children.map((e) => e.textContent), ["1v1", "1. Anne · 2-1 · 66.7%", "2. Ben · 1-2 · 33.3%"]);
     same("board: a pod is chosen, so Export is on", h.$("lb-export").getAttribute("aria-disabled"), "false");
+    same("board: the table's own pod is asked for at once (the picker shows it, so the boards must be its)", h.boardCalls.slice(0, 2).map((c) => c.url), ["/api/board", "/api/board?pod=" + encodeURIComponent(A + "," + B)]);
+    // player stats
+    same("stats: the players of the pod are offered, none chosen, nothing asked yet", [h.$("lb-player").children.map((o) => o.textContent), !h.$("lb-player").value, h.$("lb-stats").children.length, h.boardCalls.filter((c) => /stats=/.test(c.url)).length], [["Choose a player", "Anne", "Ben"], true, 0, 0]);
+    h.statsAnswer = () => ({ ok: true, profile: { steam: A, name: "<b>Anne</b>", games: 3, record: { wins: 2, losses: 1, draws: 0 },
+      stats: { games: 3, cast: { creature: 7, instant: 2, sorcery: 1, enchantment: 0, artifact: 1, planeswalker: 0 }, tokens: 4, fogs: 1, removal: 3, kills: 2, deaths: 1,
+        dmg: { total: 31, creature: 20, planeswalker: 2, spell: 9, enchantment: 0, other: 0 }, most: { color: "R", creatureType: "Goblin", spellType: "creature", commander: "Krenko" } } } });
+    h.$("lb-player").value = A;
+    h.$("lb-player").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("stats: choosing a player asks for that player in this pod", h.boardCalls[h.boardCalls.length - 1].url, "/api/board?stats=" + A + "&pod=" + encodeURIComponent(A + "," + B));
+    const said = h.$("lb-stats").children.map((e) => e.textContent);
+    same("stats: the card says record, casts, tokens, fogs, removal, damage, kills and deaths, and the most played", said, [
+      "<b>Anne</b> · 2-1 in 3 games", "Cast: 7 creatures, 2 instants, 1 sorceries, 0 enchantments, 1 artifacts, 0 planeswalkers", "Tokens created: 4", "Fog effects: 1", "Destroy / exile effects used: 3",
+      "Damage dealt: 31 (creatures 20, planeswalkers 2, instants and sorceries 9, enchantments 0, other 0)", "Players killed / deaths: 2 / 1", "Most played colour: red", "Most played creature type: Goblin",
+      "Most played spell type: creature", "Most played commander: Krenko"]);
+    h.statsAnswer = () => ({ ok: false, message: "No stats for that player yet." });
+    h.$("lb-player").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("stats: a refusal is said in words", h.$("lb-stats").children.map((e) => e.textContent), ["No stats for that player yet."]);
+    h.$("lb-player").value = "";
+    h.$("lb-player").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 2; i++) await flush();
+    same("stats: no player chosen: the card is empty", h.$("lb-stats").children.length, 0);
+    h.board.pods.push({ key: "76561190000000003,76561190000000004", players: [{ steam: "76561190000000003", name: "Cara" }, { steam: "76561190000000004", name: "Dan" }], games: 1, lastAt: "y" });
+    h.$("lb-pod").value = A + "," + B;
+    h.$("lb-pod").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("stats: with a pod shown, only its players are offered", h.$("lb-player").children.map((o) => o.textContent), ["Choose a player", "Anne", "Ben"]);
+    h.$("lb-pod").value = "";
+    h.$("lb-pod").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("stats: with Everyone shown, every pod's players are offered", h.$("lb-player").children.map((o) => o.textContent), ["Choose a player", "Anne", "Ben", "Cara", "Dan"]);
+    h.$("lb-pod").value = A + "," + B;
+    h.$("lb-pod").listeners.change.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
     // export
     h.boardAnswer = (b) => ({ ok: true, message: "3 games ready.", name: "pod-1.json", file: { format: "mtg-leaderboard", v: 1, games: [] } });
     h.$("lb-export").click();

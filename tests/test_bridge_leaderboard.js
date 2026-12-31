@@ -99,6 +99,37 @@ const rows = (h, cat) => h.B._leaderboard.boards(null)[cat];
     const g = JSON.parse(saved || "{}").game || {};
     same("the resume file keeps the engine id, Steam IDs, names and brackets", [g.engineGameId, g.boardSteam, g.steamNames?.Blue, g.deckBrackets], ["resume-1", { Blue: ANNE, Red: BEN }, "Anne", { Blue: 3, Red: 4 }]);
   });
+  // stats: kept with the game, said in chat, and given to the page
+  await run(async (h) => {
+    const PS = require("../bridge/playerstats");
+    const mine = PS.newStats(); mine.cast.creature = 4; mine.dmg.total = 12; mine.dmg.creature = 12; mine.kills = 1; mine.colors.R = 3; mine.ctypes = { Goblin: 4 }; mine.commanders = ["Krenko"];
+    const his = PS.newStats(); his.cast.instant = 2; his.deaths = 1;
+    table(h, { engineGameId: "stats-1", statsC: { feed() {}, result: () => ({ "player-0": mine, "player-1": his }) } });
+    h.B._recordGameResult(over("player-0"));
+    const prof = h.B._onBoardHttp(`/board?stats=${ANNE}`, "GET");
+    same("the page's profile: the game's stats were kept for the player", [prof.ok, prof.profile?.stats.cast.creature, prof.profile?.stats.dmg.total, prof.profile?.stats.most.commander], [true, 4, 12, "Krenko"]);
+    same("a bad id and an unknown player are refused", [h.B._onBoardHttp("/board?stats=abc", "GET").ok, h.B._onBoardHttp("/board?stats=76561190000000099", "GET").ok], [false, false]);
+    let n = h.effects.length;
+    h.B.onTTS({ t: "board", color: "Blue", steam: ANNE, text: "stats", host: false }); await h.flush();
+    const say = chats(h, n).join("|");
+    ok("mtg board stats: your own card for this pod", /This pod\. Anne: 1-0 in 1 game/.test(say) && /4 creatures/.test(say) && /damage: 12/.test(say) && /red, Goblin, creature, Krenko/.test(say), say);
+    n = h.effects.length;
+    h.B.onTTS({ t: "board", color: "Blue", steam: ANNE, text: "stats red", host: false }); await h.flush();
+    ok("mtg board stats red: that seat's card", /Ben: 0-1 in 1 game/.test(chats(h, n).join("|")) && /1 death/.test(chats(h, n).join("|")), chats(h, n).join("|"));
+    n = h.effects.length;
+    h.B.onTTS({ t: "board", color: "Blue", steam: ANNE, text: "stats all", host: false }); await h.flush();
+    ok("mtg board stats all: across every pod", /Across every pod\. Anne/.test(chats(h, n).join("|")), chats(h, n).join("|"));
+    n = h.effects.length;
+    h.B.onTTS({ t: "board", color: "Blue", steam: ANNE, text: "stats nonsense", host: false }); await h.flush();
+    ok("mtg board stats nonsense: the use line", /Use:  mtg board stats/.test(chats(h, n).join("|")), chats(h, n).join("|"));
+    n = h.effects.length;
+    h.B.onTTS({ t: "board", color: "Blue", steam: "", text: "stats", host: false }); await h.flush();
+    ok("no Steam ID: said", /No Steam ID for you/.test(chats(h, n).join("|")), chats(h, n).join("|"));
+    table(h, { engineGameId: "stats-2" });
+    n = h.effects.length;
+    h.B.onTTS({ t: "board", color: "Red", steam: BEN, text: "stats", host: false }); await h.flush();
+    ok("a table with no stats game collector still logs and answers", /Ben: 0-1/.test(chats(h, n).join("|")), chats(h, n).join("|"));
+  });
   // not logged
   await run(async (h) => {
     table(h, { engineGameId: "ai-1", slotColor: { "player-0": "Blue", "player-1": "Green" } }); // (Green isn't a seat: an AI)
