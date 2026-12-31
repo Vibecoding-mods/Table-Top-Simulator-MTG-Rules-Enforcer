@@ -37,7 +37,7 @@ const MUTATIONS = [
   ["bridge: any seat may vote", B, "  if (!(t.awaitingPlayerIds || []).includes(seat.slot)) return chat(\"[MTG] Your answer isn't needed for this tie.\", color);\n", ""],
   ["bridge: the vote sent as a rewind vote", B, "  seat.directive({ type: \"tieVote\", voteId: t.voteId, accept: !!accept });", "  seat.directive({ type: \"restoreVote\", voteId: t.voteId, accept: !!accept });"],
   ["bridge: a vote with no offer sent on", B, "  if (!t || t.status?.type !== \"pending\") return chat(\"[MTG] No tie offer is open.\", color);", "  if (!t) return chat(\"[MTG] No tie offer is open.\", color);"],
-  ["bridge: a vote's Steam ID not kept", B, "  if (game && color && accomplishLib.steamKey(steam)) (game.steam ??= {})[color] = String(steam);", "  void 0;"],
+  ["bridge: a vote's Steam ID not kept", B, "  if (game && color && accomplishLib.steamKey(steam)) { (game.steam ??= {})[color] = String(steam); (game.boardSteam ??= {})[color] ??= String(steam); }", "  void 0;"],
   ["bridge: the start's Steam IDs unchecked", B, "if (accomplishLib.steamKey(id)) out[c] = String(id);", "out[c] = String(id);"],
   ["bridge: the harmless bot doesn't accept", B, "      h.directive({ type: \"tieVote\", voteId: t.voteId, accept: true });", "      void 0;"],
   ["bridge: the end words leave the forced tie out", B, "  if (tie === \"forced\") return `a forced tie", "  if (false) return `a forced tie"],
