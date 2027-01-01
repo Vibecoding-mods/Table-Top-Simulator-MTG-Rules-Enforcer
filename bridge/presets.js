@@ -53,5 +53,20 @@ function readCustom(n) { return customNameOk(n) ? fs.readFileSync(customFile(n),
 function saveCustom(n, text) { fs.mkdirSync(CUSTOM_DIR, { recursive: true }); fs.writeFileSync(customFile(n), String(text), "utf8"); }
 function deleteCustom(n) { if (customNameOk(n)) fs.rmSync(customFile(n), { force: true }); }
 
+// Built-in decks the host hid from the AI seat picker (a list of ids in hidden-decks.json beside custom-decks/). Hiding
+// deletes nothing: the deck's file stays, and every "mtg ..." command and test still sees it; Restore brings it back.
+const HIDDEN_FILE = path.join(path.dirname(CUSTOM_DIR), "hidden-decks.json");
+function hiddenDecks() {
+  try { const a = JSON.parse(fs.readFileSync(HIDDEN_FILE, "utf8")); return Array.isArray(a) ? a.filter((x) => typeof x === "string").sort() : []; } catch { return []; }
+}
+function setDeckHidden(id, hide) {
+  if (typeof id !== "string" || !presetIds().includes(id)) return false;
+  const set = new Set(hiddenDecks());
+  if (hide) set.add(id); else set.delete(id);
+  fs.mkdirSync(path.dirname(HIDDEN_FILE), { recursive: true });
+  fs.writeFileSync(HIDDEN_FILE, JSON.stringify([...set].sort()), "utf8");
+  return true;
+}
+
 module.exports = { presetFile, readPreset, presetIds, PRESET_DIRS: DIRS, pickerVisible, PICKER_HIDDEN, CUSTOM_DIR, CUSTOM_PREFIX,
-  customNameOk, customNames, readCustom, saveCustom, deleteCustom };
+  customNameOk, customNames, readCustom, saveCustom, deleteCustom, hiddenDecks, setDeckHidden };

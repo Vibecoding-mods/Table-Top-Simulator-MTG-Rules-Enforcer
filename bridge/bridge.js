@@ -54,7 +54,7 @@ const ROOM = arg("room", "tts-commander");
 const CLIENT_VERSION = "3.56.0"; // ≥ 3.17.0 → relay sends change-only patches
 const TTS_IN = Number(arg("tts-in", 39998)); // TTS sends to us here
 const TTS_OUT = Number(arg("tts-out", 39999)); // TTS listens here
-const { presetFile, presetIds, pickerVisible, CUSTOM_PREFIX, customNameOk, customNames, readCustom, saveCustom, deleteCustom } = require("./presets"); // decks/ (ours), then Manabrew's preset_decks
+const { presetFile, presetIds, pickerVisible, CUSTOM_PREFIX, customNameOk, customNames, readCustom, saveCustom, deleteCustom, hiddenDecks, setDeckHidden } = require("./presets"); // decks/ (ours), then Manabrew's preset_decks
 const COMPOSE = versions.COMPOSE;
 const DEFAULT_DECKS = ["neheb_minotaur_commander", "ashling_limitless_commander", "ramses_commander", "real_teval_commander"];
 
@@ -16655,7 +16655,8 @@ function toolsState() {
         ai: a ? { kind: a.kind, kindLabel: AI_KINDS[a.kind], deckName: a.deck.deckName, source: a.source } : null };
     }),
     // (the AI seat picker: no test or rules-check decks; then the host's custom decks as "custom:<name>")
-    presets: [...modePresets().filter(pickerVisible), ...customNames().map((n) => CUSTOM_PREFIX + n)],
+    presets: [...modePresets().filter((id) => pickerVisible(id) && !hiddenDecks().includes(id)), ...customNames().map((n) => CUSTOM_PREFIX + n)],
+    hidden: hiddenDecks().filter((id) => pickerVisible(id)),
     debug: { on: debugTools, game: !runningTableGame().error, fix: !!game?.fix,
       players: game?.started ? Object.keys(game.slotColor).filter((s) => game.slotColor[s] && isPlaying(pub, s)).map((s) => ({ color: game.slotColor[s], name: nameOf(s) })) : [] },
     tools: Object.keys(DEBUG_TOOLS),
@@ -16681,6 +16682,13 @@ function onCustomDeck(m) {
   try { saveCustom(name, list); } catch (e) { return { ok: false, message: `Could not save: ${String(e.message).slice(0, 80)}` }; }
   return { ok: true, message: `Custom deck "${name}" saved (${r.deck.deckName}). Pick it as "custom:${name}" for an AI seat.` };
 }
+// Hide a built-in deck from the AI seat picker, or bring it back (nothing is deleted: the deck's file stays).
+function onHideDeck(m) {
+  const id = String(m.name ?? "");
+  if (id.startsWith(CUSTOM_PREFIX) || !pickerVisible(id)) return { ok: false, message: "That deck can't be hidden here." };
+  if (!setDeckHidden(id, m.hide !== false)) return { ok: false, message: `No built-in deck "${id.slice(0, 40)}".` };
+  return { ok: true, message: m.hide !== false ? `Built-in deck "${id}" hidden from the seat list. Restore it below any time.` : `Built-in deck "${id}" is back in the seat list.` };
+}
 // a POST /tools body (already JSON) -> { ok, message }; a success is also said to the table
 function onToolsPost(m) {
   if (!isPlain(m)) return { ok: false, message: "Send one { ... } object." };
@@ -16691,6 +16699,7 @@ function onToolsPost(m) {
     if (custom !== null) { try { text = readCustom(custom); } catch { text = null; } if (text === null) return { ok: false, message: `No custom deck "${custom.slice(0, 40)}".` }; }
     r = setAiSeat(m.color, m.seat, text !== null ? { list: text, name: custom } : { preset: m.preset || null, list: m.list || null, name: m.name || null });
   } else if (m.kind === "custom-deck") return onCustomDeck(m);
+  else if (m.kind === "hide-deck") return onHideDeck(m);
   else if (m.kind === "debug-mode") return setDebugTools(m.on === true);
   else if (m.kind === "debug") r = runDebugTool(m);
   else if (m.kind === "gif-key") return onGifKey(m); // GIF frames: the host's provider key (bridge/gifs.js)

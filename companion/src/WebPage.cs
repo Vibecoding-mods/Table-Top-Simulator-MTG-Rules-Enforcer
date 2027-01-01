@@ -384,6 +384,13 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
         <button type='button' class='btn' id='tt-cd-delete' data-icon='stop'>Delete deck</button>
       </div>
       <div id='tt-cd-saved' class='tt-list'></div>
+      <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>Built-in decks</h3>
+      <p class='tt-note'>Hide a deck you never want in the seat lists. Nothing is deleted: a hidden deck is listed below with a Restore button.</p>
+      <div class='tt-line'>
+        <select id='tt-bd-pick' aria-label='Built-in deck to hide'></select>
+        <button type='button' class='btn' id='tt-bd-hide' data-icon='stop'>Hide deck</button>
+      </div>
+      <div id='tt-bd-hidden' class='tt-list'></div>
       <h3><span class='sico' data-icon='wrench' aria-hidden='true'></span>Debug tools</h3>
       <label class='switch' id='tt-debug-label'><input type='checkbox' id='tt-debug'> Debug tools on (the table is told)</label>
       <p class='tt-note' id='tt-debug-note'></p>
@@ -840,6 +847,9 @@ var MtgPage = (function () {
     'lb-import': 'Import ticked pods: adds the file’s games for the pods you ticked, skipping any game you already have. Tick only pods you played in. Undo takes it back.',
     'lb-undo': 'Undo last import: removes the games the last import added (a copy of the log is kept as games.jsonl.bak in the leaderboard folder).',
     'tt-cd-list': 'Custom deck list: paste a deck list here (Arena, Moxfield or plain “1 Card Name” lines). The commander goes under a Commander line or is marked *CMDR*. The bridge checks every card when you save.',
+    'tt-bd-pick': 'Pick a built-in deck to hide from every seat’s Deck list.',
+    'tt-bd-hide': 'Hide the picked deck from the seat lists. Nothing is deleted, and it can be restored below.',
+    'tt-bd-hidden': 'Hidden built-in decks. Restore puts one back in the seat lists.',
     'tt-cd-saved': 'Your saved decks. Delete removes one from this PC; a seat already set with it keeps playing it.',
     'tt-cd-name': 'Custom deck name: letters, digits, spaces, _ . - (40 at most). Saving under a name already used replaces that deck.',
     'tt-cd-file': 'Load a deck list from a text file; the file name becomes the deck name when the name box is empty.',
@@ -902,7 +912,7 @@ var MtgPage = (function () {
   // GET /api/tools (or null, or a refusal) -> what the section shows
   function toolsView(t) {
     if (!t || typeof t !== 'object' || !t.seats) {
-      return { ok: false, state: str(t && t.message) || 'The bridge isn’t answering: start the engine first.', seats: [], presets: [], debug: { on: false, usable: false, players: [], note: '', tools: [] }, gifs: { set: false, text: '' }, hand: handView(null) };
+      return { ok: false, state: str(t && t.message) || 'The bridge isn’t answering: start the engine first.', seats: [], presets: [], hidden: [], debug: { on: false, usable: false, players: [], note: '', tools: [] }, gifs: { set: false, text: '' }, hand: handView(null) };
     }
     var seats = t.seats.map(function (s) {
       var ai = s.ai || null;
@@ -914,7 +924,7 @@ var MtgPage = (function () {
     var note = !d.on ? 'Off. Switch them on to change the running game.' : !d.game ? 'On. No table game is running.'
       : d.fix ? 'On. A manual fix is under way: wait for it to end.' : 'On. Each change pauses the game as a manual fix, and the other players vote on it.';
     return {
-      ok: true, state: 'Read from the bridge. An AI seat applies from the next game.', seats: seats, presets: (t.presets || []).map(str),
+      ok: true, state: 'Read from the bridge. An AI seat applies from the next game.', seats: seats, presets: (t.presets || []).map(str), hidden: (Array.isArray(t.hidden) ? t.hidden : []).map(str),
       debug: { on: !!d.on, usable: !!(d.on && d.game && !d.fix), players: (d.players || []).map(function (p) { return { color: str(p.color), name: str(p.name) }; }), note: note,
         tools: (Array.isArray(t.tools) ? t.tools : []).map(str) },
       gifs: gifsView(t.gifs),
@@ -992,6 +1002,13 @@ var MtgPage = (function () {
     var b = { kind: 'custom-deck', name: n, list: str(list) };
     if (utf8Bytes(JSON.stringify(b)) > MAX_BODY) return { error: 'That deck list is too long: the page can send 16 KB at most.' };
     return b;
+  }
+
+  // the Built-in decks section's Hide / Restore -> the POST body, or { error }
+  function hideRequest(name, hide) {
+    var n = str(name).trim();
+    if (!n) return { error: 'Pick a deck first.' };
+    return { kind: 'hide-deck', name: n, hide: hide !== false };
   }
 
   // a debug tool's button -> the POST body, or { error }
@@ -1385,6 +1402,7 @@ var MtgPage = (function () {
       });
       tt.presets = key;
       cdSavedDraw(v.presets);
+      bdDraw(v.presets, v.hidden);
       $('tt-debug').checked = v.debug.on;
       $('tt-debug').disabled = !v.ok;
       tip($('tt-debug'), debugSwitchTip(v), $('tt-debug-label'));
@@ -1416,6 +1434,24 @@ var MtgPage = (function () {
         line.appendChild(el('strong', null, n));
         var b = el('button', 'btn', 'Delete'); b.type = 'button'; b.setAttribute('data-icon', 'stop'); b.setAttribute('aria-label', 'Delete deck ' + n);
         b.addEventListener('click', function () { toolsPost(customRequest(n, '', true)); });
+        line.appendChild(b);
+        box.appendChild(line);
+      });
+    }
+    // the built-in decks: the pick list of those still shown (for Hide), and the hidden ones each with a Restore
+    function bdDraw(presets, hidden) {
+      var shown = presets.filter(function (p) { return p.indexOf('custom:') !== 0; });
+      var key = shown.join('|') + '#' + hidden.join('|');
+      if (key === tt.bdKey) return;
+      tt.bdKey = key;
+      fillSelect($('tt-bd-pick'), [['', 'Deck: pick one']].concat(shown.map(function (p) { return [p, deckLabel(p)]; })));
+      var box = $('tt-bd-hidden');
+      box.textContent = '';
+      hidden.forEach(function (n) {
+        var line = el('div', 'tt-line');
+        line.appendChild(el('strong', null, deckLabel(n)));
+        var b = el('button', 'btn', 'Restore'); b.type = 'button'; b.setAttribute('data-icon', 'check'); b.setAttribute('aria-label', 'Restore deck ' + n);
+        b.addEventListener('click', function () { toolsPost(hideRequest(n, false)); });
         line.appendChild(b);
         box.appendChild(line);
       });
@@ -1490,6 +1526,7 @@ var MtgPage = (function () {
       env.readFile(f, function (text) { $('tt-cd-list').value = str(text); if (!$('tt-cd-name').value) $('tt-cd-name').value = deckNameOf(f.name); });
     });
     $('tt-cd-save').addEventListener('click', function () { toolsPost(customRequest($('tt-cd-name').value, $('tt-cd-list').value, false)); });
+    $('tt-bd-hide').addEventListener('click', function () { toolsPost(hideRequest($('tt-bd-pick').value, true)); });
     $('tt-cd-delete').addEventListener('click', function () { toolsPost(customRequest($('tt-cd-name').value, '', true), function () { $('tt-cd-name').value = ''; }); });
     HAND_BOXES.forEach(function (id) { tip($(id), HAND_CARD_TIP); });
     function handPress(id, body) {
@@ -1685,7 +1722,7 @@ var MtgPage = (function () {
     T: T, NAMES: NAMES, stateOf: stateOf, connView: connView, lightButton: lightButton, menuButton: menuButton,
     lightView: lightView, gameView: gameView, updateView: updateView, openCheckDue: openCheckDue, viewModel: viewModel, clickPlan: clickPlan,
     answerPlan: answerPlan, afterPoll: afterPoll, reloadAllowed: reloadAllowed, headers: headers, start: start,
-    deckNameOf: deckNameOf, toolsView: toolsView, seatRequest: seatRequest, customRequest: customRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
+    deckNameOf: deckNameOf, toolsView: toolsView, seatRequest: seatRequest, customRequest: customRequest, hideRequest: hideRequest, debugRequest: debugRequest, LIST_CHOICE: LIST_CHOICE, gifKeyRequest: gifKeyRequest, gifsView: gifsView, handRequest: handRequest, handNote: handNote, handView: handView,
     debugTip: debugTip, seatTips: seatTips, STATIC_TIPS: STATIC_TIPS, NOW: NOW, manaDrift: manaDrift
   };
 

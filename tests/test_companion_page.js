@@ -879,6 +879,32 @@ function boot(body) {
     same("saved decks: none left: said", h.$("tt-cd-saved").children.map((l) => l.textContent), ["No saved decks yet."]);
   }
   {
+    // built-in decks: Hide from the seat lists, and Restore
+    same("hideRequest: a hide and a restore", [P.hideRequest("precons/x", true), P.hideRequest("precons/x", false)],
+      [{ kind: "hide-deck", name: "precons/x", hide: true }, { kind: "hide-deck", name: "precons/x", hide: false }]);
+    ok("hideRequest: no deck picked is said, not sent", !!P.hideRequest("", true).error && !P.hideRequest("", true).kind);
+    const h = boot();
+    h.tools = { ...TOOLS(), presets: ["ai_passive_lands", "precons/a_deck", "custom:Mine"], hidden: ["precons/old_one"] };
+    await h.clock.advance(0);
+    h.$("tablebox").open = true;
+    h.$("tablebox").listeners.toggle.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("built-in decks: the pick list is the built-in ones only", h.$("tt-bd-pick").children.map((o) => o.value), ["", "ai_passive_lands", "precons/a_deck"]);
+    same("built-in decks: a hidden one is listed with a Restore", h.$("tt-bd-hidden").children.map((l) => [l.children[0].textContent, l.children[1].textContent]), [["Precon: old_one", "Restore"]]);
+    h.answer = () => ({ ok: true, message: "ok" });
+    h.$("tt-bd-pick").value = "precons/a_deck";
+    h.$("tt-bd-hide").click();
+    for (let i = 0; i < 4; i++) await flush();
+    same("built-in decks: Hide posts the picked deck", h.posts.map((p) => p.body), [{ kind: "hide-deck", name: "precons/a_deck", hide: true }]);
+    h.$("tt-bd-hidden").children[0].children[1].click();
+    for (let i = 0; i < 4; i++) await flush();
+    same("built-in decks: Restore posts that deck", h.posts.map((p) => p.body).slice(1), [{ kind: "hide-deck", name: "precons/old_one", hide: false }]);
+    h.tools = { ...TOOLS(), presets: ["ai_passive_lands", "custom:Mine"], hidden: [] };
+    h.$("tablebox").listeners.toggle.forEach((f) => f());
+    for (let i = 0; i < 4; i++) await flush();
+    same("built-in decks: after a change the lists follow", [h.$("tt-bd-pick").children.map((o) => o.value), h.$("tt-bd-hidden").children.length], [["", "ai_passive_lands"], 0]);
+  }
+  {
     const h = boot();
     h.tools = TOOLS();
     await h.clock.advance(0);
