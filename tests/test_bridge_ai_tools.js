@@ -31,6 +31,9 @@ const LIST = "Commander\n1 Neheb, the Worthy\n\nDeck\n1x Lightning Bolt (M10) 14
     same("list: the commander part, the deck, counts, printings and tags gone, sideboard skipped", P(LIST),
       { cards: ["Lightning Bolt", "Mountain", "Mountain", "Sol Ring"], commanders: ["Neheb, the Worthy"] });
     same("list: a *CMDR* mark makes a commander", P("1 Neheb, the Worthy *CMDR*\n1 Shock"), { cards: ["Shock"], commanders: ["Neheb, the Worthy"] });
+    same("list: DeckCheck's export: the commander line ends (Commander), split cards keep their //", P("1 Kykar, Wind's Fury (Commander)\n1 Dollmaker's Shop // Porcelain Gallery\n2 Mountain"),
+      { cards: ["Dollmaker's Shop // Porcelain Gallery", "Mountain", "Mountain"], commanders: ["Kykar, Wind's Fury"] });
+    same("list: (commander) in lower case counts, and only at the end of the line", P("1 Neheb, the Worthy (commander)\n1 Commander (Commander) Shock"), { cards: ["Commander (Commander) Shock"], commanders: ["Neheb, the Worthy"] });
     same("list: a line without a count is one card", P("Shock\n# note\nOpt"), { cards: ["Shock", "Opt"], commanders: [] });
     same("list: Maybeboard and Companion parts aren't played; Deck starts the deck again", P("Maybeboard\n1 Opt\nCompanion\n1 Lurrus of the Dream-Den\nMainboard\n1 Shock"), { cards: ["Shock"], commanders: [] });
     same("list: nothing in, nothing out", P(""), { cards: [], commanders: [] });

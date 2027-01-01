@@ -373,7 +373,7 @@ body.is-down .lights, body.is-down .hint, body.is-down .tools { opacity: .45; fi
       <p class='tt-note'>Who plays an empty seat in every game, while nobody sits there. A harmless bot keeps its hand, passes and never attacks or blocks; a Forge AI is a real opponent. The deck: one of the engine’s, or a pasted deck list (the commander under a Commander line, or marked *CMDR*), or a file.</p>
       <div id='tt-seats'></div>
       <h3><span class='sico' data-icon='dice' aria-hidden='true'></span>Custom deck</h3>
-      <p class='tt-note'>Save a deck once, then pick it as “My deck: name” in any seat’s Deck list. Paste the list (the commander under a Commander line, or marked *CMDR*) or load a file, give it a name, press Save. It is kept on this PC only. Your saved decks are listed below, each with a Delete button.</p>
+      <p class='tt-note'>Save a deck once, then pick it as “My deck: name” in any seat’s Deck list. Paste the list (the commander under a Commander line, or marked *CMDR*, or ending (Commander) as DeckCheck exports it) or load a file, give it a name, press Save. It is kept on this PC only. Your saved decks are listed below, each with a Delete button.</p>
       <div class='tt-list'>
         <textarea id='tt-cd-list' rows='7' aria-label='Custom deck list' placeholder='Commander&#10;1 Neheb, the Worthy&#10;&#10;Deck&#10;1 Lightning Bolt&#10;...'></textarea>
         <input type='text' id='tt-cd-name' placeholder='Deck name' aria-label='Custom deck name' autocomplete='off'>

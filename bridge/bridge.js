@@ -1812,7 +1812,8 @@ function parseDeckList(text, withSide = false, art = {}) {
     if (head) { const h = head[1].toLowerCase(); part = h.startsWith("commander") ? "commander" : h === "sideboard" && withSide ? "side" : /side|maybe|companion/.test(h) ? "skip" : "deck"; continue; }
     if (part === "skip") continue;
     let marked = false;
-    line = line.replace(/\*CMDR\*/i, () => { marked = true; return " "; }).trim();
+    // (*CMDR*, or DeckCheck's export: "1 Kykar, Wind's Fury (Commander)")
+    line = line.replace(/\*CMDR\*|\s\(Commander\)\s*$/i, () => { marked = true; return " "; }).trim();
     const m = /^(\d{1,3})\s*x?\s+(.+)$/i.exec(line);
     // (the printing and the tags after the name: "(CMM) 410", "*F*", "[Ramp]", "#Ramp")
     const links = [...(m ? m[2] : line).matchAll(/(?:^|\s)#(https?:\/\/\S+)/g)].map((x) => x[1]);
