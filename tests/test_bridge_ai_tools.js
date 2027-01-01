@@ -34,6 +34,9 @@ const LIST = "Commander\n1 Neheb, the Worthy\n\nDeck\n1x Lightning Bolt (M10) 14
     same("list: DeckCheck's export: the commander line ends (Commander), split cards keep their //", P("1 Kykar, Wind's Fury (Commander)\n1 Dollmaker's Shop // Porcelain Gallery\n2 Mountain"),
       { cards: ["Dollmaker's Shop // Porcelain Gallery", "Mountain", "Mountain"], commanders: ["Kykar, Wind's Fury"] });
     same("list: (commander) in lower case counts, and only at the end of the line", P("1 Neheb, the Worthy (commander)\n1 Commander (Commander) Shock"), { cards: ["Commander (Commander) Shock"], commanders: ["Neheb, the Worthy"] });
+    same("list: a blank line ends the Commander part (no Deck heading needed)", P("Commander\n1 Kykar, Wind's Fury\n\n1 Adarkar Wastes\n2 Mountain"), { cards: ["Adarkar Wastes", "Mountain", "Mountain"], commanders: ["Kykar, Wind's Fury"] });
+    same("list: two commanders together, then the deck after a blank line", P("Commander\n1 Tymna the Weaver\n1 Thrasios, Triton Hero\n\n1 Sol Ring"), { cards: ["Sol Ring"], commanders: ["Tymna the Weaver", "Thrasios, Triton Hero"] });
+    same("list: a blank line inside the sideboard does not bring its cards into the deck", P("Deck\n1 Shock\n\nSideboard\n1 Opt\n\n1 Brainstorm"), { cards: ["Shock"], commanders: [] });
     same("list: a line without a count is one card", P("Shock\n# note\nOpt"), { cards: ["Shock", "Opt"], commanders: [] });
     same("list: Maybeboard and Companion parts aren't played; Deck starts the deck again", P("Maybeboard\n1 Opt\nCompanion\n1 Lurrus of the Dream-Den\nMainboard\n1 Shock"), { cards: ["Shock"], commanders: [] });
     same("list: nothing in, nothing out", P(""), { cards: [], commanders: [] });

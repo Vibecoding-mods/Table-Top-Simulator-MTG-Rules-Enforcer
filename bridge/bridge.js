@@ -1807,7 +1807,9 @@ function parseDeckList(text, withSide = false, art = {}) {
   let part = "deck";
   for (const raw of String(text || "").split(/\r?\n/)) {
     let line = raw.trim();
-    if (!line || /^(\/\/|#)/.test(line)) continue;
+    // (a blank line ends the Commander part: Moxfield and DeckCheck lists go on with the deck and no "Deck" heading)
+    if (!line) { if (part === "commander") part = "deck"; continue; }
+    if (/^(\/\/|#)/.test(line)) continue;
     const head = /^(commanders?|deck|main ?deck|mainboard|sideboard|maybeboard|companion)\s*:?$/i.exec(line);
     if (head) { const h = head[1].toLowerCase(); part = h.startsWith("commander") ? "commander" : h === "sideboard" && withSide ? "side" : /side|maybe|companion/.test(h) ? "skip" : "deck"; continue; }
     if (part === "skip") continue;
